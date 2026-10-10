@@ -239,21 +239,21 @@ export const barModeUi: Localized<{
 }> = {
   en: {
     bars: "Bars",
-    position: "Nav pill position",
-    shape: "Nav pill style",
+    position: "Block position",
+    shape: "Block style",
     hubar: "HuBar (one bar)",
-    split: "Top bar + nav pill",
+    split: "Dual block",
     aboutBars: "About bars",
-    barsTip: "HuBar keeps navigation and the status group on one bar. Top bar + nav pill splits them: a header with the logo, music, clock and language, and a floating pill for navigation on its own. Position and shape still apply to the pill — minus Top, which the header takes.",
+    barsTip: "HuBar keeps navigation and the status group on one bar. Dual block splits them in two: the logo on one side, which opens At a glance and slides the page icons out on hover, and music, clock and language on the other. Position and shape apply to both blocks.",
   },
   vi: {
     bars: "Thanh",
-    position: "Vị trí pill điều hướng",
-    shape: "Kiểu pill điều hướng",
+    position: "Vị trí khối",
+    shape: "Kiểu khối",
     hubar: "HuBar (một thanh)",
-    split: "Thanh trên + pill điều hướng",
+    split: "Khối đôi",
     aboutBars: "Về thanh",
-    barsTip: "HuBar giữ điều hướng và nhóm trạng thái trên cùng một thanh. Thanh trên + pill tách chúng ra: một thanh tiêu đề với logo, nhạc, đồng hồ và ngôn ngữ, cùng một pill nổi chỉ để điều hướng. Vị trí và kiểu dáng vẫn áp dụng cho pill — trừ Trên cùng, vốn thuộc về thanh tiêu đề.",
+    barsTip: "HuBar giữ điều hướng và nhóm trạng thái trên cùng một thanh. Khối đôi tách chúng làm hai: một bên là logo, bấm để mở Tổng quan và di chuột để các biểu tượng trang trượt ra, bên kia là nhạc, đồng hồ và ngôn ngữ. Vị trí và kiểu dáng áp dụng cho cả hai khối.",
   },
 };
 

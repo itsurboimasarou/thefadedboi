@@ -230,13 +230,13 @@ html.has-bg-video .hero--bottom {
   color: var(--ink);
 }
 
-html.has-bg-video :is(.hubar, .topbar) .status-clock {
+html.has-bg-video .hubar .status-clock {
   --ink: #eaf4fb;
   --accent: var(--accent-custom, #6fd6b4);
   color: #eaf4fb;
 }
 
-html.has-bg-video :is(.hubar, .topbar) {
+html.has-bg-video .hubar {
   --ink: #eaf4fb;
   --ink-dim: #8fa6bf;
   --accent: var(--accent-custom, #6fd6b4);
@@ -266,11 +266,11 @@ html.has-bg-video[data-tint-low] .control-panel :is(
   color: var(--ink);
 }
 
-html.has-bg-video :is(.hubar, .topbar) {
+html.has-bg-video .hubar {
   --chrome-bg: color-mix(in srgb, #000000 40%, transparent);
 }
 
-html.has-bg-video.lite-mode :is(.hubar, .topbar) {
+html.has-bg-video.lite-mode .hubar {
   --chrome-bg: #0a0a0a;
 }
 

@@ -38,7 +38,7 @@ import ConfirmDialog from "../content/ConfirmDialog";
 import MusicPlayer from "../widgets/MusicPlayer";
 import { home as homeConfig, homeStatus } from "@/lib/configs/home.config";
 import { accentSets } from "@/lib/configs/accents.config";
-import { isCompact, useCompact } from "@/lib/functions/useHuBarFit";
+import { isCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
 import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
 import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
@@ -134,8 +134,6 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const barT = useLocalized(barModeUi);
   const starT = useLocalized(starsUi);
   const split = useBarMode() === "split";
-  const compact = useCompact();
-  const showDock = !(split && compact);
   const glassOn = useGlass() !== "off";
   const starsOn = useStars();
   const [sliding, setSliding] = useState(false);
@@ -429,17 +427,15 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
             </dd>
           </div>
 
-          {showDock && (
-            <div className="glance-row--dock">
-              <dt>
-                <Icon name="target" size={15} />
-                {split ? barT.position : t.huBarPosition}
-              </dt>
-              <dd className="dd-row">
-                <DockControl />
-              </dd>
-            </div>
-          )}
+          <div className="glance-row--dock">
+            <dt>
+              <Icon name="target" size={15} />
+              {split ? barT.position : t.huBarPosition}
+            </dt>
+            <dd className="dd-row">
+              <DockControl />
+            </dd>
+          </div>
 
           <div className="glance-row--shape">
             <dt>

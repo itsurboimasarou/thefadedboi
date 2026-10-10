@@ -72,14 +72,6 @@ html:where(.compact) {
 }
 
 :where(html.compact) .hubar-group--end { display: none; }
-:where(html.compact) { --topbar-h: 52px; }
-:where(html.compact) .topbar { padding: 6px 12px; }
-:where(html.compact) .topbar .logo-corner { width: 36px; height: 36px; }
-:where(html.compact) .topbar-actions { gap: 6px; }
-html.compact { --topbar-h: 52px; }
-:where(html.compact) .topbar { padding: 6px 12px; }
-:where(html.compact) .topbar .logo-corner { width: 36px; height: 36px; }
-:where(html.compact) .topbar-actions { gap: 6px; }
 :where(html.compact) .hubar--top,
 :where(html.compact) .hubar--bottom {
   justify-content: center;
@@ -156,11 +148,6 @@ html.compact { --topbar-h: 52px; }
 /* The clock's own side padding is for the HuBar; here it only widens the gap. */
 :where(html.compact) .panel-head .status-clock { padding-inline: 0; }
 
-/* The panel carries a clock on a phone because the HuBar hides its end group
-   there. The two-bar layout keeps one in the header, so this would be the
-   same reading twice over. */
-html.compact[data-bar-mode="split"] .panel-head .glance-row--mobile-only { display: none; }
-
 :where(html.compact) .panel-swipe-hint { display: block; }
 
 :where(html.compact) .panel-indicator { display: flex; }
@@ -226,6 +213,8 @@ html.compact[data-bar-mode="split"] .panel-head .glance-row--mobile-only { displ
     --surface-bg: var(--glass);
     --panel-blur: none;
   }
+
+  html:not(.compact) .hubar.hubar--dual .hubar-block .hubar-reveal > * { --stagger: 0s; }
 
   .panel-views,
   .panel-view-slide,
@@ -557,6 +546,8 @@ html.lite-mode .hubar {
   transition: none;
 }
 html.lite-mode .hubar-hotzone { display: none; }
+html.lite-mode .hubar--dual .hubar-block::before { transition: none; }
+html.lite-mode:not(.compact) .hubar--dual .hubar-block .hubar-reveal > * { --stagger: 0s; }
 
 html.lite-mode .year-menu { animation: none; }
 

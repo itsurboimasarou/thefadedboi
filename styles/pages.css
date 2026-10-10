@@ -726,10 +726,6 @@ body:has(.hubar--top) .mode-switch {
   top: calc(16px + var(--hubar-h, 68px) + 16px);
 }
 
-body:has(.topbar) .mode-switch {
-  top: calc(var(--topbar-h, 64px) + 12px);
-}
-
 .mode-switch--hidden {
   translate: 0 calc(-100% - 28px);
   opacity: 0;
@@ -2329,17 +2325,17 @@ body:has(.hubar--bottom) .gallery-page--motion {
   transform: translateY(0);
 }
 
-html[data-bar-mode="split"]:not(.compact) #music-player.player-panel {
-  bottom: auto;
-  top: calc(var(--topbar-h, 64px) + 14px);
-  left: auto;
-  right: clamp(16px, 3vw, 28px);
+/* Dual block, docked top or bottom: each panel opens against the block that
+   summons it -- At a glance by the logo, the player by now-playing. */
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) #control-panel {
+  left: 16px;
+  right: auto;
   margin-inline: 0;
-  --panel-max-h: calc(100dvh - var(--topbar-h, 64px) - 30px);
-  transform: translateY(-24px);
 }
-html[data-bar-mode="split"]:not(.compact) #music-player.player-panel.control-panel--open {
-  transform: translateY(0);
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) #music-player {
+  left: auto;
+  right: 16px;
+  margin-inline: 0;
 }
 
 /* ── Panel indicator (music/controls tab dots, for mobile only) ─────── */

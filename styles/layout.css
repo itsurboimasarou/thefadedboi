@@ -1,5 +1,5 @@
 /* ═══ layout.css ═══
-   Structural chrome: shell/main, top bar, nav pill, footer. */
+   Structural chrome: shell/main, HuBar, dual block, footer. */
 
 /* ── Layout ─────────────────────────────────────────── */
 .shell {
@@ -126,50 +126,6 @@ html.stack-swiping.no-scroll .main {
 /* This breakpoint's .main rules (padding transition, pinned+bottom footer
    clearance) live in modes.css now, alongside the rest of the @media
    rules. */
-
-/* ── Top bar (two-bar layout) ─────────────────────────── */
-.topbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: var(--topbar-h, 64px);
-  padding: 10px clamp(16px, 3vw, 28px);
-  background: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.topbar--solid {
-  background: var(--chrome-bg);
-  border-bottom: 1px solid var(--glass-border);
-  backdrop-filter: var(--chrome-blur);
-}
-
-/* The mark sizes itself against its box, so the corner link has to have one. */
-.topbar .logo-corner {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-/* Content clears the header the same way it clears a top-docked bar. */
-.app-root:has(.topbar) .main {
-  padding-top: calc(var(--topbar-h, 64px) + 24px);
-}
 
 /* ── Logo mark ──────────────────────────────────────── */
 .logo-mark {
@@ -344,25 +300,6 @@ html.glass-fx .hubar {
 }
 .hubar-trigger--open { color: var(--accent); }
 
-/* Points at the panel it opens -- up while closed, back down once it is. */
-.hubar-trigger--chevron .icn {
-  rotate: 180deg;
-  transition: rotate 0.25s ease;
-}
-.hubar-trigger--chevron.hubar-trigger--open .icn { rotate: 0deg; }
-
-.hubar-trigger--chevron .icn {
-  rotate: 180deg;
-  transition: rotate 0.25s ease;
-}
-.hubar-trigger--chevron.hubar-trigger--open .icn { rotate: 0deg; }
-
-.hubar--left .hubar-trigger--chevron .icn { rotate: -90deg; }
-.hubar--left .hubar-trigger--chevron.hubar-trigger--open .icn { rotate: 90deg; }
-
-.hubar--right .hubar-trigger--chevron .icn { rotate: 90deg; }
-.hubar--right .hubar-trigger--chevron.hubar-trigger--open .icn { rotate: -90deg; }
-
 .hubar-divider {
   width: 1px;
   height: 26px;
@@ -445,6 +382,136 @@ html.glass-fx .hubar {
 .hubar-nowplaying-subtitle {
   font-size: 0.68rem;
   color: var(--ink-dim);
+}
+
+/* ── Dual block (two-block layout) ────────────────────── */
+.hubar-reveal {
+  display: contents;
+}
+
+html:not(.compact) .hubar.hubar--dual {
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+html:not(.compact) .hubar.hubar--dual:is(.hubar--top, .hubar--bottom) {
+  left: 16px;
+  right: 16px;
+  width: auto;
+  max-width: calc(100vw - 32px);
+  margin-inline: 0;
+  gap: 24px;
+}
+
+html:not(.compact) .hubar.hubar--dual:is(.hubar--left, .hubar--right) {
+  top: 16px;
+  bottom: 16px;
+  width: 62px;
+  translate: none;
+}
+html:not(.compact) .hubar.hubar--dual.hubar--left.hubar--hidden { translate: calc(-100% - 7px) 0; }
+html:not(.compact) .hubar.hubar--dual.hubar--right.hubar--hidden { translate: calc(100% + 7px) 0; }
+
+html:not(.compact) .hubar--dual .hubar-block {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding: 7px 13px;
+}
+html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-block {
+  padding: 11px 8px;
+}
+html:not(.compact) .hubar--dual .hubar-block > * {
+  pointer-events: auto;
+}
+
+html:not(.compact) .hubar--dual .hubar-block::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--chrome-bg);
+  backdrop-filter: var(--chrome-blur);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-border));
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  transition: inset 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.28s ease;
+}
+html:not(.compact) .hubar--dual.hubar--pill .hubar-block::before {
+  border-radius: 999px;
+}
+html.glass-fx:not(.compact) .hubar--dual .hubar-block::before {
+  box-shadow: none;
+}
+html.lite-mode:not(.compact) .hubar--dual .hubar-block::before {
+  background: var(--hubar-solid);
+  border-color: var(--glass-border);
+  box-shadow: none;
+}
+
+html:not(.compact) .hubar--dual .hubar-block--start {
+  --dual-pad: 7px;
+  --dual-clip: calc(100% - 44px - 2 * var(--dual-pad));
+  padding: var(--dual-pad);
+}
+html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-block--start {
+  --dual-pad: 9px;
+  padding: var(--dual-pad) 8px;
+}
+html:not(.compact) .hubar--dual .hubar-block--start.hubar-block--open {
+  --dual-clip: 0px;
+}
+html:not(.compact) .hubar--dual .hubar-block--start::before {
+  inset: 0 var(--dual-clip) 0 0;
+}
+html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-block--start::before {
+  inset: 0 0 var(--dual-clip) 0;
+}
+
+html:not(.compact) .hubar--dual .hubar-reveal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-reveal {
+  flex-direction: column;
+}
+html:not(.compact) .hubar--dual .hubar-block--open .hubar-reveal {
+  pointer-events: auto;
+}
+
+html:not(.compact) .hubar--dual .hubar-reveal > :is(.hubar-item, .hubar-divider) {
+  --slide: -14px 0;
+  --stagger: calc((var(--nav-n) - var(--i)) * 16ms);
+  opacity: 0;
+  translate: var(--slide);
+  transition:
+    opacity 0.2s ease var(--stagger),
+    translate 0.32s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger),
+    color 0.2s,
+    background 0.2s;
+}
+html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-reveal > :is(.hubar-item, .hubar-divider) {
+  --slide: 0 -14px;
+}
+html:not(.compact) .hubar--dual .hubar-block--open .hubar-reveal > :is(.hubar-item, .hubar-divider) {
+  --stagger: calc(var(--i) * 32ms + 40ms);
+  opacity: 1;
+  translate: 0 0;
+}
+html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hubar-indicator {
+  opacity: 0;
 }
 
 /* Desktop dock positioning/tooltips, hotzones, and the Left/Right vertical

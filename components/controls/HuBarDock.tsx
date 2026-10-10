@@ -1,6 +1,5 @@
 import Icon from "../ui/Icons";
 import { useCompact } from "@/lib/functions/useHuBarFit";
-import { useBarMode } from "./BarMode";
 import { useLocalized } from "@/lib/i18n";
 import { dockUi as ui } from "@/lib/ui-strings";
 import { createSetting } from "@/lib/setting";
@@ -31,10 +30,7 @@ export default function DockControl() {
   const t = useLocalized(ui);
   const dock = useDock();
   const compact = useCompact();
-  const split = useBarMode() === "split";
-  const visible = DOCKS.filter(
-    (d) => !(compact && (d === "left" || d === "right")) && !(split && d === "top")
-  );
+  const visible = DOCKS.filter((d) => !(compact && (d === "left" || d === "right")));
   const labels: Record<Dock, string> = {
     top: t.top,
     bottom: t.bottom,

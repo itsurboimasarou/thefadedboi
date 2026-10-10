@@ -12,8 +12,7 @@ import type { AppProps } from "next/app";
 import { useEffect } from "react";
 import { Work_Sans, IBM_Plex_Sans, Momo_Signature, Space_Grotesk } from "next/font/google";
 import HuBar from "@/components/layout/HuBar";
-import TopBar from "@/components/layout/TopBar";
-import NavPill from "@/components/layout/NavPill";
+import DualBar from "@/components/layout/DualBar";
 import { useBarMode } from "@/components/controls/BarMode";
 import { siteName, siteHandle, siteFooter, siteGithub, siteUrl, siteBanner, siteDescription } from "@/lib/configs/site.config";
 import ImportantNotice from "@/components/controls/ImportantNotice";
@@ -86,14 +85,7 @@ function AppShell({ Component, pageProps }: AppProps) {
           </footer>
         </main>
       </div>
-      {barMode === "split" ? (
-        <>
-          <TopBar />
-          <NavPill />
-        </>
-      ) : (
-        <HuBar />
-      )}
+      {barMode === "split" ? <DualBar /> : <HuBar />}
       <ControlPanel changelog={changelog} />
       <ImportantNotice />
       <PageLoader />

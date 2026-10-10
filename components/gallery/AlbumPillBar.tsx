@@ -5,7 +5,6 @@ import type { SortBy } from "./SortBySelect";
 import GalleryFilterMenu from "./GalleryFilterMenu";
 import Search from "../widgets/Search";
 import { useDock } from "../controls/HuBarDock";
-import { useBarMode } from "../controls/BarMode";
 import { useCompact } from "@/lib/functions/useHuBarFit";
 import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
 import useHorizontalScroller from "@/lib/functions/useHorizontalScroller";
@@ -54,8 +53,7 @@ export default function AlbumPillBar({
     return () => window.removeEventListener("control-panel-state", onPanel);
   }, []);
   const dock = useDock();
-  const split = useBarMode() === "split";
-  const barAtBottom = split ? compact || dock === "top" || dock === "bottom" : dock === "bottom";
+  const barAtBottom = dock === "bottom";
   const hidden = barAtBottom && (scrolledAway || (panelOpen && compact));
   const { ref: chipScrollRef, overflow } = useHorizontalScroller([chips]);
 

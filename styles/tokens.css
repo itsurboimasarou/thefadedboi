@@ -7,7 +7,6 @@
   --chrome-bg: color-mix(in srgb, var(--bg) 85%, transparent);
   --surface-tint: 50%;
   --tint: var(--surface-tint);
-  --topbar-h: 64px;
 }
 
 /* ── Overall theming ────────────────── */

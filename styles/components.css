@@ -1027,7 +1027,7 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
 }
 
 @supports (-moz-appearance: none) and (not (text-box-trim: trim-both)) {
-  :is(.hubar--top, .hubar--bottom, .glance-row--mobile-only, .topbar) .status-clock > * {
+  :is(.hubar--top, .hubar--bottom, .glance-row--mobile-only) .status-clock > * {
     translate: 0 -0.14em;
   }
 }
@@ -1061,24 +1061,20 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
 }
 
 /* Label and time side by side rather than one crossfading into the other on
-   hover. The panel uses it on a phone, and so does the two-bar header there:
-   it is the only clock on screen once the panel drops its own, and there is
-   no hover on a phone to reveal the half that is hidden. */
-.glance-row--mobile-only .status-clock-crossfade,
-:where(html.compact) .topbar .status-clock-crossfade {
+   hover. The panel uses it on a phone: there is no hover there to reveal the
+   half that is hidden. */
+.glance-row--mobile-only .status-clock-crossfade {
   display: flex;
   flex-direction: row-reverse;
   align-items: baseline;
   gap: 6px;
 }
-.glance-row--mobile-only .status-clock-label,
-:where(html.compact) .topbar .status-clock-label {
+.glance-row--mobile-only .status-clock-label {
   opacity: 1;
 }
 /* Both halves are already on screen here, so the hover/focus crossfade has
    nothing to swap and must not blank the time. */
-.glance-row--mobile-only .status-clock .status-clock-time,
-:where(html.compact) .topbar .status-clock .status-clock-time {
+.glance-row--mobile-only .status-clock .status-clock-time {
   opacity: 1;
 }
 
