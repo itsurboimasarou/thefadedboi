@@ -1,6 +1,6 @@
 {
   "name": "thefadedboi",
-  "version": "6.2",
+  "version": "platform-3",
   "private": true,
   "scripts": {
     "dev": "next dev",
