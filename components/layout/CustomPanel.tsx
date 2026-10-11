@@ -10,6 +10,8 @@ import {
   useBackdropAvailability,
   useBackdropChoice,
   setBackdropChoice,
+  useMediaBackdrop,
+  setMediaBackdrop,
   mediaAvailable,
   type BackdropChoice,
 } from "@/lib/backdrop";
@@ -26,6 +28,21 @@ import {
   useAccentBgMotion,
 } from "../controls/AccentBackground";
 import SetSelect, { type SelectOption } from "../controls/SetSelect";
+import {
+  IllumMusicToggle,
+  IllumStyleSelect,
+  IllumDimControl,
+  IllumMusicDirControl,
+  IllumMusicStyleSelect,
+  IllumLightControl,
+  IllumWaveDirControl,
+  IllumWaveToggle,
+  MediaBackdropToggle,
+  useIllumStyle,
+  useIllumWave,
+  useIllumMusic,
+  useIllumMusicStyle,
+} from "../controls/Illuminate";
 import AccentSwitch from "../controls/AccentSwitch";
 import AccentSetSwitch from "../controls/AccentSetSwitch";
 import LogoSwitch from "../controls/LogoSwitch";
@@ -33,14 +50,14 @@ import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
 import { useLocalized } from "@/lib/i18n";
-import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, starsUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, starsUi, illumUi } from "@/lib/ui-strings";
 
-const BACKDROPS: BackdropChoice[] = ["none", "gradient", "media"];
+const BACKDROPS: BackdropChoice[] = ["none", "gradient", "illuminated"];
 
 const backdropIcons: Record<BackdropChoice, string> = {
   none: "slash",
   gradient: "gradient",
-  media: "media",
+  illuminated: "triangles",
 };
 
 type Tab = "theme" | "backdrop" | "effects" | "identity";
@@ -118,19 +135,24 @@ export default function CustomPanel({
   const driftOn = useAccentBgMotion() && !liteOn;
   const backdropAvail = useBackdropAvailability();
   const backdropKind = useBackdropChoice();
-  const gradientUsable = backdropKind !== "none";
+  const gradientUsable = backdropKind === "gradient";
+  const mediaOn = useMediaBackdrop();
+  const illumStyle = useIllumStyle();
+  const illumWave = useIllumWave();
+  const illumMusic = useIllumMusic();
+  const illumMusicStyle = useIllumMusicStyle();
+  const it = useLocalized(illumUi);
   const noMedia =
     !mediaAvailable(backdropAvail, "video") && !mediaAvailable(backdropAvail, "image");
   const backdropLabels: Record<BackdropChoice, string> = {
     none: t.backdropNone,
     gradient: t.backdropGradient,
-    media: t.backdropMedia,
+    illuminated: t.backdropLuminated,
   };
   const backdropOptions: SelectOption<BackdropChoice>[] = BACKDROPS.map((k) => ({
     key: k,
     label: backdropLabels[k],
     icon: backdropIcons[k],
-    disabled: k === "media" && noMedia,
   }));
   const split = useBarMode() === "split";
   const glassOn = useGlass() !== "off";
@@ -248,15 +270,63 @@ export default function CustomPanel({
                 />
               </Card>
               <Card
+                icon="media"
+                title={t.mediaBackdrop}
+                tip={t.mediaBackdropTip}
+                tipLabel={t.aboutMediaBackdrop}
+                control={
+                  <MediaBackdropToggle
+                    on={mediaOn && !noMedia}
+                    disabled={noMedia}
+                    label={t.mediaBackdrop}
+                    onToggle={() => setMediaBackdrop(!mediaOn)}
+                  />
+                }
+              />
+              {backdropKind === "illuminated" && (
+                <Card icon="triangles" title={it.title} tip={it.tip} tipLabel={it.about}>
+                  <IllumStyleSelect />
+                  <div className="cz-pair cz-pair--three">
+                    <div className="cz-pair-item">
+                      <span className="cz-pair-name">{it.wave}</span>
+                      <IllumWaveToggle disabled={illumStyle !== "gradient"} lite={liteOn} />
+                    </div>
+                    <div className="cz-pair-item">
+                      <span className="cz-pair-name">{it.direction}</span>
+                      <IllumWaveDirControl
+                        disabled={liteOn || illumStyle !== "gradient" || !illumWave}
+                      />
+                    </div>
+                    <div className="cz-pair-item">
+                      <span className="cz-pair-name">{it.music}</span>
+                      <IllumMusicToggle disabled={liteOn} />
+                    </div>
+                  </div>
+                  {illumMusic && !liteOn && (
+                    <div className="cz-sub">
+                      <span className="cz-pair-name">{it.musicStyle}</span>
+                      <IllumMusicStyleSelect />
+                      {illumMusicStyle === "spectrum" && (
+                        <div className="cz-row">
+                          <span className="cz-pair-name">{it.musicDir}</span>
+                          <IllumMusicDirControl />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <IllumDimControl />
+                  <IllumLightControl />
+                  <p className="cz-note cz-note--foot">{mediaOn && !noMedia ? it.homeNote : it.musicNote}</p>
+                </Card>
+              )}
+              {backdropKind === "gradient" && (
+              <Card
                 icon="gradient"
                 title={t.gradientBg}
                 tip={`${bgT.backgroundTip} ${bgT.motionTip}`}
                 tipLabel={bgT.aboutBackground}
               >
-                <div className={gradientUsable ? undefined : "cz-dim"}>
-                  <GradientPreview />
-                </div>
-                {!gradientUsable && <p className="cz-note">{t.gradientOffNote}</p>}
+                <GradientPreview />
                 <GradientStyleSelect />
                 {gradientOn && (
                   <>
@@ -285,6 +355,7 @@ export default function CustomPanel({
                   </>
                 )}
               </Card>
+              )}
             </>
           )}
 

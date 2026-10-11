@@ -3,6 +3,7 @@ import Icon from "../ui/Icons";
 import type { ScannedPlaylist, Track } from "@/lib/types";
 import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
+import { registerAudio } from "@/lib/musicAnalyser";
 import { useInert } from "@/lib/functions/useInert";
 import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
 import Marquee from "../ui/Marquee";
@@ -18,6 +19,7 @@ import {
   TRACK_TTL,
 } from "@/lib/musicState";
 import { useCoverTone } from "@/lib/functions/useCoverTone";
+import { useAccentVariant } from "../controls/AccentSwitch";
 import { useLocalized } from "@/lib/i18n";
 import { musicPlayerUi as ui } from "@/lib/ui-strings";
 import { folder, matcher } from "@/lib/search";
@@ -157,6 +159,7 @@ export default function MusicPlayer({ open, onClose, onDismiss, dragProgress, se
   const quality = current ? trackQuality(current) : null;
   const ambientCover = useCoverTone(cover, ambient);
   const ambientOn = ambient && !!cover && !!ambientCover.src;
+  const ambientAccent = useAccentVariant(ambientOn ? ambientCover.tone : null);
 
   useEffect(() => {
     if (!albumMenuOpen) return;
@@ -166,6 +169,11 @@ export default function MusicPlayer({ open, onClose, onDismiss, dragProgress, se
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [albumMenuOpen]);
+
+  useEffect(() => {
+    registerAudio(audioRef.current);
+    return () => registerAudio(null);
+  }, []);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -438,10 +446,17 @@ export default function MusicPlayer({ open, onClose, onDismiss, dragProgress, se
       id="music-player"
       ref={panelRef}
       className={`control-panel player-panel${open ? " control-panel--open" : ""}${dragProgress !== null ? " control-panel--dragging" : ""}${switching ? " panel-switching" : ""}`}
-      style={dragProgress !== null ? {
-        transform: `translateX(calc(${(dragProgress - 1) * 100}% - ${(1 - dragProgress) * 16}px))`,
-        opacity: dragProgress,
-      } : undefined}
+      style={{
+        ...(dragProgress !== null && {
+          transform: `translateX(calc(${(dragProgress - 1) * 100}% - ${(1 - dragProgress) * 16}px))`,
+          opacity: dragProgress,
+        }),
+        ...(ambientAccent && ({
+          "--accent": ambientAccent.accent,
+          "--accent-soft": ambientAccent.soft,
+          "--accent-contrast": ambientAccent.contrast,
+        } as CSSProperties)),
+      }}
       data-ambient={ambientOn ? ambientCover.tone : undefined}
       role="dialog"
       aria-modal="true"

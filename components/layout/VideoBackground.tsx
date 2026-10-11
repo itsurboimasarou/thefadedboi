@@ -4,11 +4,11 @@ import Icon from "../ui/Icons";
 import {
   canSwapMedia,
   markBackdropUnavailable,
-  resolveBackdrop,
+  resolveMedia,
   setBackdropMedia,
   useBackdropAvailability,
-  useBackdropChoice,
   useBackdropMedia,
+  useMediaBackdrop,
 } from "@/lib/backdrop";
 import { useLocalized } from "@/lib/i18n";
 import { backdropToolsUi as ui } from "@/lib/ui-strings";
@@ -31,10 +31,10 @@ export default function VideoBackground() {
   const [body, setBody] = useState<HTMLElement | null>(null);
   const [paused, setPaused] = useState(false);
   const avail = useBackdropAvailability();
-  const choice = useBackdropChoice();
+  const on = useMediaBackdrop();
   const media = useBackdropMedia();
-  const kind = resolveBackdrop(avail, choice, media);
-  const isMedia = kind === "video" || kind === "image";
+  const kind = resolveMedia(avail, on, media);
+  const isMedia = kind !== null;
   const canSwap = isMedia && canSwapMedia(avail);
 
   useEffect(() => {

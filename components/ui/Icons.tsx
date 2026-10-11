@@ -66,6 +66,8 @@ const icons: Record<string, JSX.Element> = {
   themeAuto: <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none" /></svg>,
   shapeRounded: <svg {...p}><rect x="2.5" y="7" width="19" height="10" rx="3" /></svg>,
   shapePill: <svg {...p}><rect x="2.5" y="7" width="19" height="10" rx="5" /></svg>,
+  triangles: <svg {...p}><path d="M7.5 5.5 12 13H3Z" /><path d="M16.5 5.5 21 13h-9Z" /><path d="M12 14.5l4.5 6h-9Z" /></svg>,
+  dualBlock: <svg {...p}><rect x="2.5" y="7" width="6.5" height="10" rx="3" /><rect x="12" y="7" width="9.5" height="10" rx="3" /></svg>,
   gradient: <svg {...p}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M6 18 18 6M5 13l7-7M12 18l7-7" /></svg>,
   media: <svg {...p}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M10 9.2v5.6l4.8-2.8Z" /></svg>,
   arrowDownRight: <svg {...p}><path d="M7 7l10 10" /><path d="M17 10.5V17H10.5" /></svg>,

@@ -172,6 +172,16 @@ html.glass-fx--all :is(
   background: var(--surface-bg);
 }
 
+html.glass-fx--all :is(
+  .glass,
+  .gear-card,
+  .spec-item summary,
+  .motion-box
+) {
+  -webkit-backdrop-filter: var(--panel-blur);
+  backdrop-filter: var(--panel-blur);
+}
+
 html.glass-fx--all .control-panel {
   background: var(--surface-bg);
 }
@@ -1997,12 +2007,34 @@ html[data-theme="light"] .logo-option-swatch--default {
   color: var(--ink-dim);
 }
 .cz-stack > .cz-note { margin: 2px 4px 0; }
+.cz-note--foot { margin: 12px 0 0; }
 
 .cz-pair {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   margin-top: 14px;
+}
+.cz-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.cz-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.cz-sub .cz-row { margin-top: 4px; }
+
+.cz-pair--three { grid-template-columns: repeat(3, 1fr); }
+.cz-pair--three .cz-pair-item:nth-child(2) { align-items: center; }
+.cz-pair .shape-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 .cz-pair-item {
   display: flex;

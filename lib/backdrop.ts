@@ -3,11 +3,11 @@ import { createSetting } from "./setting";
 
 export type BackdropMedia = "video" | "image";
 
-export type BackdropKind = "none" | "gradient" | "image" | "video";
+export type BackdropChoice = "none" | "gradient" | "illuminated";
 
-export type BackdropChoice = "none" | "gradient" | "media";
+const CHOICES: BackdropChoice[] = ["none", "gradient", "illuminated"];
 
-const CHOICES: BackdropChoice[] = ["none", "gradient", "media"];
+const MEDIA_ON_KEY = "bg-media-on";
 
 export interface BackdropAvailability {
   video: boolean | null;
@@ -101,19 +101,32 @@ export function useBackdropAvailability(): BackdropAvailability {
   return useSyncExternalStore(subscribe, () => avail, () => SERVER);
 }
 
+// "media" (and the older "video"/"image") used to be a choice here; off the
+// home page it showed the gradient, so that is what it reads as now.
 const choiceSetting = createSetting<BackdropChoice>({
   key: "bg-backdrop",
   event: "bg-backdrop-change",
-  fallback: "media",
-  parse: (raw) =>
-    raw === "video" || raw === "image"
-      ? "media"
-      : CHOICES.includes(raw as BackdropChoice)
-        ? (raw as BackdropChoice)
-        : "media",
+  fallback: "gradient",
+  parse: (raw) => (CHOICES.includes(raw as BackdropChoice) ? (raw as BackdropChoice) : "gradient"),
   apply: (v) => {
     if (typeof document !== "undefined") document.documentElement.dataset.backdrop = v;
   },
+});
+
+const mediaOnSetting = createSetting<boolean>({
+  key: MEDIA_ON_KEY,
+  event: "bg-media-on-change",
+  fallback: true,
+  parse: (raw) => {
+    if (raw === "1" || raw === "0") return raw === "1";
+    try {
+      const old = localStorage.getItem("bg-backdrop");
+      return old === null || old === "media" || old === "video" || old === "image";
+    } catch {
+      return true;
+    }
+  },
+  serialize: (v) => (v ? "1" : "0"),
 });
 
 const mediaSetting = createSetting<BackdropMedia>({
@@ -130,7 +143,15 @@ const mediaSetting = createSetting<BackdropMedia>({
 });
 
 export const useBackdropChoice = choiceSetting.use;
-export const setBackdropChoice = choiceSetting.set;
+export const useMediaBackdrop = mediaOnSetting.use;
+export const setMediaBackdrop = mediaOnSetting.set;
+
+export function setBackdropChoice(choice: BackdropChoice) {
+  try {
+    if (localStorage.getItem(MEDIA_ON_KEY) === null) mediaOnSetting.set(mediaOnSetting.get());
+  } catch {}
+  choiceSetting.set(choice);
+}
 export const useBackdropMedia = mediaSetting.use;
 export const setBackdropMedia = mediaSetting.set;
 
@@ -142,14 +163,14 @@ export function canSwapMedia(a: BackdropAvailability): boolean {
   return mediaAvailable(a, "video") && mediaAvailable(a, "image");
 }
 
-export function resolveBackdrop(
+export function resolveMedia(
   a: BackdropAvailability,
-  choice: BackdropChoice,
+  on: boolean,
   media: BackdropMedia
-): BackdropKind {
-  if (choice !== "media") return choice;
+): BackdropMedia | null {
+  if (!on) return null;
   const other: BackdropMedia = media === "video" ? "image" : "video";
   if (mediaAvailable(a, media)) return media;
   if (mediaAvailable(a, other)) return other;
-  return "gradient";
+  return null;
 }

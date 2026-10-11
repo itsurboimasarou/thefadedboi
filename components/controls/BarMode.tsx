@@ -21,7 +21,7 @@ export const getBarMode = modeSetting.get;
 export const setBarMode = modeSetting.set;
 export const useBarMode = modeSetting.use;
 
-const icons: Record<BarMode, string> = { hubar: "shapePill", split: "dockTop" };
+const icons: Record<BarMode, string> = { hubar: "shapePill", split: "dualBlock" };
 
 export default function BarModeControl() {
   const t = useLocalized(ui);

@@ -287,8 +287,10 @@ export const controlPanelUi: Localized<{
   backdropTip: string;
   backdropNone: string;
   backdropGradient: string;
-  backdropMedia: string;
-  gradientOffNote: string;
+  backdropLuminated: string;
+  mediaBackdrop: string;
+  aboutMediaBackdrop: string;
+  mediaBackdropTip: string;
   language: string;
   colorSets: string;
   accentColor: string;
@@ -325,11 +327,13 @@ export const controlPanelUi: Localized<{
     gradientBg: "Gradient background",
     backdrop: "Backdrop",
     aboutBackdrop: "About the backdrop",
-    backdropTip: "What sits behind every page. None is the flat theme colour — plain black or white, with no accent tint. Colour/Gradient hands the ground to your gradient background settings. Media plays the backdrop video or photo on the home page, with a button there to switch between the two, and uses your gradient background settings on every other page.",
+    backdropTip: "What sits behind every page. None is the flat theme colour — plain black or white, with no accent tint. Colour/Gradient hands the ground to your gradient background settings. Luminated lays a lattice of outlined triangles over the flat colour, dim until something lights it.",
     backdropNone: "None",
     backdropGradient: "Colour / Gradient",
-    backdropMedia: "Media (Home only)",
-    gradientOffNote: "Set Backdrop to Colour / Gradient or Media to use these.",
+    backdropLuminated: "Luminated",
+    mediaBackdrop: "Media on Home",
+    aboutMediaBackdrop: "About the media backdrop",
+    mediaBackdropTip: "Plays the backdrop video or photo on the home page, with a button there to switch between the two. It covers whichever backdrop is chosen above while you are on that page; every other page keeps the chosen one.",
     language: "Language",
     colorSets: "Color sets",
     accentColor: "Accent color",
@@ -366,11 +370,13 @@ export const controlPanelUi: Localized<{
     gradientBg: "Nền chuyển sắc",
     backdrop: "Kiểu nền",
     aboutBackdrop: "Về kiểu nền",
-    backdropTip: "Thứ hiển thị phía sau mọi trang. Tắt giữ màu nền mặc định — đen hoặc trắng, không pha màu nhấn. Màu/Chuyển sắc dùng theo cài đặt nền chuyển sắc. Media phát video hoặc ảnh nền ở trang chủ, có nút ngay tại đó để chuyển giữa hai loại, các trang còn lại dùng cài đặt nền chuyển sắc của bạn.",
+    backdropTip: "Thứ hiển thị phía sau mọi trang. Tắt giữ màu nền mặc định — đen hoặc trắng, không pha màu nhấn. Màu/Chuyển sắc dùng theo cài đặt nền chuyển sắc. Phát sáng phủ một lưới tam giác viền lên màu nền, mờ cho đến khi có thứ gì đó thắp sáng nó.",
     backdropNone: "Tắt",
     backdropGradient: "Màu / Chuyển sắc",
-    backdropMedia: "Media (chỉ Trang chủ)",
-    gradientOffNote: "Đặt Kiểu nền thành Màu / Chuyển sắc hoặc Media để dùng phần này.",
+    backdropLuminated: "Phát sáng",
+    mediaBackdrop: "Media ở Trang chủ",
+    aboutMediaBackdrop: "Về nền media",
+    mediaBackdropTip: "Phát video hoặc ảnh nền ở trang chủ, có nút ngay tại đó để chuyển giữa hai loại. Khi bạn ở trang đó, nó che kiểu nền đã chọn phía trên; các trang khác vẫn giữ kiểu nền đã chọn.",
     language: "Ngôn ngữ",
     colorSets: "Bộ màu",
     accentColor: "Màu sắc",
@@ -386,6 +392,90 @@ export const controlPanelUi: Localized<{
 export const hubarTriggerUi: Localized<{ open: string; close: string }> = {
   en: { open: "Customization", close: "Close customization" },
   vi: { open: "Tùy biến", close: "Đóng bảng tùy biến" },
+};
+
+/* components/controls/Illuminate.tsx */
+export const illumUi: Localized<{
+  title: string;
+  about: string;
+  tip: string;
+  style: string;
+  styleCursor: string;
+  styleGradient: string;
+  wave: string;
+  direction: string;
+  dim: string;
+  light: string;
+  waveDir: string;
+  waveLeft: string;
+  waveRight: string;
+  music: string;
+  musicStyle: string;
+  musicFree: string;
+  musicSpectrum: string;
+  musicDir: string;
+  fromLeft: string;
+  fromRight: string;
+  fromTop: string;
+  fromBottom: string;
+  lockedByLite: string;
+  musicNote: string;
+  homeNote: string;
+}> = {
+  en: {
+    title: "Lumination",
+    about: "About lumination",
+    tip: "How the triangle lattice is lit. Follow cursor keeps the pattern dim and moves a soft light under it with your pointer, so only the triangles near it glow; without a mouse the light drifts by itself. Gradient lights the whole pattern in your accent colours, still or in waves. Music fills the triangles in time with whatever the music player is playing: Free flares patches up anywhere on the pattern, Spectrum grows bars in from the edge you pick. Lite mode holds everything still.",
+    style: "Light",
+    styleCursor: "Follow cursor",
+    styleGradient: "Gradient",
+    wave: "Waves",
+    direction: "Direction",
+    dim: "Pattern brightness",
+    light: "Light brightness",
+    waveDir: "Wave direction",
+    waveLeft: "Towards the left",
+    waveRight: "Towards the right",
+    music: "Music",
+    musicStyle: "Music pattern",
+    musicFree: "Free",
+    musicSpectrum: "Spectrum",
+    musicDir: "Spectrum from",
+    fromLeft: "From the left",
+    fromRight: "From the right",
+    fromTop: "From the top",
+    fromBottom: "From the bottom",
+    lockedByLite: "Disabled by Lite mode",
+    musicNote: "Music needs a track playing in the music player.",
+    homeNote: "Hidden on the home page while its media backdrop is on.",
+  },
+  vi: {
+    title: "Phát sáng",
+    about: "Về hiệu ứng phát sáng",
+    tip: "Cách lưới tam giác được thắp sáng. Theo con trỏ giữ hoa văn mờ và di chuyển một vùng sáng dịu bên dưới theo con trỏ, nên chỉ những tam giác ở gần mới sáng lên; không có chuột thì vùng sáng tự trôi. Chuyển sắc thắp cả hoa văn bằng màu nhấn của bạn, đứng yên hoặc gợn sóng. Nhạc tô đầy các tam giác theo nhịp bài đang phát trong trình phát nhạc: Tự do làm từng mảng bừng sáng ở bất kỳ đâu trên hoa văn, Phổ tần mọc các cột từ cạnh bạn chọn. Chế độ Lite giữ mọi thứ đứng yên.",
+    style: "Ánh sáng",
+    styleCursor: "Theo con trỏ",
+    styleGradient: "Chuyển sắc",
+    wave: "Gợn sóng",
+    direction: "Hướng",
+    dim: "Độ sáng hoa văn",
+    light: "Độ sáng ánh sáng",
+    waveDir: "Hướng sóng",
+    waveLeft: "Sang trái",
+    waveRight: "Sang phải",
+    music: "Nhạc",
+    musicStyle: "Kiểu theo nhạc",
+    musicFree: "Tự do",
+    musicSpectrum: "Phổ tần",
+    musicDir: "Phổ tần từ",
+    fromLeft: "Từ bên trái",
+    fromRight: "Từ bên phải",
+    fromTop: "Từ phía trên",
+    fromBottom: "Từ phía dưới",
+    lockedByLite: "Bị tắt bởi Chế độ Lite",
+    musicNote: "Nhạc cần có bài đang phát trong trình phát nhạc.",
+    homeNote: "Bị ẩn ở trang chủ khi nền media đang bật.",
+  },
 };
 
 /* components/layout/CustomPanel.tsx */

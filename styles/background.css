@@ -21,14 +21,12 @@ html.has-bg-video .orb-field {
 }
 
 html[data-backdrop="gradient"] .orb-field,
-html[data-backdrop="gradient"] body,
-html[data-backdrop="media"]:not(.has-bg-video) .orb-field,
-html[data-backdrop="media"]:not(.has-bg-video) body {
+html[data-backdrop="gradient"] body {
   background: var(--bg-plain);
 }
 
 /* ── Accent wash ───────────────────────────────────── */
-html.accent-bg:is([data-backdrop="gradient"], [data-backdrop="media"]):not(.has-bg-video) .orb-field {
+html.accent-bg[data-backdrop="gradient"]:not(.has-bg-video) .orb-field {
   background: var(--wash-base);
 }
 
@@ -44,12 +42,12 @@ html.accent-bg:is([data-backdrop="gradient"], [data-backdrop="media"]):not(.has-
   inset: 0;
 }
 
-html.accent-bg:is([data-backdrop="gradient"], [data-backdrop="media"]):not(.has-bg-video) .wash {
+html.accent-bg[data-backdrop="gradient"]:not(.has-bg-video) .wash {
   display: block;
 }
 
-html.accent-bg[data-accent-bg-style="hulight"]:is([data-backdrop="gradient"], [data-backdrop="media"]):not(.has-bg-video) .wash::before,
-html.accent-bg:not([data-accent-bg-style]):is([data-backdrop="gradient"], [data-backdrop="media"]):not(.has-bg-video) .wash::before {
+html.accent-bg[data-accent-bg-style="hulight"][data-backdrop="gradient"]:not(.has-bg-video) .wash::before,
+html.accent-bg:not([data-accent-bg-style])[data-backdrop="gradient"]:not(.has-bg-video) .wash::before {
   background:
     radial-gradient(45% 55% at 18% 22%, var(--wash-soft) 0%, transparent 70%),
     radial-gradient(55% 60% at 84% 82%, var(--wash-deep) 0%, transparent 72%),
@@ -58,12 +56,12 @@ html.accent-bg:not([data-accent-bg-style]):is([data-backdrop="gradient"], [data-
   filter: blur(64px);
 }
 
-html.accent-bg[data-accent-bg-style="linear"]:is([data-backdrop="gradient"], [data-backdrop="media"]):not(.has-bg-video) .wash::before {
+html.accent-bg[data-accent-bg-style="linear"][data-backdrop="gradient"]:not(.has-bg-video) .wash::before {
   background: var(--grad-ramp);
 }
 
 /* ── Grain ─────────────────────────────────────────── */
-html.accent-bg:is([data-backdrop="gradient"], [data-backdrop="media"]):not(.has-bg-video) .orb-field::after {
+html.accent-bg[data-backdrop="gradient"]:not(.has-bg-video) .orb-field::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -131,8 +129,8 @@ html[data-accent-bg-mix="theme"][data-theme="dark"] {
 
 /* ── Drift ─────────────────────────────────────────── */
 
-html.accent-bg.accent-bg-motion[data-accent-bg-style="hulight"]:not(.lite-mode):is([data-backdrop="gradient"], [data-backdrop="media"]):not(.has-bg-video) .wash,
-html.accent-bg.accent-bg-motion:not([data-accent-bg-style]):not(.lite-mode):is([data-backdrop="gradient"], [data-backdrop="media"]):not(.has-bg-video) .wash {
+html.accent-bg.accent-bg-motion[data-accent-bg-style="hulight"]:not(.lite-mode)[data-backdrop="gradient"]:not(.has-bg-video) .wash,
+html.accent-bg.accent-bg-motion:not([data-accent-bg-style]):not(.lite-mode)[data-backdrop="gradient"]:not(.has-bg-video) .wash {
   animation: wash-drift var(--drift-dur, 48s) ease-in-out infinite alternate;
 }
 
@@ -142,6 +140,114 @@ html.accent-bg.accent-bg-motion:not([data-accent-bg-style]):not(.lite-mode):is([
   to   { transform: translate(3%, -4%) rotate(-2deg) scale(1.03); }
 }
 
+
+/* ── Illuminated ───────────────────────────────────── */
+.illum {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  --illum-w: 96px;
+  --illum-h: 166px;
+}
+html[data-backdrop="illuminated"]:not(.has-bg-video) .illum {
+  display: block;
+}
+html[data-theme="light"] .illum {
+  --illum-theme: 0.5;
+}
+
+.illum-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--accent);
+  opacity: var(--illum-theme, 1);
+}
+
+.illum-dim,
+.illum-lit {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--illum-tile) 0 0 / var(--illum-w) var(--illum-h) repeat;
+  mask: var(--illum-tile) 0 0 / var(--illum-w) var(--illum-h) repeat;
+}
+.illum-dim {
+  background: var(--ink);
+  opacity: calc((var(--illum-dim, 0.07) + var(--illum-beat, 0) * 0.1) * var(--illum-theme, 1));
+}
+.illum-lit {
+  overflow: hidden;
+  opacity: calc(var(--illum-light, 1) * var(--illum-theme, 1));
+}
+
+.illum-blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 55%, transparent) 38%,
+    transparent 100%
+  );
+  transform: translate3d(50vw, 40vh, 0);
+  will-change: transform;
+}
+.illum-blob--trail {
+  width: 900px;
+  height: 900px;
+  margin: -450px 0 0 -450px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent-soft) 60%, transparent) 0%,
+    transparent 100%
+  );
+}
+
+.illum-grad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    var(--accent) 0%,
+    var(--accent-soft) 38%,
+    color-mix(in oklch, var(--accent), #ff9ccb 60%) 72%,
+    var(--accent) 100%
+  );
+  opacity: 0.7;
+}
+.illum-grad--wave {
+  inset: 0 auto 0 -40%;
+  width: 360%;
+  opacity: 0.9;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent) 14%,
+    var(--accent-soft) 24%,
+    transparent 42%,
+    transparent 50%,
+    var(--accent) 64%,
+    var(--accent-soft) 74%,
+    transparent 92%,
+    transparent 100%
+  );
+  animation: illum-wave 14s linear infinite;
+  will-change: transform;
+}
+.illum-grad--right {
+  animation-direction: reverse;
+}
+@keyframes illum-wave {
+  from { transform: skewX(-18deg) translateX(0); }
+  to { transform: skewX(-18deg) translateX(-50%); }
+}
 
 /* ── Video backdrop ───────────────────────────────── */
 /* The media plays untouched and a flat black sheet over it does the dimming.

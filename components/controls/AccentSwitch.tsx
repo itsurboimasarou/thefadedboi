@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Icon from "../ui/Icons";
-import { accentSets, DEFAULT_SET, type AccentSetDef } from "@/lib/configs/accents.config";
+import { accentSets, DEFAULT_SET, type AccentSetDef, type AccentVariant } from "@/lib/configs/accents.config";
 import { THEME_EVT } from "./ThemeToggle";
 
 export const SET_EVT = "accent-set-change";
@@ -34,6 +34,24 @@ function apply(setKey: string, colorKey: string) {
   root.setProperty("--accent-custom", v.accent);
   root.setProperty("--accent-soft-custom", v.soft);
   root.setProperty("--accent-contrast-custom", v.contrast);
+}
+
+export function useAccentVariant(tone: "light" | "dark" | null): AccentVariant | null {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const h = () => bump((n) => n + 1);
+    window.addEventListener(SET_EVT, h);
+    window.addEventListener(ACCENT_EVT, h);
+    return () => {
+      window.removeEventListener(SET_EVT, h);
+      window.removeEventListener(ACCENT_EVT, h);
+    };
+  }, []);
+  if (!tone || typeof window === "undefined") return null;
+  const set = getAccentSet();
+  const key = getAccent();
+  const def = set.colors.find((c) => c.key === key) ?? set.colors.find((c) => c.key === set.defaultKey);
+  return def ? def[tone] : null;
 }
 
 export function getAccentSet(): AccentSetDef {
