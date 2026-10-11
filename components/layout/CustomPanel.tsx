@@ -1,0 +1,335 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Icon from "../ui/Icons";
+import ThemeToggle, { AutoThemeToggle } from "../controls/ThemeToggle";
+import { useLiteMode } from "../controls/LiteMode";
+import StarToggle, { StarRateControl, useStars } from "../controls/StarMode";
+import GlassToggle, { GlassTintControl, useGlass } from "../controls/GlassMode";
+import { useBarMode } from "../controls/BarMode";
+import ShapeControl from "../controls/HuBarShape";
+import {
+  useBackdropAvailability,
+  useBackdropChoice,
+  setBackdropChoice,
+  mediaAvailable,
+  type BackdropChoice,
+} from "@/lib/backdrop";
+import {
+  AccentBgMixControl,
+  AccentBgMotionToggle,
+  GradientAngleControl,
+  GradientDirControl,
+  GradientGrainControl,
+  GradientSpeedControl,
+  GradientPreview,
+  GradientStyleSelect,
+  useGradientChoice,
+  useAccentBgMotion,
+} from "../controls/AccentBackground";
+import SetSelect, { type SelectOption } from "../controls/SetSelect";
+import AccentSwitch from "../controls/AccentSwitch";
+import AccentSetSwitch from "../controls/AccentSetSwitch";
+import LogoSwitch from "../controls/LogoSwitch";
+import { useInert } from "@/lib/functions/useInert";
+import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
+import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
+import { useLocalized } from "@/lib/i18n";
+import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, starsUi } from "@/lib/ui-strings";
+
+const BACKDROPS: BackdropChoice[] = ["none", "gradient", "media"];
+
+const backdropIcons: Record<BackdropChoice, string> = {
+  none: "slash",
+  gradient: "gradient",
+  media: "media",
+};
+
+type Tab = "theme" | "backdrop" | "effects" | "identity";
+
+const TABS: { key: Tab; icon: string }[] = [
+  { key: "theme", icon: "paintbrush" },
+  { key: "backdrop", icon: "image" },
+  { key: "effects", icon: "spark" },
+  { key: "identity", icon: "star4" },
+];
+
+const MIN_HEIGHT = 420;
+
+function Card({
+  icon,
+  title,
+  tip,
+  tipLabel,
+  control,
+  off,
+  children,
+}: {
+  icon: string;
+  title: string;
+  tip?: string;
+  tipLabel?: string;
+  control?: ReactNode;
+  off?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <section className={`cz-card${off ? " cz-card--off" : ""}`}>
+      <div className="cz-card-head">
+        <span className="cz-card-icon" aria-hidden="true">
+          <Icon name={icon} size={15} />
+        </span>
+        <h3 className="cz-card-title">{title}</h3>
+        {tip && (
+          <span className="info-tip" tabIndex={0} aria-label={tipLabel} data-tip={tip}>
+            <Icon name="info" size={17} />
+          </span>
+        )}
+        {control && <div className="cz-card-control">{control}</div>}
+      </div>
+      {children && <div className="cz-card-body">{children}</div>}
+    </section>
+  );
+}
+
+export default function CustomPanel({
+  open,
+  onClose,
+  onBack,
+  dragProgress,
+  setDragProgress,
+  switching,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onBack: () => void;
+  dragProgress: number | null;
+  setDragProgress: (p: number | null) => void;
+  switching: boolean;
+}) {
+  const t = useLocalized(ui);
+  const ct = useLocalized(customPanelUi);
+  const bgT = useLocalized(accentBgUi);
+  const barT = useLocalized(barModeUi);
+  const starT = useLocalized(starsUi);
+  const [tab, setTab] = useState<Tab>("theme");
+
+  const liteOn = useLiteMode();
+  const gradient = useGradientChoice();
+  const gradientOn = gradient !== "none";
+  const driftOn = useAccentBgMotion() && !liteOn;
+  const backdropAvail = useBackdropAvailability();
+  const backdropKind = useBackdropChoice();
+  const gradientUsable = backdropKind !== "none";
+  const noMedia =
+    !mediaAvailable(backdropAvail, "video") && !mediaAvailable(backdropAvail, "image");
+  const backdropLabels: Record<BackdropChoice, string> = {
+    none: t.backdropNone,
+    gradient: t.backdropGradient,
+    media: t.backdropMedia,
+  };
+  const backdropOptions: SelectOption<BackdropChoice>[] = BACKDROPS.map((k) => ({
+    key: k,
+    label: backdropLabels[k],
+    icon: backdropIcons[k],
+    disabled: k === "media" && noMedia,
+  }));
+  const split = useBarMode() === "split";
+  const glassOn = useGlass() !== "off";
+  const starsOn = useStars();
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useInert(panelRef, !open);
+  usePanelFit(panelRef, bodyRef, MIN_HEIGHT, displayZoom);
+
+  const swipe = usePanelSwipe({
+    panelRef,
+    enabled: open,
+    direction: "left",
+    invert: true,
+    dragProgress,
+    setDragProgress,
+    onCommit: onBack,
+  });
+
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  }, [tab, open]);
+
+  const tabLabels: Record<Tab, string> = {
+    theme: ct.tabTheme,
+    backdrop: ct.tabBackdrop,
+    effects: ct.tabEffects,
+    identity: ct.tabIdentity,
+  };
+  const tabIndex = TABS.findIndex((x) => x.key === tab);
+
+  return (
+    <div
+      id="custom-panel"
+      ref={panelRef}
+      className={`control-panel custom-panel${open ? " control-panel--open" : ""}${dragProgress !== null ? " control-panel--dragging" : ""}${switching ? " panel-switching" : ""}`}
+      style={dragProgress !== null ? {
+        transform: `translateX(calc(${(1 - dragProgress) * 100}% + ${(1 - dragProgress) * 16}px))`,
+        opacity: dragProgress,
+      } : undefined}
+      role="dialog"
+      aria-label={ct.title}
+      {...swipe}
+    >
+      <div className="panel-head">
+        <h2 className="h-with-icon panel-title">
+          <Icon name="wallBrush" size={18} />
+          <span className="panel-title-text">{ct.title}</span>
+        </h2>
+        <div className="panel-head-actions">
+          <button
+            type="button"
+            className="panel-icon-btn panel-close-btn"
+            onClick={onClose}
+            aria-label={t.close}
+            data-tip={t.close}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      </div>
+
+      <div
+        className="cz-tabs"
+        role="tablist"
+        aria-label={ct.title}
+        style={{ "--cz-tab": tabIndex, "--cz-tabs": TABS.length } as CSSProperties}
+      >
+        {TABS.map(({ key, icon }) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`cz-tab-${key}`}
+            aria-selected={tab === key}
+            aria-controls="cz-body"
+            className={`cz-tab${tab === key ? " cz-tab--on" : ""}`}
+            onClick={() => setTab(key)}
+          >
+            <Icon name={icon} size={15} />
+            <span className="cz-tab-label">{tabLabels[key]}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="cz-body" id="cz-body" ref={bodyRef} role="tabpanel" aria-labelledby={`cz-tab-${tab}`}>
+        <div className="cz-stack" key={tab}>
+          {tab === "theme" && (
+            <>
+              <Card
+                icon="shirt"
+                title={t.appearance}
+                tip={t.appearanceTip}
+                tipLabel={t.aboutAppearance}
+                control={<><ThemeToggle /><AutoThemeToggle /></>}
+              />
+              <Card icon="layers" title={t.colorSets}>
+                <AccentSetSwitch />
+              </Card>
+              <Card icon="paintbrush" title={t.accentColor}>
+                <AccentSwitch />
+              </Card>
+            </>
+          )}
+
+          {tab === "backdrop" && (
+            <>
+              <Card icon="image" title={t.backdrop} tip={t.backdropTip} tipLabel={t.aboutBackdrop}>
+                <SetSelect
+                  value={backdropKind}
+                  options={backdropOptions}
+                  onPick={setBackdropChoice}
+                  label={t.backdrop}
+                />
+              </Card>
+              <Card
+                icon="gradient"
+                title={t.gradientBg}
+                tip={`${bgT.backgroundTip} ${bgT.motionTip}`}
+                tipLabel={bgT.aboutBackground}
+              >
+                <div className={gradientUsable ? undefined : "cz-dim"}>
+                  <GradientPreview />
+                </div>
+                {!gradientUsable && <p className="cz-note">{t.gradientOffNote}</p>}
+                <GradientStyleSelect />
+                {gradientOn && (
+                  <>
+                    <div className="cz-pair">
+                      <div className="cz-pair-item">
+                        <span className="cz-pair-name">{bgT.tone}</span>
+                        <AccentBgMixControl disabled={!gradientUsable} />
+                      </div>
+                      {gradient === "linear" ? (
+                        <div className="cz-pair-item">
+                          <span className="cz-pair-name">{bgT.direction}</span>
+                          <GradientDirControl disabled={!gradientUsable} />
+                        </div>
+                      ) : (
+                        <div className="cz-pair-item">
+                          <span className="cz-pair-name">{bgT.drifting}</span>
+                          <AccentBgMotionToggle disabled={!gradientUsable} />
+                        </div>
+                      )}
+                    </div>
+                    {gradient === "linear" && <GradientAngleControl disabled={!gradientUsable} />}
+                    {gradient !== "linear" && driftOn && (
+                      <GradientSpeedControl disabled={!gradientUsable} />
+                    )}
+                    <GradientGrainControl disabled={!gradientUsable} />
+                  </>
+                )}
+              </Card>
+            </>
+          )}
+
+          {tab === "effects" && (
+            <>
+              <Card
+                icon="display"
+                title={t.glassBlur}
+                tip={t.glassTip}
+                tipLabel={t.aboutGlass}
+                control={<GlassToggle />}
+                off={liteOn}
+              >
+                {glassOn && <GlassTintControl disabled={liteOn} />}
+              </Card>
+              <Card
+                icon="startrail"
+                title={starT.stars}
+                tip={starT.starsTip}
+                tipLabel={starT.aboutStars}
+                control={<StarToggle />}
+                off={liteOn}
+              >
+                {starsOn && <StarRateControl disabled={liteOn} />}
+              </Card>
+              {liteOn && <p className="cz-note">{ct.liteNote}</p>}
+            </>
+          )}
+
+          {tab === "identity" && (
+            <>
+              <Card
+                icon="shapeRounded"
+                title={split ? barT.shape : t.huBarShape}
+                control={<ShapeControl />}
+              />
+              <Card icon="image" title={t.logo}>
+                <LogoSwitch />
+              </Card>
+            </>
+          )}
+        </div>
+      </div>
+
+      <p className="panel-swipe-hint">{ct.swipeHint}</p>
+    </div>
+  );
+}

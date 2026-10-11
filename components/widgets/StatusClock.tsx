@@ -1,15 +1,11 @@
 import { useEffect, useState } from "react";
-import { useLiveStatus, StatusDot } from "./LiveStatus";
-import type { StatusConfig } from "@/lib/types";
+import { toggleControlPanel, usePanelView } from "@/lib/panels";
+import { useLocalized } from "@/lib/i18n";
+import { controlPanelUi as ui } from "@/lib/ui-strings";
 
-export default function StatusClock({
-  config,
-  onClick,
-}: {
-  config: StatusConfig;
-  onClick?: () => void;
-}) {
-  const state = useLiveStatus(config);
+export default function StatusClock({ passive = false }: { passive?: boolean }) {
+  const t = useLocalized(ui);
+  const open = usePanelView() === "controls";
   const [time, setTime] = useState("--:--:--");
   const [hh, mm, ss] = time.split(":");
 
@@ -43,27 +39,30 @@ export default function StatusClock({
     };
   }, []);
 
+  const digits = (
+    <span className="status-clock-time" suppressHydrationWarning>
+      <span className="status-clock-hh">{hh}</span>
+      <span className="status-clock-sep">:</span>
+      <span className="status-clock-mm">{mm}</span>
+      <span className="status-clock-sep">:</span>
+      <span className="status-clock-ss">{ss}</span>
+    </span>
+  );
+
+  if (passive) return <span className="status-clock status-clock--passive">{digits}</span>;
+
+  const label = open ? t.closeControls : t.controls;
   return (
     <button
       type="button"
-      className={`status-clock status-clock--${state}`}
-      onClick={onClick}
-      title={onClick ? "Open music player" : undefined}
-      aria-label={onClick ? `${config.labels[state]} — open music player` : config.labels[state]}
+      className={`status-clock${open ? " status-clock--open" : ""}`}
+      onClick={toggleControlPanel}
+      aria-expanded={open}
+      aria-controls="control-panel"
+      aria-label={label}
+      data-tip={label}
     >
-      <StatusDot state={state} />
-      <span className="status-clock-crossfade">
-        <span className="status-clock-time" suppressHydrationWarning>
-          <span className="status-clock-hh">{hh}</span>
-          <span className="status-clock-sep">:</span>
-          <span className="status-clock-mm">{mm}</span>
-          <span className="status-clock-sep">:</span>
-          <span className="status-clock-ss">{ss}</span>
-        </span>
-        <span className="status-clock-label" aria-hidden="true">
-          {config.labels[state]}
-        </span>
-      </span>
+      {digits}
     </button>
   );
 }

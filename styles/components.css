@@ -304,13 +304,6 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   display: none;
 }
 
-.glance-row--backdrop {
-  grid-column: 1 / -1;
-}
-.glance-row--backdrop dd {
-  padding-left: 0;
-}
-
 .dock-control,
 .shape-control {
   display: flex;
@@ -972,12 +965,12 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   color: var(--accent);
 }
 
-.glance-grid .info-tip .icn svg circle {
+:is(.glance-grid, .custom-panel) .info-tip .icn svg circle {
   fill: currentColor;
   stroke: none;
 }
 
-.glance-grid .info-tip .icn svg path {
+:is(.glance-grid, .custom-panel) .info-tip .icn svg path {
   stroke: var(--bg);
   stroke-width: 2.2;
 }
@@ -994,40 +987,44 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   pointer-events: none;
 }
 
-/* ── Status clock (top bar) ────────────────────────── */
+/* ── Clock (opens Controls) ─────────────────────────── */
 .status-clock {
   display: inline-flex;
   align-items: baseline;
-  gap: 7px;
-  padding: 2px 15px;
+  padding: 9px 10px;
   line-height: 1;
   border: 0;
   background: none;
   font: inherit;
   font-weight: 600;
   font-size: 0.9rem;
-  color: currentColor;
+  color: var(--ink);
   border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
 }
+.status-clock:hover,
+.status-clock:focus-visible {
+  background: var(--glass);
+}
+.status-clock:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.status-clock--passive {
+  align-items: center;
+  padding: 0;
+  cursor: default;
+}
+.status-clock--passive:hover { background: none; }
 
-.status-clock-crossfade {
-  display: inline-grid;
-  justify-items: center;
-  align-items: baseline;
-}
-.status-clock-crossfade > * {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-}
-
-.status-clock-time > *,
-.status-clock-label {
+.status-clock-time > * {
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
 @supports (-moz-appearance: none) and (not (text-box-trim: trim-both)) {
-  :is(.hubar--top, .hubar--bottom, .glance-row--mobile-only) .status-clock > * {
+  :is(.hubar--top, .hubar--bottom) .status-clock > * {
     translate: 0 -0.14em;
   }
 }
@@ -1041,49 +1038,78 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   align-items: baseline;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  opacity: 1;
-  transition: opacity 0.18s ease;
+  transition: color 0.2s;
+}
+.status-clock--open .status-clock-time {
+  color: var(--accent);
 }
 
-.status-clock-label {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease;
+/* ── Status (dot, label slides out on hover) ────────── */
+.hubar-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: default;
 }
-
-.status-clock:hover .status-clock-time,
-.status-clock:focus-visible .status-clock-time {
-  opacity: 0;
-}
-.status-clock:hover .status-clock-label,
-.status-clock:focus-visible .status-clock-label {
-  opacity: 1;
-}
-
-/* Label and time side by side rather than one crossfading into the other on
-   hover. The panel uses it on a phone: there is no hover there to reveal the
-   half that is hidden. */
-.glance-row--mobile-only .status-clock-crossfade {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: baseline;
-  gap: 6px;
-}
-.glance-row--mobile-only .status-clock-label {
-  opacity: 1;
-}
-/* Both halves are already on screen here, so the hover/focus crossfade has
-   nothing to swap and must not blank the time. */
-.glance-row--mobile-only .status-clock .status-clock-time {
-  opacity: 1;
-}
-
-.status-clock:focus-visible {
+.hubar-status:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
+.hubar-status-reveal {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition: grid-template-columns 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.hubar-status-clip {
+  min-width: 0;
+  overflow: hidden;
+}
+.hubar-status-label {
+  display: block;
+  padding-left: 8px;
+  white-space: nowrap;
+  translate: -8px 0;
+  transition: translate 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hubar-status:is(:hover, :focus-visible) .hubar-status-reveal,
+.hubar-status--expanded .hubar-status-reveal {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+.hubar-status:is(:hover, :focus-visible) .hubar-status-label,
+.hubar-status--expanded .hubar-status-label {
+  translate: 0 0;
+}
+/* Held out beside the passive clock in the Controls head. The two are set as
+   identical line boxes -- same size, line-height 1, nothing trimmed -- so
+   centring them in the row puts both on one baseline. */
+.hubar-status--expanded {
+  height: auto;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.hubar-status--expanded .hubar-status-clip { overflow: visible; }
+.hubar-status--expanded .hubar-status-label { padding-left: 7px; }
+.glance-row--mobile-only .status-clock-time > * {
+  text-box-trim: none;
+}
+/* Vertical bar: no room to slide sideways, so the label is a tooltip. */
+.hubar-status--tip {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+}
+.hubar-status--tip .hubar-status-reveal { display: none; }
 
-/* ── Text button (Theme customize row) ───────────────── */
 .text-btn {
   display: inline-flex;
   align-items: center;
@@ -1116,7 +1142,19 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   border-top: 1px solid var(--glass-border);
 }
 
-/* ── Panel head actions (Back / Reset / Close) ─────── */
+.panel-quick-links--mobile { display: none; }
+
+.panel-scroll {
+  --ps-bleed: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin: calc(var(--ps-bleed) * -1) calc(var(--panel-pad-x, 16px) * -1) calc(var(--ps-bleed) * -1) calc(var(--ps-bleed) * -1);
+  padding: var(--ps-bleed) var(--panel-pad-x, 16px) var(--ps-bleed) var(--ps-bleed);
+}
+
+/* ── Panel head actions (Changelog / Reset / Close) ─── */
 .panel-head-actions {
   display: flex;
   align-items: center;
@@ -1315,54 +1353,11 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
 
 /* Reduced-motion override for these lives in modes.css now. */
 
-/* ── Theme menu (accent + logo, swapped in for the glance grid) ── */
-
-.theme-menu-section + .theme-menu-section { margin-top: 16px; }
-
-.theme-menu-heading {
-  font-size: 0.8rem;
-  color: var(--ink-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 8px;
-}
-
-.theme-menu-options {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
-.theme-menu-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.theme-menu-option:first-child { align-items: flex-start; }
-.theme-menu-option:last-child  { align-items: flex-end; }
-
-.theme-menu-option-name {
-  font-size: 0.72rem;
-  color: var(--ink-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  white-space: nowrap;
-}
-
 .theme-menu-option-value {
   font-size: 0.74rem;
   color: var(--ink);
   white-space: nowrap;
 }
-
-.theme-menu-heading .info-tip {
-  letter-spacing: normal;
-  text-transform: none;
-}
-.theme-menu-heading .icn { color: var(--accent); opacity: 0.9; }
 
 /* ── Gradient background controls ───────────────────── */
 
@@ -1409,10 +1404,6 @@ html.accent-bg:not([data-accent-bg-style="linear"]) .grad-preview {
     radial-gradient(70% 130% at 88% 85%, var(--wash-deep) 0%, transparent 72%),
     radial-gradient(45% 90% at 95% 5%, var(--wash-warm) 0%, transparent 70%),
     var(--wash-base);
-}
-
-.theme-menu-options--stacked {
-  margin-top: 14px;
 }
 
 .grad-slider {
@@ -1509,6 +1500,15 @@ html.accent-bg:not([data-accent-bg-style="linear"]) .grad-preview {
   animation: page-in 0.18s ease both;
   max-height: min(240px, 40vh);
   overflow-y: auto;
+}
+
+.set-menu:popover-open {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  color: var(--ink);
+  transform-origin: top left;
 }
 
 .set-option {
@@ -1681,7 +1681,7 @@ html.lite-mode .search-pill-input { transition: none; }
   display: grid;
   grid-template-columns: repeat(
     auto-fill,
-    minmax(max(76px, (100% - var(--logo-gap) * 3) / 4), 1fr)
+    minmax(max(76px, (100% - var(--logo-gap) * 3) / 4 - 0.5px), 1fr)
   );
   gap: var(--logo-gap);
   max-height: calc(var(--logo-rows) * (var(--logo-cell) + var(--logo-gap)) - var(--logo-gap));
@@ -1834,4 +1834,188 @@ html[data-theme="light"] .logo-option-swatch--default {
 }
 :is(.grad-slider-input, .player-header-volume-slider, .vplayer-volume-slider):active::-moz-range-thumb {
   scale: 1.15;
+}
+
+/* ── Customization panel ────────────────────────────── */
+.control-panel.custom-panel {
+  padding-inline: 0;
+  padding-bottom: 0;
+  gap: 12px;
+}
+
+.custom-panel .panel-head {
+  flex-shrink: 0;
+  margin-bottom: 0;
+  padding-inline: var(--panel-pad-x);
+}
+
+.cz-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cz-tabs), 1fr);
+  flex-shrink: 0;
+  margin-inline: var(--panel-pad-x);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.cz-tabs::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--cz-tabs));
+  border-radius: 10px;
+  background: var(--accent);
+  translate: calc(var(--cz-tab) * 100%) 0;
+  transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cz-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 7px 4px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.cz-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cz-tab:hover { color: var(--ink); }
+.cz-tab--on,
+.cz-tab--on:hover { color: var(--accent-contrast); }
+.cz-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cz-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px var(--panel-pad-x) 16px;
+}
+.cz-body:hover,
+.panel-scroll:hover {
+  scrollbar-color: var(--sb-thumb-live) transparent;
+}
+.cz-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: cz-in 0.24s ease both;
+}
+@keyframes cz-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cz-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.cz-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.cz-card-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.cz-card-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cz-card-title,
+.cz-pair-name,
+.custom-panel .grad-slider-label {
+  font-family: var(--font-lang), var(--font-display, system-ui, sans-serif);
+}
+.cz-card-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.cz-card-body {
+  margin-top: 12px;
+}
+
+.custom-panel :is(.set-select-btn, .set-option) {
+  font-size: 0.86rem;
+}
+.custom-panel .panel-swipe-hint {
+  flex-shrink: 0;
+  margin: -4px 0 10px;
+}
+.cz-card-body > .grad-slider:first-child { margin-top: 0; }
+
+.cz-card--off .cz-card-icon,
+.cz-card--off .cz-card-title,
+.cz-card--off .cz-card-body,
+.cz-dim {
+  opacity: 0.45;
+}
+
+.cz-note {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ink-dim);
+}
+.cz-stack > .cz-note { margin: 2px 4px 0; }
+
+.cz-pair {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.cz-pair-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.cz-pair-item:last-child { align-items: flex-end; }
+.cz-pair-name {
+  font-size: 0.72rem;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
 }

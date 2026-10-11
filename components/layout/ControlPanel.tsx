@@ -1,68 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../ui/Icons";
-import ThemeToggle, { AutoThemeToggle } from "../controls/ThemeToggle";
-import LiteModeToggle, { useLiteMode } from "../controls/LiteMode";
-import StarToggle, { StarRateControl, useStars } from "../controls/StarMode";
-import GlassToggle, { GlassTintControl, useGlass } from "../controls/GlassMode";
+import LiteModeToggle from "../controls/LiteMode";
 import AutoHideToggle from "../controls/HuBarPinned";
 import DockControl, { useDock } from "../controls/HuBarDock";
 import BarModeControl, { useBarMode } from "../controls/BarMode";
-import ShapeControl from "../controls/HuBarShape";
-import {
-  useBackdropAvailability,
-  useBackdropChoice,
-  setBackdropChoice,
-  mediaAvailable,
-  type BackdropChoice,
-} from "@/lib/backdrop";
-import {
-  AccentBgMixControl,
-  AccentBgMotionToggle,
-  GradientAngleControl,
-  GradientDirControl,
-  GradientGrainControl,
-  GradientSpeedControl,
-  GradientPreview,
-  GradientStyleSelect,
-  useGradientChoice,
-  useAccentBgMotion,
-} from "../controls/AccentBackground";
-import SetSelect, { type SelectOption } from "../controls/SetSelect";
 import LangSwitch from "../controls/LangSwitch";
-import AccentSwitch from "../controls/AccentSwitch";
-import AccentSetSwitch from "../controls/AccentSetSwitch";
-import LogoSwitch from "../controls/LogoSwitch";
 import StatusClock from "../widgets/StatusClock";
+import StatusBadge from "../widgets/StatusBadge";
 import ChangelogDialog from "../content/ChangelogDialog";
 import ConfirmDialog from "../content/ConfirmDialog";
 import MusicPlayer from "../widgets/MusicPlayer";
-import { home as homeConfig, homeStatus } from "@/lib/configs/home.config";
+import CustomPanel from "./CustomPanel";
 import { accentSets } from "@/lib/configs/accents.config";
 import { isCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
-import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
+import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
 import { useLocalized } from "@/lib/i18n";
-import { controlPanelUi as ui, accentBgUi, glassUi, barModeUi, starsUi } from "@/lib/ui-strings";
-
-const BACKDROPS: BackdropChoice[] = ["none", "gradient", "media"];
-
-const backdropIcons: Record<BackdropChoice, string> = {
-  none: "slash",
-  gradient: "gradient",
-  media: "media",
-};
-
-export const PANEL_EVT = "control-panel-toggle";
-export const MUSIC_EVT = "music-player-toggle";
-
-export function toggleMusicPlayer() {
-  window.dispatchEvent(new CustomEvent(MUSIC_EVT));
-}
-
-export function toggleControlPanel() {
-  window.dispatchEvent(new CustomEvent(PANEL_EVT));
-}
+import { CUSTOM_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
+import { controlPanelUi as ui, customPanelUi, barModeUi } from "@/lib/ui-strings";
 
 function resetAllToDefault() {
   const keys = [
@@ -79,141 +35,67 @@ function resetAllToDefault() {
   window.location.reload();
 }
 
-type PanelView = "none" | "controls" | "player";
-
 export default function ControlPanel({ changelog }: { changelog: string }) {
-  const home = useLocalized(homeConfig);
   const t = useLocalized(ui);
+  const ct = useLocalized(customPanelUi);
+  const barT = useLocalized(barModeUi);
   const tipPos = useDock() === "bottom" ? "up" : "down";
   const [visiblePanel, setVisiblePanel] = useState<PanelView>("none");
   const open = visiblePanel === "controls";
+  const customOpen = visiblePanel === "customize";
   const playerOpen = visiblePanel === "player";
-  const lastPanelRef = useRef<"controls" | "player">("controls");
+  const lastPanelRef = useRef<Exclude<PanelView, "none">>("customize");
   useEffect(() => {
     if (visiblePanel !== "none") lastPanelRef.current = visiblePanel;
   }, [visiblePanel]);
   const visiblePanelRef = useRef<PanelView>("none");
   useEffect(() => { visiblePanelRef.current = visiblePanel; }, [visiblePanel]);
 
-  const [transitionKind, setTransitionKind] = useState<"vertical" | "horizontal">("vertical");
+  const [neighbour, setNeighbour] = useState<"player" | "customize" | null>(null);
   const navigateTo = (next: PanelView) => {
     const current = visiblePanelRef.current;
-    const isSwitch =
-      (current === "controls" && next === "player") ||
-      (current === "player" && next === "controls");
-    setTransitionKind(isSwitch ? "horizontal" : "vertical");
+    const other = current === "controls" ? next : next === "controls" ? current : null;
+    setNeighbour(other === "player" || other === "customize" ? other : null);
     setVisiblePanel(next);
   };
 
   const [logOpen, setLogOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const closeReset = useCallback(() => setResetOpen(false), []);
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const liteOn = useLiteMode();
-  const gradient = useGradientChoice();
-  const gradientOn = gradient !== "none";
-  const driftOn = useAccentBgMotion() && !liteOn;
-  const backdropAvail = useBackdropAvailability();
-  const backdropKind = useBackdropChoice();
-  const gradientUsable = backdropKind !== "none";
-  const noMedia =
-    !mediaAvailable(backdropAvail, "video") && !mediaAvailable(backdropAvail, "image");
-  const backdropLabels: Record<BackdropChoice, string> = {
-    none: t.backdropNone,
-    gradient: t.backdropGradient,
-    media: t.backdropMedia,
-  };
-  const backdropOptions: SelectOption<BackdropChoice>[] = BACKDROPS.map((k) => ({
-    key: k,
-    label: backdropLabels[k],
-    icon: backdropIcons[k],
-    disabled: k === "media" && noMedia,
-  }));
-  const bgT = useLocalized(accentBgUi);
-  const glassT = useLocalized(glassUi);
-  const barT = useLocalized(barModeUi);
-  const starT = useLocalized(starsUi);
   const split = useBarMode() === "split";
-  const glassOn = useGlass() !== "off";
-  const starsOn = useStars();
-  const [sliding, setSliding] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
-  const viewsRef = useRef<HTMLDivElement>(null);
-  const mainViewRef = useRef<HTMLDivElement>(null);
-  const themeViewRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [dragProgress, setDragProgress] = useState<number | null>(null);
+  const [customDrag, setCustomDrag] = useState<number | null>(null);
 
-  // Closed panel / hidden slide are inert, not aria-hidden — see useInert.
   useInert(panelRef, !open);
-  useInert(mainViewRef, themeMenuOpen);
-  useInert(themeViewRef, !themeMenuOpen);
+  usePanelFit(panelRef, scrollRef, Infinity, displayZoom);
 
   useEffect(() => {
-    const onToggle = () => {
-      const mobile = isCompact();
-      const current = visiblePanelRef.current;
-      const next = mobile
-        ? (current === "none" ? lastPanelRef.current : "none")
-        : (current === "controls" ? "none" : "controls");
-      navigateTo(next);
+    const toggle = (view: Exclude<PanelView, "none">) =>
+      navigateTo(visiblePanelRef.current === view ? "none" : view);
+    const onControls = () => toggle("controls");
+    const onPlayer = () => toggle("player");
+    const onCustom = () => {
+      if (!isCompact()) return toggle("customize");
+      navigateTo(visiblePanelRef.current === "none" ? lastPanelRef.current : "none");
     };
-    const onPlayerToggle = () => {
-      navigateTo(visiblePanelRef.current === "player" ? "none" : "player");
-    };
-    window.addEventListener(PANEL_EVT, onToggle);
-    window.addEventListener(MUSIC_EVT, onPlayerToggle);
+    window.addEventListener(PANEL_EVT, onControls);
+    window.addEventListener(CUSTOM_EVT, onCustom);
+    window.addEventListener(MUSIC_EVT, onPlayer);
     return () => {
-      window.removeEventListener(PANEL_EVT, onToggle);
-      window.removeEventListener(MUSIC_EVT, onPlayerToggle);
+      window.removeEventListener(PANEL_EVT, onControls);
+      window.removeEventListener(CUSTOM_EVT, onCustom);
+      window.removeEventListener(MUSIC_EVT, onPlayer);
     };
   }, []);
 
   useEffect(() => {
-    if (!open) setThemeMenuOpen(false);
-    else if (viewsRef.current) viewsRef.current.scrollTop = 0;
+    if (open && scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [open]);
 
-  useIsoLayoutEffect(() => {
-    if (viewsRef.current) viewsRef.current.scrollTop = 0;
-    setSliding(true);
-    const t = setTimeout(() => setSliding(false), 340);
-    return () => clearTimeout(t);
-  }, [themeMenuOpen]);
-
-  useIsoLayoutEffect(() => {
-    const wrap = viewsRef.current;
-    const main = mainViewRef.current;
-    const theme = themeViewRef.current;
-    if (!wrap || !main || !theme) return;
-    const sync = () => {
-      const active = themeMenuOpen ? theme : main;
-      let height = active.scrollHeight;
-      const openMenu = active.querySelector<HTMLElement>(".set-menu");
-      if (openMenu) {
-        const extent = openMenu.getBoundingClientRect().bottom - active.getBoundingClientRect().top;
-        height = Math.max(height, extent);
-      }
-      wrap.style.height = `${height}px`;
-      if (wrap.clientHeight < height - 1) wrap.dataset.capped = "true";
-      else delete wrap.dataset.capped;
-    };
-    sync();
-    const ro = new ResizeObserver(sync);
-    ro.observe(main);
-    ro.observe(theme);
-    const mo = new MutationObserver(sync);
-    mo.observe(main, { childList: true, subtree: true });
-    mo.observe(theme, { childList: true, subtree: true });
-    window.addEventListener("resize", sync);
-    return () => {
-      ro.disconnect();
-      mo.disconnect();
-      window.removeEventListener("resize", sync);
-    };
-  }, [themeMenuOpen]);
-
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("control-panel-state", { detail: visiblePanel }));
+    window.dispatchEvent(new CustomEvent(PANEL_STATE_EVT, { detail: visiblePanel }));
   }, [visiblePanel]);
 
   useEffect(() => {
@@ -245,27 +127,50 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
     };
   }, [visiblePanel, logOpen, resetOpen]);
 
-  // Swipe right to hand off to the music player.
-  const swipe = usePanelSwipe({
+  const toPlayer = usePanelSwipe({
     panelRef,
-    enabled: !themeMenuOpen && !playerOpen,
+    enabled: open,
     direction: "right",
     dragProgress,
     setDragProgress,
     onCommit: () => navigateTo("player"),
-    wheelEnabled: !themeMenuOpen,
   });
+  const toCustom = usePanelSwipe({
+    panelRef,
+    enabled: open,
+    direction: "right",
+    invert: true,
+    dragProgress: customDrag,
+    setDragProgress: setCustomDrag,
+    onCommit: () => navigateTo("customize"),
+  });
+  const swipe = {
+    onTouchStart: (e: React.TouchEvent) => { toPlayer.onTouchStart(e); toCustom.onTouchStart(e); },
+    onTouchMove: (e: React.TouchEvent) => { toPlayer.onTouchMove(e); toCustom.onTouchMove(e); },
+    onTouchEnd: () => { toPlayer.onTouchEnd(); toCustom.onTouchEnd(); },
+    onMouseDown: (e: React.MouseEvent) => { toPlayer.onMouseDown(e); toCustom.onMouseDown(e); },
+    onWheel: (e: React.WheelEvent) => { toPlayer.onWheel(e); toCustom.onWheel(e); },
+  };
+  const dragging = dragProgress !== null || customDrag !== null;
+  const dragStyle = customDrag
+    ? {
+        transform: `translateX(calc(${-customDrag * 100}% - ${customDrag * 16}px))`,
+        opacity: 1 - customDrag,
+      }
+    : dragProgress !== null
+      ? {
+          transform: `translateX(calc(${dragProgress * 100}% + ${dragProgress * 16}px))`,
+          opacity: 1 - dragProgress,
+        }
+      : dragging ? { transform: "translateX(0)", opacity: 1 } : undefined;
 
   return (
     <>
       <div
         id="control-panel"
         ref={panelRef}
-        className={`control-panel${open ? " control-panel--open" : ""}${dragProgress !== null ? " control-panel--dragging" : ""}${transitionKind === "horizontal" ? " panel-switching" : ""}`}
-        style={dragProgress !== null ? {
-          transform: `translateX(calc(${dragProgress * 100}% + ${dragProgress * 16}px))`,
-          opacity: 1 - dragProgress,
-        } : undefined}
+        className={`control-panel${open ? " control-panel--open" : ""}${dragging ? " control-panel--dragging" : ""}${neighbour ? " panel-switching" : ""}${neighbour === "customize" ? " panel-switching--fwd" : ""}`}
+        style={dragStyle}
         role="dialog"
         aria-label={t.siteControls}
         {...swipe}
@@ -273,36 +178,22 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
         <div className="panel-head">
           <h2 className="h-with-icon panel-title">
             <Icon name="spark" size={18} />
-            <span className="panel-title-text">{t.atAGlance}</span>
+            <span className="panel-title-text">{t.controls}</span>
           </h2>
           <div className="glance-row--mobile-only">
-            <StatusClock
-              config={{ ...homeStatus, labels: home.statusLabels }}
-              onClick={() => navigateTo("player")}
-            />
+            <StatusBadge expanded />
+            <StatusClock passive />
           </div>
           <div className="panel-head-actions">
-            {themeMenuOpen ? (
-              <button
-                type="button"
-                className="panel-back-btn"
-                onClick={() => setThemeMenuOpen(false)}
-                aria-label={t.back}
-              >
-                <Icon name="chevronLeft" size={14} />
-                {t.back}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="panel-back-btn panel-changelog-btn"
-                onClick={() => setLogOpen(true)}
-                aria-label={t.changelog}
-              >
-                <Icon name="blog" size={14} />
-                {t.changelog}
-              </button>
-            )}
+            <button
+              type="button"
+              className="panel-back-btn panel-changelog-btn"
+              onClick={() => setLogOpen(true)}
+              aria-label={t.changelog}
+            >
+              <Icon name="blog" size={14} />
+              {t.changelog}
+            </button>
             <button
               type="button"
               className="panel-icon-btn"
@@ -324,146 +215,69 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
           </div>
         </div>
 
-        <div className={`panel-views${sliding ? " panel-views--sliding" : ""}`} ref={viewsRef}>
-        <div
-          className={`panel-view-slide panel-view-slide--main${themeMenuOpen ? " panel-view-slide--behind" : ""}`}
-          ref={mainViewRef}
-        >
-        <dl className="fact-grid glance-grid">
-          <div className="glance-row--backdrop">
-            <dt>
-              <Icon name="image" size={15} />
-              {t.backdrop}
-              <span className="info-tip" tabIndex={0} aria-label={t.aboutBackdrop} data-tip={t.backdropTip}>
-                <Icon name="info" size={17} />
-              </span>
-            </dt>
-            <dd>
-              <SetSelect
-                value={backdropKind}
-                options={backdropOptions}
-                onPick={setBackdropChoice}
-                label={t.backdrop}
-              />
-            </dd>
-          </div>
+        <div className="panel-scroll" ref={scrollRef}>
+          <dl className="fact-grid glance-grid">
+            <div>
+              <dt>
+                <Icon name="gear" size={15} />
+                {t.liteMode}
+              </dt>
+              <dd className="dd-row">
+                <LiteModeToggle />
+                <span className="info-tip" tabIndex={0} aria-label={t.aboutLite} data-tip={t.liteTip}>
+                  <Icon name="info" size={17} />
+                </span>
+              </dd>
+            </div>
 
-          <div>
-            <dt>
-              <Icon name="shirt" size={15} />
-              {t.appearance}
-            </dt>
-            <dd className="dd-row">
-              <ThemeToggle />
-              <AutoThemeToggle />
-              <span className="info-tip" tabIndex={0} aria-label={t.aboutAppearance} data-tip={t.appearanceTip}>
-                <Icon name="info" size={17} />
-              </span>
-            </dd>
-          </div>
+            <div className="glance-row--autohide">
+              <dt>
+                <Icon name="thumbtack" size={15} />
+                {t.autoHide}
+              </dt>
+              <dd className="dd-row">
+                <AutoHideToggle />
+                <span className="info-tip" tabIndex={0} aria-label={t.aboutAutoHide} data-tip={t.autoHideTip}>
+                  <Icon name="info" size={17} />
+                </span>
+              </dd>
+            </div>
 
-          <div className={liteOn ? "row--disabled" : undefined}>
-            <dt>
-              <Icon name="display" size={15} />
-              {t.glassBlur}
-            </dt>
-            <dd className="dd-row">
-              <GlassToggle />
-              <span className="info-tip" tabIndex={liteOn ? -1 : 0} aria-hidden={liteOn || undefined} aria-label={t.aboutGlass} data-tip={t.glassTip}>
-                <Icon name="info" size={17} />
-              </span>
-            </dd>
-          </div>
+            <div className="glance-row--bars">
+              <dt>
+                <Icon name="display" size={15} />
+                {barT.bars}
+                <span className="info-tip" tabIndex={0} aria-label={barT.aboutBars} data-tip={barT.barsTip}>
+                  <Icon name="info" size={17} />
+                </span>
+              </dt>
+              <dd className="dd-row">
+                <BarModeControl />
+              </dd>
+            </div>
 
-          <div>
-            <dt>
-              <Icon name="gear" size={15} />
-              {t.liteMode}
-            </dt>
-            <dd className="dd-row">
-              <LiteModeToggle />
-              <span className="info-tip" tabIndex={0} aria-label={t.aboutLite} data-tip={t.liteTip}>
-                <Icon name="info" size={17} />
-              </span>
-            </dd>
-          </div>
+            <div className="glance-row--dock">
+              <dt>
+                <Icon name="target" size={15} />
+                {split ? barT.position : t.huBarPosition}
+              </dt>
+              <dd className="dd-row">
+                <DockControl />
+              </dd>
+            </div>
 
-          <div className={liteOn ? "row--disabled" : undefined}>
-            <dt>
-              <Icon name="startrail" size={15} />
-              {starT.stars}
-            </dt>
-            <dd className="dd-row">
-              <StarToggle />
-              <span className="info-tip" tabIndex={liteOn ? -1 : 0} aria-hidden={liteOn || undefined} aria-label={starT.aboutStars} data-tip={starT.starsTip}>
-                <Icon name="info" size={17} />
-              </span>
-            </dd>
-          </div>
+            <div className="glance-row--mobile-only glance-row--lang">
+              <dt>
+                <Icon name="globe" size={15} />
+                {t.language}
+              </dt>
+              <dd className="dd-row">
+                <LangSwitch />
+              </dd>
+            </div>
+          </dl>
 
-          <div className="glance-row--autohide">
-            <dt>
-              <Icon name="thumbtack" size={15} />
-              {t.autoHide}
-            </dt>
-            <dd className="dd-row">
-              <AutoHideToggle />
-              <span className="info-tip" tabIndex={0} aria-label={t.aboutAutoHide} data-tip={t.autoHideTip}>
-                <Icon name="info" size={17} />
-              </span>
-            </dd>
-          </div>
-
-          <div className="glance-row--bars">
-            <dt>
-              <Icon name="display" size={15} />
-              {barT.bars}
-              <span className="info-tip" tabIndex={0} aria-label={barT.aboutBars} data-tip={barT.barsTip}>
-                <Icon name="info" size={17} />
-              </span>
-            </dt>
-            <dd className="dd-row">
-              <BarModeControl />
-            </dd>
-          </div>
-
-          <div className="glance-row--dock">
-            <dt>
-              <Icon name="target" size={15} />
-              {split ? barT.position : t.huBarPosition}
-            </dt>
-            <dd className="dd-row">
-              <DockControl />
-            </dd>
-          </div>
-
-          <div className="glance-row--shape">
-            <dt>
-              <Icon name="star4" size={15} />
-              {split ? barT.shape : t.huBarShape}
-            </dt>
-            <dd className="dd-row">
-              <ShapeControl />
-            </dd>
-          </div>
-
-          <div className="glance-row--mobile-only glance-row--lang">
-            <dt>
-              <Icon name="globe" size={15} />
-              {t.language}
-            </dt>
-            <dd className="dd-row">
-              <LangSwitch />
-            </dd>
-          </div>
-
-        </dl>
-
-        {glassOn && <GlassTintControl disabled={liteOn} />}
-        {starsOn && <StarRateControl disabled={liteOn} />}
-
-        <div className="panel-quick-links">
-          <div className="glance-row--mobile-only">
+          <div className="panel-quick-links panel-quick-links--mobile">
             <button
               type="button"
               className="text-btn"
@@ -473,93 +287,19 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
               {t.changelog}
             </button>
           </div>
-
-          <button
-            type="button"
-            className="text-btn"
-            onClick={() => setThemeMenuOpen(true)}
-          >
-            <Icon name="paintbrush" size={14} />
-            {t.customizeTheme}
-          </button>
-        </div>
         </div>
 
-        <div
-          className={`theme-menu panel-view-slide panel-view-slide--theme${themeMenuOpen ? " panel-view-slide--front" : ""}`}
-          ref={themeViewRef}
-        >
-          <div className="theme-menu-section">
-            <h3 className="h-with-icon theme-menu-heading">
-              <Icon name="layers" size={15} />
-              {t.colorSets}
-            </h3>
-            <AccentSetSwitch />
-          </div>
-
-          <div className="theme-menu-section">
-            <h3 className="h-with-icon theme-menu-heading">
-              <Icon name="paintbrush" size={15} />
-              {t.accentColor}
-            </h3>
-            <AccentSwitch />
-          </div>
-
-          <div
-            className={`theme-menu-section${gradientUsable ? "" : " theme-menu-section--off"}`}
-          >
-            <h3 className="h-with-icon theme-menu-heading">
-              <Icon name="spark" size={15} />
-              {t.gradientBg}
-              <span className="info-tip" tabIndex={0} aria-label={bgT.aboutBackground} data-tip={`${bgT.backgroundTip} ${bgT.motionTip}`}>
-                <Icon name="info" size={17} />
-              </span>
-            </h3>
-            <GradientPreview />
-            {!gradientUsable && <p className="theme-menu-note">{t.gradientOffNote}</p>}
-            <GradientStyleSelect />
-            {gradientOn && (
-              <>
-                <div className="theme-menu-options theme-menu-options--stacked">
-                  <div className="theme-menu-option">
-                    <span className="theme-menu-option-name">{bgT.tone}</span>
-                    <AccentBgMixControl disabled={!gradientUsable} />
-                  </div>
-                  {gradient === "linear" ? (
-                    <div className="theme-menu-option">
-                      <span className="theme-menu-option-name">{bgT.direction}</span>
-                      <GradientDirControl disabled={!gradientUsable} />
-                    </div>
-                  ) : (
-                    <div className="theme-menu-option">
-                      <span className="theme-menu-option-name">{bgT.drifting}</span>
-                      <AccentBgMotionToggle disabled={!gradientUsable} />
-                    </div>
-                  )}
-                </div>
-                {gradient === "linear" && <GradientAngleControl disabled={!gradientUsable} />}
-                {gradient !== "linear" && driftOn && (
-                  <GradientSpeedControl disabled={!gradientUsable} />
-                )}
-                <GradientGrainControl disabled={!gradientUsable} />
-              </>
-            )}
-          </div>
-
-          <div className="theme-menu-section theme-menu-section--logo">
-            <h3 className="h-with-icon theme-menu-heading">
-              <Icon name="image" size={15} />
-              {t.logo}
-            </h3>
-            <LogoSwitch />
-          </div>
-        </div>
-        </div>
-
-        {!themeMenuOpen && (
-          <p className="panel-swipe-hint">{t.swipeForMusic}</p>
-        )}
+        <p className="panel-swipe-hint">{t.swipeHint}</p>
       </div>
+
+      <CustomPanel
+        open={customOpen}
+        onClose={() => navigateTo("none")}
+        onBack={() => navigateTo("controls")}
+        dragProgress={customDrag}
+        setDragProgress={setCustomDrag}
+        switching={neighbour === "customize"}
+      />
 
       <ChangelogDialog
         open={logOpen}
@@ -581,7 +321,7 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
         onDismiss={() => navigateTo("none")}
         dragProgress={dragProgress}
         setDragProgress={setDragProgress}
-        switching={transitionKind === "horizontal"}
+        switching={neighbour === "player"}
       />
 
       <div
@@ -611,6 +351,18 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
             aria-label={t.siteControls}
           >
             <Icon name="spark" size={15} />
+          </button>
+        </span>
+        <span className="panel-indicator-slot" data-tip={ct.title} data-tip-pos={tipPos}>
+          <button
+            type="button"
+            role="tab"
+            className={`panel-indicator-btn${customOpen ? " panel-indicator-btn--active" : ""}`}
+            onClick={() => navigateTo("customize")}
+            aria-selected={customOpen}
+            aria-label={ct.title}
+          >
+            <Icon name="wallBrush" size={15} />
           </button>
         </span>
       </div>

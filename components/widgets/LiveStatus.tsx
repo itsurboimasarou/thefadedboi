@@ -5,7 +5,7 @@ const hourIn = (tz: string): number =>
   parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hourCycle: "h23" })
     .format(new Date()), 10);
 
-const resolve = (cfg: StatusConfig): StatusState => {
+const resolve = (cfg: Omit<StatusConfig, "labels">): StatusState => {
   if (cfg.override) return cfg.override;
   const hr = hourIn(cfg.timezone);
   const hit = cfg.schedule.find(({ from, to }) =>
@@ -14,7 +14,7 @@ const resolve = (cfg: StatusConfig): StatusState => {
   return hit?.state ?? "offline";
 };
 
-export function useLiveStatus(cfg: StatusConfig): StatusState {
+export function useLiveStatus(cfg: Omit<StatusConfig, "labels">): StatusState {
   const [state, setState] = useState<StatusState>(() => resolve(cfg));
   useEffect(() => {
     const tick = () => setState(resolve(cfg));

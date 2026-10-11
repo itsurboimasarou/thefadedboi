@@ -244,7 +244,7 @@ export const barModeUi: Localized<{
     hubar: "HuBar (one bar)",
     split: "Dual block",
     aboutBars: "About bars",
-    barsTip: "HuBar keeps navigation and the status group on one bar. Dual block splits them in two: the logo on one side, which opens At a glance and slides the page icons out on hover, and music, clock and language on the other. Position and shape apply to both blocks.",
+    barsTip: "HuBar keeps navigation and the status group on one bar. Dual block splits them in two: the logo on one side, which opens Customization and slides the page icons out on hover, and status, music, clock and language on the other. Position and shape apply to both blocks.",
   },
   vi: {
     bars: "Thanh",
@@ -253,13 +253,13 @@ export const barModeUi: Localized<{
     hubar: "HuBar (một thanh)",
     split: "Khối đôi",
     aboutBars: "Về thanh",
-    barsTip: "HuBar giữ điều hướng và nhóm trạng thái trên cùng một thanh. Khối đôi tách chúng làm hai: một bên là logo, bấm để mở Tổng quan và di chuột để các biểu tượng trang trượt ra, bên kia là nhạc, đồng hồ và ngôn ngữ. Vị trí và kiểu dáng áp dụng cho cả hai khối.",
+    barsTip: "HuBar giữ điều hướng và nhóm trạng thái trên cùng một thanh. Khối đôi tách chúng làm hai: một bên là logo, bấm để mở Tùy biến và di chuột để các biểu tượng trang trượt ra, bên kia là trạng thái, nhạc, đồng hồ và ngôn ngữ. Vị trí và kiểu dáng áp dụng cho cả hai khối.",
   },
 };
 
 export const controlPanelUi: Localized<{
-  atAGlance: string;
-  back: string;
+  controls: string;
+  closeControls: string;
   changelog: string;
   resetAll: string;
   resetTitle: string;
@@ -290,18 +290,17 @@ export const controlPanelUi: Localized<{
   backdropMedia: string;
   gradientOffNote: string;
   language: string;
-  customizeTheme: string;
   colorSets: string;
   accentColor: string;
   logo: string;
-  swipeForMusic: string;
+  swipeHint: string;
   siteControls: string;
   musicPlayer: string;
   activePanel: string;
 }> = {
   en: {
-    atAGlance: "At a glance",
-    back: "Back",
+    controls: "Controls",
+    closeControls: "Close controls",
     changelog: "Changelog",
     resetAll: "Reset all to default",
     resetTitle: "Reset everything?",
@@ -332,18 +331,17 @@ export const controlPanelUi: Localized<{
     backdropMedia: "Media (Home only)",
     gradientOffNote: "Set Backdrop to Colour / Gradient or Media to use these.",
     language: "Language",
-    customizeTheme: "Customize theme",
     colorSets: "Color sets",
     accentColor: "Accent color",
     logo: "Logo",
-    swipeForMusic: "Swipe right for music player",
+    swipeHint: "Swipe right for music, left for customization",
     siteControls: "Site controls",
     musicPlayer: "Music player",
     activePanel: "Active panel",
   },
   vi: {
-    atAGlance: "Tổng quan",
-    back: "Quay lại",
+    controls: "Điều khiển",
+    closeControls: "Đóng bảng điều khiển",
     changelog: "Nhật ký cập nhật",
     resetAll: "Đặt lại về mặc định",
     resetTitle: "Đặt lại tất cả?",
@@ -374,11 +372,10 @@ export const controlPanelUi: Localized<{
     backdropMedia: "Media (chỉ Trang chủ)",
     gradientOffNote: "Đặt Kiểu nền thành Màu / Chuyển sắc hoặc Media để dùng phần này.",
     language: "Ngôn ngữ",
-    customizeTheme: "Tùy chỉnh giao diện",
     colorSets: "Bộ màu",
     accentColor: "Màu sắc",
     logo: "Biểu tượng",
-    swipeForMusic: "Vuốt sang phải để mở trình phát nhạc",
+    swipeHint: "Vuốt phải để mở nhạc, vuốt trái để tùy biến",
     siteControls: "Điều khiển trang",
     musicPlayer: "Trình phát nhạc",
     activePanel: "Bảng đang mở",
@@ -387,8 +384,38 @@ export const controlPanelUi: Localized<{
 
 /* components/layout/HuBarTrigger.tsx */
 export const hubarTriggerUi: Localized<{ open: string; close: string }> = {
-  en: { open: "At a glance", close: "Close controls" },
-  vi: { open: "Tổng quan", close: "Đóng bảng điều khiển" },
+  en: { open: "Customization", close: "Close customization" },
+  vi: { open: "Tùy biến", close: "Đóng bảng tùy biến" },
+};
+
+/* components/layout/CustomPanel.tsx */
+export const customPanelUi: Localized<{
+  title: string;
+  tabTheme: string;
+  tabBackdrop: string;
+  tabEffects: string;
+  tabIdentity: string;
+  liteNote: string;
+  swipeHint: string;
+}> = {
+  en: {
+    title: "Customization",
+    tabTheme: "Theme",
+    tabBackdrop: "Backdrop",
+    tabEffects: "Effects",
+    tabIdentity: "Shape & logo",
+    liteNote: "Lite mode is on, so these effects are switched off. Turn it off in Controls to use them.",
+    swipeHint: "Swipe right for site controls",
+  },
+  vi: {
+    title: "Tùy biến",
+    tabTheme: "Giao diện",
+    tabBackdrop: "Kiểu nền",
+    tabEffects: "Hiệu ứng",
+    tabIdentity: "Kiểu & logo",
+    liteNote: "Chế độ Lite đang bật nên các hiệu ứng này bị tắt. Tắt nó trong Điều khiển để dùng.",
+    swipeHint: "Vuốt sang phải để mở điều khiển trang",
+  },
 };
 
 /* components/layout/VideoBackground.tsx */

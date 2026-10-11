@@ -1,7 +1,7 @@
 import Icon from "../ui/Icons";
 import Marquee from "../ui/Marquee";
 import { useMusicPlayback } from "@/lib/musicState";
-import { toggleMusicPlayer } from "../layout/ControlPanel";
+import { toggleMusicPlayer } from "@/lib/panels";
 import { useLocalized } from "@/lib/i18n";
 import { nowPlayingUi as ui } from "@/lib/ui-strings";
 

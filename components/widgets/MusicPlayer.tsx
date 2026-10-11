@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import Icon from "../ui/Icons";
 import type { ScannedPlaylist, Track } from "@/lib/types";
 import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
+import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { useInert } from "@/lib/functions/useInert";
 import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
 import Marquee from "../ui/Marquee";
@@ -420,6 +421,8 @@ export default function MusicPlayer({ open, onClose, onDismiss, dragProgress, se
       : typeof queueMode === "number"
         ? (playlists[queueMode]?.folder ?? t.none)
         : t.none;
+
+  usePanelFit(panelRef, viewsRef, Infinity, displayZoom);
 
   const swipe = usePanelSwipe({
     panelRef,

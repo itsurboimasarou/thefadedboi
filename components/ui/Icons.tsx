@@ -71,6 +71,7 @@ const icons: Record<string, JSX.Element> = {
   arrowDownRight: <svg {...p}><path d="M7 7l10 10" /><path d="M17 10.5V17H10.5" /></svg>,
   arrowDownLeft: <svg {...p}><path d="M17 7 7 17" /><path d="M7 10.5V17h6.5" /></svg>,
   paintbrush: <svg {...p} viewBox="0.06 -0.81 24 24"><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4-1 1-4Z" /><path d="M9.5 15.5c0 2.5-1.8 4-4.5 4-.9 0-1.5-.2-2-.5 1-.6 1-1.4 1-2.3 0-1.9 1.6-3.4 3.5-3.4.9 0 1.7.3 2 .8Z" /></svg>,
+  wallBrush: <svg {...p}><g transform="rotate(-45 12 12)"><path d="M6 9.5v-5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v5" /><path d="M10 3.5v2.5M14 3.5v3.5" /><rect x="5.5" y="9.5" width="13" height="3.5" rx="1" /><path d="M9.5 13c0 2 1 2.6 1 4.6v2.9a1.5 1.5 0 0 0 3 0v-2.9c0-2 1-2.6 1-4.6" /></g></svg>,
   chevronDown: <svg {...p}><path d="m6 9 6 6 6-6" /></svg>,
   chevronLeft: <svg {...p}><path d="m15 6-6 6 6 6" /></svg>,
   chevronRight: <svg {...p}><path d="m9 6 6 6-6 6" /></svg>,

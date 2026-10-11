@@ -83,12 +83,14 @@ html:where(.compact) {
    language row is not rendered at all and reordering there would shuffle
    the HuBar rows for no reason. Everything else stays at the default 0. */
 :where(html.compact) .glance-row--lang { order: 1; }
-:where(html.compact) .glance-row--shape { order: 2; }
 :where(html.compact) .glance-row--dock { order: 3; }
 
 /* Shorter panel on mobile, so the logo list gives up a row before it
    starts scrolling. */
-:where(html.compact) .logo-grid { --logo-rows: 3; }
+:where(html.compact) .logo-grid {
+  --logo-rows: 3;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
 /* Short screens cannot afford three rows: at 360x640 the panel ran
    106px past the bottom of the viewport and the logo list was cut off,
@@ -144,7 +146,8 @@ html:where(.compact) {
 
 /* The auto margin takes the head's free space, parking the clock against the
    actions rather than floating midway between them and the title. */
-:where(html.compact) .panel-head .glance-row--mobile-only { display: flex; align-items: center; margin-left: auto; margin-right: -4px; }
+:where(html.compact) .panel-head .glance-row--mobile-only { display: flex; align-items: center; gap: 12px; margin-left: auto; margin-right: 0; }
+:where(html.compact) .panel-quick-links--mobile { display: flex; }
 /* The clock's own side padding is for the HuBar; here it only widens the gap. */
 :where(html.compact) .panel-head .status-clock { padding-inline: 0; }
 
@@ -161,6 +164,25 @@ html:where(.compact) {
     visibility 0s linear 0.15s;
 }
 :where(html.compact) #control-panel.panel-switching.control-panel--open {
+  transform: translateX(0);
+  opacity: 1;
+  transition:
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.15s ease,
+    visibility 0s;
+}
+:where(html.compact) #control-panel.panel-switching--fwd:not(.control-panel--open) {
+  transform: translateX(calc(-100% - 16px));
+}
+:where(html.compact) #custom-panel.panel-switching {
+  transform: translateX(calc(100% + 16px));
+  opacity: 0;
+  transition:
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.15s ease,
+    visibility 0s linear 0.15s;
+}
+:where(html.compact) #custom-panel.panel-switching.control-panel--open {
   transform: translateX(0);
   opacity: 1;
   transition:
@@ -376,16 +398,6 @@ html:where(.compact) {
   width: 100%;
 }
 
-:where(html:not(.compact)) .hubar--left .status-clock-label,
-:where(html:not(.compact)) .hubar--right .status-clock-label {
-  display: none;
-}
-:where(html:not(.compact)) .hubar--left .status-clock:hover .status-clock-time,
-:where(html:not(.compact)) .hubar--left .status-clock:focus-visible .status-clock-time,
-:where(html:not(.compact)) .hubar--right .status-clock:hover .status-clock-time,
-:where(html:not(.compact)) .hubar--right .status-clock:focus-visible .status-clock-time {
-  opacity: 1;
-}
 :where(html:not(.compact)) .hubar--left .status-clock-time,
 :where(html:not(.compact)) .hubar--right .status-clock-time {
   flex-direction: column;
@@ -461,14 +473,14 @@ html:where(.compact) {
 
 
 /* ── Not narrow (was min-width: 799px) ─────────────────────────── */
-:where(html:not(.narrow)) .theme-menu-heading {
-  font-size: 0.85rem;
-}
-
 :where(html:not(.narrow)) .control-panel {
   width: min(500px, calc(100vw - 32px));
   --panel-pad-x: 20px;
   padding: 18px var(--panel-pad-x);
+}
+:where(html:not(.narrow)) #control-panel {
+  width: fit-content;
+  max-width: min(500px, calc(100vw - 32px));
 }
 :where(html:not(.narrow)) .panel-title {
   font-size: 1.15rem;
@@ -481,6 +493,8 @@ html:where(.compact) {
 }
 
 :where(html:not(.narrow)) .app-root:has(.hubar--left) .control-panel {
+  --panel-ox: left;
+  --panel-oy: top;
   left: calc(16px + var(--hubar-w) + 16px);
   right: auto;
   margin-inline: 0;
@@ -496,6 +510,8 @@ html:where(.compact) {
 }
 
 :where(html:not(.narrow)) .app-root:has(.hubar--right) .control-panel {
+  --panel-ox: right;
+  --panel-oy: top;
   right: calc(16px + var(--hubar-w) + 16px);
   left: auto;
   margin-inline: 0;

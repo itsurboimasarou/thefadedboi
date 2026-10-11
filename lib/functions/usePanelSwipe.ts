@@ -5,6 +5,7 @@ interface PanelSwipeOptions {
   panelRef: RefObject<HTMLElement | null>;
   enabled: boolean;
   direction: "right" | "left";
+  invert?: boolean;
   dragProgress: number | null;
   setDragProgress: (p: number | null) => void;
   onCommit: () => void;
@@ -21,6 +22,7 @@ const isHorizontal = (dx: number, dy: number) =>
 export function usePanelSwipe(o: PanelSwipeOptions) {
   const { panelRef, enabled, direction, dragProgress, setDragProgress, onCommit } = o;
   const wheelEnabled = o.wheelEnabled ?? true;
+  const sign = o.invert ? -1 : 1;
 
   const metaRef = useRef<{ x: number; y: number; width: number } | null>(null);
   const progressRef = useRef<number | null>(null);
@@ -40,7 +42,7 @@ export function usePanelSwipe(o: PanelSwipeOptions) {
   const moveTo = (x: number, y: number, live: number | null) => {
     const meta = metaRef.current;
     if (!meta) return;
-    const dx = x - meta.x;
+    const dx = (x - meta.x) * sign;
     const dy = y - meta.y;
     if (live === null && !isHorizontal(dx, dy)) return;
     setDragProgress(progressFor(dx, meta.width));
@@ -93,7 +95,7 @@ export function usePanelSwipe(o: PanelSwipeOptions) {
       if (wheelResetRef.current) clearTimeout(wheelResetRef.current);
       wheelResetRef.current = setTimeout(() => { wheelLockRef.current = false; }, 400);
       if (wheelLockRef.current) return;
-      const towards = toRight ? -e.deltaX : e.deltaX;
+      const towards = (toRight ? -e.deltaX : e.deltaX) * sign;
       if (towards > 24 && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2) {
         wheelLockRef.current = true;
         onCommit();

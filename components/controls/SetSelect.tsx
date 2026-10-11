@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../ui/Icons";
+import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
+
+const GAP = 6;
+const EDGE = 8;
 
 export interface SelectOption<T extends string> {
   key: T;
@@ -23,6 +27,38 @@ export default function SetSelect<T extends string>({
 }: SetSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+
+  useIsoLayoutEffect(() => {
+    if (!open) return;
+    const menu = menuRef.current;
+    const btn = btnRef.current;
+    if (!menu || !btn || typeof menu.showPopover !== "function") return;
+    menu.showPopover();
+
+    const r = btn.getBoundingClientRect();
+    const k = r.width / (btn.offsetWidth || r.width) || 1;
+    const h = menu.offsetHeight * k;
+    const fitsBelow = r.bottom + GAP + h <= window.innerHeight - EDGE;
+    const fitsAbove = r.top - GAP - h >= EDGE;
+    const top = fitsBelow || !fitsAbove ? r.bottom + GAP : r.top - GAP - h;
+    menu.style.left = `${r.left}px`;
+    menu.style.top = `${top}px`;
+    menu.style.width = `${btn.offsetWidth}px`;
+    menu.style.scale = String(k);
+
+    const onScroll = (e: Event) => {
+      if (!(e.target instanceof Node && menu.contains(e.target))) setOpen(false);
+    };
+    const onResize = () => setOpen(false);
+    document.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -53,6 +89,7 @@ export default function SetSelect<T extends string>({
       <button
         type="button"
         className="set-select-btn"
+        ref={btnRef}
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -65,7 +102,7 @@ export default function SetSelect<T extends string>({
         <Icon name="chevronDown" size={14} />
       </button>
       {open && (
-        <ul className="set-menu" role="listbox" aria-label={label}>
+        <ul className="set-menu" role="listbox" aria-label={label} ref={menuRef} {...{ popover: "manual" }}>
           {options.map((o) => (
             <li key={o.key}>
               <button

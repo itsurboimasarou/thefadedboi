@@ -8,6 +8,7 @@ import { useDock } from "../controls/HuBarDock";
 import { useCompact } from "@/lib/functions/useHuBarFit";
 import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
 import useHorizontalScroller from "@/lib/functions/useHorizontalScroller";
+import useBetweenBlocks from "@/lib/functions/useBetweenBlocks";
 
 export interface AlbumChip { key: string; label: string; count: number }
 
@@ -56,9 +57,14 @@ export default function AlbumPillBar({
   const barAtBottom = dock === "bottom";
   const hidden = barAtBottom && (scrolledAway || (panelOpen && compact));
   const { ref: chipScrollRef, overflow } = useHorizontalScroller([chips]);
+  const [barEl, setBarEl] = useState<HTMLDivElement | null>(null);
+  const between = useBetweenBlocks(barEl, "bottom");
 
   const bar = (
-    <div className={`gallery-pillbar${hidden ? " gallery-pillbar--hidden" : ""}`}>
+    <div
+      ref={setBarEl}
+      className={`gallery-pillbar${hidden ? " gallery-pillbar--hidden" : ""}${between ? " gallery-pillbar--between" : ""}`}
+    >
       <div
         className="gallery-pillbar-scroll"
         ref={chipScrollRef}

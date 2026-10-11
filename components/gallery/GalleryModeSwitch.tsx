@@ -1,5 +1,7 @@
+import { useState } from "react";
 import Icon from "../ui/Icons";
 import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
+import useBetweenBlocks from "@/lib/functions/useBetweenBlocks";
 import { useLocalized } from "@/lib/i18n";
 import { galleryModeUi as ui } from "@/lib/ui-strings";
 
@@ -14,6 +16,8 @@ export default function GalleryModeSwitch({
 }) {
   const t = useLocalized(ui);
   const hidden = useHideOnScrollDown();
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const between = useBetweenBlocks(el, "top");
   const sides: { key: GalleryMode; icon: string; label: string }[] = [
     { key: "still", icon: "image", label: t.still },
     { key: "motion", icon: "film", label: t.motion },
@@ -21,7 +25,8 @@ export default function GalleryModeSwitch({
 
   return (
     <div
-      className={`mode-switch${hidden ? " mode-switch--hidden" : ""}`}
+      ref={setEl}
+      className={`mode-switch${hidden ? " mode-switch--hidden" : ""}${between ? " mode-switch--between" : ""}`}
       role="radiogroup"
       aria-label={t.label}
     >

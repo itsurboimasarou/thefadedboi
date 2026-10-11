@@ -726,6 +726,10 @@ body:has(.hubar--top) .mode-switch {
   top: calc(16px + var(--hubar-h, 68px) + 16px);
 }
 
+body:has(.hubar--top) .mode-switch.mode-switch--between {
+  top: 22px;
+}
+
 .mode-switch--hidden {
   translate: 0 calc(-100% - 28px);
   opacity: 0;
@@ -1602,6 +1606,10 @@ body:has(.hubar--bottom.hubar--hidden) .gallery-pillbar {
   bottom: 16px;
 }
 
+body:has(.hubar--bottom:not(.hubar--hidden)) .gallery-pillbar.gallery-pillbar--between {
+  bottom: calc(16px + (var(--hubar-h, 58px) - 46px) / 2);
+}
+
 /* Drops straight down out of frame; nothing above it to travel behind, so
    the fade and the slide can run together. */
 .gallery-pillbar--hidden {
@@ -1679,6 +1687,7 @@ body:has(.hubar--bottom.hubar--hidden) .gallery-pillbar {
    leaving only a bottom HuBar to clear. */
 .gallery-page { padding-bottom: 62px; }
 body:has(.hubar--bottom) .gallery-page { padding-bottom: calc(var(--hubar-h, 68px) + 62px); }
+body:has(.gallery-pillbar--between) .gallery-page { padding-bottom: calc(var(--hubar-h, 68px) + 32px); }
 
 .gallery-page--motion { padding-bottom: 10px; }
 body:has(.hubar--bottom) .gallery-page--motion {
@@ -2244,7 +2253,12 @@ body:has(.hubar--bottom) .gallery-page--motion {
   display: flex;
   flex-direction: column;
   --panel-max-h: calc(100dvh - var(--hubar-h, 68px) - 46px);
-  max-height: var(--panel-max-h);
+  /* usePanelFit sets --panel-zoom once the panel cannot get any shorter: the
+     whole thing scales about the edge it hangs from, and the cap is loosened
+     by the same factor so what is on screen still ends at --panel-max-h. */
+  max-height: calc(var(--panel-max-h) / var(--panel-zoom, 1));
+  scale: var(--panel-zoom, 1);
+  transform-origin: var(--panel-ox, center) var(--panel-oy, bottom);
   background: var(--glass);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow);
@@ -2292,6 +2306,12 @@ body:has(.hubar--bottom) .gallery-page--motion {
   text-box-edge: cap alphabetic;
 }
 
+/* Controls holds four short rows, so a little more air under the head, and
+   (off a phone, in modes.css) a panel only as wide as they need. */
+#control-panel .panel-head {
+  margin-bottom: 16px;
+}
+
 /* Desktop: StatusClock already lives in HuBar itself, not the panel. */
 .panel-head .glance-row--mobile-only {
   display: none;
@@ -2317,6 +2337,7 @@ body:has(.hubar--bottom) .gallery-page--motion {
 /* HuBar docked top: nothing occupies the bottom, so the panel flies down
    from behind HuBar instead of up. */
 .app-root:has(.hubar--top) .control-panel {
+  --panel-oy: top;
   bottom: auto;
   top: calc(16px + var(--hubar-h, 68px) + 14px);
   transform: translateY(-24px);
@@ -2325,17 +2346,35 @@ body:has(.hubar--bottom) .gallery-page--motion {
   transform: translateY(0);
 }
 
-/* Dual block, docked top or bottom: each panel opens against the block that
-   summons it -- At a glance by the logo, the player by now-playing. */
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) #control-panel {
+/* Dual block: each panel opens against the block that summons it --
+   Customization by the logo, Controls and the player by the clock and
+   now-playing at the other end. */
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) #custom-panel {
+  --panel-ox: left;
   left: 16px;
   right: auto;
   margin-inline: 0;
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) #music-player {
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) :is(#control-panel, #music-player) {
+  --panel-ox: right;
   left: auto;
   right: 16px;
   margin-inline: 0;
+}
+/* Docked left or right the blocks sit at the top and bottom of the edge, so
+   the panels line up with those ends instead of the middle. */
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) #custom-panel {
+  top: 16px;
+  transform: translateY(-16px);
+}
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#control-panel, #music-player) {
+  --panel-oy: bottom;
+  top: auto;
+  bottom: 16px;
+  transform: translateY(16px);
+}
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) .control-panel.control-panel--open {
+  transform: translateY(0);
 }
 
 /* ── Panel indicator (music/controls tab dots, for mobile only) ─────── */

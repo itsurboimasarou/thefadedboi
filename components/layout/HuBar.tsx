@@ -1,7 +1,8 @@
 import { useRouter } from "next/router";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import Icon from "../ui/Icons";
 import StatusClock from "../widgets/StatusClock";
+import StatusBadge from "../widgets/StatusBadge";
 import NowPlaying from "../widgets/NowPlaying";
 import LangSwitch from "../controls/LangSwitch";
 import { useDock } from "../controls/HuBarDock";
@@ -12,16 +13,13 @@ import useHuBarMeasure from "@/lib/functions/useHuBarMeasure";
 import useHuBarAutoHide from "@/lib/functions/useHuBarAutoHide";
 import { useCompact, useHuBarFit } from "@/lib/functions/useHuBarFit";
 import useHuBarIndicator from "@/lib/functions/useHuBarIndicator";
-import { home as homeConfig, homeStatus } from "@/lib/configs/home.config";
 import { navItems } from "@/lib/configs/nav.config";
 import StackLink from "./StackLink";
-import { useLocalized } from "@/lib/i18n";
 import { useLang } from "../controls/LangSwitch";
 
 const items = navItems;
 
 export default function HuBar() {
-  const home = useLocalized(homeConfig);
   const lang = useLang();
   const { pathname } = useRouter();
   const dock = useDock();
@@ -38,13 +36,6 @@ export default function HuBar() {
   useHuBarMeasure(railRef);
   useHuBarFit(railRef);
   const { hidden, touchMode, railHandlers, hotzoneHandlers } = useHuBarAutoHide(railRef, effectiveDock, pinned);
-
-  const [panelOpen, setPanelOpen] = useState(false);
-  useEffect(() => {
-    const h = (e: Event) => setPanelOpen((e as CustomEvent<string>).detail !== "none");
-    window.addEventListener("control-panel-state", h);
-    return () => window.removeEventListener("control-panel-state", h);
-  }, []);
 
   const className = [
     "hubar",
@@ -65,7 +56,7 @@ export default function HuBar() {
       )}
       <nav ref={railRef} className={className} aria-label="Primary" {...railHandlers}>
         <div className="hubar-group hubar-group--start" ref={startRef}>
-          <HuBarTrigger open={panelOpen} />
+          <HuBarTrigger />
           <span className="hubar-divider" aria-hidden="true" />
           {items.map((item) => (
             <StackLink
@@ -93,8 +84,9 @@ export default function HuBar() {
           />
         </div>
         <div className="hubar-group hubar-group--end">
+          <StatusBadge tip={vertical} />
           <NowPlaying />
-          <StatusClock config={{ ...homeStatus, labels: home.statusLabels }} />
+          <StatusClock />
           <LangSwitch />
         </div>
       </nav>
