@@ -524,6 +524,10 @@ export const prsmUi: Localized<{
   tip: string;
   style: string;
   styleCursor: string;
+  follow: string;
+  followRelay: string;
+  followStatic: string;
+  size: string;
   styleGradient: string;
   wave: string;
   direction: string;
@@ -534,6 +538,14 @@ export const prsmUi: Localized<{
   waveRight: string;
   music: string;
   musicStyle: string;
+  musicColor: string;
+  colorAccent: string;
+  colorSet: string;
+  colorRainbow: string;
+  shape: string;
+  shapeTriangle: string;
+  shapeRhombus: string;
+  shapeDiamond: string;
   sens: string;
   musicFree: string;
   musicSpectrum: string;
@@ -549,9 +561,13 @@ export const prsmUi: Localized<{
   en: {
     title: "Lumination",
     about: "About lumination",
-    tip: "How the triangle lattice is lit. Follow cursor keeps the pattern dim and moves a soft light under it with your pointer, so only the triangles near it glow; without a mouse the light drifts by itself. Gradient lights the whole pattern in your accent colours, still or in waves. Music fills the triangles in time with whatever the music player is playing: Free flares patches up anywhere on the pattern, Spectrum grows bars in from the edge you pick. Lite mode holds everything still.",
+    tip: "How the triangle lattice is lit. Follow cursor keeps the pattern dim and moves a soft light under it with your pointer, so only the shape near it glow; without a mouse the light drifts by itself. Gradient lights the whole pattern in your accent colours, still or in waves. Music fills the triangles in time with whatever the music player is playing: Drop flares patches up anywhere on the pattern, Spectrum grows bars in from the edge you pick. Lite mode holds everything still.",
     style: "Light",
     styleCursor: "Follow cursor",
+    follow: "Follow animation",
+    followRelay: "Relay",
+    followStatic: "Static",
+    size: "Light size",
     styleGradient: "Gradient",
     wave: "Waves",
     direction: "Direction",
@@ -561,9 +577,17 @@ export const prsmUi: Localized<{
     waveLeft: "Towards the left",
     waveRight: "Towards the right",
     music: "Music",
-    musicStyle: "Music pattern",
+    musicStyle: "Music pulse style",
+    musicColor: "Pulse colour",
+    colorAccent: "Accent",
+    colorSet: "Colour set",
+    colorRainbow: "Rainbow",
+    shape: "Pattern",
+    shapeTriangle: "Triangular",
+    shapeRhombus: "Parallel",
+    shapeDiamond: "Diamond",
     sens: "Sensitivity",
-    musicFree: "Free",
+    musicFree: "Drop",
     musicSpectrum: "Spectrum",
     musicDir: "Spectrum from",
     fromLeft: "From the left",
@@ -577,9 +601,13 @@ export const prsmUi: Localized<{
   vi: {
     title: "Phát sáng",
     about: "Về hiệu ứng phát sáng",
-    tip: "Cách lưới tam giác được thắp sáng. Theo con trỏ giữ hoa văn mờ và di chuyển một vùng sáng dịu bên dưới theo con trỏ, nên chỉ những tam giác ở gần mới sáng lên; không có chuột thì vùng sáng tự trôi. Chuyển sắc thắp cả hoa văn bằng màu nhấn của bạn, đứng yên hoặc gợn sóng. Nhạc tô đầy các tam giác theo nhịp bài đang phát trong trình phát nhạc: Tự do làm từng mảng bừng sáng ở bất kỳ đâu trên hoa văn, Phổ tần mọc các cột từ cạnh bạn chọn. Chế độ Lite giữ mọi thứ đứng yên.",
+    tip: "Cách lưới tam giác được thắp sáng. Theo con trỏ giữ hoa văn mờ và di chuyển một vùng sáng dịu bên dưới theo con trỏ, nên chỉ những hình khối ở gần mới sáng lên; không có chuột thì vùng sáng tự trôi. Chuyển sắc thắp cả hoa văn bằng màu nhấn của bạn, đứng yên hoặc gợn sóng. Nhạc tô đầy các tam giác theo nhịp bài đang phát trong trình phát nhạc: Giọt nước làm từng mảng bừng sáng ở bất kỳ đâu trên hoa văn, Phổ tần phát các cột từ cạnh bạn chọn. Chế độ Lite giữ mọi thứ đứng yên.",
     style: "Ánh sáng",
     styleCursor: "Theo con trỏ",
+    follow: "Chuyển động theo sau",
+    followRelay: "Nối đuôi (Động)",
+    followStatic: "Bám sát (Tĩnh)",
+    size: "Kích thước vùng sáng",
     styleGradient: "Chuyển sắc",
     wave: "Gợn sóng",
     direction: "Hướng",
@@ -589,16 +617,24 @@ export const prsmUi: Localized<{
     waveLeft: "Sang trái",
     waveRight: "Sang phải",
     music: "Nhạc",
-    musicStyle: "Kiểu theo nhạc",
+    musicStyle: "Kiểu phát nhịp theo nhạc",
+    musicColor: "Màu nhịp",
+    colorAccent: "Màu nhấn",
+    colorSet: "Bộ màu",
+    colorRainbow: "Cầu vồng",
+    shape: "Hoa văn",
+    shapeTriangle: "Tam giác",
+    shapeRhombus: "Hình thang",
+    shapeDiamond: "Con thoi",
     sens: "Độ nhạy",
-    musicFree: "Tự do",
+    musicFree: "Giọt nước",
     musicSpectrum: "Phổ tần",
     musicDir: "Phổ tần từ",
     fromLeft: "Từ bên trái",
     fromRight: "Từ bên phải",
     fromTop: "Từ phía trên",
     fromBottom: "Từ phía dưới",
-    lockedByLite: "Bị tắt bởi Chế độ Lite",
+    lockedByLite: "Bị vô hiệu hoá bởi Chế độ Lite",
     musicNote: "Nhạc cần có bài đang phát trong trình phát nhạc.",
     homeNote: "Bị ẩn ở trang chủ khi nền media đang bật.",
   },

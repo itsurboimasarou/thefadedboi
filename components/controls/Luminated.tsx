@@ -86,6 +86,31 @@ const sensSetting = createSetting<number>({
   parse: percent(DEFAULT_PRSM_SENS),
 });
 
+export type PrsmFollow = "relay" | "static";
+
+const FOLLOWS: PrsmFollow[] = ["static", "relay"];
+
+const followSetting = createSetting<PrsmFollow>({
+  key: "prsm-follow",
+  event: "prsm-follow-change",
+  fallback: "static",
+  parse: (raw) => (raw === "relay" ? "relay" : "static"),
+});
+
+export const DEFAULT_PRSM_SIZE = 100;
+const SIZE_MIN = 40;
+const SIZE_MAX = 200;
+
+const sizeSetting = createSetting<number>({
+  key: "prsm-size",
+  event: "prsm-size-change",
+  fallback: DEFAULT_PRSM_SIZE,
+  parse: (raw) => {
+    const n = raw === null ? NaN : parseFloat(raw);
+    return Number.isFinite(n) ? Math.min(SIZE_MAX, Math.max(SIZE_MIN, Math.round(n))) : DEFAULT_PRSM_SIZE;
+  },
+});
+
 const musicSetting = createSetting<boolean>({
   key: "prsm-music",
   event: "prsm-music-change",
@@ -103,13 +128,39 @@ export const usePrsmMusicDir = musicDirSetting.use;
 export const usePrsmDim = dimSetting.use;
 export const usePrsmLight = lightSetting.use;
 export const usePrsmSens = sensSetting.use;
+export const usePrsmFollow = followSetting.use;
+export const usePrsmSize = sizeSetting.use;
+
+export type PrsmShape = "triangle" | "rhombus" | "diamond";
+export type PrsmMusicColor = "accent" | "set" | "rainbow";
+
+const SHAPES: PrsmShape[] = ["triangle", "rhombus", "diamond"];
+const MUSIC_COLORS: PrsmMusicColor[] = ["accent", "set", "rainbow"];
+
+const shapeSetting = createSetting<PrsmShape>({
+  key: "prsm-shape",
+  event: "prsm-shape-change",
+  fallback: "triangle",
+  parse: (raw) => (SHAPES.includes(raw as PrsmShape) ? (raw as PrsmShape) : "triangle"),
+});
+
+const musicColorSetting = createSetting<PrsmMusicColor>({
+  key: "prsm-music-color",
+  event: "prsm-music-color-change",
+  fallback: "accent",
+  parse: (raw) => (MUSIC_COLORS.includes(raw as PrsmMusicColor) ? (raw as PrsmMusicColor) : "accent"),
+});
+
+export const usePrsmShape = shapeSetting.use;
+export const usePrsmMusicColor = musicColorSetting.use;
 
 export const PRSM_KEYS = [
   "prsm-style", "prsm-wave", "prsm-wave-dir", "prsm-music", "prsm-dim", "prsm-light",
   "prsm-music-style", "prsm-music-dir", "prsm-music-sens",
+  "prsm-follow", "prsm-size", "prsm-shape", "prsm-music-color",
 ];
 
-const styleIcons: Record<PrsmStyle, string> = { cursor: "target", gradient: "gradient" };
+const styleIcons: Record<PrsmStyle, string> = { cursor: "cursorTrail", gradient: "gradient" };
 
 export function PrsmStyleSelect() {
   const t = useLocalized(ui);
@@ -195,7 +246,7 @@ export function PrsmWaveDirControl({ disabled }: { disabled?: boolean }) {
   );
 }
 
-const musicStyleIcons: Record<PrsmMusicStyle, string> = { free: "spark", spectrum: "sort" };
+const musicStyleIcons: Record<PrsmMusicStyle, string> = { free: "droplet", spectrum: "sort" };
 
 export function PrsmMusicStyleSelect() {
   const t = useLocalized(ui);
@@ -280,6 +331,86 @@ export function PrsmLightControl() {
       step={1}
       onChange={lightSetting.set}
     />
+  );
+}
+
+const followIcons: Record<PrsmFollow, string> = { relay: "route", static: "target" };
+
+export function PrsmFollowSelect() {
+  const t = useLocalized(ui);
+  const follow = usePrsmFollow();
+  const labels: Record<PrsmFollow, string> = { relay: t.followRelay, static: t.followStatic };
+  const options: SelectOption<PrsmFollow>[] = FOLLOWS.map((k) => ({
+    key: k,
+    label: labels[k],
+    icon: followIcons[k],
+  }));
+
+  return <SetSelect value={follow} options={options} onPick={followSetting.set} label={t.follow} />;
+}
+
+export function PrsmSizeControl() {
+  const t = useLocalized(ui);
+  const size = usePrsmSize();
+  return (
+    <SliderRow
+      id="prsm-size-input"
+      label={t.size}
+      readout={`${size}%`}
+      value={size}
+      min={SIZE_MIN}
+      max={SIZE_MAX}
+      step={5}
+      onChange={sizeSetting.set}
+    />
+  );
+}
+
+const shapeIcons: Record<PrsmShape, string> = {
+  triangle: "triangle",
+  rhombus: "rhombus",
+  diamond: "diamond",
+};
+
+export function PrsmShapeSelect() {
+  const t = useLocalized(ui);
+  const shape = usePrsmShape();
+  const labels: Record<PrsmShape, string> = {
+    triangle: t.shapeTriangle,
+    rhombus: t.shapeRhombus,
+    diamond: t.shapeDiamond,
+  };
+  const options: SelectOption<PrsmShape>[] = SHAPES.map((k) => ({
+    key: k,
+    label: labels[k],
+    icon: shapeIcons[k],
+  }));
+
+  return <SetSelect value={shape} options={options} onPick={shapeSetting.set} label={t.shape} />;
+}
+
+const musicColorIcons: Record<PrsmMusicColor, string> = {
+  accent: "paintbrush",
+  set: "layers",
+  rainbow: "rainbow",
+};
+
+export function PrsmMusicColorSelect() {
+  const t = useLocalized(ui);
+  const color = usePrsmMusicColor();
+  const labels: Record<PrsmMusicColor, string> = {
+    accent: t.colorAccent,
+    set: t.colorSet,
+    rainbow: t.colorRainbow,
+  };
+  const options: SelectOption<PrsmMusicColor>[] = MUSIC_COLORS.map((k) => ({
+    key: k,
+    label: labels[k],
+    icon: musicColorIcons[k],
+  }));
+
+  return (
+    <SetSelect value={color} options={options} onPick={musicColorSetting.set} label={t.musicColor} />
   );
 }
 

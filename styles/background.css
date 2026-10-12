@@ -175,7 +175,7 @@ html[data-theme="light"] .prsm {
 }
 .prsm-dim {
   background: var(--ink);
-  opacity: calc((var(--prsm-dim, 0.07) + var(--prsm-beat, 0) * 0.1) * var(--prsm-theme, 1));
+  opacity: calc(var(--prsm-dim, 0.07) * var(--prsm-theme, 1));
 }
 .prsm-lit {
   overflow: hidden;
@@ -186,9 +186,9 @@ html[data-theme="light"] .prsm {
   position: absolute;
   top: 0;
   left: 0;
-  width: 620px;
-  height: 620px;
-  margin: -310px 0 0 -310px;
+  width: calc(620px * var(--prsm-size, 1));
+  height: calc(620px * var(--prsm-size, 1));
+  margin: calc(-310px * var(--prsm-size, 1)) 0 0 calc(-310px * var(--prsm-size, 1));
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
@@ -200,9 +200,9 @@ html[data-theme="light"] .prsm {
   will-change: transform;
 }
 .prsm-blob--trail {
-  width: 900px;
-  height: 900px;
-  margin: -450px 0 0 -450px;
+  width: calc(900px * var(--prsm-size, 1));
+  height: calc(900px * var(--prsm-size, 1));
+  margin: calc(-450px * var(--prsm-size, 1)) 0 0 calc(-450px * var(--prsm-size, 1));
   background: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--accent-soft) 60%, transparent) 0%,

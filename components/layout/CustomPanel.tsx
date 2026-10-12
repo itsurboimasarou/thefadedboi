@@ -34,7 +34,11 @@ import {
   PrsmDimControl,
   PrsmMusicDirControl,
   PrsmMusicStyleSelect,
+  PrsmMusicColorSelect,
+  PrsmShapeSelect,
   PrsmSensControl,
+  PrsmFollowSelect,
+  PrsmSizeControl,
   PrsmLightControl,
   PrsmWaveDirControl,
   PrsmWaveToggle,
@@ -59,7 +63,7 @@ const BACKDROPS: BackdropChoice[] = ["none", "gradient", "luminated"];
 const backdropIcons: Record<BackdropChoice, string> = {
   none: "slash",
   gradient: "gradient",
-  luminated: "triangles",
+  luminated: "luminated",
 };
 
 type Tab = "theme" | "backdrop" | "effects" | "identity";
@@ -287,8 +291,20 @@ export default function CustomPanel({
                 }
               />
               {backdropKind === "luminated" && (
-                <Card icon="triangles" title={it.title} tip={it.tip} tipLabel={it.about}>
+                <Card icon="luminated" title={it.title} tip={it.tip} tipLabel={it.about}>
+                  <div className="cz-sub cz-sub--first">
+                    <span className="cz-pair-name">{it.shape}</span>
+                    <PrsmShapeSelect />
+                    <span className="cz-pair-name">{it.style}</span>
+                  </div>
                   <PrsmStyleSelect />
+                  {prsmStyle === "cursor" && (
+                    <div className="cz-sub">
+                      <span className="cz-pair-name">{it.follow}</span>
+                      <PrsmFollowSelect />
+                      <PrsmSizeControl />
+                    </div>
+                  )}
                   <div className="cz-pair cz-pair--three">
                     <div className="cz-pair-item">
                       <span className="cz-pair-name">{it.wave}</span>
@@ -309,6 +325,8 @@ export default function CustomPanel({
                     <div className="cz-sub">
                       <span className="cz-pair-name">{it.musicStyle}</span>
                       <PrsmMusicStyleSelect />
+                      <span className="cz-pair-name">{it.musicColor}</span>
+                      <PrsmMusicColorSelect />
                       <PrsmSensControl />
                       {prsmMusicStyle === "spectrum" && (
                         <div className="cz-row">

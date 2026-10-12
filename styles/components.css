@@ -2228,6 +2228,7 @@ html[data-theme="light"] .logo-option-swatch--default {
   margin-top: 14px;
 }
 .cz-sub .cz-row { margin-top: 4px; }
+.cz-sub--first { margin: 0 0 8px; }
 .cz-sub .grad-slider { margin-top: 4px; }
 
 .cz-pair--three { grid-template-columns: repeat(3, 1fr); }
