@@ -364,9 +364,8 @@ export default function LuminatedBackdrop() {
       <canvas className="prsm-fill" ref={canvasRef} />
       <div className="prsm-dim" />
       <div className="prsm-lit">
-        {style === "cursor" ? (
-          !lite && blobList.map((b) => <span key={b.cls} className={b.cls} />)
-        ) : (
+        {style === "cursor" && !lite && blobList.map((b) => <span key={b.cls} className={b.cls} />)}
+        {style === "gradient" && (
           <span className={`prsm-grad${wave && !lite ? ` prsm-grad--wave prsm-grad--${waveDir}` : ""}`} />
         )}
       </div>

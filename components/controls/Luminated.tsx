@@ -5,15 +5,15 @@ import { createSetting } from "@/lib/setting";
 import { useLocalized } from "@/lib/i18n";
 import { prsmUi as ui } from "@/lib/ui-strings";
 
-export type PrsmStyle = "cursor" | "gradient";
+export type PrsmStyle = "none" | "cursor" | "gradient";
 
-const STYLES: PrsmStyle[] = ["cursor", "gradient"];
+const STYLES: PrsmStyle[] = ["none", "cursor", "gradient"];
 
 const styleSetting = createSetting<PrsmStyle>({
   key: "prsm-style",
   event: "prsm-style-change",
   fallback: "cursor",
-  parse: (raw) => (raw === "gradient" ? "gradient" : "cursor"),
+  parse: (raw) => (STYLES.includes(raw as PrsmStyle) ? (raw as PrsmStyle) : "cursor"),
 });
 
 const waveSetting = createSetting<boolean>({
@@ -160,12 +160,20 @@ export const PRSM_KEYS = [
   "prsm-follow", "prsm-size", "prsm-shape", "prsm-music-color",
 ];
 
-const styleIcons: Record<PrsmStyle, string> = { cursor: "cursorTrail", gradient: "gradient" };
+const styleIcons: Record<PrsmStyle, string> = {
+  none: "slash",
+  cursor: "cursorTrail",
+  gradient: "gradient",
+};
 
 export function PrsmStyleSelect() {
   const t = useLocalized(ui);
   const style = usePrsmStyle();
-  const labels: Record<PrsmStyle, string> = { cursor: t.styleCursor, gradient: t.styleGradient };
+  const labels: Record<PrsmStyle, string> = {
+    none: t.styleNone,
+    cursor: t.styleCursor,
+    gradient: t.styleGradient,
+  };
   const options: SelectOption<PrsmStyle>[] = STYLES.map((k) => ({
     key: k,
     label: labels[k],

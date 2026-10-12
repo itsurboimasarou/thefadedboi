@@ -573,6 +573,7 @@ export const prsmUi: Localized<{
   followStatic: string;
   size: string;
   styleGradient: string;
+  styleNone: string;
   wave: string;
   direction: string;
   dim: string;
@@ -613,6 +614,7 @@ export const prsmUi: Localized<{
     followStatic: "Static",
     size: "Light size",
     styleGradient: "Gradient",
+    styleNone: "None",
     wave: "Waves",
     direction: "Direction",
     dim: "Pattern brightness",
@@ -653,6 +655,7 @@ export const prsmUi: Localized<{
     followStatic: "Bám sát (Tĩnh)",
     size: "Kích thước vùng sáng",
     styleGradient: "Chuyển sắc",
+    styleNone: "Tắt",
     wave: "Gợn sóng",
     direction: "Hướng",
     dim: "Độ sáng hoa văn",

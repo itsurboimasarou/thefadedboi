@@ -148,17 +148,13 @@ export function usePerf(): Perf {
     if (resolveMedia(avail, mediaOn, media) === "video") costs.push(["video", 2]);
     if (backdrop === "gradient" && gradient !== "none") {
       costs.push(["gradient", 1]);
-      // A drifting wash is redrawn every frame, and more of it per second the
-      // faster it goes: 1 at the default speed, up to 1.5 at the fastest.
       if (gradient !== "linear" && drift) costs.push(["drift", 0.75 + 0.25 * driftSpeed]);
-      // Grain is a blended layer over the whole field. Light grain is nearly
-      // free; it starts to count past about two thirds and reaches 1 at full.
       const grainCost = (grain - 50) / 50;
       if (grainCost >= 0.3) costs.push(["grain", grainCost]);
     }
     if (backdrop === "luminated") {
       costs.push(["prsm", 2]);
-      if (prsmStyle === "cursor" || prsmWave) costs.push(["prsmLight", 1]);
+      if (prsmStyle === "cursor" || (prsmStyle === "gradient" && prsmWave)) costs.push(["prsmLight", 1]);
       if (prsmMusic) costs.push(["prsmMusic", 2]);
     }
   }
