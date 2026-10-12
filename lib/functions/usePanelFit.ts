@@ -6,7 +6,8 @@ const MIN_ZOOM = 0.6;
 export const displayZoom = () => {
   if (isCompact()) return 1;
   const display = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-  return Math.min(1.3, Math.max(1, 0.56 + 0.5 * display));
+  if (display <= 1) return Math.max(1, 0.56 + 0.5 * display);
+  return Math.min(1.16, 1.06 + 0.1 * (display - 1));
 };
 
 export function usePanelFit(
@@ -40,7 +41,6 @@ export function usePanelFit(
       const natural =
         panel.offsetHeight + (scroller ? scroller.scrollHeight - scroller.clientHeight : 0);
       const limit = Math.min(natural, minHeight);
-      // Never wider than the viewport, whatever the display asks for.
       const widest = (window.innerWidth - 32) / (panel.offsetWidth || 1);
       const wanted = Math.min(baseZoom ? baseZoom() : 1, Math.max(1, widest));
       const next =
@@ -53,8 +53,6 @@ export function usePanelFit(
 
     fit();
     window.addEventListener("resize", schedule);
-    // The room a panel has also moves with the bar (--hubar-h, bar mode,
-    // compact), none of which resizes the window or the panel itself.
     const mo = new MutationObserver(schedule);
     mo.observe(document.documentElement, {
       attributes: true,
