@@ -147,65 +147,125 @@ html:where(.compact) {
 /* The auto margin takes the head's free space, parking the clock against the
    actions rather than floating midway between them and the title. */
 :where(html.compact) .panel-head .glance-row--mobile-only { display: flex; align-items: center; gap: 12px; margin-left: auto; margin-right: 0; }
-:where(html.compact) .panel-quick-links--mobile { display: flex; }
 /* The clock's own side padding is for the HuBar; here it only widens the gap. */
 :where(html.compact) .panel-head .status-clock { padding-inline: 0; }
 
-:where(html.compact) .panel-swipe-hint { display: block; }
+/* No room for seconds on the status bar. Hidden here rather than left out
+   of the markup, so the bar measures the same in either layout (useHuBarFit). */
+:where(html.compact) .status-clock-ss,
+:where(html.compact) .status-clock-sep--ss {
+  display: none;
+}
 
-:where(html.compact) .panel-indicator { display: flex; }
+/* One navbar here, so nothing to choose between. */
+:where(html.compact) .glance-row--bars { display: none; }
 
-:where(html.compact) #control-panel.panel-switching {
-  transform: translateX(calc(100% + 16px));
+/* Room for the status bar on the edge the navbar is not on, and the things
+   that float near that edge moved clear of it. */
+:where(html.compact) .app-root:has(.statusbar--top) .main {
+  padding-top: calc(var(--statusbar-h) + 22px);
+}
+:where(html.compact) .app-root:has(.statusbar--bottom) .main {
+  padding-bottom: calc(var(--statusbar-h) + 30px);
+}
+body:has(.statusbar--bottom) .gallery-pillbar {
+  bottom: calc(var(--statusbar-h) + 12px);
+}
+body:has(.statusbar--bottom) .backdrop-tools {
+  bottom: calc(var(--statusbar-h) + 14px);
+}
+body:has(.statusbar--top) .mode-switch {
+  top: calc(var(--statusbar-h) + 10px);
+}
+
+:where(html.compact) .app-root:has(.statusbar) :is(#control-panel, #music-player, #custom-panel) {
+  --panel-max-h: calc(100dvh - var(--hubar-h, 68px) - var(--statusbar-h) - 58px);
+}
+:where(html.compact) .app-root:has(.statusbar) :is(#control-panel, #music-player) {
+  margin-inline: 0;
+  transform-origin: var(--panel-ox, center) var(--panel-oy, bottom);
+}
+:where(html.compact) .app-root:has(.statusbar) #music-player {
+  --panel-ox: left;
+  left: 16px;
+  right: auto;
+}
+:where(html.compact) .app-root:has(.statusbar) #control-panel {
+  --panel-ox: right;
+  left: auto;
+  right: 16px;
+}
+:where(html.compact) .app-root:has(.statusbar--top) :is(#control-panel, #music-player) {
+  --panel-oy: top;
+  top: calc(var(--statusbar-h) + 10px);
+  bottom: auto;
+  transform: translateY(-24px);
+}
+:where(html.compact) .app-root:has(.statusbar--bottom) :is(#control-panel, #music-player) {
+  --panel-oy: bottom;
+  top: auto;
+  bottom: calc(var(--statusbar-h) + 10px);
+  transform: translateY(24px);
+}
+:where(html.compact) .app-root:has(.statusbar) :is(#control-panel, #music-player).control-panel--open {
+  transform: translateY(0);
+}
+
+@media (min-width: 600px) {
+  html.compact .glance-row--align {
+    display: block;
+  }
+  html.compact .hubar.hubar--nav-left:is(.hubar--top, .hubar--bottom) {
+    margin-inline: 16px auto;
+  }
+  html.compact .hubar.hubar--nav-right:is(.hubar--top, .hubar--bottom) {
+    margin-inline: auto 16px;
+  }
+  html.compact .app-root:has(.hubar--nav-left) #custom-panel,
+  html.compact .app-root:has(.hubar--nav-right) #custom-panel {
+    margin-inline: 0;
+    transform-origin: var(--panel-ox) var(--panel-oy, bottom);
+  }
+  html.compact .app-root:has(.hubar--nav-left) #custom-panel {
+    --panel-ox: left;
+    left: 16px;
+    right: auto;
+  }
+  html.compact .app-root:has(.hubar--nav-right) #custom-panel {
+    --panel-ox: right;
+    left: auto;
+    right: 16px;
+  }
+}
+
+:where(html.small) .cz-tabs {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  max-width: calc(100% - var(--panel-pad-x) * 2);
+  margin-inline: auto;
+}
+:where(html.small) .cz-tab {
+  flex: 0 0 auto;
+  flex-direction: row;
+  justify-content: center;
+  gap: 0;
+  min-width: 46px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  transition: color 0.2s, background 0.2s, flex-grow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+:where(html.small) .cz-tab-label {
+  max-width: 0;
   opacity: 0;
-  transition:
-    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.15s ease,
-    visibility 0s linear 0.15s;
+  transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin 0.3s ease;
 }
-:where(html.compact) #control-panel.panel-switching.control-panel--open {
-  transform: translateX(0);
+:where(html.small) .cz-tab--on .cz-tab-label {
+  max-width: 14em;
+  margin-left: 7px;
   opacity: 1;
-  transition:
-    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.15s ease,
-    visibility 0s;
 }
-:where(html.compact) #control-panel.panel-switching--fwd:not(.control-panel--open) {
-  transform: translateX(calc(-100% - 16px));
-}
-:where(html.compact) #custom-panel.panel-switching {
-  transform: translateX(calc(100% + 16px));
-  opacity: 0;
-  transition:
-    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.15s ease,
-    visibility 0s linear 0.15s;
-}
-:where(html.compact) #custom-panel.panel-switching.control-panel--open {
-  transform: translateX(0);
-  opacity: 1;
-  transition:
-    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.15s ease,
-    visibility 0s;
-}
-:where(html.compact) #music-player.player-panel.panel-switching {
-  transform: translateX(calc(-100% - 16px));
-  opacity: 0;
-  transition:
-    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.15s ease,
-    visibility 0s linear 0.15s;
-}
-:where(html.compact) #music-player.player-panel.panel-switching.control-panel--open {
-  transform: translateX(0);
-  opacity: 1;
-  transition:
-    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.15s ease,
-    visibility 0s;
-}
+
 
 :where(html.compact) .main {
   padding-left: clamp(20px, 5vw, 64px);
@@ -254,13 +314,13 @@ html:where(.compact) {
 :where(html.narrow) .glance-row--autohide { display: none; }
 
 :where(html.narrow) .app-root:has(.hubar--bottom) .control-panel.control-panel {
-  bottom: calc(16px + var(--hubar-h, 68px) + 52px);
-  --panel-max-h: calc(100dvh - var(--hubar-h, 68px) - 84px);
+  bottom: calc(16px + var(--hubar-h, 68px) + 14px);
+  --panel-max-h: calc(100dvh - var(--hubar-h, 68px) - 46px);
 }
 :where(html.narrow) .app-root:has(.hubar--top) .control-panel.control-panel {
-  top: calc(16px + var(--hubar-h, 68px) + 52px);
+  top: calc(16px + var(--hubar-h, 68px) + 14px);
   bottom: auto;
-  --panel-max-h: calc(100dvh - var(--hubar-h, 68px) - 84px);
+  --panel-max-h: calc(100dvh - var(--hubar-h, 68px) - 46px);
   transform: translateY(-24px) scale(0.98);
   transform-origin: top center;
 }
@@ -268,9 +328,7 @@ html:where(.compact) {
   transform: translateY(0) scale(1);
 }
 
-/* Changelog moves to the quick links and the panel closes by tapping outside,
-   so the head keeps only Back and Reset. */
-:where(html.narrow) .panel-changelog-btn,
+/* The panel closes by tapping outside, so the head drops its close button. */
 :where(html.narrow) .panel-close-btn,
 :where(html.narrow) .player-close-btn { display: none; }
 
@@ -425,6 +483,13 @@ html:where(.compact) {
 :where(html:not(.compact)) .hubar--right .status-clock-ss {
   color: var(--ink-dim);
   font-weight: 600;
+}
+:where(html:not(.compact)) .hubar--left .status-clock-period,
+:where(html:not(.compact)) .hubar--right .status-clock-period {
+  margin: 2px 0 0;
+  font-size: 0.62rem;
+  line-height: 1.25;
+  text-box-trim: none;
 }
 
 :where(html:not(.compact)) .hubar--left .lang-switch,

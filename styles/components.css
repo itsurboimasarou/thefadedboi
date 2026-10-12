@@ -154,6 +154,12 @@
   transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
 .shape-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.shape-toggle--text {
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .shape-toggle--on {
   color: var(--accent);
   border-color: var(--accent);
@@ -311,6 +317,10 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
 }
 
 .glance-row--mobile-only {
+  display: none;
+}
+/* Shown only where it applies: see .hubar--nav-left/right in modes.css. */
+.glance-row--align {
   display: none;
 }
 
@@ -1053,6 +1063,13 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
 .status-clock--open .status-clock-time {
   color: var(--accent);
 }
+.status-clock-period {
+  margin-left: 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
 
 /* ── Performance (frame rate: good / fine / overloaded) ─ */
 .perf {
@@ -1073,9 +1090,9 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
 html[data-theme="light"] .perf--good { color: #1f9d55; }
 html[data-theme="light"] .perf--fine { color: #b7860b; }
 html[data-theme="light"] .perf--overloaded { color: #c0392b; }
-html.has-bg-video .hubar .perf--good { color: #2ecc71; }
-html.has-bg-video .hubar .perf--fine { color: #f1c40f; }
-html.has-bg-video .hubar .perf--overloaded { color: #e74c3c; }
+html.has-bg-video :is(.hubar, .statusbar) .perf--good { color: #2ecc71; }
+html.has-bg-video :is(.hubar, .statusbar) .perf--fine { color: #f1c40f; }
+html.has-bg-video :is(.hubar, .statusbar) .perf--overloaded { color: #e74c3c; }
 .perf:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1351,7 +1368,6 @@ html[data-theme="light"] .perf-gpu--low { --tier: #c0392b; }
   border-top: 1px solid var(--glass-border);
 }
 
-.panel-quick-links--mobile { display: none; }
 
 .panel-scroll {
   --ps-bleed: 4px;
@@ -2075,12 +2091,14 @@ html[data-theme="light"] .logo-option-swatch--default {
   position: absolute;
   top: 4px;
   bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / var(--cz-tabs));
+  left: 0;
+  width: var(--cz-w, calc((100% - 8px) / var(--cz-tabs)));
   border-radius: 10px;
   background: var(--accent);
-  translate: calc(var(--cz-tab) * 100%) 0;
-  transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  translate: var(--cz-x, calc(4px + var(--cz-tab) * 100%)) 0;
+  transition:
+    translate 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cz-tab {
   position: relative;
@@ -2121,7 +2139,7 @@ html[data-theme="light"] .logo-option-swatch--default {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: 2px var(--panel-pad-x) 16px;
+  padding: 2px var(--panel-pad-x) 4px;
 }
 .cz-body:hover,
 .panel-scroll:hover {
@@ -2187,9 +2205,14 @@ html[data-theme="light"] .logo-option-swatch--default {
 .custom-panel :is(.set-select-btn, .set-option) {
   font-size: 0.86rem;
 }
+.custom-panel .cz-tabs {
+  order: 1;
+  margin-bottom: 14px;
+}
 .custom-panel .panel-swipe-hint {
+  order: 2;
   flex-shrink: 0;
-  margin: -4px 0 10px;
+  margin: -6px 0 10px;
 }
 .cz-card-body > .grad-slider:first-child { margin-top: 0; }
 

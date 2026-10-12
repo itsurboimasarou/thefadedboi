@@ -55,7 +55,6 @@ import EntranceStyleControl, { EntranceShuffleToggle } from "../controls/Entranc
 import PerfIndicator from "../widgets/PerfIndicator";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
-import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
 import { useLocalized } from "@/lib/i18n";
 import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, starsUi, prsmUi, entranceUi } from "@/lib/ui-strings";
 
@@ -117,17 +116,9 @@ function Card({
 export default function CustomPanel({
   open,
   onClose,
-  onBack,
-  dragProgress,
-  setDragProgress,
-  switching,
 }: {
   open: boolean;
   onClose: () => void;
-  onBack: () => void;
-  dragProgress: number | null;
-  setDragProgress: (p: number | null) => void;
-  switching: boolean;
 }) {
   const t = useLocalized(ui);
   const ct = useLocalized(customPanelUi);
@@ -171,16 +162,6 @@ export default function CustomPanel({
   useInert(panelRef, !open);
   usePanelFit(panelRef, bodyRef, MIN_HEIGHT, displayZoom);
 
-  const swipe = usePanelSwipe({
-    panelRef,
-    enabled: open,
-    direction: "left",
-    invert: true,
-    dragProgress,
-    setDragProgress,
-    onCommit: onBack,
-  });
-
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [tab, open]);
@@ -193,18 +174,30 @@ export default function CustomPanel({
   };
   const tabIndex = TABS.findIndex((x) => x.key === tab);
 
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = tabsRef.current;
+    if (!bar) return;
+    const place = () => {
+      const on = bar.querySelector<HTMLElement>(".cz-tab--on");
+      if (!on) return;
+      bar.style.setProperty("--cz-x", `${on.offsetLeft}px`);
+      bar.style.setProperty("--cz-w", `${on.offsetWidth}px`);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(bar);
+    for (const el of bar.children) ro.observe(el);
+    return () => ro.disconnect();
+  }, [tab]);
+
   return (
     <div
       id="custom-panel"
       ref={panelRef}
-      className={`control-panel custom-panel${open ? " control-panel--open" : ""}${dragProgress !== null ? " control-panel--dragging" : ""}${switching ? " panel-switching" : ""}`}
-      style={dragProgress !== null ? {
-        transform: `translateX(calc(${(1 - dragProgress) * 100}% + ${(1 - dragProgress) * 16}px))`,
-        opacity: dragProgress,
-      } : undefined}
+      className={`control-panel custom-panel${open ? " control-panel--open" : ""}`}
       role="dialog"
       aria-label={ct.title}
-      {...swipe}
     >
       <div className="panel-head">
         <h2 className="h-with-icon panel-title">
@@ -227,6 +220,7 @@ export default function CustomPanel({
 
       <div
         className="cz-tabs"
+        ref={tabsRef}
         role="tablist"
         aria-label={ct.title}
         style={{ "--cz-tab": tabIndex, "--cz-tabs": TABS.length } as CSSProperties}
@@ -430,8 +424,6 @@ export default function CustomPanel({
           )}
         </div>
       </div>
-
-      <p className="panel-swipe-hint">{ct.swipeHint}</p>
     </div>
   );
 }

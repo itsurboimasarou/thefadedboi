@@ -290,6 +290,7 @@ export const controlPanelUi: Localized<{
   aboutAutoHide: string;
   autoHideTip: string;
   huBarPosition: string;
+  navbarPosition: string;
   huBarShape: string;
   gradientBg: string;
   backdrop: string;
@@ -305,7 +306,6 @@ export const controlPanelUi: Localized<{
   colorSets: string;
   accentColor: string;
   logo: string;
-  swipeHint: string;
   siteControls: string;
   musicPlayer: string;
   activePanel: string;
@@ -333,6 +333,7 @@ export const controlPanelUi: Localized<{
     aboutAutoHide: "About auto-hide",
     autoHideTip: "HuBar hides itself after a moment and reappears on hover, edge-swipe, or focus. Turn this off to keep it always shown.",
     huBarPosition: "HuBar position",
+    navbarPosition: "Navbar position",
     huBarShape: "HuBar shape",
     gradientBg: "Gradient background",
     backdrop: "Backdrop",
@@ -348,7 +349,6 @@ export const controlPanelUi: Localized<{
     colorSets: "Color sets",
     accentColor: "Accent color",
     logo: "Logo",
-    swipeHint: "Swipe right for music, left for customization",
     siteControls: "Site controls",
     musicPlayer: "Music player",
     activePanel: "Active panel",
@@ -376,6 +376,7 @@ export const controlPanelUi: Localized<{
     aboutAutoHide: "Về tính năng tự động ẩn",
     autoHideTip: "HuBar sẽ tự động ẩn sau một lúc và hiện lại khi di chuột tới, vuốt cạnh màn hình, hoặc focus vào. Tắt để luôn hiển thị.",
     huBarPosition: "Vị trí HuBar",
+    navbarPosition: "Vị trí thanh điều hướng",
     huBarShape: "Kiểu HuBar",
     gradientBg: "Nền chuyển sắc",
     backdrop: "Kiểu nền",
@@ -391,7 +392,6 @@ export const controlPanelUi: Localized<{
     colorSets: "Bộ màu",
     accentColor: "Màu sắc",
     logo: "Biểu tượng",
-    swipeHint: "Vuốt phải để mở nhạc, vuốt trái để tùy biến",
     siteControls: "Điều khiển trang",
     musicPlayer: "Trình phát nhạc",
     activePanel: "Bảng đang mở",
@@ -402,6 +402,24 @@ export const controlPanelUi: Localized<{
 export const hubarTriggerUi: Localized<{ open: string; close: string }> = {
   en: { open: "Customization", close: "Close customization" },
   vi: { open: "Tùy biến", close: "Đóng bảng tùy biến" },
+};
+
+/* components/controls/NavAlign.tsx */
+export const navAlignUi: Localized<{ align: string; left: string; center: string; right: string }> = {
+  en: { align: "Navbar alignment", left: "Left", center: "Centre", right: "Right" },
+  vi: { align: "Căn thanh điều hướng", left: "Trái", center: "Giữa", right: "Phải" },
+};
+
+/* components/controls/ClockFormat.tsx */
+export const clockUi: Localized<{ clock: string; h24: string; h12: string }> = {
+  en: { clock: "Clock", h24: "24-hour", h12: "12-hour (AM / PM)" },
+  vi: { clock: "Đồng hồ", h24: "24 giờ", h12: "12 giờ (SA / CH)" },
+};
+
+/* components/layout/StatusBar.tsx */
+export const statusBarUi: Localized<{ noTrack: string; openPlayer: string }> = {
+  en: { noTrack: "Nothing playing", openPlayer: "Open music player" },
+  vi: { noTrack: "Chưa phát nhạc", openPlayer: "Mở trình phát nhạc" },
 };
 
 /* components/controls/EntranceStyle.tsx */
@@ -695,7 +713,6 @@ export const customPanelUi: Localized<{
   tabEffects: string;
   tabIdentity: string;
   liteNote: string;
-  swipeHint: string;
 }> = {
   en: {
     title: "Customization",
@@ -704,7 +721,6 @@ export const customPanelUi: Localized<{
     tabEffects: "Effects",
     tabIdentity: "Shape & logo",
     liteNote: "Lite mode is on, so these effects are switched off. Turn it off in Controls to use them.",
-    swipeHint: "Swipe right for site controls",
   },
   vi: {
     title: "Tùy biến",
@@ -713,7 +729,6 @@ export const customPanelUi: Localized<{
     tabEffects: "Hiệu ứng",
     tabIdentity: "Kiểu & logo",
     liteNote: "Chế độ Lite đang bật nên các hiệu ứng này bị tắt. Tắt nó trong Điều khiển để dùng.",
-    swipeHint: "Vuốt sang phải để mở điều khiển trang",
   },
 };
 
@@ -995,7 +1010,6 @@ export const musicPlayerUi: Localized<{
   loadError: string;
   noTracks: string;
   musicPlayerLabel: string;
-  swipeForControls: string;
   ambientOn: string;
   ambientOff: string;
   singleOn: string;
@@ -1030,7 +1044,6 @@ export const musicPlayerUi: Localized<{
     loadError: "Couldn't load tracks — try again later.",
     noTracks: "No tracks available.",
     musicPlayerLabel: "Music player",
-    swipeForControls: "Swipe left for site controls",
     ambientOn: "Ambient mode: on",
     ambientOff: "Ambient mode: off",
     singleOn: "Play single track only: on",
@@ -1065,7 +1078,6 @@ export const musicPlayerUi: Localized<{
     loadError: "Không tải được bài hát — thử lại sau.",
     noTracks: "Không có bài hát nào.",
     musicPlayerLabel: "Trình phát nhạc",
-    swipeForControls: "Vuốt sang trái để mở điều khiển trang",
     ambientOn: "Chế độ ambient: bật",
     ambientOff: "Chế độ ambient: tắt",
     singleOn: "Chỉ phát một bài: bật",

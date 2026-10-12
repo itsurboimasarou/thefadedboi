@@ -431,6 +431,17 @@ html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-block {
 html:not(.compact) .hubar--dual .hubar-block > * {
   pointer-events: auto;
 }
+html:not(.compact) .hubar--dual:is(.hubar--top, .hubar--bottom) .hubar-block--end {
+  flex-shrink: 1;
+  min-width: 0;
+}
+html:not(.compact) .hubar--dual:is(.hubar--top, .hubar--bottom) .hubar-block--end > .hubar-nowplaying-group {
+  flex-shrink: 1;
+  min-width: 0;
+}
+html:not(.compact) .hubar--dual:is(.hubar--top, .hubar--bottom) .hubar-block--end .hubar-nowplaying {
+  min-width: 32px;
+}
 
 html:not(.compact) .hubar--dual .hubar-block::before {
   content: "";
@@ -517,6 +528,121 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
 /* Desktop dock positioning/tooltips, hotzones, and the Left/Right vertical
    StatusClock + LangSwitch geometry for this breakpoint all live in
    modes.css now, alongside the rest of the @media rules. */
+
+/* ── Status bar (small screens) ───────────────────────── */
+:root {
+  --statusbar-h: 32px;
+}
+.statusbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 58;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  box-sizing: content-box;
+  height: var(--statusbar-h);
+  padding-inline: max(10px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.78rem;
+  line-height: 1;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.statusbar--top {
+  top: 0;
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid transparent;
+}
+.statusbar--bottom {
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid transparent;
+}
+
+.statusbar--solid {
+  background: var(--chrome-bg);
+  backdrop-filter: var(--chrome-blur);
+  border-color: var(--glass-border);
+}
+
+.statusbar-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+  height: 100%;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.statusbar-track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.statusbar-track-icon {
+  display: grid;
+  flex-shrink: 0;
+  color: var(--ink-dim);
+}
+.statusbar-track-icon--playing {
+  color: var(--accent);
+  animation: nowplaying-pulse 1.6s ease-in-out infinite;
+}
+.statusbar-track-title { min-width: 0; }
+.statusbar-track--open { color: var(--accent); }
+
+/* The status group opens Controls. It hugs the right edge; the stretch
+   between it and the track is left empty. */
+.statusbar-rest {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  height: 100%;
+  padding: 0 0 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.statusbar-rest:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.statusbar-rest .status-clock--passive { cursor: inherit; }
+.statusbar-rest--open .status-clock-time { color: var(--accent); }
+/* The bar's own widgets, cut down to fit a strip this thin. */
+.statusbar .hubar-status {
+  height: 24px;
+  padding: 0 5px;
+  font-size: 0.76rem;
+}
+.statusbar .status-dot {
+  width: 8px;
+  height: 8px;
+}
+.statusbar .perf--icon {
+  width: 26px;
+  height: 26px;
+}
+.statusbar .perf--icon .icn { scale: 0.84; }
+.statusbar .status-clock {
+  padding: 5px 4px 5px 6px;
+  font-size: 0.8rem;
+}
 
 /* ── Entrance (the mark, drawn in over the first load) ─ */
 @property --entrance-hole {

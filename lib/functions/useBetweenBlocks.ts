@@ -22,10 +22,10 @@ export default function useBetweenBlocks(el: HTMLElement | null, edge: "top" | "
     const check = () => {
       queued = 0;
       const r = el.getBoundingClientRect();
-      setBetween(
-        start.getBoundingClientRect().right + GAP <= r.left &&
-        r.right + GAP <= end.getBoundingClientRect().left
-      );
+      const a = start.getBoundingClientRect();
+      const b = end.getBoundingClientRect();
+      const [left, right] = a.left <= b.left ? [a, b] : [b, a];
+      setBetween(left.right + GAP <= r.left && r.right + GAP <= right.left);
     };
     const schedule = () => {
       if (!queued) queued = requestAnimationFrame(check);

@@ -1,9 +1,11 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 const SHORT_MQ = "(max-height: 600px)";
+const SMALL_MQ = "(max-width: 1024px)";
 export const FIT_KEY = "hubar-fit";
 
 let railEl: HTMLElement | null = null;
+let recheck: ReturnType<typeof setTimeout> | undefined;
 let narrow = false;
 let compact = false;
 const listeners = new Set<() => void>();
@@ -63,6 +65,10 @@ function apply() {
   if (!railEl) return;
   const nextNarrow = desktopOverflows(railEl);
   const nextCompact = nextNarrow || window.matchMedia(SHORT_MQ).matches;
+  document.documentElement.classList.toggle(
+    "small",
+    nextCompact || window.matchMedia(SMALL_MQ).matches
+  );
   if (nextNarrow === narrow && nextCompact === compact) return;
 
   narrow = nextNarrow;
@@ -77,6 +83,10 @@ function apply() {
     } catch {}
   }
   for (const fn of listeners) fn();
+  if (!compact) {
+    clearTimeout(recheck);
+    recheck = setTimeout(apply, 350);
+  }
 }
 
 const subscribe = (fn: () => void) => {

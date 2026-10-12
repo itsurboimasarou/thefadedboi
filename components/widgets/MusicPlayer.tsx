@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Icon from "../ui/Icons";
 import type { ScannedPlaylist, Track } from "@/lib/types";
-import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { registerAudio } from "@/lib/musicAnalyser";
 import { useInert } from "@/lib/functions/useInert";
@@ -26,11 +25,7 @@ import { folder, matcher } from "@/lib/search";
 
 interface MusicPlayerProps {
   open: boolean;
-  onClose: () => void;
   onDismiss: () => void;
-  dragProgress: number | null;
-  setDragProgress: (p: number | null) => void;
-  switching: boolean;
 }
 
 type QueueMode = "all" | number | null;
@@ -62,7 +57,7 @@ function randomIndex(exclude: number, len: number): number {
   return i;
 }
 
-export default function MusicPlayer({ open, onClose, onDismiss, dragProgress, setDragProgress, switching }: MusicPlayerProps) {
+export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
   const t = useLocalized(ui);
   const [playlists, setPlaylists] = useState<ScannedPlaylist[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -432,25 +427,12 @@ export default function MusicPlayer({ open, onClose, onDismiss, dragProgress, se
 
   usePanelFit(panelRef, viewsRef, Infinity, displayZoom);
 
-  const swipe = usePanelSwipe({
-    panelRef,
-    enabled: open,
-    direction: "left",
-    dragProgress,
-    setDragProgress,
-    onCommit: onClose,
-  });
-
   return (
     <div
       id="music-player"
       ref={panelRef}
-      className={`control-panel player-panel${open ? " control-panel--open" : ""}${dragProgress !== null ? " control-panel--dragging" : ""}${switching ? " panel-switching" : ""}`}
+      className={`control-panel player-panel${open ? " control-panel--open" : ""}`}
       style={{
-        ...(dragProgress !== null && {
-          transform: `translateX(calc(${(dragProgress - 1) * 100}% - ${(1 - dragProgress) * 16}px))`,
-          opacity: dragProgress,
-        }),
         ...(ambientAccent && ({
           "--accent": ambientAccent.accent,
           "--accent-soft": ambientAccent.soft,
@@ -461,7 +443,6 @@ export default function MusicPlayer({ open, onClose, onDismiss, dragProgress, se
       role="dialog"
       aria-modal="true"
       aria-label={t.musicPlayerLabel}
-      {...swipe}
     >
       <div className="player-bg-clip" aria-hidden="true">
         {ambientOn && (
@@ -782,8 +763,6 @@ export default function MusicPlayer({ open, onClose, onDismiss, dragProgress, se
         </>
         )}
       </div>
-
-      <p className="panel-swipe-hint">{t.swipeForControls}</p>
 
       {current && !listOpen && (
         <button

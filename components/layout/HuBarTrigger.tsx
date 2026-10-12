@@ -1,13 +1,10 @@
 import { toggleCustomPanel, usePanelView } from "@/lib/panels";
-import { useCompact } from "@/lib/functions/useHuBarFit";
 import { siteName } from "@/lib/configs/site.config";
 import { useLocalized } from "@/lib/i18n";
 import { hubarTriggerUi as ui } from "@/lib/ui-strings";
 
 export default function HuBarTrigger() {
-  const view = usePanelView();
-  const compact = useCompact();
-  const open = compact ? view !== "none" : view === "customize";
+  const open = usePanelView() === "customize";
   const t = useLocalized(ui);
   const label = open ? t.close : t.open;
 

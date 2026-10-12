@@ -8,6 +8,7 @@ import NowPlaying from "../widgets/NowPlaying";
 import LangSwitch from "../controls/LangSwitch";
 import { useDock } from "../controls/HuBarDock";
 import { usePinned } from "../controls/HuBarPinned";
+import { useNavAlign } from "../controls/NavAlign";
 import { useShape } from "../controls/HuBarShape";
 import HuBarTrigger from "./HuBarTrigger";
 import useHuBarMeasure from "@/lib/functions/useHuBarMeasure";
@@ -25,6 +26,7 @@ export default function DualBar() {
   const { pathname } = useRouter();
   const dock = useDock();
   const pinned = usePinned();
+  const navAlign = useNavAlign();
   const shape = useShape();
   const compact = useCompact();
   const effectiveDock = compact ? (dock === "bottom" ? "bottom" : "top") : dock;
@@ -56,6 +58,7 @@ export default function DualBar() {
   const className = [
     "hubar",
     "hubar--dual",
+    `hubar--nav-${navAlign}`,
     `hubar--${effectiveDock}`,
     `hubar--${shape}`,
     hidden && "hubar--hidden",

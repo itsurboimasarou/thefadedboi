@@ -13,6 +13,7 @@ import { useEffect } from "react";
 import { Work_Sans, IBM_Plex_Sans, Momo_Signature, Space_Grotesk } from "next/font/google";
 import HuBar from "@/components/layout/HuBar";
 import DualBar from "@/components/layout/DualBar";
+import StatusBar from "@/components/layout/StatusBar";
 import { useBarMode } from "@/components/controls/BarMode";
 import { siteName, siteHandle, siteFooter, siteGithub, siteUrl, siteBanner, siteDescription } from "@/lib/configs/site.config";
 import ImportantNotice from "@/components/controls/ImportantNotice";
@@ -90,6 +91,7 @@ function AppShell({ Component, pageProps }: AppProps) {
         </main>
       </div>
       {barMode === "split" ? <DualBar /> : <HuBar />}
+      <StatusBar />
       <ControlPanel changelog={changelog} />
       <ImportantNotice />
       <PerfDialog />

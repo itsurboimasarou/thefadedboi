@@ -13,7 +13,7 @@ const icons: Record<string, JSX.Element> = {
   // frickin sections
   phone: <svg {...p}><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>,
   laptop: <svg {...p}><rect x="4" y="4.5" width="16" height="11" rx="2" /><path d="M2.5 19.5h19" /></svg>,
-  gear: <svg {...p}><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" /></svg>,
+  gear: <svg {...p}><path d="M9.69 5.29 10.09 2.59h3.82l.4 2.7 2.35 1.35 2.53-1 1.91 3.31-2.13 1.7v2.7l2.13 1.7-1.91 3.31-2.53-1-2.35 1.35-.4 2.7h-3.82l-.4-2.7-2.35-1.35-2.53 1-1.91-3.31 2.13-1.7v-2.7L2.9 8.95l1.91-3.31 2.53 1Z" /><circle cx="12" cy="12" r="3" /></svg>,
   camera: <svg {...p} viewBox="0 0.25 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2l1.5-2h7L17 6.5h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /><circle cx="12" cy="13" r="3.4" /></svg>,
   user: <svg {...p} viewBox="0 0.45 24 24"><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20.5c1.4-3.6 4.1-5.4 7.5-5.4s6.1 1.8 7.5 5.4" /></svg>,
   spark: <svg {...p}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2" /></svg>,
@@ -77,6 +77,7 @@ const icons: Record<string, JSX.Element> = {
   luminated: <svg {...p} strokeWidth={1.6}><path d="M12 2 13.53 8.3 17.8 6.2 15.7 10.47 22 12 15.7 13.53 17.8 17.8 13.53 15.7 12 22 10.47 15.7 6.2 17.8 8.3 13.53 2 12 8.3 10.47 6.2 6.2 10.47 8.3Z" /></svg>,
   cursorTrail: <svg {...p}><path d="M10.5 4v13.5l3.4-3.1 2.4 5.1 2-.9-2.4-5.1h4.6Z" /><path d="M3.5 7.5H7M2.5 11.5H7M3.5 15.5H7" /></svg>,
   rainbow: <svg {...p} viewBox="0 -2 24 24"><path d="M3 17a9 9 0 0 1 18 0" /><path d="M6.5 17a5.5 5.5 0 0 1 11 0" /><path d="M10 17a2 2 0 0 1 4 0" /></svg>,
+  clock: <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5.2l3.3 2" /></svg>,
   dualBlock: <svg {...p}><rect x="2.5" y="7" width="6.5" height="10" rx="3" /><rect x="12" y="7" width="9.5" height="10" rx="3" /></svg>,
   gradient: <svg {...p}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M6 18 18 6M5 13l7-7M12 18l7-7" /></svg>,
   media: <svg {...p}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M10 9.2v5.6l4.8-2.8Z" /></svg>,
