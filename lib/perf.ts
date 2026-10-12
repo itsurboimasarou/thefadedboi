@@ -4,7 +4,7 @@ import { useGlass } from "@/components/controls/GlassMode";
 import { useLiteMode } from "@/components/controls/LiteMode";
 import { useStars, useStarRate } from "@/components/controls/StarMode";
 import { useAccentBgMotion, useGradientChoice } from "@/components/controls/AccentBackground";
-import { useIllumMusic, useIllumStyle, useIllumWave } from "@/components/controls/Illuminate";
+import { usePrsmMusic, usePrsmStyle, usePrsmWave } from "@/components/controls/Luminated";
 import {
   resolveMedia,
   useBackdropAvailability,
@@ -100,7 +100,7 @@ export const PERF_ICONS: Record<PerfStatus, string> = {
 
 export type PerfCost =
   | "glassAll" | "glassBar" | "stars" | "video" | "gradient" | "drift"
-  | "illum" | "illumLight" | "illumMusic";
+  | "prsm" | "prsmLight" | "prsmMusic";
 
 export interface PerfItem {
   key: PerfCost;
@@ -127,9 +127,9 @@ export function usePerf(): Perf {
   const backdrop = useBackdropChoice();
   const gradient = useGradientChoice();
   const drift = useAccentBgMotion();
-  const illumStyle = useIllumStyle();
-  const illumWave = useIllumWave();
-  const illumMusic = useIllumMusic();
+  const prsmStyle = usePrsmStyle();
+  const prsmWave = usePrsmWave();
+  const prsmMusic = usePrsmMusic();
   const playing = useMusicPlayback().nowPlaying.playing;
   const avail = useBackdropAvailability();
   const mediaOn = useMediaBackdrop();
@@ -147,10 +147,10 @@ export function usePerf(): Perf {
       costs.push(["gradient", 1]);
       if (gradient !== "linear" && drift) costs.push(["drift", 1]);
     }
-    if (!shown && backdrop === "illuminated") {
-      costs.push(["illum", 2]);
-      if (illumStyle === "cursor" || illumWave) costs.push(["illumLight", 1]);
-      if (illumMusic && playing) costs.push(["illumMusic", 2]);
+    if (!shown && backdrop === "luminated") {
+      costs.push(["prsm", 2]);
+      if (prsmStyle === "cursor" || prsmWave) costs.push(["prsmLight", 1]);
+      if (prsmMusic && playing) costs.push(["prsmMusic", 2]);
     }
   }
   costs.sort((a, b) => b[1] - a[1]);

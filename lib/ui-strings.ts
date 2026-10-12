@@ -470,9 +470,9 @@ export const perfUi: Localized<{
       video: ["Video backdrop on Home", "Switch the home backdrop to the photo, or turn Media on Home off."],
       gradient: ["Gradient backdrop", "Set Backdrop to None."],
       drift: ["Gradient drifting", "Turn Drifting off."],
-      illum: ["Luminated backdrop", "Switch Backdrop to Colour / Gradient or None."],
-      illumLight: ["Luminated light in motion", "Use the Gradient light with Waves off."],
-      illumMusic: ["Luminated music fills", "Turn the Music switch off."],
+      prsm: ["Luminated backdrop", "Switch Backdrop to Colour / Gradient or None."],
+      prsmLight: ["Luminated light in motion", "Use the Gradient light with Waves off."],
+      prsmMusic: ["Luminated music fills", "Turn the Music switch off."],
     },
   },
   vi: {
@@ -510,15 +510,15 @@ export const perfUi: Localized<{
       video: ["Video nền ở Trang chủ", "Chuyển nền trang chủ sang ảnh, hoặc tắt Media ở Trang chủ."],
       gradient: ["Nền chuyển sắc", "Đặt Kiểu nền về Tắt."],
       drift: ["Chuyển sắc trôi", "Tắt Trôi."],
-      illum: ["Nền Phát sáng", "Chuyển Kiểu nền sang Màu / Chuyển sắc hoặc Tắt."],
-      illumLight: ["Ánh sáng Phát sáng chuyển động", "Dùng ánh sáng Chuyển sắc và tắt Gợn sóng."],
-      illumMusic: ["Tô nhạc của Phát sáng", "Tắt công tắc Nhạc."],
+      prsm: ["Nền Phát sáng", "Chuyển Kiểu nền sang Màu / Chuyển sắc hoặc Tắt."],
+      prsmLight: ["Ánh sáng Phát sáng chuyển động", "Dùng ánh sáng Chuyển sắc và tắt Gợn sóng."],
+      prsmMusic: ["Tô nhạc của Phát sáng", "Tắt công tắc Nhạc."],
     },
   },
 };
 
-/* components/controls/Illuminate.tsx */
-export const illumUi: Localized<{
+/* components/controls/Luminated.tsx */
+export const prsmUi: Localized<{
   title: string;
   about: string;
   tip: string;

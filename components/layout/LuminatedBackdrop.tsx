@@ -2,16 +2,16 @@ import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { useBackdropChoice } from "@/lib/backdrop";
 import { useLiteMode } from "../controls/LiteMode";
 import {
-  useIllumDim,
-  useIllumLight,
-  useIllumMusic,
-  useIllumMusicDir,
-  useIllumSens,
-  useIllumMusicStyle,
-  useIllumStyle,
-  useIllumWave,
-  useIllumWaveDir,
-} from "../controls/Illuminate";
+  usePrsmDim,
+  usePrsmLight,
+  usePrsmMusic,
+  usePrsmMusicDir,
+  usePrsmSens,
+  usePrsmMusicStyle,
+  usePrsmStyle,
+  usePrsmWave,
+  usePrsmWaveDir,
+} from "../controls/Luminated";
 import { getAnalyser } from "@/lib/musicAnalyser";
 import { useMusicPlayback } from "@/lib/musicState";
 
@@ -71,24 +71,24 @@ function trace(ctx: CanvasRenderingContext2D, tri: Triangle) {
 const FLOOR = 0.25;
 
 const BLOBS = [
-  { cls: "illum-blob", ease: 0.14 },
-  { cls: "illum-blob illum-blob--trail", ease: 0.05 },
+  { cls: "prsm-blob", ease: 0.14 },
+  { cls: "prsm-blob prsm-blob--trail", ease: 0.05 },
 ];
 
-export default function IlluminatedBackdrop() {
-  const active = useBackdropChoice() === "illuminated";
-  const style = useIllumStyle();
-  const wave = useIllumWave();
-  const waveDir = useIllumWaveDir();
-  const dim = useIllumDim();
-  const light = useIllumLight();
-  const musicStyleRef = useRef(useIllumMusicStyle());
-  musicStyleRef.current = useIllumMusicStyle();
-  const musicDirRef = useRef(useIllumMusicDir());
-  musicDirRef.current = useIllumMusicDir();
-  const sensRef = useRef(useIllumSens());
-  sensRef.current = useIllumSens();
-  const musicOn = useIllumMusic();
+export default function LuminatedBackdrop() {
+  const active = useBackdropChoice() === "luminated";
+  const style = usePrsmStyle();
+  const wave = usePrsmWave();
+  const waveDir = usePrsmWaveDir();
+  const dim = usePrsmDim();
+  const light = usePrsmLight();
+  const musicStyleRef = useRef(usePrsmMusicStyle());
+  musicStyleRef.current = usePrsmMusicStyle();
+  const musicDirRef = useRef(usePrsmMusicDir());
+  musicDirRef.current = usePrsmMusicDir();
+  const sensRef = useRef(usePrsmSens());
+  sensRef.current = usePrsmSens();
+  const musicOn = usePrsmMusic();
   const lite = useLiteMode();
   const { nowPlaying } = useMusicPlayback();
   const playing = nowPlaying.playing;
@@ -106,7 +106,7 @@ export default function IlluminatedBackdrop() {
     const canvas = canvasRef.current;
     if (!root || !canvas) return;
     const html = document.documentElement;
-    const blobs = Array.from(root.querySelectorAll<HTMLElement>(".illum-blob"));
+    const blobs = Array.from(root.querySelectorAll<HTMLElement>(".prsm-blob"));
     const ctx = canvas.getContext("2d");
     const analyser = followMusic ? getAnalyser() : null;
     const bins = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
@@ -242,7 +242,7 @@ export default function IlluminatedBackdrop() {
       else drawFree(level, bins.length, now);
       ctx.globalAlpha = 1;
       const bass = (level(1) + level(2) + level(3)) / 3;
-      root.style.setProperty("--illum-beat", bass.toFixed(3));
+      root.style.setProperty("--prsm-beat", bass.toFixed(3));
     };
 
     let raf = 0;
@@ -277,21 +277,21 @@ export default function IlluminatedBackdrop() {
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       ctx?.clearRect(0, 0, width, height);
-      root.style.removeProperty("--illum-beat");
+      root.style.removeProperty("--prsm-beat");
     };
   }, [followCursor, followMusic]);
 
   if (!active) return null;
 
   return (
-    <div className="illum" ref={rootRef} style={{ "--illum-tile": tile, "--illum-dim": dim / 100, "--illum-light": light / 100 } as CSSProperties}>
-      <canvas className="illum-fill" ref={canvasRef} />
-      <div className="illum-dim" />
-      <div className="illum-lit">
+    <div className="prsm" ref={rootRef} style={{ "--prsm-tile": tile, "--prsm-dim": dim / 100, "--prsm-light": light / 100 } as CSSProperties}>
+      <canvas className="prsm-fill" ref={canvasRef} />
+      <div className="prsm-dim" />
+      <div className="prsm-lit">
         {style === "cursor" ? (
           BLOBS.map((b) => <span key={b.cls} className={b.cls} />)
         ) : (
-          <span className={`illum-grad${wave && !lite ? ` illum-grad--wave illum-grad--${waveDir}` : ""}`} />
+          <span className={`prsm-grad${wave && !lite ? ` prsm-grad--wave prsm-grad--${waveDir}` : ""}`} />
         )}
       </div>
     </div>

@@ -3,60 +3,60 @@ import SetSelect, { type SelectOption } from "./SetSelect";
 import SliderRow from "../ui/SliderRow";
 import { createSetting } from "@/lib/setting";
 import { useLocalized } from "@/lib/i18n";
-import { illumUi as ui } from "@/lib/ui-strings";
+import { prsmUi as ui } from "@/lib/ui-strings";
 
-export type IllumStyle = "cursor" | "gradient";
+export type PrsmStyle = "cursor" | "gradient";
 
-const STYLES: IllumStyle[] = ["cursor", "gradient"];
+const STYLES: PrsmStyle[] = ["cursor", "gradient"];
 
-const styleSetting = createSetting<IllumStyle>({
-  key: "illum-style",
-  event: "illum-style-change",
+const styleSetting = createSetting<PrsmStyle>({
+  key: "prsm-style",
+  event: "prsm-style-change",
   fallback: "cursor",
   parse: (raw) => (raw === "gradient" ? "gradient" : "cursor"),
 });
 
 const waveSetting = createSetting<boolean>({
-  key: "illum-wave",
-  event: "illum-wave-change",
+  key: "prsm-wave",
+  event: "prsm-wave-change",
   fallback: true,
   parse: (raw) => raw !== "0",
   serialize: (v) => (v ? "1" : "0"),
 });
 
-export type IllumWaveDir = "left" | "right";
+export type PrsmWaveDir = "left" | "right";
 
-const WAVE_DIRS: IllumWaveDir[] = ["left", "right"];
+const WAVE_DIRS: PrsmWaveDir[] = ["left", "right"];
 
-const waveDirSetting = createSetting<IllumWaveDir>({
-  key: "illum-wave-dir",
-  event: "illum-wave-dir-change",
+const waveDirSetting = createSetting<PrsmWaveDir>({
+  key: "prsm-wave-dir",
+  event: "prsm-wave-dir-change",
   fallback: "right",
   parse: (raw) => (raw === "left" ? "left" : "right"),
 });
 
-export type IllumMusicStyle = "free" | "spectrum";
-export type IllumMusicDir = "left" | "right" | "top" | "bottom";
+export type PrsmMusicStyle = "free" | "spectrum";
+export type PrsmMusicDir = "left" | "right" | "top" | "bottom";
 
-const MUSIC_STYLES: IllumMusicStyle[] = ["free", "spectrum"];
-const MUSIC_DIRS: IllumMusicDir[] = ["left", "right", "top", "bottom"];
+const MUSIC_STYLES: PrsmMusicStyle[] = ["free", "spectrum"];
+const MUSIC_DIRS: PrsmMusicDir[] = ["left", "right", "top", "bottom"];
 
-const musicStyleSetting = createSetting<IllumMusicStyle>({
-  key: "illum-music-style",
-  event: "illum-music-style-change",
+const musicStyleSetting = createSetting<PrsmMusicStyle>({
+  key: "prsm-music-style",
+  event: "prsm-music-style-change",
   fallback: "free",
   parse: (raw) => (raw === "spectrum" ? "spectrum" : "free"),
 });
 
-const musicDirSetting = createSetting<IllumMusicDir>({
-  key: "illum-music-dir",
-  event: "illum-music-dir-change",
+const musicDirSetting = createSetting<PrsmMusicDir>({
+  key: "prsm-music-dir",
+  event: "prsm-music-dir-change",
   fallback: "bottom",
-  parse: (raw) => (MUSIC_DIRS.includes(raw as IllumMusicDir) ? (raw as IllumMusicDir) : "bottom"),
+  parse: (raw) => (MUSIC_DIRS.includes(raw as PrsmMusicDir) ? (raw as PrsmMusicDir) : "bottom"),
 });
 
-export const DEFAULT_ILLUM_DIM = 7;
-export const DEFAULT_ILLUM_LIGHT = 100;
+export const DEFAULT_PRSM_DIM = 7;
+export const DEFAULT_PRSM_LIGHT = 100;
 
 const percent = (fallback: number) => (raw: string | null) => {
   const n = raw === null ? NaN : parseFloat(raw);
@@ -64,58 +64,58 @@ const percent = (fallback: number) => (raw: string | null) => {
 };
 
 const dimSetting = createSetting<number>({
-  key: "illum-dim",
-  event: "illum-dim-change",
-  fallback: DEFAULT_ILLUM_DIM,
-  parse: percent(DEFAULT_ILLUM_DIM),
+  key: "prsm-dim",
+  event: "prsm-dim-change",
+  fallback: DEFAULT_PRSM_DIM,
+  parse: percent(DEFAULT_PRSM_DIM),
 });
 
 const lightSetting = createSetting<number>({
-  key: "illum-light",
-  event: "illum-light-change",
-  fallback: DEFAULT_ILLUM_LIGHT,
-  parse: percent(DEFAULT_ILLUM_LIGHT),
+  key: "prsm-light",
+  event: "prsm-light-change",
+  fallback: DEFAULT_PRSM_LIGHT,
+  parse: percent(DEFAULT_PRSM_LIGHT),
 });
 
-export const DEFAULT_ILLUM_SENS = 50;
+export const DEFAULT_PRSM_SENS = 50;
 
 const sensSetting = createSetting<number>({
-  key: "illum-music-sens",
-  event: "illum-music-sens-change",
-  fallback: DEFAULT_ILLUM_SENS,
-  parse: percent(DEFAULT_ILLUM_SENS),
+  key: "prsm-music-sens",
+  event: "prsm-music-sens-change",
+  fallback: DEFAULT_PRSM_SENS,
+  parse: percent(DEFAULT_PRSM_SENS),
 });
 
 const musicSetting = createSetting<boolean>({
-  key: "illum-music",
-  event: "illum-music-change",
+  key: "prsm-music",
+  event: "prsm-music-change",
   fallback: false,
   parse: (raw) => raw === "1",
   serialize: (v) => (v ? "1" : "0"),
 });
 
-export const useIllumStyle = styleSetting.use;
-export const useIllumWave = waveSetting.use;
-export const useIllumWaveDir = waveDirSetting.use;
-export const useIllumMusic = musicSetting.use;
-export const useIllumMusicStyle = musicStyleSetting.use;
-export const useIllumMusicDir = musicDirSetting.use;
-export const useIllumDim = dimSetting.use;
-export const useIllumLight = lightSetting.use;
-export const useIllumSens = sensSetting.use;
+export const usePrsmStyle = styleSetting.use;
+export const usePrsmWave = waveSetting.use;
+export const usePrsmWaveDir = waveDirSetting.use;
+export const usePrsmMusic = musicSetting.use;
+export const usePrsmMusicStyle = musicStyleSetting.use;
+export const usePrsmMusicDir = musicDirSetting.use;
+export const usePrsmDim = dimSetting.use;
+export const usePrsmLight = lightSetting.use;
+export const usePrsmSens = sensSetting.use;
 
-export const ILLUM_KEYS = [
-  "illum-style", "illum-wave", "illum-wave-dir", "illum-music", "illum-dim", "illum-light",
-  "illum-music-style", "illum-music-dir", "illum-music-sens",
+export const PRSM_KEYS = [
+  "prsm-style", "prsm-wave", "prsm-wave-dir", "prsm-music", "prsm-dim", "prsm-light",
+  "prsm-music-style", "prsm-music-dir", "prsm-music-sens",
 ];
 
-const styleIcons: Record<IllumStyle, string> = { cursor: "target", gradient: "gradient" };
+const styleIcons: Record<PrsmStyle, string> = { cursor: "target", gradient: "gradient" };
 
-export function IllumStyleSelect() {
+export function PrsmStyleSelect() {
   const t = useLocalized(ui);
-  const style = useIllumStyle();
-  const labels: Record<IllumStyle, string> = { cursor: t.styleCursor, gradient: t.styleGradient };
-  const options: SelectOption<IllumStyle>[] = STYLES.map((k) => ({
+  const style = usePrsmStyle();
+  const labels: Record<PrsmStyle, string> = { cursor: t.styleCursor, gradient: t.styleGradient };
+  const options: SelectOption<PrsmStyle>[] = STYLES.map((k) => ({
     key: k,
     label: labels[k],
     icon: styleIcons[k],
@@ -153,9 +153,9 @@ function Switch({
   );
 }
 
-export function IllumWaveToggle({ disabled, lite }: { disabled?: boolean; lite?: boolean }) {
+export function PrsmWaveToggle({ disabled, lite }: { disabled?: boolean; lite?: boolean }) {
   const t = useLocalized(ui);
-  const on = useIllumWave();
+  const on = usePrsmWave();
   return (
     <Switch
       on={on}
@@ -167,12 +167,12 @@ export function IllumWaveToggle({ disabled, lite }: { disabled?: boolean; lite?:
   );
 }
 
-const waveDirIcons: Record<IllumWaveDir, string> = { left: "chevronLeft", right: "chevronRight" };
+const waveDirIcons: Record<PrsmWaveDir, string> = { left: "chevronLeft", right: "chevronRight" };
 
-export function IllumWaveDirControl({ disabled }: { disabled?: boolean }) {
+export function PrsmWaveDirControl({ disabled }: { disabled?: boolean }) {
   const t = useLocalized(ui);
-  const dir = useIllumWaveDir();
-  const labels: Record<IllumWaveDir, string> = { left: t.waveLeft, right: t.waveRight };
+  const dir = usePrsmWaveDir();
+  const labels: Record<PrsmWaveDir, string> = { left: t.waveLeft, right: t.waveRight };
 
   return (
     <div className="shape-control" role="radiogroup" aria-label={t.waveDir}>
@@ -195,13 +195,13 @@ export function IllumWaveDirControl({ disabled }: { disabled?: boolean }) {
   );
 }
 
-const musicStyleIcons: Record<IllumMusicStyle, string> = { free: "spark", spectrum: "sort" };
+const musicStyleIcons: Record<PrsmMusicStyle, string> = { free: "spark", spectrum: "sort" };
 
-export function IllumMusicStyleSelect() {
+export function PrsmMusicStyleSelect() {
   const t = useLocalized(ui);
-  const style = useIllumMusicStyle();
-  const labels: Record<IllumMusicStyle, string> = { free: t.musicFree, spectrum: t.musicSpectrum };
-  const options: SelectOption<IllumMusicStyle>[] = MUSIC_STYLES.map((k) => ({
+  const style = usePrsmMusicStyle();
+  const labels: Record<PrsmMusicStyle, string> = { free: t.musicFree, spectrum: t.musicSpectrum };
+  const options: SelectOption<PrsmMusicStyle>[] = MUSIC_STYLES.map((k) => ({
     key: k,
     label: labels[k],
     icon: musicStyleIcons[k],
@@ -212,17 +212,17 @@ export function IllumMusicStyleSelect() {
   );
 }
 
-const musicDirIcons: Record<IllumMusicDir, string> = {
+const musicDirIcons: Record<PrsmMusicDir, string> = {
   left: "dockLeft",
   right: "dockRight",
   top: "dockTop",
   bottom: "dockBottom",
 };
 
-export function IllumMusicDirControl() {
+export function PrsmMusicDirControl() {
   const t = useLocalized(ui);
-  const dir = useIllumMusicDir();
-  const labels: Record<IllumMusicDir, string> = {
+  const dir = usePrsmMusicDir();
+  const labels: Record<PrsmMusicDir, string> = {
     left: t.fromLeft,
     right: t.fromRight,
     top: t.fromTop,
@@ -249,12 +249,12 @@ export function IllumMusicDirControl() {
   );
 }
 
-export function IllumDimControl() {
+export function PrsmDimControl() {
   const t = useLocalized(ui);
-  const dim = useIllumDim();
+  const dim = usePrsmDim();
   return (
     <SliderRow
-      id="illum-dim-input"
+      id="prsm-dim-input"
       label={t.dim}
       readout={`${dim}%`}
       value={dim}
@@ -266,12 +266,12 @@ export function IllumDimControl() {
   );
 }
 
-export function IllumLightControl() {
+export function PrsmLightControl() {
   const t = useLocalized(ui);
-  const light = useIllumLight();
+  const light = usePrsmLight();
   return (
     <SliderRow
-      id="illum-light-input"
+      id="prsm-light-input"
       label={t.light}
       readout={`${light}%`}
       value={light}
@@ -283,12 +283,12 @@ export function IllumLightControl() {
   );
 }
 
-export function IllumSensControl() {
+export function PrsmSensControl() {
   const t = useLocalized(ui);
-  const sens = useIllumSens();
+  const sens = usePrsmSens();
   return (
     <SliderRow
-      id="illum-sens-input"
+      id="prsm-sens-input"
       label={t.sens}
       readout={`${sens}%`}
       value={sens}
@@ -300,9 +300,9 @@ export function IllumSensControl() {
   );
 }
 
-export function IllumMusicToggle({ disabled }: { disabled?: boolean }) {
+export function PrsmMusicToggle({ disabled }: { disabled?: boolean }) {
   const t = useLocalized(ui);
-  const on = useIllumMusic();
+  const on = usePrsmMusic();
   return (
     <Switch
       on={on}

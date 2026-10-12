@@ -11,7 +11,7 @@ import ChangelogDialog from "../content/ChangelogDialog";
 import ConfirmDialog from "../content/ConfirmDialog";
 import MusicPlayer from "../widgets/MusicPlayer";
 import CustomPanel from "./CustomPanel";
-import { ILLUM_KEYS } from "../controls/Illuminate";
+import { PRSM_KEYS } from "../controls/Luminated";
 import { accentSets } from "@/lib/configs/accents.config";
 import { isCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
@@ -28,7 +28,7 @@ function resetAllToDefault() {
     "accent-bg", "accent-bg-mix", "accent-bg-motion", "bg-backdrop", "bg-media",
     "accent-bg-style", "accent-bg-dir", "accent-bg-angle", "accent-bg-speed",
     "accent-bg-grain", "glass-tint", "bar-mode", "stars", "stars-rate",
-    "bg-media-on", ...ILLUM_KEYS,
+    "bg-media-on", ...PRSM_KEYS,
     ...accentSets.map((s) => `accent-element-${s.key}`),
   ];
   try {

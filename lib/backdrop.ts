@@ -3,9 +3,9 @@ import { createSetting } from "./setting";
 
 export type BackdropMedia = "video" | "image";
 
-export type BackdropChoice = "none" | "gradient" | "illuminated";
+export type BackdropChoice = "none" | "gradient" | "luminated";
 
-const CHOICES: BackdropChoice[] = ["none", "gradient", "illuminated"];
+const CHOICES: BackdropChoice[] = ["none", "gradient", "luminated"];
 
 const MEDIA_ON_KEY = "bg-media-on";
 
@@ -107,7 +107,10 @@ const choiceSetting = createSetting<BackdropChoice>({
   key: "bg-backdrop",
   event: "bg-backdrop-change",
   fallback: "gradient",
-  parse: (raw) => (CHOICES.includes(raw as BackdropChoice) ? (raw as BackdropChoice) : "gradient"),
+  parse: (raw) =>
+    raw === "illuminated"
+      ? "luminated"
+      : CHOICES.includes(raw as BackdropChoice) ? (raw as BackdropChoice) : "gradient",
   apply: (v) => {
     if (typeof document !== "undefined") document.documentElement.dataset.backdrop = v;
   },

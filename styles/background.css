@@ -141,48 +141,48 @@ html.accent-bg.accent-bg-motion:not([data-accent-bg-style]):not(.lite-mode)[data
 }
 
 
-/* ── Illuminated ───────────────────────────────────── */
-.illum {
+/* ── Luminated ───────────────────────────────────── */
+.prsm {
   position: absolute;
   inset: 0;
   display: none;
   pointer-events: none;
-  --illum-w: 96px;
-  --illum-h: 166px;
+  --prsm-w: 96px;
+  --prsm-h: 166px;
 }
-html[data-backdrop="illuminated"]:not(.has-bg-video) .illum {
+html[data-backdrop="luminated"]:not(.has-bg-video) .prsm {
   display: block;
 }
-html[data-theme="light"] .illum {
-  --illum-theme: 0.5;
+html[data-theme="light"] .prsm {
+  --prsm-theme: 0.5;
 }
 
-.illum-fill {
+.prsm-fill {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   color: var(--accent);
-  opacity: calc(var(--illum-light, 1) * var(--illum-theme, 1));
+  opacity: calc(var(--prsm-light, 1) * var(--prsm-theme, 1));
 }
 
-.illum-dim,
-.illum-lit {
+.prsm-dim,
+.prsm-lit {
   position: absolute;
   inset: 0;
-  -webkit-mask: var(--illum-tile) 0 0 / var(--illum-w) var(--illum-h) repeat;
-  mask: var(--illum-tile) 0 0 / var(--illum-w) var(--illum-h) repeat;
+  -webkit-mask: var(--prsm-tile) 0 0 / var(--prsm-w) var(--prsm-h) repeat;
+  mask: var(--prsm-tile) 0 0 / var(--prsm-w) var(--prsm-h) repeat;
 }
-.illum-dim {
+.prsm-dim {
   background: var(--ink);
-  opacity: calc((var(--illum-dim, 0.07) + var(--illum-beat, 0) * 0.1) * var(--illum-theme, 1));
+  opacity: calc((var(--prsm-dim, 0.07) + var(--prsm-beat, 0) * 0.1) * var(--prsm-theme, 1));
 }
-.illum-lit {
+.prsm-lit {
   overflow: hidden;
-  opacity: calc(var(--illum-light, 1) * var(--illum-theme, 1));
+  opacity: calc(var(--prsm-light, 1) * var(--prsm-theme, 1));
 }
 
-.illum-blob {
+.prsm-blob {
   position: absolute;
   top: 0;
   left: 0;
@@ -199,7 +199,7 @@ html[data-theme="light"] .illum {
   transform: translate3d(50vw, 40vh, 0);
   will-change: transform;
 }
-.illum-blob--trail {
+.prsm-blob--trail {
   width: 900px;
   height: 900px;
   margin: -450px 0 0 -450px;
@@ -210,7 +210,7 @@ html[data-theme="light"] .illum {
   );
 }
 
-.illum-grad {
+.prsm-grad {
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -222,7 +222,7 @@ html[data-theme="light"] .illum {
   );
   opacity: 0.7;
 }
-.illum-grad--wave {
+.prsm-grad--wave {
   inset: 0 auto 0 -40%;
   width: 360%;
   opacity: 0.9;
@@ -238,13 +238,13 @@ html[data-theme="light"] .illum {
     transparent 92%,
     transparent 100%
   );
-  animation: illum-wave 14s linear infinite;
+  animation: prsm-wave 14s linear infinite;
   will-change: transform;
 }
-.illum-grad--right {
+.prsm-grad--right {
   animation-direction: reverse;
 }
-@keyframes illum-wave {
+@keyframes prsm-wave {
   from { transform: skewX(-18deg) translateX(0); }
   to { transform: skewX(-18deg) translateX(-50%); }
 }

@@ -21,7 +21,7 @@ import PageLoader from "@/components/layout/PageLoader";
 import useTips from "@/lib/functions/useTips";
 import ControlPanel from "@/components/layout/ControlPanel";
 import ShootingStars from "@/components/layout/ShootingStars";
-import IlluminatedBackdrop from "@/components/layout/IlluminatedBackdrop";
+import LuminatedBackdrop from "@/components/layout/LuminatedBackdrop";
 import { LangProvider } from "@/components/controls/LangSwitch";
 import PageStackTransition from "@/components/layout/PageStackTransition";
 
@@ -75,7 +75,7 @@ function AppShell({ Component, pageProps }: AppProps) {
       </Head>
       <div id="orb-field" className="orb-field" aria-hidden="true">
         <div className="wash" />
-        <IlluminatedBackdrop />
+        <LuminatedBackdrop />
         <ShootingStars />
       </div>
       <div className="shell">

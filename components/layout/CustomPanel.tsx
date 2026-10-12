@@ -29,21 +29,21 @@ import {
 } from "../controls/AccentBackground";
 import SetSelect, { type SelectOption } from "../controls/SetSelect";
 import {
-  IllumMusicToggle,
-  IllumStyleSelect,
-  IllumDimControl,
-  IllumMusicDirControl,
-  IllumMusicStyleSelect,
-  IllumSensControl,
-  IllumLightControl,
-  IllumWaveDirControl,
-  IllumWaveToggle,
+  PrsmMusicToggle,
+  PrsmStyleSelect,
+  PrsmDimControl,
+  PrsmMusicDirControl,
+  PrsmMusicStyleSelect,
+  PrsmSensControl,
+  PrsmLightControl,
+  PrsmWaveDirControl,
+  PrsmWaveToggle,
   MediaBackdropToggle,
-  useIllumStyle,
-  useIllumWave,
-  useIllumMusic,
-  useIllumMusicStyle,
-} from "../controls/Illuminate";
+  usePrsmStyle,
+  usePrsmWave,
+  usePrsmMusic,
+  usePrsmMusicStyle,
+} from "../controls/Luminated";
 import AccentSwitch from "../controls/AccentSwitch";
 import AccentSetSwitch from "../controls/AccentSetSwitch";
 import LogoSwitch from "../controls/LogoSwitch";
@@ -52,14 +52,14 @@ import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
 import { useLocalized } from "@/lib/i18n";
-import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, starsUi, illumUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, starsUi, prsmUi } from "@/lib/ui-strings";
 
-const BACKDROPS: BackdropChoice[] = ["none", "gradient", "illuminated"];
+const BACKDROPS: BackdropChoice[] = ["none", "gradient", "luminated"];
 
 const backdropIcons: Record<BackdropChoice, string> = {
   none: "slash",
   gradient: "gradient",
-  illuminated: "triangles",
+  luminated: "triangles",
 };
 
 type Tab = "theme" | "backdrop" | "effects" | "identity";
@@ -139,17 +139,17 @@ export default function CustomPanel({
   const backdropKind = useBackdropChoice();
   const gradientUsable = backdropKind === "gradient";
   const mediaOn = useMediaBackdrop();
-  const illumStyle = useIllumStyle();
-  const illumWave = useIllumWave();
-  const illumMusic = useIllumMusic();
-  const illumMusicStyle = useIllumMusicStyle();
-  const it = useLocalized(illumUi);
+  const prsmStyle = usePrsmStyle();
+  const prsmWave = usePrsmWave();
+  const prsmMusic = usePrsmMusic();
+  const prsmMusicStyle = usePrsmMusicStyle();
+  const it = useLocalized(prsmUi);
   const noMedia =
     !mediaAvailable(backdropAvail, "video") && !mediaAvailable(backdropAvail, "image");
   const backdropLabels: Record<BackdropChoice, string> = {
     none: t.backdropNone,
     gradient: t.backdropGradient,
-    illuminated: t.backdropLuminated,
+    luminated: t.backdropLuminated,
   };
   const backdropOptions: SelectOption<BackdropChoice>[] = BACKDROPS.map((k) => ({
     key: k,
@@ -286,40 +286,40 @@ export default function CustomPanel({
                   />
                 }
               />
-              {backdropKind === "illuminated" && (
+              {backdropKind === "luminated" && (
                 <Card icon="triangles" title={it.title} tip={it.tip} tipLabel={it.about}>
-                  <IllumStyleSelect />
+                  <PrsmStyleSelect />
                   <div className="cz-pair cz-pair--three">
                     <div className="cz-pair-item">
                       <span className="cz-pair-name">{it.wave}</span>
-                      <IllumWaveToggle disabled={illumStyle !== "gradient"} lite={liteOn} />
+                      <PrsmWaveToggle disabled={prsmStyle !== "gradient"} lite={liteOn} />
                     </div>
                     <div className="cz-pair-item">
                       <span className="cz-pair-name">{it.direction}</span>
-                      <IllumWaveDirControl
-                        disabled={liteOn || illumStyle !== "gradient" || !illumWave}
+                      <PrsmWaveDirControl
+                        disabled={liteOn || prsmStyle !== "gradient" || !prsmWave}
                       />
                     </div>
                     <div className="cz-pair-item">
                       <span className="cz-pair-name">{it.music}</span>
-                      <IllumMusicToggle disabled={liteOn} />
+                      <PrsmMusicToggle disabled={liteOn} />
                     </div>
                   </div>
-                  {illumMusic && !liteOn && (
+                  {prsmMusic && !liteOn && (
                     <div className="cz-sub">
                       <span className="cz-pair-name">{it.musicStyle}</span>
-                      <IllumMusicStyleSelect />
-                      <IllumSensControl />
-                      {illumMusicStyle === "spectrum" && (
+                      <PrsmMusicStyleSelect />
+                      <PrsmSensControl />
+                      {prsmMusicStyle === "spectrum" && (
                         <div className="cz-row">
                           <span className="cz-pair-name">{it.musicDir}</span>
-                          <IllumMusicDirControl />
+                          <PrsmMusicDirControl />
                         </div>
                       )}
                     </div>
                   )}
-                  <IllumDimControl />
-                  <IllumLightControl />
+                  <PrsmDimControl />
+                  <PrsmLightControl />
                   <p className="cz-note cz-note--foot">{mediaOn && !noMedia ? it.homeNote : it.musicNote}</p>
                 </Card>
               )}
