@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { useRouter } from "next/router";
 import { useGlass } from "@/components/controls/GlassMode";
 import { useLiteMode } from "@/components/controls/LiteMode";
 import { useStars, useStarRate } from "@/components/controls/StarMode";
@@ -12,7 +11,6 @@ import {
   useBackdropMedia,
   useMediaBackdrop,
 } from "./backdrop";
-import { useMusicPlayback } from "./musicState";
 
 export type PerfStatus = "good" | "fine" | "overloaded";
 export type GpuTier = "high" | "mid" | "low";
@@ -21,9 +19,10 @@ export interface GpuInfo {
   tier: GpuTier;
   name: string | null;
   renderer: string | null;
+  tiered: boolean;
 }
 
-const UNKNOWN: GpuInfo = { tier: "mid", name: null, renderer: null };
+const UNKNOWN: GpuInfo = { tier: "mid", name: null, renderer: null, tiered: true };
 let gpu: GpuInfo | null = null;
 
 const LOW = /swiftshader|llvmpipe|software|basic render|mali-(4|t)|mali-g(3|5)\d|adreno \(tm\) [2-5]\d\d|adreno [2-5]\d\d|powervr|videocore|hd graphics (2|3|4|5)\d\d\d?\b|intel\(r\) hd graphics\b(?! (6|p6))|gma|geforce (gt )?[2-7]\d\d\b|radeon hd/;
@@ -52,11 +51,11 @@ function library(raw: string, webgl2: boolean) {
 
 function appleDevice(renderer: string): GpuInfo {
   const ua = navigator.userAgent;
-  if (/iPhone|iPod/.test(ua)) return { tier: "mid", name: "iPhone", renderer };
+  if (/iPhone|iPod/.test(ua)) return { tier: "mid", name: "iPhone", renderer, tiered: false };
   if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
-    return { tier: "mid", name: "iPad", renderer };
+    return { tier: "mid", name: "iPad", renderer, tiered: false };
   }
-  return { tier: "high", name: "Mac", renderer };
+  return { tier: "high", name: "Mac", renderer, tiered: false };
 }
 
 function detect(): GpuInfo {
@@ -64,7 +63,7 @@ function detect(): GpuInfo {
     const canvas = document.createElement("canvas");
     const gl2 = canvas.getContext("webgl2");
     const gl = (gl2 ?? canvas.getContext("webgl") ?? canvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
-    if (!gl) return { tier: "low", name: null, renderer: null };
+    if (!gl) return { tier: "low", name: null, renderer: null, tiered: true };
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
     const raw = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
     gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -73,7 +72,7 @@ function detect(): GpuInfo {
     const key = raw.toLowerCase();
     if (key.trim() === "apple gpu") return appleDevice(renderer);
     const tier: GpuTier = LOW.test(key) ? "low" : HIGH.test(key) ? "high" : "mid";
-    return { tier, name: tidy(raw) || null, renderer };
+    return { tier, name: tidy(raw) || null, renderer, tiered: true };
   } catch {
     return UNKNOWN;
   }
@@ -130,27 +129,24 @@ export function usePerf(): Perf {
   const prsmStyle = usePrsmStyle();
   const prsmWave = usePrsmWave();
   const prsmMusic = usePrsmMusic();
-  const playing = useMusicPlayback().nowPlaying.playing;
   const avail = useBackdropAvailability();
   const mediaOn = useMediaBackdrop();
   const media = useBackdropMedia();
-  const home = useRouter().pathname === "/";
-  const shown = home ? resolveMedia(avail, mediaOn, media) : null;
 
   const costs: [PerfCost, number][] = [];
   if (!lite) {
     if (glass === "hubar") costs.push(["glassBar", 1]);
     if (glass === "all") costs.push(["glassAll", 3]);
-    if (stars && !shown) costs.push(["stars", 1 + starRate * 0.5]);
-    if (shown === "video") costs.push(["video", 2]);
-    if (!shown && backdrop === "gradient" && gradient !== "none") {
+    if (stars) costs.push(["stars", 1 + starRate * 0.5]);
+    if (resolveMedia(avail, mediaOn, media) === "video") costs.push(["video", 2]);
+    if (backdrop === "gradient" && gradient !== "none") {
       costs.push(["gradient", 1]);
       if (gradient !== "linear" && drift) costs.push(["drift", 1]);
     }
-    if (!shown && backdrop === "luminated") {
+    if (backdrop === "luminated") {
       costs.push(["prsm", 2]);
       if (prsmStyle === "cursor" || prsmWave) costs.push(["prsmLight", 1]);
-      if (prsmMusic && playing) costs.push(["prsmMusic", 2]);
+      if (prsmMusic) costs.push(["prsmMusic", 2]);
     }
   }
   costs.sort((a, b) => b[1] - a[1]);

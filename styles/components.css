@@ -1141,7 +1141,7 @@ span.perf { cursor: default; }
 html[data-theme="light"] .perf-gpu--high { --tier: #1f9d55; }
 html[data-theme="light"] .perf-gpu--mid { --tier: #b7860b; }
 html[data-theme="light"] .perf-gpu--low { --tier: #c0392b; }
-.perf-gpu-name { color: var(--tier); }
+.perf-gpu-name { color: var(--tier, var(--ink)); }
 .perf-legend {
   display: flex;
   flex-wrap: wrap;

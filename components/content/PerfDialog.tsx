@@ -61,7 +61,7 @@ export default function PerfDialog() {
 
         <section className="perf-info">
           <h3 className="notice-section-heading">{t.info}</h3>
-          <dl className={`perf-facts perf-gpu--${gpu.tier}`}>
+          <dl className={`perf-facts${gpu.tiered ? ` perf-gpu--${gpu.tier}` : ""}`}>
             <div>
               <dt>{t.graphics}</dt>
               <dd className="perf-gpu-name">{gpu.name ?? t.unknownGpu}</dd>
@@ -71,6 +71,7 @@ export default function PerfDialog() {
               <dd>{gpu.renderer ?? t.unknownGpu}</dd>
             </div>
           </dl>
+          {gpu.tiered && (
           <ul className="perf-legend">
             {TIERS.map((tier) => (
               <li
@@ -82,6 +83,7 @@ export default function PerfDialog() {
               </li>
             ))}
           </ul>
+          )}
         </section>
 
         <p className="perf-summary">{lite ? t.sumLite : summaries[status]}</p>
