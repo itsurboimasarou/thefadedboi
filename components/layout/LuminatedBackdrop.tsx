@@ -132,6 +132,15 @@ export default function LuminatedBackdrop() {
   const playing = nowPlaying.playing;
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    const track = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") pointer.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener("pointermove", track, { passive: true });
+    return () => window.removeEventListener("pointermove", track);
+  }, [active]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tile = useMemo(() => buildTile(shape), [shape]);
 
@@ -178,10 +187,12 @@ export default function LuminatedBackdrop() {
     resize();
 
     const fine = window.matchMedia("(pointer: fine)").matches;
-    let moved = false;
-    let tx = width / 2;
-    let ty = height * 0.4;
+    const seen = pointer.current;
+    let moved = !!seen;
+    let tx = seen ? seen.x : width / 2;
+    let ty = seen ? seen.y : height * 0.4;
     const pos = blobs.map(() => ({ x: tx, y: ty }));
+    for (const el of blobs) el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       moved = true;
@@ -354,7 +365,7 @@ export default function LuminatedBackdrop() {
       <div className="prsm-dim" />
       <div className="prsm-lit">
         {style === "cursor" ? (
-          blobList.map((b) => <span key={b.cls} className={b.cls} />)
+          !lite && blobList.map((b) => <span key={b.cls} className={b.cls} />)
         ) : (
           <span className={`prsm-grad${wave && !lite ? ` prsm-grad--wave prsm-grad--${waveDir}` : ""}`} />
         )}
