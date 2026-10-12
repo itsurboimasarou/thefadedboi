@@ -28,7 +28,7 @@ function resetAllToDefault() {
     "accent-bg", "accent-bg-mix", "accent-bg-motion", "bg-backdrop", "bg-media",
     "accent-bg-style", "accent-bg-dir", "accent-bg-angle", "accent-bg-speed",
     "accent-bg-grain", "glass-tint", "bar-mode", "stars", "stars-rate",
-    "bg-media-on", "entrance-style", "entrance-shuffle", ...PRSM_KEYS,
+    "bg-media-on", "entrance-style", "entrance-shuffle", "entrance-ending", ...PRSM_KEYS,
     ...accentSets.map((s) => `accent-element-${s.key}`),
   ];
   try {

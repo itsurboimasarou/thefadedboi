@@ -414,6 +414,9 @@ export const entranceUi: Localized<{
   offNote: string;
   shuffle: string;
   shuffleNote: string;
+  ending: string;
+  endBlow: string;
+  endFade: string;
 }> = {
   en: {
     title: "Entrance animation",
@@ -423,7 +426,10 @@ export const entranceUi: Localized<{
     note: "Plays each time the site loads.",
     offNote: "Skipped while Lite mode is on.",
     shuffle: "Shuffle",
-    shuffleNote: "Shuffle is on: a random one plays each time the site loads.",
+    shuffleNote: "Shuffle is on: a random animation and intro play each time the site loads.",
+    ending: "Intro style",
+    endBlow: "Blowing",
+    endFade: "Simple fade",
   },
   vi: {
     title: "Hiệu ứng mở trang",
@@ -433,7 +439,10 @@ export const entranceUi: Localized<{
     note: "Phát mỗi khi trang được tải.",
     offNote: "Bị bỏ qua khi Chế độ Lite đang bật.",
     shuffle: "Ngẫu nhiên",
-    shuffleNote: "Đang bật ngẫu nhiên: mỗi lần tải trang sẽ phát một kiểu bất kỳ.",
+    shuffleNote: "Đang bật ngẫu nhiên: mỗi lần tải trang sẽ phát một hiệu ứng và kiểu mở đầu bất kỳ.",
+    ending: "Kiểu mở đầu",
+    endBlow: "Bung tròn",
+    endFade: "Mờ dần",
   },
 };
 

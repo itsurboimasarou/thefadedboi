@@ -646,6 +646,22 @@ html[data-entrance="outline"] .entrance--out .entrance-bar {
   56%, 100% { filter: drop-shadow(0 0 30px color-mix(in srgb, currentColor 60%, transparent)); }
 }
 
+html[data-entrance-end="fade"] .entrance--out {
+  -webkit-mask: none;
+  mask: none;
+  animation: entrance-end 0.6s ease forwards;
+}
+html[data-entrance-end="fade"] .entrance--out .entrance-slot,
+html[data-entrance-end="fade"] .entrance--out .entrance-bar {
+  animation: none;
+}
+html[data-entrance="outline"][data-entrance-end="fade"] .entrance--out {
+  animation: entrance-end 0.6s ease var(--entrance-bulb) forwards;
+}
+html[data-entrance="outline"][data-entrance-end="fade"] .entrance--out .entrance-bar {
+  animation: entrance-bulb var(--entrance-bulb) linear forwards;
+}
+
 /* ── Footer ─────────────────────────────────────────── */
 .footer {
   margin-top: 0;

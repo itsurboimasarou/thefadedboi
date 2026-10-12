@@ -13,7 +13,10 @@ export const ENTRANCE_REPLAY_EVT = "entrance-replay";
 const show = (v: EntranceStyle) => {
   if (typeof document !== "undefined") document.documentElement.dataset.entrance = v;
 };
-const pickRandom = () => STYLES[Math.floor(Math.random() * STYLES.length)];
+const showEnding = (v: EntranceEnding) => {
+  if (typeof document !== "undefined") document.documentElement.dataset.entranceEnd = v;
+};
+const pickRandom = <T,>(from: T[]) => from[Math.floor(Math.random() * from.length)];
 
 const styleSetting = createSetting<EntranceStyle>({
   key: "entrance-style",
@@ -30,11 +33,28 @@ const shuffleSetting = createSetting<boolean>({
   parse: (raw) => raw === "1",
   serialize: (v) => (v ? "1" : "0"),
   apply: (on) => {
-    if (!on) show(styleSetting.get());
+    if (on) return;
+    show(styleSetting.get());
+    showEnding(endingSetting.get());
   },
 });
 
+export type EntranceEnding = "blow" | "fade";
+
+const ENDINGS: EntranceEnding[] = ["blow", "fade"];
+
+const endingSetting = createSetting<EntranceEnding>({
+  key: "entrance-ending",
+  event: "entrance-ending-change",
+  fallback: "blow",
+  parse: (raw) => (raw === "fade" ? "fade" : "blow"),
+  apply: (v) => showEnding(v),
+});
+
 export const useEntranceStyle = styleSetting.use;
+export const useEntranceEnding = endingSetting.use;
+
+const endingIcons: Record<EntranceEnding, string> = { blow: "target", fade: "gradient" };
 export const useEntranceShuffle = shuffleSetting.use;
 
 export function EntranceShuffleToggle({ disabled }: { disabled?: boolean }) {
@@ -62,6 +82,13 @@ export default function EntranceStyleControl({ disabled }: { disabled?: boolean 
   const t = useLocalized(ui);
   const style = useEntranceStyle();
   const shuffle = useEntranceShuffle();
+  const ending = useEntranceEnding();
+  const endingLabels: Record<EntranceEnding, string> = { blow: t.endBlow, fade: t.endFade };
+  const endingOptions: SelectOption<EntranceEnding>[] = ENDINGS.map((k) => ({
+    key: k,
+    label: endingLabels[k],
+    icon: endingIcons[k],
+  }));
   const labels: Record<EntranceStyle, string> = { solid: t.solid, outline: t.outline };
   const options: SelectOption<EntranceStyle>[] = STYLES.map((k) => ({
     key: k,
@@ -70,7 +97,10 @@ export default function EntranceStyleControl({ disabled }: { disabled?: boolean 
   }));
 
   const preview = () => {
-    if (shuffle) show(pickRandom());
+    if (shuffle) {
+      show(pickRandom(STYLES));
+      showEnding(pickRandom(ENDINGS));
+    }
     window.dispatchEvent(new CustomEvent(ENTRANCE_REPLAY_EVT));
   };
 
@@ -78,6 +108,10 @@ export default function EntranceStyleControl({ disabled }: { disabled?: boolean 
     <>
       <div className={shuffle ? "cz-locked" : undefined} aria-disabled={shuffle || undefined}>
         <SetSelect value={style} options={options} onPick={styleSetting.set} label={t.title} />
+      </div>
+      <div className={`cz-sub${shuffle ? " cz-locked" : ""}`} aria-disabled={shuffle || undefined}>
+        <span className="cz-pair-name">{t.ending}</span>
+        <SetSelect value={ending} options={endingOptions} onPick={endingSetting.set} label={t.ending} />
       </div>
       <div className="cz-row">
         <span className="cz-note cz-note--inline">

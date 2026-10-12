@@ -405,6 +405,13 @@ export default function CustomPanel({
               >
                 {starsOn && <StarRateControl disabled={liteOn} />}
               </Card>
+              <Card
+                icon="play"
+                title={et.title}
+                control={<><Icon name="shuffle" size={16} className="cz-card-control-icon" /><EntranceShuffleToggle disabled={liteOn} /></>}
+              >
+                <EntranceStyleControl disabled={liteOn} />
+              </Card>
               {liteOn && <p className="cz-note">{ct.liteNote}</p>}
             </>
           )}
@@ -418,13 +425,6 @@ export default function CustomPanel({
               />
               <Card icon="image" title={t.logo}>
                 <LogoSwitch />
-              </Card>
-              <Card
-                icon="play"
-                title={et.title}
-                control={<><Icon name="shuffle" size={16} className="cz-card-control-icon" /><EntranceShuffleToggle disabled={liteOn} /></>}
-              >
-                <EntranceStyleControl disabled={liteOn} />
               </Card>
             </>
           )}
