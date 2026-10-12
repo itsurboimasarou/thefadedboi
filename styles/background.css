@@ -163,7 +163,7 @@ html[data-theme="light"] .illum {
   width: 100%;
   height: 100%;
   color: var(--accent);
-  opacity: var(--illum-theme, 1);
+  opacity: calc(var(--illum-light, 1) * var(--illum-theme, 1));
 }
 
 .illum-dim,

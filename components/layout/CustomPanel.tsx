@@ -34,6 +34,7 @@ import {
   IllumDimControl,
   IllumMusicDirControl,
   IllumMusicStyleSelect,
+  IllumSensControl,
   IllumLightControl,
   IllumWaveDirControl,
   IllumWaveToggle,
@@ -46,6 +47,7 @@ import {
 import AccentSwitch from "../controls/AccentSwitch";
 import AccentSetSwitch from "../controls/AccentSetSwitch";
 import LogoSwitch from "../controls/LogoSwitch";
+import PerfIndicator from "../widgets/PerfIndicator";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
@@ -64,8 +66,8 @@ type Tab = "theme" | "backdrop" | "effects" | "identity";
 
 const TABS: { key: Tab; icon: string }[] = [
   { key: "theme", icon: "paintbrush" },
-  { key: "backdrop", icon: "image" },
   { key: "effects", icon: "spark" },
+  { key: "backdrop", icon: "image" },
   { key: "identity", icon: "star4" },
 ];
 
@@ -204,6 +206,7 @@ export default function CustomPanel({
           <span className="panel-title-text">{ct.title}</span>
         </h2>
         <div className="panel-head-actions">
+          <PerfIndicator variant="pill" />
           <button
             type="button"
             className="panel-icon-btn panel-close-btn"
@@ -306,6 +309,7 @@ export default function CustomPanel({
                     <div className="cz-sub">
                       <span className="cz-pair-name">{it.musicStyle}</span>
                       <IllumMusicStyleSelect />
+                      <IllumSensControl />
                       {illumMusicStyle === "spectrum" && (
                         <div className="cz-row">
                           <span className="cz-pair-name">{it.musicDir}</span>

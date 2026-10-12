@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Icon from "../ui/Icons";
 import StatusClock from "../widgets/StatusClock";
 import StatusBadge from "../widgets/StatusBadge";
+import PerfIndicator from "../widgets/PerfIndicator";
 import NowPlaying from "../widgets/NowPlaying";
 import LangSwitch from "../controls/LangSwitch";
 import { useDock } from "../controls/HuBarDock";
@@ -111,6 +112,7 @@ export default function DualBar() {
         </div>
         <div className="hubar-group hubar-group--end hubar-block hubar-block--end">
           <StatusBadge tip={vertical} />
+          <PerfIndicator variant="icon" />
           <NowPlaying />
           <StatusClock />
           <LangSwitch />

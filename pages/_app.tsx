@@ -16,6 +16,7 @@ import DualBar from "@/components/layout/DualBar";
 import { useBarMode } from "@/components/controls/BarMode";
 import { siteName, siteHandle, siteFooter, siteGithub, siteUrl, siteBanner, siteDescription } from "@/lib/configs/site.config";
 import ImportantNotice from "@/components/controls/ImportantNotice";
+import PerfDialog from "@/components/content/PerfDialog";
 import PageLoader from "@/components/layout/PageLoader";
 import useTips from "@/lib/functions/useTips";
 import ControlPanel from "@/components/layout/ControlPanel";
@@ -90,6 +91,7 @@ function AppShell({ Component, pageProps }: AppProps) {
       {barMode === "split" ? <DualBar /> : <HuBar />}
       <ControlPanel changelog={changelog} />
       <ImportantNotice />
+      <PerfDialog />
       <PageLoader />
     </div>
   );

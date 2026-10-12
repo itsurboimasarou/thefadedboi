@@ -1,3 +1,4 @@
+import type { PerfCost } from "./perf";
 import type { Localized } from "./i18n";
 
 /* components/controls/ThemeToggle.tsx */
@@ -184,6 +185,9 @@ export const noticeUi: Localized<{
   title: string;
   motionHeading: string;
   motionBody: string;
+  recHigh: string;
+  recMid: string;
+  recLow: string;
   keepDefault: string;
   useLite: string;
   blockerHeading: string;
@@ -196,7 +200,10 @@ export const noticeUi: Localized<{
     title: "Important notice",
     motionHeading: "Motion & effects",
     motionBody:
-      "This site uses background animations and blurs. On an older browser or a weaker device you can turn them off, and change it again any time from the switch in the \u201CAt a glance\u201D panel.",
+      "This site uses background animations and blurs. On an older browser or a weaker device you can turn them off, and change it again any time from the switch in the \u201CControls\u201D panel.",
+    recHigh: "Your graphics chip should run everything here comfortably. Lite mode is not needed.",
+    recMid: "Your graphics chip should handle the default. Lite mode is not needed, but worth trying if things feel slow.",
+    recLow: "Lite mode is recommended for this device: its graphics chip is likely to struggle with the effects.",
     keepDefault: "Keep default",
     useLite: "Switch to Lite mode",
     blockerHeading: "Ad blockers",
@@ -211,7 +218,10 @@ export const noticeUi: Localized<{
     title: "Lưu ý quan trọng",
     motionHeading: "Chuyển động & hiệu ứng",
     motionBody:
-      "Trang này dùng hiệu ứng chuyển động và làm mờ ở nền. Nếu bạn dùng trình duyệt cũ hoặc máy yếu, bạn có thể tắt chúng, và đổi lại bất cứ lúc nào bằng công tắc trong bảng \u201CTổng quan\u201D.",
+      "Trang này dùng hiệu ứng chuyển động và làm mờ ở nền. Nếu bạn dùng trình duyệt cũ hoặc máy yếu, bạn có thể tắt chúng, và đổi lại bất cứ lúc nào bằng công tắc trong bảng \u201CĐiều khiển\u201D.",
+    recHigh: "Chip đồ họa của bạn đủ sức chạy mượt mọi thứ ở đây. Không cần Chế độ Lite.",
+    recMid: "Chip đồ họa của bạn chạy được thiết lập mặc định. Không cần Chế độ Lite, nhưng nên thử nếu thấy chậm.",
+    recLow: "Nên dùng Chế độ Lite trên thiết bị này: chip đồ họa có thể không kham nổi các hiệu ứng.",
     keepDefault: "Giữ mặc định",
     useLite: "Chuyển sang chế độ Lite",
     blockerHeading: "Trình chặn quảng cáo",
@@ -394,6 +404,119 @@ export const hubarTriggerUi: Localized<{ open: string; close: string }> = {
   vi: { open: "Tùy biến", close: "Đóng bảng tùy biến" },
 };
 
+/* components/widgets/PerfIndicator.tsx */
+export const perfUi: Localized<{
+  label: string;
+  good: string;
+  fine: string;
+  overloaded: string;
+  title: string;
+  info: string;
+  graphics: string;
+  renderer: string;
+  unknownGpu: string;
+  tierHigh: string;
+  tierMid: string;
+  tierLow: string;
+  sumGood: string;
+  sumFine: string;
+  sumOver: string;
+  sumLite: string;
+  loadLabel: string;
+  costing: string;
+  none: string;
+  suggest: string;
+  onThisChip: string;
+  noteHigh: string;
+  noteMid: string;
+  noteLow: string;
+  estimate: string;
+  useLite: string;
+  close: string;
+  costs: Record<PerfCost, [name: string, advice: string]>;
+}> = {
+  en: {
+    label: "Performance",
+    good: "Good",
+    fine: "Fine",
+    overloaded: "Overloaded",
+    title: "Performance",
+    info: "Info",
+    graphics: "Graphics",
+    renderer: "Current renderer",
+    unknownGpu: "Not reported by this browser",
+    tierHigh: "High-end",
+    tierMid: "Mid-range",
+    tierLow: "Entry-level",
+    sumGood: "Everything you have switched on is comfortable for this graphics chip.",
+    sumFine: "This should run, but there is not much room left. Adding more effects may make it stutter.",
+    sumOver: "The effects you have switched on are more than this graphics chip is expected to handle smoothly.",
+    sumLite: "Lite mode is on, so every effect is switched off. Nothing here is asking anything of the graphics chip.",
+    loadLabel: "Effects load",
+    costing: "What is switched on",
+    none: "No effects are on.",
+    suggest: "The highlighted ones are the shortest way back to Good.",
+    onThisChip: "On this graphics chip",
+    noteHigh: "Nothing on this site overloads it. With everything on at once it only drops to Fine.",
+    noteMid: "One or two heavy effects together are fine. Glass on all elements, the Luminated backdrop with music fills and shooting stars all at once is overloaded.",
+    noteLow: "Keep to one heavy effect at most: glass on all elements, or the Luminated backdrop. Both together is overloaded, and Lite mode is the safe choice.",
+    estimate: "This is an estimate from your settings and the graphics chip your browser reports, not a measurement.",
+    useLite: "Turn on Lite mode",
+    close: "Close",
+    costs: {
+      glassAll: ["Glass blur on all elements", "Set Glass blur to HuBar only, or off."],
+      glassBar: ["Glass blur on the bar", "Turn Glass blur off."],
+      stars: ["Shooting stars", "Lower the star frequency, or turn them off."],
+      video: ["Video backdrop on Home", "Switch the home backdrop to the photo, or turn Media on Home off."],
+      gradient: ["Gradient backdrop", "Set Backdrop to None."],
+      drift: ["Gradient drifting", "Turn Drifting off."],
+      illum: ["Luminated backdrop", "Switch Backdrop to Colour / Gradient or None."],
+      illumLight: ["Luminated light in motion", "Use the Gradient light with Waves off."],
+      illumMusic: ["Luminated music fills", "Turn the Music switch off."],
+    },
+  },
+  vi: {
+    label: "Hiệu năng",
+    good: "Tốt",
+    fine: "Ổn",
+    overloaded: "Quá tải",
+    title: "Hiệu năng",
+    info: "Thông tin",
+    graphics: "Đồ họa",
+    renderer: "Trình kết xuất hiện tại",
+    unknownGpu: "Trình duyệt không cho biết",
+    tierHigh: "Cao cấp",
+    tierMid: "Tầm trung",
+    tierLow: "Phổ thông",
+    sumGood: "Mọi thứ bạn đang bật đều nhẹ nhàng với chip đồ họa này.",
+    sumFine: "Vẫn chạy được, nhưng không còn dư nhiều. Bật thêm hiệu ứng có thể gây giật.",
+    sumOver: "Các hiệu ứng đang bật vượt quá mức chip đồ họa này có thể xử lý mượt.",
+    sumLite: "Chế độ Lite đang bật nên mọi hiệu ứng đều tắt. Không có gì ở đây đòi hỏi chip đồ họa.",
+    loadLabel: "Tải hiệu ứng",
+    costing: "Những gì đang bật",
+    none: "Không có hiệu ứng nào đang bật.",
+    suggest: "Các mục được tô sáng là cách ngắn nhất để trở lại mức Tốt.",
+    onThisChip: "Với chip đồ họa này",
+    noteHigh: "Không gì trên trang này làm nó quá tải. Bật tất cả cùng lúc cũng chỉ xuống mức Ổn.",
+    noteMid: "Một hoặc hai hiệu ứng nặng cùng lúc vẫn ổn. Kính mờ trên mọi thành phần, nền Phát sáng kèm nhạc và sao băng cùng lúc thì quá tải.",
+    noteLow: "Chỉ nên bật tối đa một hiệu ứng nặng: kính mờ trên mọi thành phần, hoặc nền Phát sáng. Bật cả hai là quá tải, và Chế độ Lite là lựa chọn an toàn.",
+    estimate: "Đây là ước tính từ cài đặt của bạn và chip đồ họa mà trình duyệt báo, không phải số đo thực tế.",
+    useLite: "Bật Chế độ Lite",
+    close: "Đóng",
+    costs: {
+      glassAll: ["Kính mờ trên mọi thành phần", "Đặt Hiệu ứng kính mờ về chỉ HuBar, hoặc tắt."],
+      glassBar: ["Kính mờ trên thanh", "Tắt Hiệu ứng kính mờ."],
+      stars: ["Sao băng", "Giảm tần suất sao băng, hoặc tắt."],
+      video: ["Video nền ở Trang chủ", "Chuyển nền trang chủ sang ảnh, hoặc tắt Media ở Trang chủ."],
+      gradient: ["Nền chuyển sắc", "Đặt Kiểu nền về Tắt."],
+      drift: ["Chuyển sắc trôi", "Tắt Trôi."],
+      illum: ["Nền Phát sáng", "Chuyển Kiểu nền sang Màu / Chuyển sắc hoặc Tắt."],
+      illumLight: ["Ánh sáng Phát sáng chuyển động", "Dùng ánh sáng Chuyển sắc và tắt Gợn sóng."],
+      illumMusic: ["Tô nhạc của Phát sáng", "Tắt công tắc Nhạc."],
+    },
+  },
+};
+
 /* components/controls/Illuminate.tsx */
 export const illumUi: Localized<{
   title: string;
@@ -411,6 +534,7 @@ export const illumUi: Localized<{
   waveRight: string;
   music: string;
   musicStyle: string;
+  sens: string;
   musicFree: string;
   musicSpectrum: string;
   musicDir: string;
@@ -438,6 +562,7 @@ export const illumUi: Localized<{
     waveRight: "Towards the right",
     music: "Music",
     musicStyle: "Music pattern",
+    sens: "Sensitivity",
     musicFree: "Free",
     musicSpectrum: "Spectrum",
     musicDir: "Spectrum from",
@@ -465,6 +590,7 @@ export const illumUi: Localized<{
     waveRight: "Sang phải",
     music: "Nhạc",
     musicStyle: "Kiểu theo nhạc",
+    sens: "Độ nhạy",
     musicFree: "Tự do",
     musicSpectrum: "Phổ tần",
     musicDir: "Phổ tần từ",

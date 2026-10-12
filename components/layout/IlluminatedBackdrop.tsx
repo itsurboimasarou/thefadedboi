@@ -6,6 +6,7 @@ import {
   useIllumLight,
   useIllumMusic,
   useIllumMusicDir,
+  useIllumSens,
   useIllumMusicStyle,
   useIllumStyle,
   useIllumWave,
@@ -85,6 +86,8 @@ export default function IlluminatedBackdrop() {
   musicStyleRef.current = useIllumMusicStyle();
   const musicDirRef = useRef(useIllumMusicDir());
   musicDirRef.current = useIllumMusicDir();
+  const sensRef = useRef(useIllumSens());
+  sensRef.current = useIllumSens();
   const musicOn = useIllumMusic();
   const lite = useLiteMode();
   const { nowPlaying } = useMusicPlayback();
@@ -163,7 +166,7 @@ export default function IlluminatedBackdrop() {
         const from = (dir === "left" || dir === "top" ? along : depth - along) / depth;
         const reach = (bars[i] * 0.8 - from) * deep;
         if (reach <= 0) continue;
-        ctx.globalAlpha = Math.min(1, reach) * (0.16 + 0.5 * bars[i]);
+        ctx.globalAlpha = Math.min(1, reach) * (0.3 + 0.7 * bars[i]);
         trace(ctx, tri);
         ctx.fill();
       }
@@ -187,10 +190,10 @@ export default function IlluminatedBackdrop() {
       if (bass > 0.3 && bass > bassAvg * 1.18 && now - lastKick > 150) {
         lastKick = now;
         const hits = 2 + Math.floor(bass * 3);
-        for (let i = 0; i < hits; i++) spawn(now, W * (1.6 + Math.random() * 2.2), 0.3 + 0.5 * bass, 520 + Math.random() * 380);
+        for (let i = 0; i < hits; i++) spawn(now, W * (1.6 + Math.random() * 2.2), 0.55 + 0.45 * bass, 520 + Math.random() * 380);
       }
       bassAvg += (bass - bassAvg) * 0.08;
-      if (Math.random() < mids * 0.45) spawn(now, W * (0.7 + Math.random() * 0.9), 0.2 + 0.45 * mids, 320 + Math.random() * 260);
+      if (Math.random() < mids * 0.45) spawn(now, W * (0.7 + Math.random() * 0.9), 0.4 + 0.5 * mids, 320 + Math.random() * 260);
 
       pulses = pulses.filter((p) => now - p.born < p.life);
       if (!pulses.length) return;
@@ -211,7 +214,7 @@ export default function IlluminatedBackdrop() {
           alpha = Math.max(alpha, gain * fall);
         }
         if (alpha < 0.012) continue;
-        ctx.globalAlpha = Math.min(0.85, alpha);
+        ctx.globalAlpha = Math.min(1, alpha);
         trace(ctx, tri);
         ctx.fill();
       }
@@ -225,11 +228,12 @@ export default function IlluminatedBackdrop() {
       const range = analyser.maxDecibels - analyser.minDecibels;
       const lift = Math.min(40, -20 * Math.log10(Math.max(volume, 0.01))) / range;
       const follow = 0.6 + 0.4 * Math.sqrt(volume);
+      const sens = Math.pow(2, (sensRef.current - 50) / 25);
       const level = (i: number) => {
         const raw = bins[Math.min(bins.length - 1, i)] / 255;
         if (raw <= 0) return 0;
         const x = Math.max(0, (Math.min(1, raw + lift) - FLOOR) / (1 - FLOOR));
-        return Math.pow(x, 1.4) * follow;
+        return Math.min(1, Math.pow(x, 1.4) * follow * sens);
       };
 
       ctx.clearRect(0, 0, width, height);

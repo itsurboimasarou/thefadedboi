@@ -77,6 +77,15 @@ const lightSetting = createSetting<number>({
   parse: percent(DEFAULT_ILLUM_LIGHT),
 });
 
+export const DEFAULT_ILLUM_SENS = 50;
+
+const sensSetting = createSetting<number>({
+  key: "illum-music-sens",
+  event: "illum-music-sens-change",
+  fallback: DEFAULT_ILLUM_SENS,
+  parse: percent(DEFAULT_ILLUM_SENS),
+});
+
 const musicSetting = createSetting<boolean>({
   key: "illum-music",
   event: "illum-music-change",
@@ -93,10 +102,11 @@ export const useIllumMusicStyle = musicStyleSetting.use;
 export const useIllumMusicDir = musicDirSetting.use;
 export const useIllumDim = dimSetting.use;
 export const useIllumLight = lightSetting.use;
+export const useIllumSens = sensSetting.use;
 
 export const ILLUM_KEYS = [
   "illum-style", "illum-wave", "illum-wave-dir", "illum-music", "illum-dim", "illum-light",
-  "illum-music-style", "illum-music-dir",
+  "illum-music-style", "illum-music-dir", "illum-music-sens",
 ];
 
 const styleIcons: Record<IllumStyle, string> = { cursor: "target", gradient: "gradient" };
@@ -269,6 +279,23 @@ export function IllumLightControl() {
       max={100}
       step={1}
       onChange={lightSetting.set}
+    />
+  );
+}
+
+export function IllumSensControl() {
+  const t = useLocalized(ui);
+  const sens = useIllumSens();
+  return (
+    <SliderRow
+      id="illum-sens-input"
+      label={t.sens}
+      readout={`${sens}%`}
+      value={sens}
+      min={0}
+      max={100}
+      step={1}
+      onChange={sensSetting.set}
     />
   );
 }
