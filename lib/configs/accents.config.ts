@@ -59,7 +59,7 @@ const genshin: AccentColorDef[] = [
 const wuwa: AccentColorDef[] = [
   {
     key: "fusion", label: "Fusion",
-    dark: { accent: "#f08a9a", soft: "#f7bcc4", contrast: "#3a0812" },
+    dark: { accent: "#ec3d6c", soft: "#f58aa5", contrast: "#2b0410" },
     light: { accent: "#c81f45", soft: "#f08a9a", contrast: "#ffffff" },
   },
   {
