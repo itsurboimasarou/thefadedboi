@@ -13,6 +13,7 @@ import ClockFormatControl from "../controls/ClockFormat";
 import NavAlignControl from "../controls/NavAlign";
 import { PRSM_KEYS } from "../controls/Luminated";
 import { accentSets } from "@/lib/configs/accents.config";
+import { siteVersion } from "@/lib/configs/site.config";
 import { useCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
@@ -244,6 +245,10 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
           </dl>
 
         </div>
+
+        <p className="panel-version">
+          {t.version}: <span className="panel-version-value">{siteVersion}</span>
+        </p>
       </div>
 
       <CustomPanel

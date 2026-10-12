@@ -1379,6 +1379,19 @@ html[data-theme="light"] .perf-gpu--low { --tier: #c0392b; }
   padding: var(--ps-bleed) var(--panel-pad-x, 16px) var(--ps-bleed) var(--ps-bleed);
 }
 
+/* The build, at the foot of Controls. */
+.panel-version {
+  flex-shrink: 0;
+  margin: 14px 0 0;
+  text-align: center;
+  font-family: var(--font-lang), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+  opacity: 0.7;
+}
+.panel-version-value { user-select: all; }
+
 /* ── Panel head actions (Changelog / Reset / Close) ─── */
 .panel-head-actions {
   display: flex;

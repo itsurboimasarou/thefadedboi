@@ -270,6 +270,7 @@ export const barModeUi: Localized<{
 export const controlPanelUi: Localized<{
   controls: string;
   closeControls: string;
+  version: string;
   changelog: string;
   resetAll: string;
   resetTitle: string;
@@ -312,6 +313,7 @@ export const controlPanelUi: Localized<{
 }> = {
   en: {
     controls: "Controls",
+    version: "Version",
     closeControls: "Close controls",
     changelog: "Changelog",
     resetAll: "Reset all to default",
@@ -355,6 +357,7 @@ export const controlPanelUi: Localized<{
   },
   vi: {
     controls: "Điều khiển",
+    version: "Phiên bản",
     closeControls: "Đóng bảng điều khiển",
     changelog: "Nhật ký cập nhật",
     resetAll: "Đặt lại về mặc định",
