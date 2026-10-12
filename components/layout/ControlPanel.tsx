@@ -14,12 +14,16 @@ import NavAlignControl from "../controls/NavAlign";
 import { PRSM_KEYS } from "../controls/Luminated";
 import { accentSets } from "@/lib/configs/accents.config";
 import { siteVersion } from "@/lib/configs/site.config";
-import { useCompact } from "@/lib/functions/useHuBarFit";
+import { isCompact, useCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { useLocalized } from "@/lib/i18n";
 import { CUSTOM_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
 import { controlPanelUi as ui, barModeUi, clockUi, navAlignUi } from "@/lib/ui-strings";
+
+const SWIPE_IGNORE = 'input[type="range"], [role="slider"], .player-progress';
+const CLOSE_FULL = 130;
+const CLOSE_TRAVEL = 56;
 
 function resetAllToDefault() {
   const keys = [
@@ -86,6 +90,114 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(PANEL_STATE_EVT, { detail: visiblePanel }));
+  }, [visiblePanel]);
+
+  useEffect(() => {
+    if (visiblePanel !== "player" && visiblePanel !== "controls") return;
+    const idOf = (v: PanelView) => (v === "player" ? "music-player" : "control-panel");
+    const other: PanelView = visiblePanel === "player" ? "controls" : "player";
+    const from = document.getElementById(idOf(visiblePanel));
+    const to = document.getElementById(idOf(other));
+    if (!from || !to) return;
+
+    const dir = visiblePanel === "player" ? -1 : 1;
+    const PROPS = ["transition", "visibility", "opacity", "transform"];
+    const clear = (el: HTMLElement) => PROPS.forEach((k) => el.style.removeProperty(k));
+    let start: { x: number; y: number; target: Element } | null = null;
+    let mode: "switch" | "close" | null = null;
+    let progress = 0;
+    let width = 1;
+
+    const barAbove = () => !!document.querySelector(".statusbar--top");
+    const scrolls = (el: Element | null, up: boolean) => {
+      for (let n = el; n && n !== from.parentElement; n = n.parentElement) {
+        if (n.scrollHeight <= n.clientHeight + 1) continue;
+        const flow = getComputedStyle(n).overflowY;
+        if (flow !== "auto" && flow !== "scroll") continue;
+        if (up ? n.scrollTop < n.scrollHeight - n.clientHeight - 1 : n.scrollTop > 0) return true;
+      }
+      return false;
+    };
+
+    const onStart = (e: TouchEvent) => {
+      const target = e.target as Element;
+      if (!isCompact() || e.touches.length !== 1 || target.closest?.(SWIPE_IGNORE)) return;
+      start = { x: e.touches[0].clientX, y: e.touches[0].clientY, target };
+      mode = null;
+      progress = 0;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!start) return;
+      const dx = e.touches[0].clientX - start.x;
+      const dy = e.touches[0].clientY - start.y;
+      const toBar = barAbove() ? -1 : 1;
+
+      if (!mode) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        const sideways = Math.abs(dx) > Math.abs(dy) * 1.2;
+        const vertical = Math.abs(dy) > Math.abs(dx) * 1.2;
+        if (sideways && dx * dir > 0) {
+          mode = "switch";
+          width = from.getBoundingClientRect().width || 1;
+          to.style.transition = "none";
+          to.style.visibility = "visible";
+        } else if (vertical && dy * toBar > 0 && !scrolls(start.target, dy < 0)) {
+          mode = "close";
+        } else {
+          start = null;
+          return;
+        }
+        from.style.transition = "none";
+      }
+
+      if (e.cancelable) e.preventDefault();
+
+      if (mode === "close") {
+        progress = Math.min(1, Math.max(0, (dy * toBar) / CLOSE_FULL));
+        from.style.transform = `translateY(${(toBar * progress * CLOSE_TRAVEL).toFixed(1)}px)`;
+        from.style.opacity = String(1 - progress);
+        return;
+      }
+      progress = Math.min(1, Math.max(0, (dx * dir) / width));
+      from.style.transform = `translateX(${(dir * progress * width).toFixed(1)}px)`;
+      from.style.opacity = String(1 - progress);
+      to.style.transform = `translateX(${(-dir * (1 - progress) * (width + 16)).toFixed(1)}px)`;
+      to.style.opacity = String(progress);
+    };
+    const onEnd = () => {
+      if (!start) return;
+      start = null;
+      const was = mode;
+      mode = null;
+      if (!was) return;
+      if (progress < 0.35) {
+        clear(from);
+        clear(to);
+        return;
+      }
+      if (was === "close") {
+        navigateTo("none");
+        requestAnimationFrame(() => clear(from));
+        return;
+      }
+      from.style.transition = "transform 0.2s ease, opacity 0.2s ease";
+      from.style.transform = `translateX(${dir * (width + 16)}px)`;
+      from.style.opacity = "0";
+      setTimeout(() => clear(from), 260);
+      navigateTo(other);
+      requestAnimationFrame(() => clear(to));
+    };
+
+    from.addEventListener("touchstart", onStart, { passive: true });
+    from.addEventListener("touchmove", onMove, { passive: false });
+    from.addEventListener("touchend", onEnd);
+    from.addEventListener("touchcancel", onEnd);
+    return () => {
+      from.removeEventListener("touchstart", onStart);
+      from.removeEventListener("touchmove", onMove);
+      from.removeEventListener("touchend", onEnd);
+      from.removeEventListener("touchcancel", onEnd);
+    };
   }, [visiblePanel]);
 
   useEffect(() => {

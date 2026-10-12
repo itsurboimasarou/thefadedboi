@@ -740,6 +740,31 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   margin: 14px 0 4px;
 }
 
+.player-panel {
+  container: player / inline-size;
+}
+@container player (max-width: 380px) {
+  .player-controls {
+    padding-bottom: 36px;
+  }
+
+  .player-time {
+    grid-template-columns: 1fr 1fr;
+  }
+  .player-quality {
+    position: absolute;
+    left: 36px;
+    right: 36px;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    overflow: hidden;
+    white-space: pre;
+  }
+}
+
 .player-controls .panel-icon-btn {
   width: 38px;
   height: 38px;

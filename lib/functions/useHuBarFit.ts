@@ -64,11 +64,9 @@ function isCosmetic(r: MutationRecord): boolean {
 function apply() {
   if (!railEl) return;
   const nextNarrow = desktopOverflows(railEl);
-  const nextCompact = nextNarrow || window.matchMedia(SHORT_MQ).matches;
-  document.documentElement.classList.toggle(
-    "small",
-    nextCompact || window.matchMedia(SMALL_MQ).matches
-  );
+  const nextCompact =
+    nextNarrow || window.matchMedia(SHORT_MQ).matches || window.matchMedia(SMALL_MQ).matches;
+  document.documentElement.classList.toggle("small", nextCompact);
   if (nextNarrow === narrow && nextCompact === compact) return;
 
   narrow = nextNarrow;

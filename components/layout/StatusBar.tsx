@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Icon from "../ui/Icons";
 import Marquee from "../ui/Marquee";
@@ -11,6 +11,11 @@ import { useMusicPlayback } from "@/lib/musicState";
 import { toggleControlPanel, toggleMusicPlayer, usePanelView } from "@/lib/panels";
 import { useLocalized } from "@/lib/i18n";
 import { controlPanelUi, statusBarUi as ui } from "@/lib/ui-strings";
+
+const PULL_START = 8;
+const PULL_FULL = 130;
+const PULL_COMMIT = 0.35;
+const PULL_TRAVEL = 56;
 
 export default function StatusBar() {
   const t = useLocalized(ui);
@@ -52,12 +57,68 @@ export default function StatusBar() {
     };
   }, [compact, edge, pathname]);
 
+  const pull = useRef<{
+    x: number;
+    y: number;
+    target: "player" | "controls" | null;
+    el: HTMLElement | null;
+    progress: number;
+  } | null>(null);
+
+  const release = (commit: boolean) => {
+    const p = pull.current;
+    pull.current = null;
+    if (!p?.el) return;
+    for (const prop of ["transition", "visibility", "opacity", "transform"]) {
+      p.el.style.removeProperty(prop);
+    }
+    if (!commit || p.progress < PULL_COMMIT) return;
+    if (p.target === "player") toggleMusicPlayer();
+    else toggleControlPanel();
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    pull.current = { x: t.clientX, y: t.clientY, target: null, el: null, progress: 0 };
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    const p = pull.current;
+    if (!p) return;
+    const t = e.touches[0];
+    const inward = (t.clientY - p.y) * (edge === "top" ? 1 : -1);
+
+    if (!p.el) {
+      if (inward < PULL_START || inward < Math.abs(t.clientX - p.x) * 1.2) return;
+      const target = p.x < window.innerWidth / 2 ? "player" : "controls";
+      if (view === target) {
+        pull.current = null;
+        return;
+      }
+      p.target = target;
+      p.el = document.getElementById(target === "player" ? "music-player" : "control-panel");
+      if (!p.el) return;
+      p.el.style.transition = "none";
+      p.el.style.visibility = "visible";
+    }
+
+    p.progress = Math.min(1, Math.max(0, inward / PULL_FULL));
+    const offset = (1 - p.progress) * PULL_TRAVEL * (edge === "top" ? -1 : 1);
+    p.el.style.opacity = String(p.progress);
+    p.el.style.transform = `translateY(${offset.toFixed(1)}px)`;
+  };
+
   if (!compact) return null;
 
   const title = nowPlaying.title;
 
   return (
-    <div className={`statusbar statusbar--${edge}${solid ? " statusbar--solid" : ""}`}>
+    <div
+      className={`statusbar statusbar--${edge}${solid ? " statusbar--solid" : ""}`}
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={() => release(true)}
+      onTouchCancel={() => release(false)}
+    >
       <button
         type="button"
         className={`statusbar-track${playerOpen ? " statusbar-track--open" : ""}`}
