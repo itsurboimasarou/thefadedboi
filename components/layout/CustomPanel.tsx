@@ -51,7 +51,7 @@ import {
 import AccentSwitch from "../controls/AccentSwitch";
 import AccentSetSwitch from "../controls/AccentSetSwitch";
 import LogoSwitch from "../controls/LogoSwitch";
-import EntranceStyleControl from "../controls/EntranceStyle";
+import EntranceStyleControl, { EntranceShuffleToggle } from "../controls/EntranceStyle";
 import PerfIndicator from "../widgets/PerfIndicator";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
@@ -419,7 +419,11 @@ export default function CustomPanel({
               <Card icon="image" title={t.logo}>
                 <LogoSwitch />
               </Card>
-              <Card icon="play" title={et.title}>
+              <Card
+                icon="play"
+                title={et.title}
+                control={<><Icon name="shuffle" size={16} className="cz-card-control-icon" /><EntranceShuffleToggle disabled={liteOn} /></>}
+              >
                 <EntranceStyleControl disabled={liteOn} />
               </Card>
             </>

@@ -10,23 +10,58 @@ const STYLES: EntranceStyle[] = ["solid", "outline"];
 
 export const ENTRANCE_REPLAY_EVT = "entrance-replay";
 
+const show = (v: EntranceStyle) => {
+  if (typeof document !== "undefined") document.documentElement.dataset.entrance = v;
+};
+const pickRandom = () => STYLES[Math.floor(Math.random() * STYLES.length)];
+
 const styleSetting = createSetting<EntranceStyle>({
   key: "entrance-style",
   event: "entrance-style-change",
   fallback: "solid",
   parse: (raw) => (raw === "outline" ? "outline" : "solid"),
-  apply: (v) => {
-    if (typeof document !== "undefined") document.documentElement.dataset.entrance = v;
+  apply: show,
+});
+
+const shuffleSetting = createSetting<boolean>({
+  key: "entrance-shuffle",
+  event: "entrance-shuffle-change",
+  fallback: false,
+  parse: (raw) => raw === "1",
+  serialize: (v) => (v ? "1" : "0"),
+  apply: (on) => {
+    if (!on) show(styleSetting.get());
   },
 });
 
 export const useEntranceStyle = styleSetting.use;
+export const useEntranceShuffle = shuffleSetting.use;
+
+export function EntranceShuffleToggle({ disabled }: { disabled?: boolean }) {
+  const t = useLocalized(ui);
+  const on = useEntranceShuffle();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={disabled ? false : on}
+      aria-label={t.shuffle}
+      data-tip={t.shuffle}
+      className="theme-switch lite-switch"
+      disabled={disabled}
+      onClick={() => shuffleSetting.set(!on)}
+    >
+      <span className="knob" aria-hidden="true" />
+    </button>
+  );
+}
 
 const icons: Record<EntranceStyle, string> = { solid: "star4Filled", outline: "star4" };
 
 export default function EntranceStyleControl({ disabled }: { disabled?: boolean }) {
   const t = useLocalized(ui);
   const style = useEntranceStyle();
+  const shuffle = useEntranceShuffle();
   const labels: Record<EntranceStyle, string> = { solid: t.solid, outline: t.outline };
   const options: SelectOption<EntranceStyle>[] = STYLES.map((k) => ({
     key: k,
@@ -34,17 +69,21 @@ export default function EntranceStyleControl({ disabled }: { disabled?: boolean 
     icon: icons[k],
   }));
 
+  const preview = () => {
+    if (shuffle) show(pickRandom());
+    window.dispatchEvent(new CustomEvent(ENTRANCE_REPLAY_EVT));
+  };
+
   return (
     <>
-      <SetSelect value={style} options={options} onPick={styleSetting.set} label={t.title} />
+      <div className={shuffle ? "cz-locked" : undefined} aria-disabled={shuffle || undefined}>
+        <SetSelect value={style} options={options} onPick={styleSetting.set} label={t.title} />
+      </div>
       <div className="cz-row">
-        <span className="cz-note cz-note--inline">{disabled ? t.offNote : t.note}</span>
-        <button
-          type="button"
-          className="text-btn"
-          disabled={disabled}
-          onClick={() => window.dispatchEvent(new CustomEvent(ENTRANCE_REPLAY_EVT))}
-        >
+        <span className="cz-note cz-note--inline">
+          {disabled ? t.offNote : shuffle ? t.shuffleNote : t.note}
+        </span>
+        <button type="button" className="text-btn" disabled={disabled} onClick={preview}>
           <Icon name="play" size={14} />
           {t.preview}
         </button>

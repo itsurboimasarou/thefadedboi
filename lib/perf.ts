@@ -2,7 +2,12 @@ import { useSyncExternalStore } from "react";
 import { useGlass } from "@/components/controls/GlassMode";
 import { useLiteMode } from "@/components/controls/LiteMode";
 import { useStars, useStarRate } from "@/components/controls/StarMode";
-import { useAccentBgMotion, useGradientChoice } from "@/components/controls/AccentBackground";
+import {
+  useAccentBgMotion,
+  useDriftSpeed,
+  useGradientChoice,
+  useGrain,
+} from "@/components/controls/AccentBackground";
 import { usePrsmMusic, usePrsmStyle, usePrsmWave } from "@/components/controls/Luminated";
 import {
   resolveMedia,
@@ -98,7 +103,7 @@ export const PERF_ICONS: Record<PerfStatus, string> = {
 };
 
 export type PerfCost =
-  | "glassAll" | "glassBar" | "stars" | "video" | "gradient" | "drift"
+  | "glassAll" | "glassBar" | "stars" | "video" | "gradient" | "drift" | "grain"
   | "prsm" | "prsmLight" | "prsmMusic";
 
 export interface PerfItem {
@@ -126,6 +131,8 @@ export function usePerf(): Perf {
   const backdrop = useBackdropChoice();
   const gradient = useGradientChoice();
   const drift = useAccentBgMotion();
+  const driftSpeed = useDriftSpeed();
+  const grain = useGrain();
   const prsmStyle = usePrsmStyle();
   const prsmWave = usePrsmWave();
   const prsmMusic = usePrsmMusic();
@@ -141,7 +148,13 @@ export function usePerf(): Perf {
     if (resolveMedia(avail, mediaOn, media) === "video") costs.push(["video", 2]);
     if (backdrop === "gradient" && gradient !== "none") {
       costs.push(["gradient", 1]);
-      if (gradient !== "linear" && drift) costs.push(["drift", 1]);
+      // A drifting wash is redrawn every frame, and more of it per second the
+      // faster it goes: 1 at the default speed, up to 1.5 at the fastest.
+      if (gradient !== "linear" && drift) costs.push(["drift", 0.75 + 0.25 * driftSpeed]);
+      // Grain is a blended layer over the whole field. Light grain is nearly
+      // free; it starts to count past about two thirds and reaches 1 at full.
+      const grainCost = (grain - 50) / 50;
+      if (grainCost >= 0.3) costs.push(["grain", grainCost]);
     }
     if (backdrop === "luminated") {
       costs.push(["prsm", 2]);

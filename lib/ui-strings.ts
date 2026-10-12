@@ -412,6 +412,8 @@ export const entranceUi: Localized<{
   preview: string;
   note: string;
   offNote: string;
+  shuffle: string;
+  shuffleNote: string;
 }> = {
   en: {
     title: "Entrance animation",
@@ -420,6 +422,8 @@ export const entranceUi: Localized<{
     preview: "Preview",
     note: "Plays each time the site loads.",
     offNote: "Skipped while Lite mode is on.",
+    shuffle: "Shuffle",
+    shuffleNote: "Shuffle is on: a random one plays each time the site loads.",
   },
   vi: {
     title: "Hiệu ứng mở trang",
@@ -428,6 +432,8 @@ export const entranceUi: Localized<{
     preview: "Xem thử",
     note: "Phát mỗi khi trang được tải.",
     offNote: "Bị bỏ qua khi Chế độ Lite đang bật.",
+    shuffle: "Ngẫu nhiên",
+    shuffleNote: "Đang bật ngẫu nhiên: mỗi lần tải trang sẽ phát một kiểu bất kỳ.",
   },
 };
 
@@ -496,7 +502,8 @@ export const perfUi: Localized<{
       stars: ["Shooting stars", "Lower the star frequency, or turn them off."],
       video: ["Video backdrop on Home", "Switch the home backdrop to the photo, or turn Media on Home off."],
       gradient: ["Gradient backdrop", "Set Backdrop to None."],
-      drift: ["Gradient drifting", "Turn Drifting off."],
+      drift: ["Gradient drifting", "Turn Drifting off, or lower its speed."],
+      grain: ["Heavy gradient grain", "Lower the Grain slider."],
       prsm: ["Luminated backdrop", "Switch Backdrop to Colour / Gradient or None."],
       prsmLight: ["Luminated light in motion", "Use the Gradient light with Waves off."],
       prsmMusic: ["Luminated music fills", "Turn the Music switch off."],
@@ -536,7 +543,8 @@ export const perfUi: Localized<{
       stars: ["Sao băng", "Giảm tần suất sao băng, hoặc tắt."],
       video: ["Video nền ở Trang chủ", "Chuyển nền trang chủ sang ảnh, hoặc tắt Media ở Trang chủ."],
       gradient: ["Nền chuyển sắc", "Đặt Kiểu nền về Tắt."],
-      drift: ["Chuyển sắc trôi", "Tắt Trôi."],
+      drift: ["Chuyển sắc trôi", "Tắt Trôi, hoặc giảm tốc độ."],
+      grain: ["Nhiễu hạt chuyển sắc đậm", "Giảm thanh Độ nhiễu hạt."],
       prsm: ["Nền Phát sáng", "Chuyển Kiểu nền sang Màu / Chuyển sắc hoặc Tắt."],
       prsmLight: ["Ánh sáng Phát sáng chuyển động", "Dùng ánh sáng Chuyển sắc và tắt Gợn sóng."],
       prsmMusic: ["Tô nhạc của Phát sáng", "Tắt công tắc Nhạc."],
