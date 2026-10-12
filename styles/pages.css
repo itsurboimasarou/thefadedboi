@@ -2362,19 +2362,26 @@ html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar-
   margin-inline: 0;
 }
 /* Docked left or right the blocks sit at the top and bottom of the edge, so
-   the panels line up with those ends instead of the middle. */
+   the panels line up with those ends instead of the middle. They still slide
+   out sideways from the bar as they fade in, and back the same way. Every
+   selector here carries the id, open state included: without it the closed
+   offset, which has one, would outrank it and the panel would never move. */
 html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) #custom-panel {
   top: 16px;
-  transform: translateY(-16px);
 }
 html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#control-panel, #music-player) {
   --panel-oy: bottom;
   top: auto;
   bottom: 16px;
-  transform: translateY(16px);
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) .control-panel.control-panel--open {
-  transform: translateY(0);
+html[data-bar-mode="split"]:not(.compact) .app-root:has(.hubar--left) :is(#custom-panel, #control-panel, #music-player) {
+  transform: translateX(-16px);
+}
+html[data-bar-mode="split"]:not(.compact) .app-root:has(.hubar--right) :is(#custom-panel, #control-panel, #music-player) {
+  transform: translateX(16px);
+}
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#custom-panel, #control-panel, #music-player).control-panel--open {
+  transform: translateX(0);
 }
 
 /* ── Panel indicator (music/controls tab dots, for mobile only) ─────── */
