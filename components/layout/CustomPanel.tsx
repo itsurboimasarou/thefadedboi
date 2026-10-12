@@ -51,12 +51,13 @@ import {
 import AccentSwitch from "../controls/AccentSwitch";
 import AccentSetSwitch from "../controls/AccentSetSwitch";
 import LogoSwitch from "../controls/LogoSwitch";
+import EntranceStyleControl from "../controls/EntranceStyle";
 import PerfIndicator from "../widgets/PerfIndicator";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { usePanelSwipe } from "@/lib/functions/usePanelSwipe";
 import { useLocalized } from "@/lib/i18n";
-import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, starsUi, prsmUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, starsUi, prsmUi, entranceUi } from "@/lib/ui-strings";
 
 const BACKDROPS: BackdropChoice[] = ["none", "gradient", "luminated"];
 
@@ -130,6 +131,7 @@ export default function CustomPanel({
 }) {
   const t = useLocalized(ui);
   const ct = useLocalized(customPanelUi);
+  const et = useLocalized(entranceUi);
   const bgT = useLocalized(accentBgUi);
   const barT = useLocalized(barModeUi);
   const starT = useLocalized(starsUi);
@@ -416,6 +418,9 @@ export default function CustomPanel({
               />
               <Card icon="image" title={t.logo}>
                 <LogoSwitch />
+              </Card>
+              <Card icon="play" title={et.title}>
+                <EntranceStyleControl disabled={liteOn} />
               </Card>
             </>
           )}

@@ -518,6 +518,134 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
    StatusClock + LangSwitch geometry for this breakpoint all live in
    modes.css now, alongside the rest of the @media rules. */
 
+/* ── Entrance (the mark, drawn in over the first load) ─ */
+@property --entrance-hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--ink);
+  animation: entrance-failsafe 0.5s ease 8s forwards;
+}
+.entrance-mark {
+  width: min(34vmin, 200px);
+  height: auto;
+  overflow: visible;
+}
+.entrance-bar {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation:
+    entrance-draw 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(0.08s + var(--i) * 0.13s) backwards,
+    entrance-ripple 1.25s ease-in-out calc(1s + var(--i) * 0.15s) infinite;
+}
+@keyframes entrance-draw {
+  from { transform: scaleY(0); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes entrance-ripple {
+  0%, 55%, 100% { transform: scaleY(1); }
+  28% { transform: scaleY(0.62); }
+}
+
+html[data-entrance="outline"] .entrance-bar {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 26;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation:
+    entrance-trace 0.85s cubic-bezier(0.45, 0, 0.2, 1) calc(0.08s + var(--i) * 0.14s) backwards,
+    entrance-chase 1.7s ease-in-out calc(1.15s + var(--i) * 0.16s) infinite;
+}
+@keyframes entrance-trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes entrance-chase {
+  0%, 100% { stroke-dashoffset: 0; }
+  50% { stroke-dashoffset: 0.6; }
+}
+
+.entrance--out {
+  pointer-events: none;
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent calc(var(--entrance-hole) - 1.5px), #000 var(--entrance-hole));
+  mask: radial-gradient(circle at 50% 50%, transparent calc(var(--entrance-hole) - 1.5px), #000 var(--entrance-hole));
+  animation:
+    entrance-blow 0.85s cubic-bezier(0.65, 0, 0.25, 1) 0.3s forwards,
+    entrance-end 0.12s linear 1.12s forwards;
+}
+@keyframes entrance-blow {
+  to { --entrance-hole: 75vmax; }
+}
+.entrance--out .entrance-slot {
+  animation: entrance-merge 0.36s cubic-bezier(0.55, 0, 0.7, 0.2) forwards;
+}
+@keyframes entrance-merge {
+  to { transform: translate(var(--dx), var(--dy)); }
+}
+.entrance--out .entrance-bar {
+  transform-origin: center;
+  animation: entrance-shrink 0.36s cubic-bezier(0.55, 0, 0.7, 0.2) forwards;
+}
+@keyframes entrance-shrink {
+  to { transform: scale(0.16); opacity: 0; }
+}
+@keyframes entrance-end {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes entrance-failsafe {
+  to { opacity: 0; visibility: hidden; }
+}
+
+html[data-entrance="outline"] .entrance--out {
+  --entrance-bulb: 0.6s;
+  animation:
+    entrance-blow 0.85s cubic-bezier(0.65, 0, 0.25, 1) calc(var(--entrance-bulb) + 0.3s) forwards,
+    entrance-end 0.12s linear calc(var(--entrance-bulb) + 1.12s) forwards;
+}
+html[data-entrance="outline"] .entrance--out .entrance-mark {
+  animation: entrance-glow var(--entrance-bulb) linear forwards;
+}
+html[data-entrance="outline"] .entrance--out .entrance-slot {
+  animation-delay: var(--entrance-bulb);
+}
+html[data-entrance="outline"] .entrance--out .entrance-bar {
+  fill: currentColor;
+  fill-opacity: 0;
+  stroke-dasharray: none;
+  transform-origin: center;
+  animation:
+    entrance-bulb var(--entrance-bulb) linear forwards,
+    entrance-shrink 0.36s cubic-bezier(0.55, 0, 0.7, 0.2) var(--entrance-bulb) forwards;
+}
+@keyframes entrance-bulb {
+  0% { fill-opacity: 0; }
+  10% { fill-opacity: 0.7; }
+  18% { fill-opacity: 0.06; }
+  32% { fill-opacity: 0.85; }
+  40% { fill-opacity: 0.22; }
+  56% { fill-opacity: 1; }
+  64% { fill-opacity: 0.62; }
+  76%, 100% { fill-opacity: 1; }
+}
+@keyframes entrance-glow {
+  0%, 18%, 40% { filter: drop-shadow(0 0 0 transparent); }
+  10%, 32% { filter: drop-shadow(0 0 22px color-mix(in srgb, currentColor 45%, transparent)); }
+  56%, 100% { filter: drop-shadow(0 0 30px color-mix(in srgb, currentColor 60%, transparent)); }
+}
+
 /* ── Footer ─────────────────────────────────────────── */
 .footer {
   margin-top: 0;

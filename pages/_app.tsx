@@ -18,6 +18,7 @@ import { siteName, siteHandle, siteFooter, siteGithub, siteUrl, siteBanner, site
 import ImportantNotice from "@/components/controls/ImportantNotice";
 import PerfDialog from "@/components/content/PerfDialog";
 import PageLoader from "@/components/layout/PageLoader";
+import EntranceLoader from "@/components/layout/EntranceLoader";
 import useTips from "@/lib/functions/useTips";
 import ControlPanel from "@/components/layout/ControlPanel";
 import ShootingStars from "@/components/layout/ShootingStars";
@@ -93,6 +94,7 @@ function AppShell({ Component, pageProps }: AppProps) {
       <ImportantNotice />
       <PerfDialog />
       <PageLoader />
+      <EntranceLoader />
     </div>
   );
 }

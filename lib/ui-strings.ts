@@ -404,6 +404,33 @@ export const hubarTriggerUi: Localized<{ open: string; close: string }> = {
   vi: { open: "Tùy biến", close: "Đóng bảng tùy biến" },
 };
 
+/* components/controls/EntranceStyle.tsx */
+export const entranceUi: Localized<{
+  title: string;
+  solid: string;
+  outline: string;
+  preview: string;
+  note: string;
+  offNote: string;
+}> = {
+  en: {
+    title: "Entrance animation",
+    solid: "Pop",
+    outline: "Lining",
+    preview: "Preview",
+    note: "Plays each time the site loads.",
+    offNote: "Skipped while Lite mode is on.",
+  },
+  vi: {
+    title: "Hiệu ứng mở trang",
+    solid: "Pop",
+    outline: "Lining",
+    preview: "Xem thử",
+    note: "Phát mỗi khi trang được tải.",
+    offNote: "Bị bỏ qua khi Chế độ Lite đang bật.",
+  },
+};
+
 /* components/widgets/PerfIndicator.tsx */
 export const perfUi: Localized<{
   label: string;

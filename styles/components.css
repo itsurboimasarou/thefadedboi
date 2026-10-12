@@ -2207,6 +2207,11 @@ html[data-theme="light"] .logo-option-swatch--default {
 }
 .cz-stack > .cz-note { margin: 2px 4px 0; }
 .cz-note--foot { margin: 12px 0 0; }
+.cz-note--inline { margin: 0; }
+.cz-row .text-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 
 .cz-pair {
   display: grid;

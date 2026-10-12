@@ -562,6 +562,7 @@ html.lite-mode .hubar {
   transition: none;
 }
 html.lite-mode .hubar-hotzone { display: none; }
+html.lite-mode .entrance { display: none; }
 html.lite-mode .hubar--dual .hubar-block::before { transition: none; }
 html.lite-mode:not(.compact) .hubar--dual .hubar-block .hubar-reveal > * { --stagger: 0s; }
 
@@ -601,4 +602,5 @@ html.lite-mode .sky { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .sky { display: none; }
+  .entrance { display: none; }
 }

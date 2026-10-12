@@ -374,6 +374,7 @@ html.has-bg-video[data-tint-low] .control-panel :is(
 
 html.has-bg-video .hubar {
   --chrome-bg: color-mix(in srgb, #000000 40%, transparent);
+  --hubar-solid: #0a0a0a;
 }
 
 html.has-bg-video.lite-mode .hubar {
