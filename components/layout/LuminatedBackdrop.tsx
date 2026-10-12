@@ -6,6 +6,7 @@ import {
   usePrsmDim,
   usePrsmFollow,
   usePrsmLight,
+  usePrsmPulse,
   usePrsmSize,
   usePrsmMusic,
   usePrsmMusicColor,
@@ -117,6 +118,7 @@ export default function LuminatedBackdrop() {
   const waveDir = usePrsmWaveDir();
   const dim = usePrsmDim();
   const light = usePrsmLight();
+  const pulse = usePrsmPulse();
   const follow = usePrsmFollow();
   const size = usePrsmSize();
   const blobList = follow === "static" ? BLOBS.slice(0, 1) : BLOBS;
@@ -360,7 +362,7 @@ export default function LuminatedBackdrop() {
   if (!active) return null;
 
   return (
-    <div className="prsm" ref={rootRef} style={{ "--prsm-tile": tile, "--prsm-dim": dim / 100, "--prsm-light": light / 100, "--prsm-size": size / 100 } as CSSProperties}>
+    <div className="prsm" ref={rootRef} style={{ "--prsm-tile": tile, "--prsm-dim": dim / 100, "--prsm-light": light / 100, "--prsm-pulse": pulse / 100, "--prsm-size": size / 100 } as CSSProperties}>
       <canvas className="prsm-fill" ref={canvasRef} />
       <div className="prsm-dim" />
       <div className="prsm-lit">

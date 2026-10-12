@@ -599,6 +599,7 @@ export const prsmUi: Localized<{
   direction: string;
   dim: string;
   light: string;
+  pulse: string;
   waveDir: string;
   waveLeft: string;
   waveRight: string;
@@ -639,7 +640,8 @@ export const prsmUi: Localized<{
     wave: "Waves",
     direction: "Direction",
     dim: "Pattern brightness",
-    light: "Light brightness",
+    light: "Gradient brightness",
+    pulse: "Pulse brightness",
     waveDir: "Wave direction",
     waveLeft: "Towards the left",
     waveRight: "Towards the right",
@@ -680,7 +682,8 @@ export const prsmUi: Localized<{
     wave: "Gợn sóng",
     direction: "Hướng",
     dim: "Độ sáng hoa văn",
-    light: "Độ sáng ánh sáng",
+    light: "Độ sáng chuyển sắc",
+    pulse: "Độ sáng nhịp",
     waveDir: "Hướng sóng",
     waveLeft: "Sang trái",
     waveRight: "Sang phải",

@@ -40,6 +40,7 @@ import {
   PrsmFollowSelect,
   PrsmSizeControl,
   PrsmLightControl,
+  PrsmPulseControl,
   PrsmWaveDirControl,
   PrsmWaveToggle,
   MediaBackdropToggle,
@@ -291,16 +292,19 @@ export default function CustomPanel({
                   <div className="cz-sub cz-sub--first">
                     <span className="cz-pair-name">{it.shape}</span>
                     <PrsmShapeSelect />
-                    <span className="cz-pair-name">{it.style}</span>
+                    {prsmStyle === "gradient" ? <PrsmLightControl /> : <PrsmDimControl />}
                   </div>
-                  <PrsmStyleSelect />
-                  {prsmStyle === "cursor" && (
-                    <div className="cz-sub">
-                      <span className="cz-pair-name">{it.follow}</span>
-                      <PrsmFollowSelect />
-                      <PrsmSizeControl />
-                    </div>
-                  )}
+                  <div className="cz-sub">
+                    <span className="cz-pair-name">{it.style}</span>
+                    <PrsmStyleSelect />
+                    {prsmStyle === "cursor" && (
+                      <>
+                        <span className="cz-pair-name">{it.follow}</span>
+                        <PrsmFollowSelect />
+                        <PrsmSizeControl />
+                      </>
+                    )}
+                  </div>
                   <div className="cz-pair cz-pair--three">
                     <div className="cz-pair-item">
                       <span className="cz-pair-name">{it.wave}</span>
@@ -324,6 +328,7 @@ export default function CustomPanel({
                       <span className="cz-pair-name">{it.musicColor}</span>
                       <PrsmMusicColorSelect />
                       <PrsmSensControl />
+                      <PrsmPulseControl />
                       {prsmMusicStyle === "spectrum" && (
                         <div className="cz-row">
                           <span className="cz-pair-name">{it.musicDir}</span>
@@ -332,8 +337,6 @@ export default function CustomPanel({
                       )}
                     </div>
                   )}
-                  <PrsmDimControl />
-                  <PrsmLightControl />
                   <p className="cz-note cz-note--foot">{mediaOn && !noMedia ? it.homeNote : it.musicNote}</p>
                 </Card>
               )}

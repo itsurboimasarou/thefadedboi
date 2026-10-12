@@ -56,7 +56,7 @@ const musicDirSetting = createSetting<PrsmMusicDir>({
 });
 
 export const DEFAULT_PRSM_DIM = 7;
-export const DEFAULT_PRSM_LIGHT = 100;
+export const DEFAULT_PRSM_LIGHT = 20;
 
 const percent = (fallback: number) => (raw: string | null) => {
   const n = raw === null ? NaN : parseFloat(raw);
@@ -127,6 +127,15 @@ export const usePrsmMusicStyle = musicStyleSetting.use;
 export const usePrsmMusicDir = musicDirSetting.use;
 export const usePrsmDim = dimSetting.use;
 export const usePrsmLight = lightSetting.use;
+
+const pulseSetting = createSetting<number>({
+  key: "prsm-pulse",
+  event: "prsm-pulse-change",
+  fallback: 100,
+  parse: percent(100),
+});
+
+export const usePrsmPulse = pulseSetting.use;
 export const usePrsmSens = sensSetting.use;
 export const usePrsmFollow = followSetting.use;
 export const usePrsmSize = sizeSetting.use;
@@ -155,7 +164,7 @@ export const usePrsmShape = shapeSetting.use;
 export const usePrsmMusicColor = musicColorSetting.use;
 
 export const PRSM_KEYS = [
-  "prsm-style", "prsm-wave", "prsm-wave-dir", "prsm-music", "prsm-dim", "prsm-light",
+  "prsm-style", "prsm-wave", "prsm-wave-dir", "prsm-music", "prsm-dim", "prsm-light", "prsm-pulse",
   "prsm-music-style", "prsm-music-dir", "prsm-music-sens",
   "prsm-follow", "prsm-size", "prsm-shape", "prsm-music-color",
 ];
@@ -321,6 +330,23 @@ export function PrsmDimControl() {
       max={100}
       step={1}
       onChange={dimSetting.set}
+    />
+  );
+}
+
+export function PrsmPulseControl() {
+  const t = useLocalized(ui);
+  const pulse = usePrsmPulse();
+  return (
+    <SliderRow
+      id="prsm-pulse-input"
+      label={t.pulse}
+      readout={`${pulse}%`}
+      value={pulse}
+      min={0}
+      max={100}
+      step={1}
+      onChange={pulseSetting.set}
     />
   );
 }

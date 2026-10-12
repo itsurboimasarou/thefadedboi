@@ -163,7 +163,7 @@ html[data-theme="light"] .prsm {
   width: 100%;
   height: 100%;
   color: var(--accent);
-  opacity: calc(var(--prsm-light, 1) * var(--prsm-theme, 1));
+  opacity: calc(var(--prsm-pulse, 1) * var(--prsm-theme, 1));
 }
 
 .prsm-dim,
@@ -179,7 +179,7 @@ html[data-theme="light"] .prsm {
 }
 .prsm-lit {
   overflow: hidden;
-  opacity: calc(var(--prsm-light, 1) * var(--prsm-theme, 1));
+  opacity: var(--prsm-theme, 1);
 }
 
 .prsm-blob {
@@ -220,12 +220,14 @@ html[data-theme="light"] .prsm {
     color-mix(in oklch, var(--accent), #ff9ccb 60%) 72%,
     var(--accent) 100%
   );
-  opacity: 0.7;
+  /* --prsm-light is the Gradient brightness slider; the cursor light is
+     not dimmed by it. */
+  opacity: calc(0.7 * var(--prsm-light, 1));
 }
 .prsm-grad--wave {
   inset: 0 auto 0 -40%;
   width: 360%;
-  opacity: 0.9;
+  opacity: calc(0.9 * var(--prsm-light, 1));
   background: linear-gradient(
     90deg,
     transparent 0%,
