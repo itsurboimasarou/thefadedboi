@@ -34,13 +34,14 @@ export default function PerfDialog() {
 
   if (!open) return null;
 
-  const labels: Record<PerfStatus, string> = { good: t.good, fine: t.fine, overloaded: t.overloaded };
-  const summaries: Record<PerfStatus, string> = { good: t.sumGood, fine: t.sumFine, overloaded: t.sumOver };
+  const labels: Record<PerfStatus, string> = { good: t.good, fine: t.fine, overloaded: t.overloaded, unmeasured: t.unmeasured };
+  const summaries: Record<PerfStatus, string> = { good: t.sumGood, fine: t.sumFine, overloaded: t.sumOver, unmeasured: gpu.unmeasured === "software" ? t.sumUnmeasuredSoftware : t.sumUnmeasuredMac };
   const tiers: Record<GpuTier, string> = { high: t.tierHigh, mid: t.tierMid, low: t.tierLow };
   const notes: Record<GpuTier, string> = { high: t.noteHigh, mid: t.noteMid, low: t.noteLow };
   const scale = fine * 1.3;
   const at = (v: number) => `${Math.min(100, (v / scale) * 100)}%`;
   const suggested = items.filter((i) => i.suggested);
+  const measured = status !== "unmeasured";
 
   return createPortal(
     <div className="notice-backdrop" onClick={() => setOpen(false)}>
@@ -86,8 +87,10 @@ export default function PerfDialog() {
           )}
         </section>
 
-        <p className="perf-summary">{lite ? t.sumLite : summaries[status]}</p>
+        <p className="perf-summary">{lite && measured ? t.sumLite : summaries[status]}</p>
+        {gpu.generic && <p className="perf-hint">{t.sumGenericMac}</p>}
 
+        {measured && (
         <div
           className="perf-meter"
           role="img"
@@ -96,7 +99,10 @@ export default function PerfDialog() {
         >
           <span className={`perf-meter-mark perf--${status}`} />
         </div>
+        )}
 
+        {measured && (
+        <>
         <section className="notice-section">
           <h3 className="notice-section-heading">{t.costing}</h3>
           {items.length === 0 ? (
@@ -121,11 +127,13 @@ export default function PerfDialog() {
           <h3 className="notice-section-heading">{t.onThisChip}</h3>
           <p>{notes[gpu.tier]}</p>
         </section>
+        </>
+        )}
 
         <p className="notice-footnote">{t.estimate}</p>
 
         <div className="notice-actions perf-actions">
-          {!lite && status !== "good" && (
+          {!lite && (measured ? status !== "good" : gpu.unmeasured === "software") && (
             <button
               type="button"
               className="btn btn--small btn--ghost"

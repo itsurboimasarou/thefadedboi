@@ -69,7 +69,7 @@ html.accent-bg[data-backdrop="gradient"]:not(.has-bg-video) .orb-field::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0.75' intercept='0.125'/%3E%3CfeFuncG type='linear' slope='0.75' intercept='0.125'/%3E%3CfeFuncB type='linear' slope='0.75' intercept='0.125'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 140px 140px;
   mix-blend-mode: overlay;
-  opacity: var(--grad-grain, 0.6);
+  opacity: var(--grad-grain, 0.3);
 }
 
 /* ── Wash / gradient tones ─────────────────────────── */
@@ -112,7 +112,7 @@ html[data-accent-bg-mix="theme"][data-theme="dark"] {
   --grad-light: color-mix(in oklch, var(--accent) 45%, #ffffff);
   --grad-dark: color-mix(in oklch, var(--accent) 80%, #000000);
   --grad-angle: 135deg;
-  --grad-grain: 0.6;
+  --grad-grain: 0.3;
   --grad-ramp: linear-gradient(
     var(--grad-angle),
     var(--grad-1) 0%,

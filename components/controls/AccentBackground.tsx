@@ -97,7 +97,7 @@ const angleSetting = createSetting<number>({
   apply: syncAngle,
 });
 
-export const DEFAULT_GRAIN = 60;
+export const DEFAULT_GRAIN = 30;
 
 const clampGrain = (n: number) =>
   Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : DEFAULT_GRAIN;

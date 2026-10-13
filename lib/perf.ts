@@ -17,7 +17,7 @@ import {
   useMediaBackdrop,
 } from "./backdrop";
 
-export type PerfStatus = "good" | "fine" | "overloaded";
+export type PerfStatus = "good" | "fine" | "overloaded" | "unmeasured";
 export type GpuTier = "high" | "mid" | "low";
 
 export interface GpuInfo {
@@ -25,13 +25,25 @@ export interface GpuInfo {
   name: string | null;
   renderer: string | null;
   tiered: boolean;
+  unmeasured?: "intelMac" | "software";
+  generic?: boolean;
 }
 
 const UNKNOWN: GpuInfo = { tier: "mid", name: null, renderer: null, tiered: true };
 let gpu: GpuInfo | null = null;
 
-const LOW = /swiftshader|llvmpipe|software|basic render|mali-(4|t)|mali-g(3|5)\d|adreno \(tm\) [2-5]\d\d|adreno [2-5]\d\d|powervr|videocore|hd graphics (2|3|4|5)\d\d\d?\b|intel\(r\) hd graphics\b(?! (6|p6))|gma|geforce (gt )?[2-7]\d\d\b|radeon hd/;
+const LOW = /swiftshader|llvmpipe|software|basic render|mali-(4|t)|mali-g(3|5)\d|adreno (\(tm\) )?([2-5]\d\d|61[0-5])|powervr|videocore|hd graphics (2|3|4|5)\d\d\d?\b|intel\(r\) hd graphics\b(?! (6|p6))|gma|geforce (gt )?[2-7]\d\d\b|radeon hd/;
+const ENTRY = /gtx (9[56]0|10[35]0|16[35]0)|rtx 2050|geforce (gt|mx) ?\d|\bmx ?\d{3}/;
+const MOBILE_HIGH = /adreno (\(tm\) )?(750|8[2-6]\d)|g720-immortalis|immortalis-g720|mali-g925|immortalis-g925|mali-g\d-(ultra|premium)/;
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/;
 const HIGH = /rtx|gtx|geforce|quadro|radeon (rx|pro)|\brx \d{3,4}|arc\b|apple m\d|titan/;
+
+function appleA(key: string): GpuTier | null {
+  const a = key.match(/apple a(\d+)/);
+  if (!a) return null;
+  const n = Number(a[1]);
+  return n >= 15 ? "high" : n >= 12 ? "mid" : "low";
+}
 
 function tidy(renderer: string) {
   const angle = renderer.match(/^ANGLE \([^,]*,\s*([^,]+)/);
@@ -54,13 +66,14 @@ function library(raw: string, webgl2: boolean) {
   return api ? `${api} (${level})` : level;
 }
 
-function appleDevice(renderer: string): GpuInfo {
+function appleDevice(renderer: string, appleSilicon: boolean): GpuInfo {
   const ua = navigator.userAgent;
   if (/iPhone|iPod/.test(ua)) return { tier: "mid", name: "iPhone", renderer, tiered: false };
   if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
     return { tier: "mid", name: "iPad", renderer, tiered: false };
   }
-  return { tier: "high", name: "Mac", renderer, tiered: false };
+  if (!appleSilicon) return { tier: "mid", name: "Intel Mac", renderer, tiered: false, unmeasured: "intelMac" };
+  return { tier: "high", name: "Mac", renderer, tiered: false, generic: true };
 }
 
 function detect(): GpuInfo {
@@ -71,12 +84,16 @@ function detect(): GpuInfo {
     if (!gl) return { tier: "low", name: null, renderer: null, tiered: true };
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
     const raw = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+    const appleSilicon = !!(gl.getExtension("WEBGL_compressed_texture_astc") || gl.getExtension("WEBGL_compressed_texture_etc"));
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     const renderer = library(raw, !!gl2);
     if (!raw) return { ...UNKNOWN, renderer };
     const key = raw.toLowerCase();
-    if (key.trim() === "apple gpu") return appleDevice(renderer);
-    const tier: GpuTier = LOW.test(key) ? "low" : HIGH.test(key) ? "high" : "mid";
+    if (key.trim() === "apple gpu") return appleDevice(renderer, appleSilicon);
+    if (SOFTWARE.test(key)) return { tier: "low", name: tidy(raw) || null, renderer, tiered: false, unmeasured: "software" };
+    const tier: GpuTier = appleA(key) ?? (LOW.test(key) ? "low" : ENTRY.test(key) ? "mid" : HIGH.test(key) || MOBILE_HIGH.test(key) ? "high" : "mid");
+    const apple = raw.match(/Apple [AM]\d+[XZ]?(?: (?:Pro|Max|Ultra|Bionic))?/);
+    if (apple) return { tier, name: apple[0], renderer, tiered: true };
     return { tier, name: tidy(raw) || null, renderer, tiered: true };
   } catch {
     return UNKNOWN;
@@ -90,6 +107,8 @@ export function useGpu(): GpuInfo {
   return useSyncExternalStore(noop, readGpu, () => UNKNOWN);
 }
 
+const MID_HEAVY = 3.25;
+
 const BUDGET: Record<GpuTier, [number, number]> = {
   high: [9, 14],
   mid: [4, 8],
@@ -100,6 +119,7 @@ export const PERF_ICONS: Record<PerfStatus, string> = {
   good: "leaf",
   fine: "bolt",
   overloaded: "caution",
+  unmeasured: "boltOff",
 };
 
 export type PerfCost =
@@ -148,9 +168,10 @@ export function usePerf(): Perf {
     if (resolveMedia(avail, mediaOn, media) === "video") costs.push(["video", 2]);
     if (backdrop === "gradient" && gradient !== "none") {
       costs.push(["gradient", 1]);
-      if (gradient !== "linear" && drift) costs.push(["drift", 0.75 + 0.25 * driftSpeed]);
+      const mid = info.tier === "mid";
+      if (gradient !== "linear" && drift) costs.push(["drift", (mid ? MID_HEAVY : 0.75) + 0.25 * driftSpeed]);
       const grainCost = (grain - 50) / 50;
-      if (grainCost >= 0.3) costs.push(["grain", grainCost]);
+      if (mid ? grain > 50 : grainCost >= 0.3) costs.push(["grain", (mid ? MID_HEAVY : 0) + grainCost]);
     }
     if (backdrop === "luminated") {
       costs.push(["prsm", 2]);
@@ -162,7 +183,7 @@ export function usePerf(): Perf {
 
   const load = costs.reduce((sum, [, c]) => sum + c, 0);
   const [good, fine] = BUDGET[info.tier];
-  const status: PerfStatus = load <= good ? "good" : load <= fine ? "fine" : "overloaded";
+  const status: PerfStatus = info.unmeasured ? "unmeasured" : load <= good ? "good" : load <= fine ? "fine" : "overloaded";
 
   let over = load - good;
   const items = costs.map(([key, cost]) => {

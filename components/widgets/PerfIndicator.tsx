@@ -9,12 +9,11 @@ export default function PerfIndicator({
   passive = false,
 }: {
   variant: "icon" | "pill";
-  /* Shows the status and nothing more: no dialog, no tip. */
   passive?: boolean;
 }) {
   const t = useLocalized(ui);
   const { status } = usePerf();
-  const labels: Record<PerfStatus, string> = { good: t.good, fine: t.fine, overloaded: t.overloaded };
+  const labels: Record<PerfStatus, string> = { good: t.good, fine: t.fine, overloaded: t.overloaded, unmeasured: t.unmeasured };
   const tip = `${t.label}: ${labels[status]}`;
 
   if (passive) {

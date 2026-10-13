@@ -473,6 +473,7 @@ export const perfUi: Localized<{
   good: string;
   fine: string;
   overloaded: string;
+  unmeasured: string;
   title: string;
   info: string;
   graphics: string;
@@ -485,6 +486,9 @@ export const perfUi: Localized<{
   sumFine: string;
   sumOver: string;
   sumLite: string;
+  sumUnmeasuredMac: string;
+  sumUnmeasuredSoftware: string;
+  sumGenericMac: string;
   loadLabel: string;
   costing: string;
   none: string;
@@ -503,6 +507,7 @@ export const perfUi: Localized<{
     good: "Good",
     fine: "Fine",
     overloaded: "Overloaded",
+    unmeasured: "Not measured",
     title: "Performance",
     info: "Info",
     graphics: "Graphics",
@@ -515,6 +520,9 @@ export const perfUi: Localized<{
     sumFine: "This should run, but there is not much room left. Adding more effects may make it stutter.",
     sumOver: "The effects you have switched on are more than this graphics chip is expected to handle smoothly. You might experience lags/stutters if one or more things use GPU along with this site.",
     sumLite: "Lite mode is on, so every effect is switched off. Nothing here is asking anything of the graphics chip.",
+    sumUnmeasuredMac: "Safari on a Mac doesn't report which graphics chip it is running on, so as for Intel models there is nothing to rate the effects against. Other browser can measure it.",
+    sumUnmeasuredSoftware: "This browser is rendering in software instead of hardware graphics chip (no GPU driver detected, or hardware acceleration is off), so there is nothing to rate the effects against. Expect things to run slowly; Lite mode is the safe choice.",
+    sumGenericMac: "Safari doesn't report which Apple chip this Mac has, so this is a general measurement for all Apple silicon Macs, not for your specific chip. Other browsers can give a more exact one.",
     loadLabel: "Effects load",
     costing: "What is switched on",
     none: "No effects are on.",
@@ -544,6 +552,7 @@ export const perfUi: Localized<{
     good: "Tốt",
     fine: "Ổn",
     overloaded: "Quá tải",
+    unmeasured: "Không đo",
     title: "Hiệu năng",
     info: "Thông tin",
     graphics: "Đồ họa",
@@ -553,9 +562,12 @@ export const perfUi: Localized<{
     tierMid: "Tầm trung",
     tierLow: "Phổ thông",
     sumGood: "Mọi thứ bạn đang bật đều nhẹ nhàng với chip đồ họa này.",
-    sumFine: "Vẫn chạy được, nhưng không còn dư nhiều. Bật thêm hiệu ứng có thể gây giật.",
+    sumFine: "Vẫn chạy được, nhưng không còn dư nhiều. Bật thêm hiệu ứng có thể gây giật lag.",
     sumOver: "Các hiệu ứng đang bật vượt quá mức chip đồ họa này có thể xử lý mượt. Bạn có thể sẽ gặp tình trạng giật lag nếu có một hoặc nhiều thứ khác sử dụng GPU bên cạnh trang này.",
     sumLite: "Chế độ Lite đang bật nên mọi hiệu ứng đều tắt. Không có gì ở đây đòi hỏi chip đồ họa.",
+    sumUnmeasuredMac: "Safari trên máy Mac không cho biết máy đang dùng chip đồ họa nào, nên với các mẫu máy Intel sẽ không có cơ sở để đánh giá các hiệu ứng. Trình duyệt khác có thể đo được.",
+    sumUnmeasuredSoftware: "Trình duyệt này đang kết xuất bằng phần mềm thay vì chip đồ họa phần cứng (không tìm thấy driver GPU, hoặc tăng tốc phần cứng đang tắt), nên không có cơ sở để đánh giá các hiệu ứng. Mọi thứ có thể chạy chậm; Chế độ Lite là lựa chọn an toàn.",
+    sumGenericMac: "Safari không cho biết máy Mac này dùng chip Apple nào, nên đây là kết quả đo chung cho mọi máy Mac Apple silicon, không riêng cho chip của bạn. Trình duyệt khác có thể cho kết quả chính xác hơn.",
     loadLabel: "Tải hiệu ứng",
     costing: "Những gì đang bật",
     none: "Không có hiệu ứng nào đang bật.",
