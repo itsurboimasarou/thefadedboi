@@ -94,6 +94,8 @@ function trace(ctx: CanvasRenderingContext2D, shape: Shape) {
   ctx.closePath();
 }
 
+const DROP_AREA = 1440 * 900;
+
 const FLOOR = 0.25;
 const STRENGTH = 1.4;
 
@@ -163,11 +165,13 @@ export default function LuminatedBackdrop() {
     let width = 0;
     let height = 0;
     let cells: Cell[] = [];
+    let dropScale = 1;
     const resize = () => {
       width = root.clientWidth;
       height = root.clientHeight;
       canvas.width = width;
       canvas.height = height;
+      dropScale = Math.min(1.4, Math.max(0.2, (width * height) / DROP_AREA));
       cells = [];
       for (let r = -1; r * H < height; r++) {
         const shift = rowShift(r);
@@ -257,8 +261,13 @@ export default function LuminatedBackdrop() {
     let bassAvg = 0;
     let lastKick = 0;
     const spawn = (now: number, r: number, a: number, life: number) => {
-      if (pulses.length >= 18) return;
-      pulses.push({ x: Math.random() * width, y: Math.random() * height, r, a, born: now, life });
+      if (pulses.length >= 18 || !cells.length) return;
+      let cell = cells[0];
+      for (let i = 0; i < 6; i++) {
+        cell = cells[Math.floor(Math.random() * cells.length)];
+        if (cell.cx >= 0 && cell.cx <= width && cell.cy >= 0 && cell.cy <= height) break;
+      }
+      pulses.push({ x: cell.cx, y: cell.cy, r: r * dropScale, a, born: now, life });
     };
     const drawFree = (level: (i: number) => number, count: number, now: number) => {
       const bass = (level(1) + level(2) + level(3)) / 3;
