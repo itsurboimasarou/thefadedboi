@@ -62,7 +62,12 @@ html.stack-swiping.no-scroll .main {
   border-top: 1px solid var(--glass-border);
   border-bottom: 1px solid var(--glass-border);
   will-change: transform;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
 }
+
+.stack-veil:has(.entrance-mark) { will-change: auto; }
 
 /* Covering: comes from below when moving down the nav order, from above when
    moving back up it. */
@@ -655,7 +660,7 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
 .entrance {
   position: fixed;
   inset: 0;
-  z-index: 300;
+  z-index: 2147483647;
   display: grid;
   place-items: center;
   background: var(--bg);
@@ -716,13 +721,15 @@ html[data-entrance="outline"] .entrance-bar {
 @keyframes entrance-blow {
   to { --entrance-hole: 75vmax; }
 }
-.entrance--out .entrance-slot {
+.entrance--out .entrance-slot,
+.mark-out .entrance-slot {
   animation: entrance-merge 0.36s cubic-bezier(0.55, 0, 0.7, 0.2) forwards;
 }
 @keyframes entrance-merge {
   to { transform: translate(var(--dx), var(--dy)); }
 }
-.entrance--out .entrance-bar {
+.entrance--out .entrance-bar,
+.mark-out .entrance-bar {
   transform-origin: center;
   animation: entrance-shrink 0.36s cubic-bezier(0.55, 0, 0.7, 0.2) forwards;
 }
@@ -742,13 +749,17 @@ html[data-entrance="outline"] .entrance--out {
     entrance-blow 0.85s cubic-bezier(0.65, 0, 0.25, 1) calc(var(--entrance-bulb) + 0.3s) forwards,
     entrance-end 0.12s linear calc(var(--entrance-bulb) + 1.12s) forwards;
 }
-html[data-entrance="outline"] .entrance--out .entrance-mark {
+html[data-entrance="outline"] .mark-out { --entrance-bulb: 0.6s; }
+html[data-entrance="outline"] .entrance--out .entrance-mark,
+html[data-entrance="outline"] .mark-out .entrance-mark {
   animation: entrance-glow var(--entrance-bulb) linear forwards;
 }
-html[data-entrance="outline"] .entrance--out .entrance-slot {
+html[data-entrance="outline"] .entrance--out .entrance-slot,
+html[data-entrance="outline"] .mark-out .entrance-slot {
   animation-delay: var(--entrance-bulb);
 }
-html[data-entrance="outline"] .entrance--out .entrance-bar {
+html[data-entrance="outline"] .entrance--out .entrance-bar,
+html[data-entrance="outline"] .mark-out .entrance-bar {
   fill: currentColor;
   fill-opacity: 0;
   stroke-dasharray: none;

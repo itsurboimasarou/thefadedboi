@@ -9,8 +9,10 @@ const BARS = [
   { cx: 724, cy: 499, w: 110, h: 471, r: 55 },
 ];
 
-const MIN_SHOWN = 1150;
-const LEAVE = 1850;
+export const MIN_SHOWN = 1150;
+export const LEAVE = 1850;
+export const markOutMs = () => (document.documentElement.dataset.entrance === "outline" ? 960 : 360);
+const MAX_SHOWN = 7000;
 
 export function EntranceMark() {
   return (
@@ -41,23 +43,34 @@ export function EntranceMark() {
 export default function EntranceLoader() {
   const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const clear = () => {
       timers.current.forEach(clearTimeout);
       timers.current = [];
     };
+    let leaving = false;
     const leaveAfter = (ms: number) => {
+      if (leaving) return;
+      clear();
       timers.current.push(
         setTimeout(() => {
+          leaving = true;
           setPhase("out");
           timers.current.push(setTimeout(() => setPhase("gone"), LEAVE));
         }, ms)
       );
     };
-    const onLoad = () => leaveAfter(Math.max(0, MIN_SHOWN - performance.now()));
+    const shown = () => {
+      const t = rootRef.current?.querySelector(".entrance-bar")?.getAnimations?.()[0]?.currentTime;
+      return typeof t === "number" ? t : performance.now();
+    };
+    const onLoad = () => leaveAfter(Math.max(0, MIN_SHOWN - shown()));
     const replay = () => {
+      window.removeEventListener("load", onLoad);
       clear();
+      leaving = false;
       setPhase("gone");
       requestAnimationFrame(() => {
         setPhase("in");
@@ -66,7 +79,10 @@ export default function EntranceLoader() {
     };
 
     if (document.readyState === "complete") onLoad();
-    else window.addEventListener("load", onLoad, { once: true });
+    else {
+      window.addEventListener("load", onLoad, { once: true });
+      leaveAfter(Math.max(0, MAX_SHOWN - shown()));
+    }
     window.addEventListener(ENTRANCE_REPLAY_EVT, replay);
     return () => {
       window.removeEventListener("load", onLoad);
@@ -78,7 +94,7 @@ export default function EntranceLoader() {
   if (phase === "gone") return null;
 
   return (
-    <div className={`entrance entrance--${phase}`} aria-hidden="true">
+    <div className={`entrance entrance--${phase}`} ref={rootRef} aria-hidden="true">
       <EntranceMark />
     </div>
   );

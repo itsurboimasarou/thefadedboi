@@ -11,12 +11,18 @@ import { useRouter } from "next/router";
 import { stackDirection, stackNeighbour } from "@/lib/configs/nav.config";
 import useEdgeSwipeNav, { type StackDir } from "@/lib/functions/useEdgeSwipeNav";
 import { primeBgVideo } from "./VideoBackground";
+import { EntranceMark, MIN_SHOWN, markOutMs } from "./EntranceLoader";
+import { useEntranceLoader } from "../controls/EntranceStyle";
 
 type Phase = "idle" | "cover" | "reveal";
 
 const COVER_MS = 300;
 const REVEAL_MS = 380;
 const SETTLE_MS = 240;
+const MARK_AFTER_MS = 150;
+
+let veiled = false;
+export const isStackNavigating = () => veiled;
 
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
@@ -44,6 +50,24 @@ export default function PageStackTransition({ children }: { children: ReactNode 
   const [drag, setDrag] = useState<{ dir: StackDir; progress: number; settle: boolean } | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const awaitingLoad = useRef(false);
+  const [mark, setMark] = useState<"off" | "in" | "out">("off");
+  const markAt = useRef(0);
+  const logo = useRef(false);
+  logo.current = useEntranceLoader();
+
+  const push = useCallback(
+    (href: string) => {
+      router.push(href);
+      if (!logo.current) return;
+      timers.current.push(
+        setTimeout(() => {
+          markAt.current = performance.now();
+          setMark("in");
+        }, MARK_AFTER_MS)
+      );
+    },
+    [router]
+  );
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
@@ -64,14 +88,11 @@ export default function PageStackTransition({ children }: { children: ReactNode 
       setDir(stackDirection(router.pathname, href));
       setPhase("cover");
       awaitingLoad.current = true;
+      veiled = true;
 
-      timers.current.push(
-        setTimeout(() => {
-          router.push(href);
-        }, COVER_MS)
-      );
+      timers.current.push(setTimeout(() => push(href), COVER_MS));
     },
-    [router]
+    [router, push]
   );
 
   const target = useCallback(
@@ -101,22 +122,47 @@ export default function PageStackTransition({ children }: { children: ReactNode 
       setDir(d);
       setDrag({ dir: d, progress: 1, settle: true });
       awaitingLoad.current = true;
-      timers.current.push(setTimeout(() => router.push(href), SETTLE_MS));
+      veiled = true;
+      timers.current.push(setTimeout(() => push(href), SETTLE_MS));
     },
   });
 
   useEffect(() => {
     const onComplete = () => {
       if (!awaitingLoad.current) return;
-      awaitingLoad.current = false;
-      setDrag(null);
-      setPhase("reveal");
-      timers.current.push(setTimeout(() => setPhase("idle"), REVEAL_MS));
+      clearTimers();
+      const reveal = () => {
+        awaitingLoad.current = false;
+        veiled = false;
+        setDrag(null);
+        setPhase("reveal");
+        timers.current.push(
+          setTimeout(() => {
+            setPhase("idle");
+            setMark("off");
+          }, REVEAL_MS)
+        );
+      };
+      if (!markAt.current) {
+        reveal();
+        return;
+      }
+      const left = Math.max(0, MIN_SHOWN - (performance.now() - markAt.current));
+      markAt.current = 0;
+      timers.current.push(
+        setTimeout(() => {
+          setMark("out");
+          timers.current.push(setTimeout(reveal, markOutMs()));
+        }, left)
+      );
     };
     const onError = () => {
       awaitingLoad.current = false;
+      veiled = false;
+      markAt.current = 0;
       clearTimers();
       setDrag(null);
+      setMark("off");
       setPhase("idle");
     };
 
@@ -161,13 +207,15 @@ export default function PageStackTransition({ children }: { children: ReactNode 
       {children}
       {visible && (
         <div
-          className="stack-veil"
+          className={`stack-veil${mark === "out" ? " mark-out" : ""}`}
           data-phase={drag ? "drag" : phase}
           data-dir={drag ? drag.dir : dir}
           data-settle={drag?.settle ? "" : undefined}
           style={drag ? { "--stack-at": `${veilOffset(drag.dir, drag.progress)}%` } as React.CSSProperties : undefined}
           aria-hidden="true"
-        />
+        >
+          {mark !== "off" && <EntranceMark />}
+        </div>
       )}
     </NavigateCtx.Provider>
   );

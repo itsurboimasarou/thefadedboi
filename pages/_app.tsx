@@ -75,6 +75,7 @@ function AppShell({ Component, pageProps }: AppProps) {
 
         <meta name="theme-color" content="#6fd6b4" />
       </Head>
+      <EntranceLoader />
       <div id="orb-field" className="orb-field" aria-hidden="true">
         <div className="wash" />
         <LuminatedBackdrop />
@@ -96,7 +97,6 @@ function AppShell({ Component, pageProps }: AppProps) {
       <ImportantNotice />
       <PerfDialog />
       <PageLoader />
-      <EntranceLoader />
     </div>
   );
 }

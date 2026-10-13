@@ -2151,9 +2151,10 @@ body:has(.hubar--bottom) .gallery-page--motion {
   background: color-mix(in srgb, var(--bg) 60%, transparent);
   color: var(--ink);
   pointer-events: none;
-  animation: page-loading-in 0.2s ease backwards;
 }
-.page-loading .entrance-mark { width: min(24vmin, 132px); }
+.page-loading:not(.mark-out) { animation: page-loading-in 0.2s ease backwards; }
+.page-loading.mark-out { animation: entrance-end 0.2s ease 0.36s forwards; }
+html[data-entrance="outline"] .page-loading.mark-out { animation-delay: 0.96s; }
 @keyframes page-loading-in {
   from { opacity: 0; }
 }
