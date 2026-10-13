@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import { EntranceMark } from "./EntranceLoader";
+import { useEntranceLoader } from "../controls/EntranceStyle";
+import { useLiteMode } from "../controls/LiteMode";
 
 export default function PageLoader() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const logo = useEntranceLoader();
+  const lite = useLiteMode();
 
   useEffect(() => {
     let delay: ReturnType<typeof setTimeout> | null = null;
@@ -31,6 +36,15 @@ export default function PageLoader() {
   }, [router.events]);
 
   if (!loading) return null;
+
+  if (logo && !lite) {
+    return (
+      <div className="page-loading" role="status" aria-live="polite">
+        <EntranceMark />
+        <span className="sr-only">Loading page…</span>
+      </div>
+    );
+  }
 
   return (
     <div className="page-progress" role="status" aria-live="polite">

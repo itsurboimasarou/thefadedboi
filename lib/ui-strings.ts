@@ -438,6 +438,8 @@ export const entranceUi: Localized<{
   ending: string;
   endBlow: string;
   endFade: string;
+  loader: string;
+  loaderTip: string;
 }> = {
   en: {
     title: "Entrance animation",
@@ -451,6 +453,8 @@ export const entranceUi: Localized<{
     ending: "Intro style",
     endBlow: "Blowing",
     endFade: "Simple fade",
+    loader: "Use as page loader",
+    loaderTip: "Shows the logo animation while a page loads, in place of the loading bar",
   },
   vi: {
     title: "Hiệu ứng mở trang",
@@ -464,6 +468,8 @@ export const entranceUi: Localized<{
     ending: "Kiểu mở đầu",
     endBlow: "Bung tròn",
     endFade: "Mờ dần",
+    loader: "Dùng khi tải trang",
+    loaderTip: "Hiện hiệu ứng logo trong lúc trang đang tải, thay cho thanh tải",
   },
 };
 

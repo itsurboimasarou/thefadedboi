@@ -2142,6 +2142,25 @@ body:has(.hubar--bottom) .gallery-page--motion {
   100% { left: 107%; right: -8%; }
 }
 
+.page-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  color: var(--ink);
+  pointer-events: none;
+  animation: page-loading-in 0.2s ease backwards;
+}
+.page-loading .entrance-mark { width: min(24vmin, 132px); }
+@keyframes page-loading-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loading .entrance-bar { animation: none; }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

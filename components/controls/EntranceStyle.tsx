@@ -51,6 +51,15 @@ const endingSetting = createSetting<EntranceEnding>({
   apply: (v) => showEnding(v),
 });
 
+const loaderSetting = createSetting<boolean>({
+  key: "entrance-loader",
+  event: "entrance-loader-change",
+  fallback: false,
+  parse: (raw) => raw === "1",
+  serialize: (v) => (v ? "1" : "0"),
+});
+
+export const useEntranceLoader = loaderSetting.use;
 export const useEntranceStyle = styleSetting.use;
 export const useEntranceEnding = endingSetting.use;
 
@@ -82,6 +91,7 @@ export default function EntranceStyleControl({ disabled }: { disabled?: boolean 
   const style = useEntranceStyle();
   const shuffle = useEntranceShuffle();
   const ending = useEntranceEnding();
+  const loader = useEntranceLoader();
   const endingLabels: Record<EntranceEnding, string> = { blow: t.endBlow, fade: t.endFade };
   const endingOptions: SelectOption<EntranceEnding>[] = ENDINGS.map((k) => ({
     key: k,
@@ -110,6 +120,21 @@ export default function EntranceStyleControl({ disabled }: { disabled?: boolean 
       <div className={`cz-sub${shuffle ? " cz-locked" : ""}`} aria-disabled={shuffle || undefined}>
         <span className="cz-pair-name">{t.ending}</span>
         <SetSelect value={ending} options={endingOptions} onPick={endingSetting.set} label={t.ending} />
+      </div>
+      <div className="cz-row">
+        <span className="cz-pair-name">{t.loader}</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={disabled ? false : loader}
+          aria-label={t.loader}
+          data-tip={t.loaderTip}
+          className="theme-switch lite-switch"
+          disabled={disabled}
+          onClick={() => loaderSetting.set(!loader)}
+        >
+          <span className="knob" aria-hidden="true" />
+        </button>
       </div>
       <div className="cz-row">
         <span className="cz-note cz-note--inline">

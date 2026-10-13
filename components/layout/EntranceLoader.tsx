@@ -12,6 +12,32 @@ const BARS = [
 const MIN_SHOWN = 1150;
 const LEAVE = 1850;
 
+export function EntranceMark() {
+  return (
+    <svg className="entrance-mark" viewBox="0 0 1000 1000">
+      {BARS.map((b, i) => (
+        <g
+          key={b.cx}
+          className="entrance-slot"
+          style={{ "--i": i, "--dx": `${CENTRE - b.cx}px`, "--dy": `${CENTRE - b.cy}px` } as CSSProperties}
+        >
+          <g transform={`translate(${b.cx} ${b.cy}) rotate(${TILT})`}>
+            <rect
+              className="entrance-bar"
+              pathLength={1}
+              x={-b.w / 2}
+              y={-b.h / 2}
+              width={b.w}
+              height={b.h}
+              rx={b.r}
+            />
+          </g>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export default function EntranceLoader() {
   const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -53,27 +79,7 @@ export default function EntranceLoader() {
 
   return (
     <div className={`entrance entrance--${phase}`} aria-hidden="true">
-      <svg className="entrance-mark" viewBox="0 0 1000 1000">
-        {BARS.map((b, i) => (
-          <g
-            key={b.cx}
-            className="entrance-slot"
-            style={{ "--i": i, "--dx": `${CENTRE - b.cx}px`, "--dy": `${CENTRE - b.cy}px` } as CSSProperties}
-          >
-            <g transform={`translate(${b.cx} ${b.cy}) rotate(${TILT})`}>
-              <rect
-                className="entrance-bar"
-                pathLength={1}
-                x={-b.w / 2}
-                y={-b.h / 2}
-                width={b.w}
-                height={b.h}
-                rx={b.r}
-              />
-            </g>
-          </g>
-        ))}
-      </svg>
+      <EntranceMark />
     </div>
   );
 }
