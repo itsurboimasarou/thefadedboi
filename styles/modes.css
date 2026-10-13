@@ -311,7 +311,7 @@ body:has(.statusbar--top) .mode-switch {
 }
 
 /* ── Narrow only, height irrelevant (was max-width: 798px) ─────── */
-:where(html.narrow) .glance-row--autohide { display: none; }
+:where(html.compact) .glance-row--autohide { display: none; }
 
 :where(html.narrow) .app-root:has(.hubar--bottom) .control-panel.control-panel {
   bottom: calc(16px + var(--hubar-h, 68px) + 14px);

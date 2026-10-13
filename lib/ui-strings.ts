@@ -740,7 +740,7 @@ export const customPanelUi: Localized<{
 }> = {
   en: {
     title: "Customization",
-    tabTheme: "Theme",
+    tabTheme: "Interface",
     tabBackdrop: "Backdrop",
     tabEffects: "Effects",
     tabIdentity: "Shape & logo",
