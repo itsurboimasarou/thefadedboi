@@ -2223,7 +2223,7 @@ html[data-entrance="outline"] .page-loading.mark-out { animation-delay: 0.96s; }
 .hero-title {
   font-size: clamp(3.2rem, 9vw, 6rem);
   line-height: 1.1;
-  margin-bottom: 10px;
+  --title-gap: 10px;
   width: fit-content;
   margin-inline: auto;
 }

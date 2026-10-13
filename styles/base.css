@@ -79,7 +79,37 @@ h1 {
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.25;
-  padding-bottom: 0.12em;
+
+  padding-block: 0.3em 0.47em;
+  margin-block: -0.3em calc(var(--title-gap, 0px) - 0.35em);
+}
+
+h1,
+.reveal > h1:nth-child(n) {
+  animation: title-wipe 0.8s cubic-bezier(0.4, 0, 0.2, 1) var(--title-wait, 0.12s) backwards;
+}
+@keyframes title-wipe {
+  from {
+    -webkit-mask: linear-gradient(100deg, #000 50%, transparent 60%) 120% 50% / 250% 300% no-repeat;
+    mask: linear-gradient(100deg, #000 50%, transparent 60%) 120% 50% / 250% 300% no-repeat border-box no-clip;
+  }
+  to {
+    -webkit-mask: linear-gradient(100deg, #000 50%, transparent 60%) -0.4em 50% / 250% 300% no-repeat;
+    mask: linear-gradient(100deg, #000 50%, transparent 60%) -0.4em 50% / 250% 300% no-repeat border-box no-clip;
+  }
+}
+
+html:has(.entrance--in) h1,
+html:has(.stack-veil:not([data-phase="reveal"])) h1 {
+  animation-play-state: paused;
+}
+html:has(.entrance--out) { --title-wait: 0.7s; }
+html[data-entrance="outline"]:has(.entrance--out) { --title-wait: 1s; }
+html[data-entrance-end="fade"]:has(.entrance--out) { --title-wait: 0.3s; }
+html[data-entrance="outline"][data-entrance-end="fade"]:has(.entrance--out) { --title-wait: 0.9s; }
+html.lite-mode h1 { animation: none !important; }
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  h1 { animation: none !important; }
 }
 
 h2 {
