@@ -1,3 +1,4 @@
+import { ChevronDownFilled } from "@fluentui/react-icons";
 import type { InferGetStaticPropsType } from "next";
 import { getDevices, deviceImage } from "@/lib/assets";
 import { getChangelog } from "@/lib/changelog";
@@ -7,11 +8,7 @@ import { useLocalized } from "@/lib/i18n";
 import { devicesPageUi as ui } from "@/lib/ui-strings";
 import { useLang } from "@/components/controls/LangSwitch";
 
-const chevron = (
-  <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18" aria-hidden="true">
-    <path d="m6 9 6 6 6-6" />
-  </svg>
-);
+const chevron = <ChevronDownFilled className="chev" fontSize={18} aria-hidden="true" />;
 
 function SpecDropdown({ item }: { item: DeviceItem }) {
   const lang = useLang();
@@ -31,7 +28,7 @@ function SpecDropdown({ item }: { item: DeviceItem }) {
         <dl className="spec-list">
           {(item.specs ?? []).map((s) => (
             <div key={s.label.en}>
-              <dt><Icon name={specIconFor(s.label.en)} size={15} />{s.label[lang]}</dt>
+              <dt><Icon name={specIconFor(s.label.en, s.value)} size={15} />{s.label[lang]}</dt>
               <dd>{s.value}</dd>
             </div>
           ))}
@@ -40,6 +37,8 @@ function SpecDropdown({ item }: { item: DeviceItem }) {
     </details>
   );
 }
+
+const SECTION_ICONS: Record<string, string> = { gear: "devices3" };
 
 function CollectionCard({ item }: { item: DeviceItem }) {
   const lang = useLang();
@@ -87,7 +86,7 @@ export default function Devices({
 
       {devices.map((group) => (
         <section key={group.category} className="glass">
-          <h2 className="h-with-icon"><Icon name={group.category} />{group.categoryName[lang]}</h2>
+          <h2 className="h-with-icon"><Icon name={SECTION_ICONS[group.category] ?? group.category} />{group.categoryName[lang]}</h2>
           {group.description && <p className="collection-desc">{group.description[lang]}</p>}
           {group.layout === "collection" ? (
             <div className="collection-grid">
@@ -99,7 +98,7 @@ export default function Devices({
             <div className="grid grid--2">
               {group.items.map((item) => (
                 <div key={item.name} className="gear-card">
-                  <Icon name={item.icon ?? "gear"} size={26} />
+                  <Icon name={item.icon ?? "devices3"} size={26} />
                   <div>
                     <h3>{item.name}</h3>
                     <p>{item.detail?.[lang]}</p>

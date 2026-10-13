@@ -14,6 +14,9 @@ const nextConfig = {
       { pathname: "/api/thumb" },
     ],
   },
-  devIndicators: false
+  devIndicators: false,
+  experimental: {
+    optimizePackageImports: ["@fluentui/react-icons"],
+  },
 };
 export default nextConfig;

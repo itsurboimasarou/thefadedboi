@@ -71,7 +71,7 @@ export default function HuBar() {
               aria-label={item.label[lang]}
               data-tip={item.label[lang]}
             >
-              <Icon name={item.icon} size={22} />
+              <Icon name={item.icon} size={22} weight={pathname === item.href ? "Filled" : "Regular"} />
             </StackLink>
           ))}
           <span

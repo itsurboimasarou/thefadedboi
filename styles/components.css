@@ -1010,16 +1010,6 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   color: var(--accent);
 }
 
-:is(.glance-grid, .custom-panel) .info-tip .icn svg circle {
-  fill: currentColor;
-  stroke: none;
-}
-
-:is(.glance-grid, .custom-panel) .info-tip .icn svg path {
-  stroke: var(--bg);
-  stroke-width: 2.2;
-}
-
 .glance-grid .info-tip { position: static; }
 .glance-grid > div { position: relative; }
 
@@ -1140,7 +1130,10 @@ html.has-bg-video :is(.hubar, .statusbar) .perf--overloaded { color: #e74c3c; }
   line-height: 1;
 }
 
-.perf--icon:hover { background: var(--glass); }
+button.perf--icon:hover { background: var(--glass); }
+.perf .perf-glyph--hover,
+button.perf:is(:hover, :focus-visible) .perf-glyph--rest { display: none; }
+button.perf:is(:hover, :focus-visible) .perf-glyph--hover { display: inline-flex; }
 span.perf { cursor: default; }
 
 /* ── Performance dialog ─────────────────────────────── */
@@ -1500,8 +1493,7 @@ html[data-theme="light"] .perf-gpu--low { --tier: #c0392b; }
   outline-offset: 2px;
 }
 
-.player-single-btn.panel-icon-btn--active,
-.player-ambient-btn.panel-icon-btn--active,
+.panel-icon-btn--active,
 .panel-icon-btn--active:hover,
 .panel-icon-btn--active:focus-visible {
   background: var(--accent);

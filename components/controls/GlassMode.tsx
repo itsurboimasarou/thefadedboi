@@ -11,8 +11,8 @@ const LEVELS: GlassLevel[] = ["off", "hubar", "all"];
 
 const icons: Record<GlassLevel, string> = {
   off: "slash",
-  hubar: "star4Filled",
-  all: "layers",
+  hubar: "barSpacing",
+  all: "borderAll",
 };
 
 const glassSetting = createSetting<GlassLevel>({

@@ -284,7 +284,7 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
               <dd className="dd-row">
                 <LiteModeToggle />
                 <span className="info-tip" tabIndex={0} aria-label={t.aboutLite} data-tip={t.liteTip}>
-                  <Icon name="info" size={17} />
+                  <Icon name="infoFilled" size={17} />
                 </span>
               </dd>
             </div>
@@ -297,17 +297,17 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
               <dd className="dd-row">
                 <AutoHideToggle />
                 <span className="info-tip" tabIndex={0} aria-label={t.aboutAutoHide} data-tip={t.autoHideTip}>
-                  <Icon name="info" size={17} />
+                  <Icon name="infoFilled" size={17} />
                 </span>
               </dd>
             </div>
 
             <div className="glance-row--bars">
               <dt>
-                <Icon name="display" size={15} />
+                <Icon name="bars" size={15} />
                 {barT.bars}
                 <span className="info-tip" tabIndex={0} aria-label={barT.aboutBars} data-tip={barT.barsTip}>
-                  <Icon name="info" size={17} />
+                  <Icon name="infoFilled" size={17} />
                 </span>
               </dt>
               <dd className="dd-row">

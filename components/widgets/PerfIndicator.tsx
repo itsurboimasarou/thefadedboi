@@ -39,7 +39,8 @@ export default function PerfIndicator({
       aria-label={`${t.label}: ${labels[status]}`}
       data-tip={tip}
     >
-      <Icon name={PERF_ICONS[status]} size={variant === "icon" ? 18 : 14} />
+      <Icon name={PERF_ICONS[status]} size={variant === "icon" ? 18 : 14} weight="Regular" className="perf-glyph--rest" />
+      <Icon name={PERF_ICONS[status]} size={variant === "icon" ? 18 : 14} className="perf-glyph--hover" />
       {variant === "pill" && <span className="perf-label">{labels[status]}</span>}
     </button>
   );

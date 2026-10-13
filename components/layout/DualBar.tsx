@@ -96,7 +96,7 @@ export default function DualBar() {
                 data-tip={item.label[lang]}
                 style={{ "--i": i + 1 } as CSSProperties}
               >
-                <Icon name={item.icon} size={22} />
+                <Icon name={item.icon} size={22} weight={pathname === item.href ? "Filled" : "Regular"} />
               </StackLink>
             ))}
             <span

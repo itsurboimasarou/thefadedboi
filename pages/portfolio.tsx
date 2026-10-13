@@ -76,7 +76,7 @@ export default function Portfolio({
       </section>
 
       <section className="glass">
-        <h2 className="h-with-icon"><Icon name="route" />{t.workJourney}</h2>
+        <h2 className="h-with-icon"><Icon name="notebook" />{t.workJourney}</h2>
         <ol className="timeline">
           {portfolio.journey.map((j) => (
             <li key={j.period}>

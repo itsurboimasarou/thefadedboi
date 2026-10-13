@@ -368,7 +368,7 @@ export function PrsmLightControl() {
   );
 }
 
-const followIcons: Record<PrsmFollow, string> = { relay: "route", static: "target" };
+const followIcons: Record<PrsmFollow, string> = { relay: "route", static: "slashCircle" };
 
 export function PrsmFollowSelect() {
   const t = useLocalized(ui);
@@ -425,7 +425,7 @@ export function PrsmShapeSelect() {
 
 const musicColorIcons: Record<PrsmMusicColor, string> = {
   accent: "paintbrush",
-  set: "layers",
+  set: "colorFilter",
   rainbow: "rainbow",
 };
 

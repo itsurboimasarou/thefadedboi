@@ -416,7 +416,7 @@ export const navAlignUi: Localized<{ align: string; left: string; center: string
 /* components/controls/ClockFormat.tsx */
 export const clockUi: Localized<{ clock: string; h24: string; h12: string }> = {
   en: { clock: "Clock", h24: "24-hour", h12: "12-hour (AM / PM)" },
-  vi: { clock: "Đồng hồ", h24: "24 giờ", h12: "12 giờ (SA / CH)" },
+  vi: { clock: "Đồng hồ", h24: "24 giờ", h12: "12 giờ (AM / PM)" },
 };
 
 /* components/layout/StatusBar.tsx */
@@ -446,8 +446,8 @@ export const entranceUi: Localized<{
     preview: "Preview",
     note: "Plays each time the site loads.",
     offNote: "Skipped while Lite mode is on.",
-    shuffle: "Shuffle",
-    shuffleNote: "Shuffle is on: a random animation and intro play each time the site loads.",
+    shuffle: "Mix",
+    shuffleNote: "Mix is on: a random animation and intro play each time the site loads.",
     ending: "Intro style",
     endBlow: "Blowing",
     endFade: "Simple fade",
@@ -459,8 +459,8 @@ export const entranceUi: Localized<{
     preview: "Xem thử",
     note: "Phát mỗi khi trang được tải.",
     offNote: "Bị bỏ qua khi Chế độ Lite đang bật.",
-    shuffle: "Ngẫu nhiên",
-    shuffleNote: "Đang bật ngẫu nhiên: mỗi lần tải trang sẽ phát một hiệu ứng và kiểu mở đầu bất kỳ.",
+    shuffle: "Trộn",
+    shuffleNote: "Đang bật trộn: mỗi lần tải trang sẽ phát một hiệu ứng và kiểu mở đầu bất kỳ.",
     ending: "Kiểu mở đầu",
     endBlow: "Bung tròn",
     endFade: "Mờ dần",

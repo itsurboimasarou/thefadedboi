@@ -54,7 +54,6 @@ const endingSetting = createSetting<EntranceEnding>({
 export const useEntranceStyle = styleSetting.use;
 export const useEntranceEnding = endingSetting.use;
 
-const endingIcons: Record<EntranceEnding, string> = { blow: "target", fade: "gradient" };
 export const useEntranceShuffle = shuffleSetting.use;
 
 export function EntranceShuffleToggle({ disabled }: { disabled?: boolean }) {
@@ -76,7 +75,7 @@ export function EntranceShuffleToggle({ disabled }: { disabled?: boolean }) {
   );
 }
 
-const icons: Record<EntranceStyle, string> = { solid: "star4Filled", outline: "star4" };
+const icons: Record<EntranceStyle, string> = { solid: "componentFilled", outline: "component" };
 
 export default function EntranceStyleControl({ disabled }: { disabled?: boolean }) {
   const t = useLocalized(ui);
@@ -87,7 +86,6 @@ export default function EntranceStyleControl({ disabled }: { disabled?: boolean 
   const endingOptions: SelectOption<EntranceEnding>[] = ENDINGS.map((k) => ({
     key: k,
     label: endingLabels[k],
-    icon: endingIcons[k],
   }));
   const labels: Record<EntranceStyle, string> = { solid: t.solid, outline: t.outline };
   const options: SelectOption<EntranceStyle>[] = STYLES.map((k) => ({

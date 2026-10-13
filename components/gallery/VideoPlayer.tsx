@@ -605,7 +605,7 @@ export default function VideoPlayer({
           data-tip={fullscreen ? t.exitFullScreen : t.fullScreen}
           data-tip-pos="up"
         >
-          <Icon name={fullscreen ? "shrink" : "expand"} size={18} />
+          <Icon name={fullscreen ? "exitFullscreen" : "fullscreen"} size={18} />
         </button>
         </div>
       </div>

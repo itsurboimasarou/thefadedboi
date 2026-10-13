@@ -788,7 +788,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
           data-tip={ambient ? t.ambientOn : t.ambientOff}
           data-tip-pos="up"
         >
-          <Icon name="ambient" size={16} />
+          <Icon name={ambient ? "lampOn" : "lampSlash"} size={16} />
         </button>
       )}
 

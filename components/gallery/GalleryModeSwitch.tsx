@@ -19,8 +19,8 @@ export default function GalleryModeSwitch({
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const between = useBetweenBlocks(el, "top");
   const sides: { key: GalleryMode; icon: string; label: string }[] = [
-    { key: "still", icon: "image", label: t.still },
-    { key: "motion", icon: "film", label: t.motion },
+    { key: "still", icon: "album", label: t.still },
+    { key: "motion", icon: "reel", label: t.motion },
   ];
 
   return (
@@ -40,7 +40,7 @@ export default function GalleryModeSwitch({
           className={`mode-switch-side${mode === s.key ? " mode-switch-side--on" : ""}`}
           onClick={() => onChange(s.key)}
         >
-          <Icon name={s.icon} size={20} />
+          <Icon name={s.icon} size={20} weight={mode === s.key ? "Filled" : "Regular"} />
           <span className="mode-switch-label">{s.label}</span>
         </button>
       ))}

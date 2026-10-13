@@ -70,10 +70,10 @@ const backdropIcons: Record<BackdropChoice, string> = {
 type Tab = "theme" | "backdrop" | "effects" | "identity";
 
 const TABS: { key: Tab; icon: string }[] = [
-  { key: "theme", icon: "paintbrush" },
-  { key: "effects", icon: "spark" },
-  { key: "backdrop", icon: "image" },
-  { key: "identity", icon: "star4" },
+  { key: "theme", icon: "theme" },
+  { key: "effects", icon: "bubble" },
+  { key: "backdrop", icon: "imageMountain" },
+  { key: "identity", icon: "shapes" },
 ];
 
 const MIN_HEIGHT = 420;
@@ -104,7 +104,7 @@ function Card({
         <h3 className="cz-card-title">{title}</h3>
         {tip && (
           <span className="info-tip" tabIndex={0} aria-label={tipLabel} data-tip={tip}>
-            <Icon name="info" size={17} />
+            <Icon name="infoFilled" size={17} />
           </span>
         )}
         {control && <div className="cz-card-control">{control}</div>}
@@ -254,7 +254,7 @@ export default function CustomPanel({
                 tipLabel={t.aboutAppearance}
                 control={<><ThemeToggle /><AutoThemeToggle /></>}
               />
-              <Card icon="layers" title={t.colorSets}>
+              <Card icon="colorSwatch" title={t.colorSets}>
                 <AccentSetSwitch />
               </Card>
               <Card icon="paintbrush" title={t.accentColor}>
@@ -265,7 +265,7 @@ export default function CustomPanel({
 
           {tab === "backdrop" && (
             <>
-              <Card icon="image" title={t.backdrop} tip={t.backdropTip} tipLabel={t.aboutBackdrop}>
+              <Card icon="imageMountain" title={t.backdrop} tip={t.backdropTip} tipLabel={t.aboutBackdrop}>
                 <SetSelect
                   value={backdropKind}
                   options={backdropOptions}
@@ -383,7 +383,7 @@ export default function CustomPanel({
           {tab === "effects" && (
             <>
               <Card
-                icon="display"
+                icon="layers"
                 title={t.glassBlur}
                 tip={t.glassTip}
                 tipLabel={t.aboutGlass}
@@ -403,7 +403,7 @@ export default function CustomPanel({
                 {starsOn && <StarRateControl disabled={liteOn} />}
               </Card>
               <Card
-                icon="play"
+                icon="playDotted"
                 title={et.title}
                 control={<><Icon name="shuffle" size={16} className="cz-card-control-icon" /><EntranceShuffleToggle disabled={liteOn} /></>}
               >
@@ -416,7 +416,7 @@ export default function CustomPanel({
           {tab === "identity" && (
             <>
               <Card
-                icon="shapeRounded"
+                icon={split ? "box" : "shapeRounded"}
                 title={split ? barT.shape : t.huBarShape}
                 control={<ShapeControl />}
               />
