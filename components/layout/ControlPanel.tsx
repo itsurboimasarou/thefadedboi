@@ -14,6 +14,7 @@ import NavAlignControl from "../controls/NavAlign";
 import { PRSM_KEYS } from "../controls/Luminated";
 import { FLOW_KEYS } from "../themes/elegant/flow";
 import { SEASON_OFF_KEY } from "../controls/SeasonBulletin";
+import { PERF_MEASURE_KEY } from "@/lib/perf";
 import { accentSets } from "@/lib/configs/accents.config";
 import { siteVersion } from "@/lib/configs/site.config";
 import { isCompact, useCompact } from "@/lib/functions/useHuBarFit";
@@ -36,7 +37,7 @@ function resetAllToDefault() {
     "accent-bg", "accent-bg-mix", "accent-bg-motion", "bg-backdrop", "bg-media",
     "accent-bg-style", "accent-bg-dir", "accent-bg-angle", "accent-bg-speed",
     "accent-bg-grain", "glass-tint", "bar-mode", "stars", "stars-rate",
-    "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", "entrance-loader", LOOK_KEY, ...PRSM_KEYS, ...FLOW_KEYS, SEASON_OFF_KEY,
+    "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", "entrance-loader", LOOK_KEY, ...PRSM_KEYS, ...FLOW_KEYS, SEASON_OFF_KEY, PERF_MEASURE_KEY,
     ...accentSets.map((s) => `accent-element-${s.key}`),
     ...themes.map((t) => lookColorsKey(t.id)),
   ];

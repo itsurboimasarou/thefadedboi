@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Icon from "../ui/Icons";
 import { setLiteMode } from "../controls/LiteMode";
-import { PERF_ICONS, usePerf, type GpuTier, type PerfStatus } from "@/lib/perf";
+import { PERF_ICONS, setPerfMeasure, usePerf, usePerfMeasure, type GpuTier, type PerfStatus } from "@/lib/perf";
 import { useLocalized } from "@/lib/i18n";
 import { perfUi as ui } from "@/lib/ui-strings";
 import { useLang } from "../controls/LangSwitch";
@@ -22,6 +22,7 @@ export default function PerfDialog() {
   const costText = (key: keyof typeof t.costs) => (key === "stars" && sky ? sky.ui[lang].cost : t.costs[key]);
   const [open, setOpen] = useState(false);
   const { status, gpu, lite, load, good, fine, items } = usePerf();
+  const measuring = usePerfMeasure();
 
   useEffect(() => {
     const h = () => setOpen(true);
@@ -39,14 +40,14 @@ export default function PerfDialog() {
 
   if (!open) return null;
 
-  const labels: Record<PerfStatus, string> = { good: t.good, fine: t.fine, overloaded: t.overloaded, unmeasured: t.unmeasured };
-  const summaries: Record<PerfStatus, string> = { good: t.sumGood, fine: t.sumFine, overloaded: t.sumOver, unmeasured: gpu.unmeasured === "software" ? t.sumUnmeasuredSoftware : t.sumUnmeasuredMac };
+  const labels: Record<PerfStatus, string> = { good: t.good, fine: t.fine, overloaded: t.overloaded, unmeasured: t.unmeasured, off: t.off };
+  const summaries: Record<PerfStatus, string> = { good: t.sumGood, fine: t.sumFine, overloaded: t.sumOver, unmeasured: gpu.unmeasured === "software" ? t.sumUnmeasuredSoftware : t.sumUnmeasuredMac, off: t.sumOff };
   const tiers: Record<GpuTier, string> = { high: t.tierHigh, mid: t.tierMid, low: t.tierLow };
   const notes: Record<GpuTier, string> = { high: t.noteHigh, mid: t.noteMid, low: t.noteLow };
   const scale = fine * 1.3;
   const at = (v: number) => `${Math.min(100, (v / scale) * 100)}%`;
   const suggested = items.filter((i) => i.suggested);
-  const measured = status !== "unmeasured";
+  const measured = status !== "unmeasured" && status !== "off";
 
   return createPortal(
     <div className="notice-backdrop" onClick={() => setOpen(false)}>
@@ -63,6 +64,20 @@ export default function PerfDialog() {
             <Icon name={PERF_ICONS[status]} size={14} />
             <span className="perf-label">{labels[status]}</span>
           </span>
+        </div>
+
+        <div className="perf-toggle">
+          <span>{t.measure}</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={measuring}
+            aria-label={t.measure}
+            className="theme-switch lite-switch"
+            onClick={() => setPerfMeasure(!measuring)}
+          >
+            <span className="knob" aria-hidden="true" />
+          </button>
         </div>
 
         <section className="perf-info">
@@ -94,6 +109,7 @@ export default function PerfDialog() {
 
         <p className="perf-summary">{lite && measured ? t.sumLite : summaries[status]}</p>
         {gpu.generic && <p className="perf-hint">{t.sumGenericMac}</p>}
+        {gpu.generalized && <p className="perf-hint">{t.sumFirefox}</p>}
 
         {measured && (
         <div
@@ -135,7 +151,7 @@ export default function PerfDialog() {
         </>
         )}
 
-        <p className="notice-footnote">{t.estimate}</p>
+        {measured && <p className="notice-footnote">{t.estimate}</p>}
 
         <div className="notice-actions perf-actions">
           {!lite && (measured ? status !== "good" : gpu.unmeasured === "software") && (

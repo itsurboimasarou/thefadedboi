@@ -13,7 +13,7 @@ export default function PerfIndicator({
 }) {
   const t = useLocalized(ui);
   const { status } = usePerf();
-  const labels: Record<PerfStatus, string> = { good: t.good, fine: t.fine, overloaded: t.overloaded, unmeasured: t.unmeasured };
+  const labels: Record<PerfStatus, string> = { good: t.good, fine: t.fine, overloaded: t.overloaded, unmeasured: t.unmeasured, off: t.off };
   const tip = `${t.label}: ${labels[status]}`;
 
   if (passive) {

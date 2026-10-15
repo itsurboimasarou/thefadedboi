@@ -1100,7 +1100,8 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
 .perf--good { color: #2ecc71; }
 .perf--fine { color: #f1c40f; }
 .perf--overloaded { color: #e74c3c; }
-.perf--unmeasured { color: var(--ink-dim); }
+.perf--unmeasured,
+.perf--off { color: var(--ink-dim); }
 html[data-theme="light"] .perf--good { color: #1f9d55; }
 html[data-theme="light"] .perf--fine { color: #b7860b; }
 html[data-theme="light"] .perf--overloaded { color: #c0392b; }
@@ -1149,6 +1150,16 @@ span.perf { cursor: default; }
   gap: 12px;
 }
 .perf-dialog-head h2 { margin: 0; font-size: 1.15rem; }
+.perf-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 0;
+  border-block: 1px solid var(--glass-border);
+  font-size: 0.9rem;
+}
 .perf-info { margin-top: 14px; }
 .perf-facts {
   display: grid;

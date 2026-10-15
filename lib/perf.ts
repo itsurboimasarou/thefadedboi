@@ -11,6 +11,7 @@ import {
 import { usePrsmMusic, usePrsmStyle, usePrsmWave } from "@/components/controls/Luminated";
 import { useFlowMotion, useFlowMusic, useFlowStyle } from "@/components/themes/elegant/flow";
 import { useLook } from "./look";
+import { createSetting } from "./setting";
 import {
   resolveMedia,
   useBackdropAvailability,
@@ -19,7 +20,7 @@ import {
   useMediaBackdrop,
 } from "./backdrop";
 
-export type PerfStatus = "good" | "fine" | "overloaded" | "unmeasured";
+export type PerfStatus = "good" | "fine" | "overloaded" | "unmeasured" | "off";
 export type GpuTier = "high" | "mid" | "low";
 
 export interface GpuInfo {
@@ -29,6 +30,7 @@ export interface GpuInfo {
   tiered: boolean;
   unmeasured?: "intelMac" | "software";
   generic?: boolean;
+  generalized?: boolean;
 }
 
 const UNKNOWN: GpuInfo = { tier: "mid", name: null, renderer: null, tiered: true };
@@ -85,7 +87,9 @@ function detect(): GpuInfo {
     const gl = (gl2 ?? canvas.getContext("webgl") ?? canvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
     if (!gl) return { tier: "low", name: null, renderer: null, tiered: true };
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    const raw = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+    const reported = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+    const generalized = /,\s*or similar\s*$/i.test(reported);
+    const raw = reported.replace(/,\s*or similar\s*$/i, "");
     const appleSilicon = !!(gl.getExtension("WEBGL_compressed_texture_astc") || gl.getExtension("WEBGL_compressed_texture_etc"));
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     const renderer = library(raw, !!gl2);
@@ -95,8 +99,8 @@ function detect(): GpuInfo {
     if (SOFTWARE.test(key)) return { tier: "low", name: tidy(raw) || null, renderer, tiered: false, unmeasured: "software" };
     const tier: GpuTier = appleA(key) ?? (LOW.test(key) ? "low" : ENTRY.test(key) ? "mid" : HIGH.test(key) || MOBILE_HIGH.test(key) ? "high" : "mid");
     const apple = raw.match(/Apple [AM]\d+[XZ]?(?: (?:Pro|Max|Ultra|Bionic))?/);
-    if (apple) return { tier, name: apple[0], renderer, tiered: true };
-    return { tier, name: tidy(raw) || null, renderer, tiered: true };
+    if (apple) return { tier, name: apple[0], renderer, tiered: true, generalized };
+    return { tier, name: tidy(raw) || null, renderer, tiered: true, generalized };
   } catch {
     return UNKNOWN;
   }
@@ -125,7 +129,19 @@ export const PERF_ICONS: Record<PerfStatus, string> = {
   fine: "bolt",
   overloaded: "caution",
   unmeasured: "boltOff",
+  off: "boltOff",
 };
+
+export const PERF_MEASURE_KEY = "perf-measure";
+const measureSetting = createSetting<boolean>({
+  key: PERF_MEASURE_KEY,
+  event: "perf-measure-change",
+  fallback: true,
+  parse: (raw) => raw !== "0",
+  serialize: (v) => (v ? null : "0"),
+});
+export const usePerfMeasure = measureSetting.use;
+export const setPerfMeasure = measureSetting.set;
 
 export type PerfCost =
   | "glassAll" | "glassBar" | "stars" | "video" | "gradient" | "drift" | "grain"
@@ -169,6 +185,7 @@ export function usePerf(): Perf {
   const flowStyle = useFlowStyle();
   const flowMotion = useFlowMotion();
   const flowMusic = useFlowMusic();
+  const measure = usePerfMeasure();
 
   const costs: [PerfCost, number][] = [];
   if (!lite) {
@@ -200,7 +217,7 @@ export function usePerf(): Perf {
 
   const load = costs.reduce((sum, [, c]) => sum + c, 0);
   const [good, fine] = BUDGET[info.tier];
-  const status: PerfStatus = info.unmeasured ? "unmeasured" : load <= good ? "good" : load <= fine ? "fine" : "overloaded";
+  const status: PerfStatus = !measure ? "off" : info.unmeasured ? "unmeasured" : load <= good ? "good" : load <= fine ? "fine" : "overloaded";
 
   let over = load - good;
   const items = costs.map(([key, cost]) => {

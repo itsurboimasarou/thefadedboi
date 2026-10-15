@@ -483,6 +483,10 @@ export const perfUi: Localized<{
   fine: string;
   overloaded: string;
   unmeasured: string;
+  off: string;
+  measure: string;
+  sumOff: string;
+  sumFirefox: string;
   title: string;
   info: string;
   graphics: string;
@@ -517,6 +521,10 @@ export const perfUi: Localized<{
     fine: "Fine",
     overloaded: "Overloaded",
     unmeasured: "Not measured",
+    off: "Off",
+    measure: "Measure performance",
+    sumOff: "Performance measurement is off, so the effects you have switched on are not being rated. Turn it back on here any time.",
+    sumFirefox: "Firefox reports a generalised graphics chip (a similar model from the same family) to protect your privacy, so this rating is approximate. To show your exact chip, set webgl.sanitize-unmasked-renderer to false in about:config.",
     title: "Performance",
     info: "Info",
     graphics: "Graphics",
@@ -565,6 +573,10 @@ export const perfUi: Localized<{
     fine: "Ổn",
     overloaded: "Quá tải",
     unmeasured: "Không đo",
+    off: "Tắt",
+    measure: "Đo hiệu năng",
+    sumOff: "Đã tắt đo hiệu năng, nên các hiệu ứng bạn đang bật không được đánh giá. Có thể bật lại tại đây bất cứ lúc nào.",
+    sumFirefox: "Firefox hiển thị một chip đồ họa khái quát (mẫu tương tự cùng dòng) để bảo vệ quyền riêng tư, nên kết quả này chỉ là ước lượng. Để hiện đúng chip của bạn, đặt webgl.sanitize-unmasked-renderer thành false trong about:config.",
     title: "Hiệu năng",
     info: "Thông tin",
     graphics: "Đồ họa",
