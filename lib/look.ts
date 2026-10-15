@@ -1,0 +1,116 @@
+import { useSyncExternalStore } from "react";
+import { createSetting } from "@/lib/setting";
+import { DEFAULT_THEME, findTheme, themes } from "./configs/themes.config";
+import type { ThemeDef } from "./types";
+import { homeStatus } from "./configs/home.config";
+
+export const LOOK_KEY = "look";
+export const LOOK_EVT = "look-change";
+export const LOOK_COLORS_EVT = "look-colors-change";
+export const lookColorsKey = (id: string) => `look-colors-${id}`;
+
+const lookSetting = createSetting<string>({
+  key: LOOK_KEY,
+  event: LOOK_EVT,
+  fallback: DEFAULT_THEME,
+  parse: (raw) => {
+    const theme = findTheme(raw);
+    return inSeason(theme) ? theme.id : DEFAULT_THEME;
+  },
+  apply: (id) => {
+    const root = document.documentElement;
+    root.dataset.look = findTheme(id).id;
+    root.dataset.lookColors = usesPageColors(id) ? "page" : "theme";
+  },
+});
+
+export const getLook = lookSetting.get;
+export const setLook = lookSetting.set;
+export const useLook = lookSetting.use;
+
+export const getLookTheme = (): ThemeDef => findTheme(getLook());
+export const useLookTheme = (): ThemeDef => findTheme(useLook());
+
+export function usesPageColors(id: string = getLook()): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(lookColorsKey(id)) === "page";
+  } catch {
+    return false;
+  }
+}
+
+export function setPageColors(on: boolean) {
+  const id = getLook();
+  try {
+    if (on) localStorage.setItem(lookColorsKey(id), "page");
+    else localStorage.removeItem(lookColorsKey(id));
+  } catch {}
+  document.documentElement.dataset.lookColors = on ? "page" : "theme";
+  window.dispatchEvent(new CustomEvent(LOOK_COLORS_EVT, { detail: on }));
+}
+
+export function getThemeAccent(): ThemeDef["accent"] {
+  const theme = getLookTheme();
+  return theme.accent && !usesPageColors(theme.id) ? theme.accent : undefined;
+}
+
+const subscribeColors = (onChange: () => void) => {
+  window.addEventListener(LOOK_EVT, onChange);
+  window.addEventListener(LOOK_COLORS_EVT, onChange);
+  return () => {
+    window.removeEventListener(LOOK_EVT, onChange);
+    window.removeEventListener(LOOK_COLORS_EVT, onChange);
+  };
+};
+
+export const useThemeAccent = (): ThemeDef["accent"] =>
+  useSyncExternalStore(subscribeColors, getThemeAccent, () => undefined);
+
+const SEASON_ZONE = homeStatus.timezone;
+const dateKey = (month: number, day: number) => month * 100 + day;
+let today = { at: -Infinity, key: 0 };
+
+function todayKey(): number {
+  const now = Date.now();
+  if (now - today.at < 60_000) return today.key;
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: SEASON_ZONE, month: "numeric", day: "numeric" }).formatToParts(new Date(now));
+  const pick = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  today = { at: now, key: dateKey(pick("month"), pick("day")) };
+  return today.key;
+}
+
+export function inSeason(theme: ThemeDef): boolean {
+  return true;
+  // if (!theme.season || typeof window === "undefined") return true;
+  // const from = dateKey(...theme.season.from);
+  // const to = dateKey(...theme.season.to);
+  // const key = todayKey();
+  // return from <= to ? key >= from && key <= to : key >= from || key <= to;
+}
+
+export const lookSchemeInit = (() => {
+  const ids = JSON.stringify(themes.map((t) => t.id));
+  const seasons = "{}";
+  // const seasons = JSON.stringify(Object.fromEntries(themes.filter((t) => t.season).map((t) => [t.id, [dateKey(...t.season!.from), dateKey(...t.season!.to)]])));
+  const schemes = JSON.stringify(Object.fromEntries(themes.filter((t) => t.scheme).map((t) => [t.id, t.scheme])));
+  const fallback = JSON.stringify(DEFAULT_THEME);
+  return `var lk=${fallback};try{lk=localStorage.getItem(${JSON.stringify(LOOK_KEY)});if(${ids}.indexOf(lk)<0)lk=${fallback};var se=(${seasons})[lk];if(se){var pp=new Intl.DateTimeFormat("en-US",{timeZone:${JSON.stringify(SEASON_ZONE)},month:"numeric",day:"numeric"}).formatToParts(new Date()),mm=0,dd=0;for(var pi=0;pi<pp.length;pi++){if(pp[pi].type==="month")mm=+pp[pi].value;if(pp[pi].type==="day")dd=+pp[pi].value;}var md=mm*100+dd;if(!(se[0]<=se[1]?md>=se[0]&&md<=se[1]:md>=se[0]||md<=se[1]))lk=${fallback};}var sc=(${schemes})[lk];if(sc){t=sc;document.documentElement.dataset.theme=t;}}catch(e){lk=${fallback};}`;
+})();
+
+export const lookInit = (() => {
+  const ids = JSON.stringify(themes.map((t) => t.id));
+  const accents = JSON.stringify(
+    Object.fromEntries(
+      themes
+        .filter((t) => t.accent)
+        .map((t) => [t.id, Object.fromEntries(
+          (["dark", "light"] as const).map((tone) => {
+            const v = t.accent![tone];
+            return [tone, [v.accent, v.soft, v.contrast]];
+          })
+        )])
+    )
+  );
+  return `try{if(${ids}.indexOf(lk)<0)lk=${JSON.stringify(DEFAULT_THEME)};document.documentElement.dataset.look=lk;var pc=localStorage.getItem("look-colors-"+lk)==="page";document.documentElement.dataset.lookColors=pc?"page":"theme";var la=pc?null:(${accents})[lk];if(la){var ld=la.dark;la=la[t==="light"?"light":"dark"];var ls=document.documentElement.style;ls.setProperty("--accent-custom",la[0]);ls.setProperty("--accent-soft-custom",la[1]);ls.setProperty("--accent-contrast-custom",la[2]);ls.setProperty("--accent-dark-custom",ld[0]);ls.setProperty("--accent-soft-dark-custom",ld[1]);ls.setProperty("--accent-contrast-dark-custom",ld[2]);}}catch(e){}`;
+})();

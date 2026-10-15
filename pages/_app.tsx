@@ -6,6 +6,7 @@ import "@/styles/layout.css";
 import "@/styles/components.css";
 import "@/styles/pages.css";
 import "@/styles/modes.css";
+import "@/styles/themes.css";
 
 import Head from "next/head";
 import type { AppProps } from "next/app";
@@ -26,6 +27,8 @@ import ShootingStars from "@/components/layout/ShootingStars";
 import LuminatedBackdrop from "@/components/layout/LuminatedBackdrop";
 import { LangProvider } from "@/components/controls/LangSwitch";
 import PageStackTransition from "@/components/layout/PageStackTransition";
+import { epilogue, spaceMono } from "@/components/themes/elegant/font";
+import { handjet } from "@/components/themes/mono/font";
 
 const display = Work_Sans({ subsets: ["latin"], weight: ["500", "600", "700"], display: "swap", variable: "--font-display" });
 const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-body" });
@@ -49,12 +52,12 @@ function AppShell({ Component, pageProps }: AppProps) {
   const [footerPre, footerPost] = siteFooter.split(siteHandle);
 
   useEffect(() => {
-    document.body.classList.add(display.variable, body.variable, script.variable, mono.variable);
-    return () => document.body.classList.remove(display.variable, body.variable, script.variable, mono.variable);
+    document.body.classList.add(display.variable, body.variable, script.variable, mono.variable, spaceMono.variable, epilogue.variable, handjet.variable);
+    return () => document.body.classList.remove(display.variable, body.variable, script.variable, mono.variable, spaceMono.variable, epilogue.variable, handjet.variable);
   }, []);
 
   return (
-    <div className={`app-root ${display.variable} ${body.variable} ${script.variable} ${mono.variable}`}>
+    <div className={`app-root ${display.variable} ${body.variable} ${script.variable} ${mono.variable} ${spaceMono.variable} ${epilogue.variable} ${handjet.variable}`}>
       <Head>
         <title>{`${siteName}`}</title>
         <meta name="description" content={siteDescription} />

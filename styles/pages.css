@@ -88,7 +88,6 @@
 /* ── Project cards & tags ──────────────────────────── */
 .project-card--private {
   cursor: default;
-  opacity: 0.85;
 }
 
 .project-card--private h3 {
@@ -766,7 +765,7 @@ body:has(.hubar--top) .mode-switch.mode-switch--between {
 }
 .mode-switch-side > .icn:first-child { margin-left: -1.5px; }
 .mode-switch-side:hover { color: var(--ink); }
-.mode-switch-side--on { color: var(--accent); }
+.mode-switch-side--on { color: color-mix(in oklch, var(--accent) 80%, var(--ink)); }
 .mode-switch-side:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1677,7 +1676,7 @@ body:has(.hubar--bottom:not(.hubar--hidden)) .gallery-pillbar.gallery-pillbar--b
 }
 .gallery-pill-count {
   font-size: 0.75rem;
-  opacity: 0.75;
+  opacity: 0.9;
 }
 
 /* Reserve space so the grid never sits under the fixed bottom bar. Only the

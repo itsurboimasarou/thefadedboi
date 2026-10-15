@@ -9,6 +9,7 @@ export interface SelectOption<T extends string> {
   key: T;
   label: string;
   icon?: string;
+  trailing?: string;
   disabled?: boolean;
 }
 
@@ -116,6 +117,7 @@ export default function SetSelect<T extends string>({
               >
                 {o.icon && <Icon name={o.icon} size={16} />}
                 {o.label}
+                {o.trailing && <Icon name={o.trailing} size={14} className="set-option-trailing" />}
               </button>
             </li>
           ))}

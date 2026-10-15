@@ -84,7 +84,7 @@ export function EntranceShuffleToggle({ disabled }: { disabled?: boolean }) {
   );
 }
 
-const icons: Record<EntranceStyle, string> = { solid: "componentFilled", outline: "component" };
+const icons: Record<EntranceStyle, string> = { solid: "cloverFilled", outline: "clover" };
 
 export default function EntranceStyleControl({ disabled }: { disabled?: boolean }) {
   const t = useLocalized(ui);

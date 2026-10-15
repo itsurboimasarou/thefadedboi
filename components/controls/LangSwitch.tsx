@@ -8,6 +8,9 @@ const langSetting = createSetting<Lang>({
   event: "lang-change",
   fallback: "en",
   parse: (raw) => (raw === "vi" ? "vi" : "en"),
+  apply: (v) => {
+    document.documentElement.lang = v;
+  },
 });
 
 export const getLang = langSetting.get;
@@ -20,6 +23,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setLangState(getLang());
+    document.documentElement.lang = getLang();
     return langSetting.subscribe(() => setLangState(getLang()));
   }, []);
 

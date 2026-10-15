@@ -40,8 +40,8 @@
   --ink-dim: #4f6883;
   --ink-solid: #0d2137;
   --ink-dim-solid: #4f6883;
-  --accent: var(--accent-custom, #14966f);
-  --accent-soft: var(--accent-soft-custom, #6fd6b4);
+  --accent: var(--accent-custom, #037757);
+  --accent-soft: var(--accent-soft-custom, #1f8463);
   --accent-contrast: var(--accent-contrast-custom, #ffffff);
   --glass: #ffffff;
   --glass-strong: #ffffff;

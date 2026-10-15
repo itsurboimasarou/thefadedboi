@@ -1,4 +1,6 @@
-import type { ReactElement } from "react";
+import type { CSSProperties, ReactElement } from "react";
+import { useLookIcons } from "@/lib/look-icons";
+import HoverIcon from "./HoverIcon";
 import {
   AlbumFilled, AlbumRegular, BorderAllFilled, BorderAllRegular, BorderTopBottomFilled, BorderTopBottomRegular,
   ArrowCounterclockwiseFilled, ArrowCounterclockwiseRegular, ArrowDownLeftFilled,
@@ -8,7 +10,7 @@ import {
   Battery10Filled, Battery10Regular, BlurFilled, BlurRegular, CubeFilled, CubeRegular,
   BriefcaseFilled, BriefcaseRegular, BubbleMultipleFilled, BubbleMultipleRegular, CalendarLtrFilled,
   CalendarLtrRegular, CameraFilled, CameraRegular, ChevronDownFilled, ChevronDownRegular,
-  ChevronLeftFilled, ChevronLeftRegular, ChevronRightFilled, ChevronRightRegular, CircleOffFilled,
+  CheckmarkFilled, CheckmarkRegular, CloverFilled, CloverRegular, ChevronLeftFilled, ChevronLeftRegular, ChevronRightFilled, ChevronRightRegular, CircleOffFilled,
   CircleOffRegular, ClockFilled, ClockRegular, CollectionsFilled, CollectionsRegular, ColorFilled,
   ColorRegular, CursorClickFilled, CursorClickRegular, CursorFilled, CursorRegular, DarkThemeFilled,
   DarkThemeRegular, DesktopFilled, DesktopRegular, DeveloperBoardFilled,
@@ -34,7 +36,7 @@ import {
   Speaker2Filled, Speaker2Regular, SpeakerMuteFilled, SpeakerMuteRegular, StarEmphasisFilled,
   StarEmphasisRegular, TagFilled, TagRegular, TargetFilled, TargetRegular, TextBulletListFilled,
   TextBulletListRegular, TrophyFilled, TrophyRegular, VideoClipFilled, VideoClipRegular,
-  WallpaperFilled, WallpaperRegular, WebAssetFilled, WebAssetRegular, WarningFilled, WarningRegular, WeatherMoonFilled,
+  WallpaperFilled, WallpaperRegular, WebAssetFilled, WebAssetRegular, WarningFilled, WarningRegular, WeatherMoonFilled, WeatherSnowflakeFilled, WeatherSnowflakeRegular,
   WeatherMoonRegular, WeatherSunnyFilled, WeatherSunnyRegular, WindowFilled, WindowRegular,
   type FluentIcon,
 } from "@fluentui/react-icons";
@@ -45,6 +47,7 @@ export type IconWeight = "Filled" | "Regular";
 const flipY = (Glyph: FluentIcon): FluentIcon => (props) => <Glyph {...props} style={{ scale: "1 -1" }} />;
 
 const fluent: Record<string, FluentIcon | [FluentIcon, FluentIcon]> = {
+  check: [CheckmarkRegular, CheckmarkFilled],
   phone: [PhoneRegular, PhoneFilled],
   laptop: [LaptopRegular, LaptopFilled],
   gear: [SettingsRegular, SettingsFilled],
@@ -84,6 +87,7 @@ const fluent: Record<string, FluentIcon | [FluentIcon, FluentIcon]> = {
   sun: [WeatherSunnyRegular, WeatherSunnyFilled],
   slash: [ProhibitedRegular, ProhibitedFilled],
   moon: [WeatherMoonRegular, WeatherMoonFilled],
+  snowflake: [WeatherSnowflakeRegular, WeatherSnowflakeFilled],
   home: [HomeRegular, HomeFilled],
   contacts: [MailRegular, MailFilled],
   portfolio: [BriefcaseRegular, BriefcaseFilled],
@@ -97,7 +101,9 @@ const fluent: Record<string, FluentIcon | [FluentIcon, FluentIcon]> = {
   bubble: [BubbleMultipleRegular, BubbleMultipleFilled],
   playDotted: [PlayCircleHintRegular, PlayCircleHintFilled],
   colorFilter: [PhotoFilterRegular, PhotoFilterFilled],
-  component: PuzzlePieceRegular,
+  component: PuzzlePieceFilled,
+  clover: CloverRegular,
+  cloverFilled: CloverFilled,
   componentFilled: PuzzlePieceFilled,
   slashCircle: [CircleOffRegular, CircleOffFilled],
   thumbtack: [PinRegular, PinFilled],
@@ -270,6 +276,14 @@ interface IconProps {
   weight?: IconWeight;
 }
 export default function Icon({ name, size = 20, className = "", weight }: IconProps) {
+  const themed = useLookIcons()?.[name];
+  if (themed) {
+    return (
+      <span className={`icn ${className}`} data-icon={name} data-themed="" style={{ width: size, height: size, "--icn-size": typeof size === "number" ? `${size}px` : size } as CSSProperties}>
+        <HoverIcon icon={themed} size={size} />
+      </span>
+    );
+  }
   const entry = fluent[name];
   let svg: ReactElement;
   if (entry) {
@@ -279,7 +293,7 @@ export default function Icon({ name, size = 20, className = "", weight }: IconPr
     svg = custom[name] ?? osMarks[name] ?? custom.dot;
   }
   return (
-    <span className={`icn ${className}`} style={{ width: size, height: size }}>
+    <span className={`icn ${className}`} data-icon={name} style={{ width: size, height: size, "--icn-size": typeof size === "number" ? `${size}px` : size } as CSSProperties}>
       {svg}
     </span>
   );

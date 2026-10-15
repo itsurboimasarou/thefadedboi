@@ -559,8 +559,6 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   transition: filter 0.4s ease;
 }
 
-/* Ambient mode: the blurred cover is the panel's backdrop, so the theme's ink
-   no longer applies — tokens follow the cover's own brightness instead. */
 #music-player.player-panel[data-ambient] {
   color: var(--ink);
   background: var(--bg);
@@ -574,8 +572,8 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   --bg: #0b0e13;
   --ink: #ffffff;
   --ink-dim: rgba(255, 255, 255, 0.72);
-  --accent: var(--accent-custom, #6fd6b4);
-  --accent-contrast: var(--accent-contrast-custom, #06291f);
+  --accent: var(--accent-dark-custom, #6fd6b4);
+  --accent-contrast: var(--accent-contrast-dark-custom, #06291f);
   --glass: rgba(255, 255, 255, 0.1);
   --glass-border: rgba(255, 255, 255, 0.22);
 }
@@ -1520,6 +1518,7 @@ html[data-theme="light"] .perf-gpu--low { --tier: #c0392b; }
   transition: color 0.2s, border-color 0.2s;
 }
 .panel-back-btn:not(.panel-changelog-btn) > .icn:first-child { margin-left: -2.7px; }
+.panel-back-btn .btn-label { text-box: trim-both cap alphabetic; }
 .player-album-caret { margin-right: -2.5px; }
 .set-select-btn > .icn:last-child { margin-right: -1.6px; }
 .panel-back-btn:hover,
@@ -1786,6 +1785,7 @@ html.accent-bg:not([data-accent-bg-style="linear"]) .grad-preview {
 .set-option--on { background: var(--accent); color: var(--accent-contrast); }
 .set-option--on:hover { background: var(--accent); color: var(--accent-contrast); }
 .set-option .icn { color: var(--accent); flex-shrink: 0; }
+.set-option .set-option-trailing { margin-left: auto; }
 .set-option--on .icn { color: inherit; }
 .set-option:disabled {
   opacity: 0.4;
@@ -2170,7 +2170,9 @@ html[data-theme="light"] .logo-option-swatch--default {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: 2px var(--panel-pad-x) 4px;
+  padding: 2px var(--panel-pad-x) 18px;
+  -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent);
+  mask: linear-gradient(#000 calc(100% - 22px), transparent);
 }
 .cz-body:hover,
 .panel-scroll:hover {
@@ -2262,6 +2264,29 @@ html[data-theme="light"] .logo-option-swatch--default {
 }
 .cz-stack > .cz-note { margin: 2px 4px 0; }
 .cz-note--foot { margin: 12px 0 0; }
+.cz-note--flush { margin: 0; }
+
+.icn-themed {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.icn-themed > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.icn-themed svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.icn-themed .perspective-distant { perspective: 1200px; }
 .cz-note--inline {
   flex: 1 1 0;
   min-width: 0;
@@ -2270,6 +2295,15 @@ html[data-theme="light"] .logo-option-swatch--default {
 .cz-row .text-btn {
   flex-shrink: 0;
   white-space: nowrap;
+}
+/* The Theme tab's Apply: one height everywhere, with the tick and the label
+   centred on the capitals rather than on a line box that dips for "p y". */
+.cz-row .btn {
+  height: 34px;
+  padding-block: 0;
+}
+.cz-row .btn .btn-label {
+  text-box: trim-both cap alphabetic;
 }
 /* A choice another switch has taken over. */
 .cz-locked {
@@ -2306,6 +2340,7 @@ html[data-theme="light"] .logo-option-swatch--default {
 
 .cz-pair--three { grid-template-columns: repeat(3, 1fr); }
 .cz-pair--three .cz-pair-item:nth-child(2) { align-items: center; }
+.cz-card-control .shape-toggle:disabled,
 .cz-pair .shape-toggle:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -2324,4 +2359,45 @@ html[data-theme="light"] .logo-option-swatch--default {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   white-space: nowrap;
+}
+
+/* Theme tab: a sunken sample screen under the Looks list. */
+.cz-row .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.theme-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 8%, var(--bg));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent),
+    inset 0 2px 6px rgb(0 0 0 / 0.25);
+}
+.theme-preview-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: cz-in 0.24s ease both;
+}
+.theme-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  pointer-events: none;
+}
+.theme-preview-empty {
+  padding: 0 16px;
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  text-align: center;
 }

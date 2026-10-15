@@ -329,9 +329,9 @@ html.has-bg-video[data-theme="light"] .logo-mark {
 html.has-bg-video .hero--bottom {
   --ink: #eaf4fb;
   --ink-dim: #8fa6bf;
-  --accent: var(--accent-custom, #6fd6b4);
-  --accent-soft: var(--accent-soft-custom, #a8ecd6);
-  --accent-contrast: var(--accent-contrast-custom, #06291f);
+  --accent: var(--accent-dark-custom, var(--accent-custom, #6fd6b4));
+  --accent-soft: var(--accent-soft-dark-custom, var(--accent-soft-custom, #a8ecd6));
+  --accent-contrast: var(--accent-contrast-dark-custom, var(--accent-contrast-custom, #06291f));
   --glass: color-mix(in srgb, #eaf4fb 6%, #000000);
   --glass-strong: color-mix(in srgb, #eaf4fb 9%, #000000);
   --glass-border: rgba(180, 220, 240, 0.18);
@@ -340,16 +340,16 @@ html.has-bg-video .hero--bottom {
 
 html.has-bg-video :is(.hubar, .statusbar) .status-clock {
   --ink: #eaf4fb;
-  --accent: var(--accent-custom, #6fd6b4);
+  --accent: var(--accent-dark-custom, var(--accent-custom, #6fd6b4));
   color: #eaf4fb;
 }
 
 html.has-bg-video :is(.hubar, .statusbar) {
   --ink: #eaf4fb;
   --ink-dim: #8fa6bf;
-  --accent: var(--accent-custom, #6fd6b4);
-  --accent-soft: var(--accent-soft-custom, #a8ecd6);
-  --accent-contrast: var(--accent-contrast-custom, #06291f);
+  --accent: var(--accent-dark-custom, var(--accent-custom, #6fd6b4));
+  --accent-soft: var(--accent-soft-dark-custom, var(--accent-soft-custom, #a8ecd6));
+  --accent-contrast: var(--accent-contrast-dark-custom, var(--accent-contrast-custom, #06291f));
   --glass: color-mix(in srgb, #eaf4fb 6%, #000000);
   --glass-strong: color-mix(in srgb, #eaf4fb 9%, #000000);
   --glass-border: rgba(180, 220, 240, 0.18);

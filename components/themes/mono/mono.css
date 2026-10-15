@@ -1,0 +1,607 @@
+@font-face {
+  font-family: "Mono VT323";
+  font-display: swap;
+  src: url("./fonts/vt323-vietnamese-400-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Mono VT323";
+  font-display: swap;
+  src: url("./fonts/vt323-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Mono VT323";
+  font-display: swap;
+  src: url("./fonts/vt323-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Mono Departure";
+  font-display: swap;
+  src: url("./fonts/DepartureMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Mono Gohu";
+  font-display: swap;
+  src: url("./fonts/gohufont-uni-14.woff2") format("woff2");
+}
+
+:root[data-look="mono"] {
+  --radius: 0;
+  --bg: #000000;
+  --bg-plain: var(--bg);
+  --ink: #ffffff;
+  --ink-dim: #a8a8a8;
+  --ink-solid: #ffffff;
+  --ink-dim-solid: #a8a8a8;
+  --hubar-solid: #000000;
+  --glass: #000000;
+  --glass-strong: #1a1a1a;
+  --glass-border: #ffffff;
+  --shadow: 4px 4px 0 0 var(--ink);
+  --mono-dot: #2e2e2e;
+  --mono-dither: 24px;
+
+  --chrome-blur: none;
+  --chrome-bg: var(--bg);
+  --surface-bg: var(--bg);
+  --panel-blur: none;
+
+  scrollbar-color: var(--ink) var(--bg);
+}
+
+:root[data-look="mono"][data-theme="light"] {
+  --bg: #ffffff;
+  --ink: #000000;
+  --ink-dim: #555555;
+  --ink-solid: #000000;
+  --ink-dim-solid: #555555;
+  --hubar-solid: #ffffff;
+  --glass: #ffffff;
+  --glass-strong: #e6e6e6;
+  --glass-border: #000000;
+  --mono-dot: #d0d0d0;
+}
+
+:root[data-look="mono"][data-look-colors="page"] {
+  --ink: color-mix(in oklch, var(--accent) 70%, #ffffff);
+  --ink-solid: var(--ink);
+  --ink-dim: var(--accent);
+  --ink-dim-solid: var(--accent);
+  --glass-border: var(--accent);
+  --glass-strong: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  --mono-dot: color-mix(in srgb, var(--accent) 22%, var(--bg));
+}
+:root[data-look="mono"][data-look-colors="page"][data-theme="light"] {
+  --ink: color-mix(in oklch, var(--accent) 70%, #000000);
+}
+
+:root[data-look="mono"] :is(body, .app-root) {
+  --font-body: "Mono Gohu", "Mono VT323", monospace;
+  --font-display: "Mono Departure", "Mono VT323", monospace;
+  --font-lang: "Mono Departure", "Mono VT323", monospace;
+  --font-script: "Mono Departure", "Mono VT323", monospace;
+}
+:root[data-look="mono"][lang="vi"] :is(body, .app-root) {
+  --font-body: "Mono VT323", monospace;
+  --font-display: var(--font-handjet), "Mono VT323", monospace;
+  --font-lang: var(--font-handjet), "Mono VT323", monospace;
+  --font-script: var(--font-handjet), "Mono VT323", monospace;
+  font-size-adjust: ex-height 0.5;
+  font-variation-settings: "ELSH" 2, "ELGR" 1;
+}
+
+@keyframes mono-dither-in {
+  0% { mask: linear-gradient(transparent, transparent); }
+  25% { mask: conic-gradient(#000 0 25%, transparent 0) 0 0 / var(--mono-dither) var(--mono-dither); }
+  50% { mask: repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0 / var(--mono-dither) var(--mono-dither); }
+  75% { mask: conic-gradient(#000 0 75%, transparent 0) 0 0 / var(--mono-dither) var(--mono-dither); }
+  100% { mask: none; }
+}
+
+@keyframes mono-title-form {
+  0% { mask: linear-gradient(transparent 0 0); }
+  6.25% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px;
+  }
+  12.50% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px;
+  }
+  18.75% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px;
+  }
+  25% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px;
+  }
+  31.25% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px;
+  }
+  37.50% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px;
+  }
+  43.75% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 3px / 12px 12px;
+  }
+  50% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 9px / 12px 12px;
+  }
+  56.25% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 0px / 12px 12px;
+  }
+  62.50% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 6px / 12px 12px;
+  }
+  68.75% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 0px / 12px 12px;
+  }
+  75% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 6px / 12px 12px;
+  }
+  81.25% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 3px / 12px 12px;
+  }
+  87.50% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 9px / 12px 12px;
+  }
+  93.75% {
+    mask:
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 9px 0px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 3px 6px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 0px 3px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 9px / 12px 12px,
+      conic-gradient(at 3px 3px, transparent 75%, #000 0) 6px 3px / 12px 12px;
+  }
+  100% { mask: none; }
+}
+@keyframes mono-dither-out {
+  0% { mask: none; }
+  25% { mask: conic-gradient(#000 0 75%, transparent 0) 0 0 / var(--mono-dither) var(--mono-dither); }
+  50% { mask: repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0 / var(--mono-dither) var(--mono-dither); }
+  75% { mask: conic-gradient(#000 0 25%, transparent 0) 0 0 / var(--mono-dither) var(--mono-dither); }
+  100% { mask: linear-gradient(transparent, transparent); }
+}
+:root[data-look="mono"] {
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  &:not(.has-bg-video) .orb-field,
+  &:not(.accent-bg) .grad-preview {
+    background: conic-gradient(at 2px 2px, transparent 75%, var(--mono-dot) 0) 0 0 / 16px 16px, var(--bg);
+  }
+
+  .glass.glass {
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .glass--hover:hover {
+    translate: -2px -2px;
+    box-shadow: 6px 6px 0 0 var(--ink);
+  }
+
+  :is(.gear-card, .spec-item summary, .cz-card, .set-select-btn, .chip, .contact-icon, .mode-switch, .gallery-pillbar, .theme-preview, .cz-tabs) {
+    border: 2px solid var(--ink);
+    background-color: var(--bg);
+  }
+  .theme-preview { box-shadow: none; }
+  .theme-preview::after { content: none; }
+  .contact-icon {
+    --brand: var(--ink);
+    color: var(--ink);
+  }
+  .cz-card-icon {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .hubar:not(.hubar--dual),
+  &.compact .hubar,
+  &:not(.compact) .hubar--dual .hubar-block::before {
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  :is(.hubar--top, .hubar--bottom) .hubar-indicator { height: 4px; }
+  :is(.hubar--left, .hubar--right) .hubar-indicator { width: 4px; }
+
+  .control-panel,
+  .set-menu {
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .set-option:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .set-option:hover .icn { color: inherit; }
+
+  .btn {
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    box-shadow: 4px 4px 0 0 var(--ink-dim);
+  }
+  .btn:hover {
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 4px 4px 0 0 var(--ink);
+  }
+  .btn:active {
+    translate: 4px 4px;
+    box-shadow: none;
+  }
+  .btn--ghost {
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .btn--ghost:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  :is(.theme-switch, .tri-switch, .shape-toggle, .panel-icon-btn) {
+    border: 2px solid var(--ink);
+    background: var(--bg);
+  }
+  :is(.shape-toggle--on, .panel-icon-btn--active) {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  h1,
+  .reveal > h1:nth-child(n) {
+    animation: mono-title-form 0.8s steps(1, end) var(--title-wait, 0.12s) backwards;
+  }
+  .set-menu { animation: mono-dither-in 0.16s steps(1, end) both; }
+
+  .control-panel {
+    animation: mono-dither-out 0.24s steps(1, end) both;
+    transition: transform 0s linear 0.26s, opacity 0s linear 0.26s, visibility 0s linear 0.26s;
+  }
+  .control-panel--open {
+    animation: mono-dither-in 0.28s steps(1, end) both;
+    transition: transform 0s, opacity 0s, visibility 0s;
+  }
+
+  .entrance-mark {
+    --mono-dither: 12px;
+    animation: mono-dither-in 0.48s steps(1, end) both;
+  }
+  :is(.entrance--out, .mark-out) .entrance-mark {
+    animation: mono-dither-out 0.36s steps(1, end) forwards;
+  }
+  &[data-entrance="outline"] :is(.entrance--out, .mark-out) .entrance-mark {
+    animation:
+      entrance-glow var(--entrance-bulb) linear forwards,
+      mono-dither-out 0.36s steps(1, end) var(--entrance-bulb) forwards;
+  }
+
+  .stack-veil { border: 0; }
+  .stack-veil[data-phase="cover"] { animation: mono-dither-in 300ms steps(1, end) both; }
+  .stack-veil[data-phase="reveal"] { animation: mono-dither-out 380ms steps(1, end) both; }
+
+  .entrance--out {
+    -webkit-mask: none;
+    mask: none;
+    animation:
+      mono-dither-out 0.4s steps(1, end) 0.3s forwards,
+      entrance-end 0.12s linear 0.8s forwards;
+  }
+  &[data-entrance="outline"] .entrance--out {
+    animation:
+      mono-dither-out 0.4s steps(1, end) 0.9s forwards,
+      entrance-end 0.12s linear 1.4s forwards;
+  }
+}
+
+:root[data-look="mono"] .icn:is([data-icon="phone"], [data-icon="laptop"], [data-icon="gear"], [data-icon="camera"], [data-icon="user"], [data-icon="spark"], [data-icon="pen"], [data-icon="info"], [data-icon="infoFilled"], [data-icon="mail"], [data-icon="share"], [data-icon="briefcase"], [data-icon="notebook"], [data-icon="route"], [data-icon="image"], [data-icon="imageMountain"], [data-icon="blog"], [data-icon="trophy"], [data-icon="download"], [data-icon="display"], [data-icon="chip"], [data-icon="memory"], [data-icon="gpu"], [data-icon="battery"], [data-icon="os"], [data-icon="weight"], [data-icon="storage"], [data-icon="tag"], [data-icon="keyboard"], [data-icon="mouse"], [data-icon="headphones"], [data-icon="microphone"], [data-icon="heart"], [data-icon="cake"], [data-icon="target"], [data-icon="pin"], [data-icon="sun"], [data-icon="slash"], [data-icon="moon"], [data-icon="home"], [data-icon="contacts"], [data-icon="portfolio"], [data-icon="devices"], [data-icon="colorSwatch"], [data-icon="shapes"], [data-icon="bars"], [data-icon="borderAll"], [data-icon="barSpacing"], [data-icon="bubble"], [data-icon="playDotted"], [data-icon="colorFilter"], [data-icon="component"], [data-icon="componentFilled"], [data-icon="slashCircle"], [data-icon="thumbtack"], [data-icon="dockTop"], [data-icon="dockBottom"], [data-icon="dockLeft"], [data-icon="dockRight"], [data-icon="startrail"], [data-icon="themeAuto"], [data-icon="leaf"], [data-icon="bolt"], [data-icon="boltOff"], [data-icon="caution"], [data-icon="droplet"], [data-icon="cursorTrail"], [data-icon="clock"], [data-icon="gradient"], [data-icon="media"], [data-icon="arrowDownRight"], [data-icon="arrowDownLeft"], [data-icon="theme"], [data-icon="paintbrush"], [data-icon="wallBrush"], [data-icon="chevronDown"], [data-icon="chevronLeft"], [data-icon="chevronRight"], [data-icon="circleArrow"], [data-icon="close"], [data-icon="layers"], [data-icon="globe"], [data-icon="music"], [data-icon="shrink"], [data-icon="expand"], [data-icon="fullscreen"], [data-icon="exitFullscreen"], [data-icon="film"], [data-icon="play"], [data-icon="pause"], [data-icon="skipBack"], [data-icon="skipForward"], [data-icon="list"], [data-icon="sort"], [data-icon="search"], [data-icon="filter"], [data-icon="calendar"], [data-icon="playOnce"], [data-icon="volumeHigh"], [data-icon="collection"], [data-icon="box"], [data-icon="album"], [data-icon="reel"], [data-icon="lampOn"], [data-icon="lampSlash"], [data-icon="volumeMute"], [data-icon="shirt"], [data-icon="repeat"], [data-icon="repeatOne"], [data-icon="shuffle"], [data-icon="shapeRounded"], [data-icon="shapePill"], [data-icon="triangles"], [data-icon="diamond"], [data-icon="luminated"], [data-icon="rainbow"], [data-icon="dualBlock"], [data-icon="osIos"], [data-icon="osApple"], [data-icon="osAndroid"], [data-icon="osChrome"], [data-icon="osGoogle"], [data-icon="osWindows"], [data-icon="osLinux"], [data-icon="osUbuntu"], [data-icon="osFedora"], [data-icon="osDebian"], [data-icon="osArch"], [data-icon="osKali"], [data-icon="osMint"], [data-icon="osManjaro"], [data-icon="osSuse"], [data-icon="osPop"], [data-icon="osGentoo"], [data-icon="osNixos"], [data-icon="osElementary"], [data-icon="osZorin"], [data-icon="osSteam"], [data-icon="check"], [data-icon="clover"], [data-icon="cloverFilled"]) { position: relative; }
+:root[data-look="mono"] .icn:is([data-icon="phone"], [data-icon="laptop"], [data-icon="gear"], [data-icon="camera"], [data-icon="user"], [data-icon="spark"], [data-icon="pen"], [data-icon="info"], [data-icon="infoFilled"], [data-icon="mail"], [data-icon="share"], [data-icon="briefcase"], [data-icon="notebook"], [data-icon="route"], [data-icon="image"], [data-icon="imageMountain"], [data-icon="blog"], [data-icon="trophy"], [data-icon="download"], [data-icon="display"], [data-icon="chip"], [data-icon="memory"], [data-icon="gpu"], [data-icon="battery"], [data-icon="os"], [data-icon="weight"], [data-icon="storage"], [data-icon="tag"], [data-icon="keyboard"], [data-icon="mouse"], [data-icon="headphones"], [data-icon="microphone"], [data-icon="heart"], [data-icon="cake"], [data-icon="target"], [data-icon="pin"], [data-icon="sun"], [data-icon="slash"], [data-icon="moon"], [data-icon="home"], [data-icon="contacts"], [data-icon="portfolio"], [data-icon="devices"], [data-icon="colorSwatch"], [data-icon="shapes"], [data-icon="bars"], [data-icon="borderAll"], [data-icon="barSpacing"], [data-icon="bubble"], [data-icon="playDotted"], [data-icon="colorFilter"], [data-icon="component"], [data-icon="componentFilled"], [data-icon="slashCircle"], [data-icon="thumbtack"], [data-icon="dockTop"], [data-icon="dockBottom"], [data-icon="dockLeft"], [data-icon="dockRight"], [data-icon="startrail"], [data-icon="themeAuto"], [data-icon="leaf"], [data-icon="bolt"], [data-icon="boltOff"], [data-icon="caution"], [data-icon="droplet"], [data-icon="cursorTrail"], [data-icon="clock"], [data-icon="gradient"], [data-icon="media"], [data-icon="arrowDownRight"], [data-icon="arrowDownLeft"], [data-icon="theme"], [data-icon="paintbrush"], [data-icon="wallBrush"], [data-icon="chevronDown"], [data-icon="chevronLeft"], [data-icon="chevronRight"], [data-icon="circleArrow"], [data-icon="close"], [data-icon="layers"], [data-icon="globe"], [data-icon="music"], [data-icon="shrink"], [data-icon="expand"], [data-icon="fullscreen"], [data-icon="exitFullscreen"], [data-icon="film"], [data-icon="play"], [data-icon="pause"], [data-icon="skipBack"], [data-icon="skipForward"], [data-icon="list"], [data-icon="sort"], [data-icon="search"], [data-icon="filter"], [data-icon="calendar"], [data-icon="playOnce"], [data-icon="volumeHigh"], [data-icon="collection"], [data-icon="box"], [data-icon="album"], [data-icon="reel"], [data-icon="lampOn"], [data-icon="lampSlash"], [data-icon="volumeMute"], [data-icon="shirt"], [data-icon="repeat"], [data-icon="repeatOne"], [data-icon="shuffle"], [data-icon="shapeRounded"], [data-icon="shapePill"], [data-icon="triangles"], [data-icon="diamond"], [data-icon="luminated"], [data-icon="rainbow"], [data-icon="dualBlock"], [data-icon="osIos"], [data-icon="osApple"], [data-icon="osAndroid"], [data-icon="osChrome"], [data-icon="osGoogle"], [data-icon="osWindows"], [data-icon="osLinux"], [data-icon="osUbuntu"], [data-icon="osFedora"], [data-icon="osDebian"], [data-icon="osArch"], [data-icon="osKali"], [data-icon="osMint"], [data-icon="osManjaro"], [data-icon="osSuse"], [data-icon="osPop"], [data-icon="osGentoo"], [data-icon="osNixos"], [data-icon="osElementary"], [data-icon="osZorin"], [data-icon="osSteam"], [data-icon="check"], [data-icon="clover"], [data-icon="cloverFilled"]) > svg { visibility: hidden; }
+:root[data-look="mono"] .icn:is([data-icon="phone"], [data-icon="laptop"], [data-icon="gear"], [data-icon="camera"], [data-icon="user"], [data-icon="spark"], [data-icon="pen"], [data-icon="info"], [data-icon="infoFilled"], [data-icon="mail"], [data-icon="share"], [data-icon="briefcase"], [data-icon="notebook"], [data-icon="route"], [data-icon="image"], [data-icon="imageMountain"], [data-icon="blog"], [data-icon="trophy"], [data-icon="download"], [data-icon="display"], [data-icon="chip"], [data-icon="memory"], [data-icon="gpu"], [data-icon="battery"], [data-icon="os"], [data-icon="weight"], [data-icon="storage"], [data-icon="tag"], [data-icon="keyboard"], [data-icon="mouse"], [data-icon="headphones"], [data-icon="microphone"], [data-icon="heart"], [data-icon="cake"], [data-icon="target"], [data-icon="pin"], [data-icon="sun"], [data-icon="slash"], [data-icon="moon"], [data-icon="home"], [data-icon="contacts"], [data-icon="portfolio"], [data-icon="devices"], [data-icon="colorSwatch"], [data-icon="shapes"], [data-icon="bars"], [data-icon="borderAll"], [data-icon="barSpacing"], [data-icon="bubble"], [data-icon="playDotted"], [data-icon="colorFilter"], [data-icon="component"], [data-icon="componentFilled"], [data-icon="slashCircle"], [data-icon="thumbtack"], [data-icon="dockTop"], [data-icon="dockBottom"], [data-icon="dockLeft"], [data-icon="dockRight"], [data-icon="startrail"], [data-icon="themeAuto"], [data-icon="leaf"], [data-icon="bolt"], [data-icon="boltOff"], [data-icon="caution"], [data-icon="droplet"], [data-icon="cursorTrail"], [data-icon="clock"], [data-icon="gradient"], [data-icon="media"], [data-icon="arrowDownRight"], [data-icon="arrowDownLeft"], [data-icon="theme"], [data-icon="paintbrush"], [data-icon="wallBrush"], [data-icon="chevronDown"], [data-icon="chevronLeft"], [data-icon="chevronRight"], [data-icon="circleArrow"], [data-icon="close"], [data-icon="layers"], [data-icon="globe"], [data-icon="music"], [data-icon="shrink"], [data-icon="expand"], [data-icon="fullscreen"], [data-icon="exitFullscreen"], [data-icon="film"], [data-icon="play"], [data-icon="pause"], [data-icon="skipBack"], [data-icon="skipForward"], [data-icon="list"], [data-icon="sort"], [data-icon="search"], [data-icon="filter"], [data-icon="calendar"], [data-icon="playOnce"], [data-icon="volumeHigh"], [data-icon="collection"], [data-icon="box"], [data-icon="album"], [data-icon="reel"], [data-icon="lampOn"], [data-icon="lampSlash"], [data-icon="volumeMute"], [data-icon="shirt"], [data-icon="repeat"], [data-icon="repeatOne"], [data-icon="shuffle"], [data-icon="shapeRounded"], [data-icon="shapePill"], [data-icon="triangles"], [data-icon="diamond"], [data-icon="luminated"], [data-icon="rainbow"], [data-icon="dualBlock"], [data-icon="osIos"], [data-icon="osApple"], [data-icon="osAndroid"], [data-icon="osChrome"], [data-icon="osGoogle"], [data-icon="osWindows"], [data-icon="osLinux"], [data-icon="osUbuntu"], [data-icon="osFedora"], [data-icon="osDebian"], [data-icon="osArch"], [data-icon="osKali"], [data-icon="osMint"], [data-icon="osManjaro"], [data-icon="osSuse"], [data-icon="osPop"], [data-icon="osGentoo"], [data-icon="osNixos"], [data-icon="osElementary"], [data-icon="osZorin"], [data-icon="osSteam"], [data-icon="check"], [data-icon="clover"], [data-icon="cloverFilled"])::after,
+:root[data-look="mono"] .contact-icon:is([data-brand="GitHub"], [data-brand="LinkedIn"], [data-brand="Facebook"], [data-brand="YouTube"], [data-brand="Instagram"], [data-brand="Telegram"], [data-brand="TikTok"], [data-brand="Email"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
+:root[data-look="mono"] .contact-icon:is([data-brand="GitHub"], [data-brand="LinkedIn"], [data-brand="Facebook"], [data-brand="YouTube"], [data-brand="Instagram"], [data-brand="Telegram"], [data-brand="TikTok"], [data-brand="Email"]) { position: relative; }
+:root[data-look="mono"] .contact-icon:is([data-brand="GitHub"], [data-brand="LinkedIn"], [data-brand="Facebook"], [data-brand="YouTube"], [data-brand="Instagram"], [data-brand="Telegram"], [data-brand="TikTok"], [data-brand="Email"]) > svg { visibility: hidden; }
+:root[data-look="mono"] .contact-icon:is([data-brand="GitHub"], [data-brand="LinkedIn"], [data-brand="Facebook"], [data-brand="YouTube"], [data-brand="Instagram"], [data-brand="Telegram"], [data-brand="TikTok"], [data-brand="Email"])::after { width: 24px; height: 24px; }
+:root[data-look="mono"] .icn[data-icon="phone"]::after { mask-image: url("pixelarticons/svg/smartphone.svg"); }
+:root[data-look="mono"] .icn[data-icon="laptop"]::after { mask-image: url("pixelarticons/svg/laptop.svg"); }
+:root[data-look="mono"] .icn[data-icon="gear"]::after { mask-image: url("pixelarticons/svg/gear.svg"); }
+:root[data-look="mono"] .icn[data-icon="camera"]::after { mask-image: url("pixelarticons/svg/camera.svg"); }
+:root[data-look="mono"] .icn[data-icon="user"]::after { mask-image: url("pixelarticons/svg/user.svg"); }
+:root[data-look="mono"] .icn[data-icon="spark"]::after { mask-image: url("pixelarticons/svg/sparkle.svg"); }
+:root[data-look="mono"] .icn[data-icon="pen"]::after { mask-image: url("pixelarticons/svg/pencil.svg"); }
+:root[data-look="mono"] .icn[data-icon="info"]::after { mask-image: url("pixelarticons/svg/circle-info.svg"); }
+:root[data-look="mono"] .icn[data-icon="infoFilled"]::after { mask-image: url("pixelarticons/svg/circle-info-solid.svg"); }
+:root[data-look="mono"] .icn[data-icon="mail"]::after { mask-image: url("pixelarticons/svg/mail.svg"); }
+:root[data-look="mono"] .icn[data-icon="share"]::after { mask-image: url("pixelarticons/svg/share.svg"); }
+:root[data-look="mono"] .icn[data-icon="briefcase"]::after { mask-image: url("pixelarticons/svg/briefcase.svg"); }
+:root[data-look="mono"] .icn[data-icon="notebook"]::after { mask-image: url("pixelarticons/svg/notebook.svg"); }
+:root[data-look="mono"] .icn[data-icon="route"]::after { mask-image: url("pixelarticons/svg/directions.svg"); }
+:root[data-look="mono"] .icn[data-icon="image"]::after { mask-image: url("pixelarticons/svg/image.svg"); }
+:root[data-look="mono"] .icn[data-icon="imageMountain"]::after { mask-image: url("pixelarticons/svg/images.svg"); }
+:root[data-look="mono"] .icn[data-icon="blog"]::after { mask-image: url("pixelarticons/svg/article.svg"); }
+:root[data-look="mono"] .icn[data-icon="trophy"]::after { mask-image: url("pixelarticons/svg/trophy.svg"); }
+:root[data-look="mono"] .icn[data-icon="download"]::after { mask-image: url("pixelarticons/svg/download.svg"); }
+:root[data-look="mono"] .icn[data-icon="display"]::after { mask-image: url("pixelarticons/svg/monitor.svg"); }
+:root[data-look="mono"] .icn[data-icon="chip"]::after { mask-image: url("pixelarticons/svg/cpu.svg"); }
+:root[data-look="mono"] .icn[data-icon="memory"]::after { mask-image: url("pixelarticons/svg/memory-stick.svg"); }
+:root[data-look="mono"] .icn[data-icon="gpu"]::after { mask-image: url("pixelarticons/svg/gpu.svg"); }
+:root[data-look="mono"] .icn[data-icon="battery"]::after { mask-image: url("pixelarticons/svg/battery-full.svg"); }
+:root[data-look="mono"] .icn[data-icon="os"]::after { mask-image: url("pixelarticons/svg/computer.svg"); }
+:root[data-look="mono"] .icn[data-icon="weight"]::after { mask-image: url("pixelarticons/svg/scale.svg"); }
+:root[data-look="mono"] .icn[data-icon="storage"]::after { mask-image: url("pixelarticons/svg/database.svg"); }
+:root[data-look="mono"] .icn[data-icon="tag"]::after { mask-image: url("pixelarticons/svg/label.svg"); }
+:root[data-look="mono"] .icn[data-icon="keyboard"]::after { mask-image: url("pixelarticons/svg/keyboard.svg"); }
+:root[data-look="mono"] .icn[data-icon="mouse"]::after { mask-image: url("pixelarticons/svg/mouse.svg"); }
+:root[data-look="mono"] .icn[data-icon="headphones"]::after { mask-image: url("pixelarticons/svg/headphone.svg"); }
+:root[data-look="mono"] .icn[data-icon="microphone"]::after { mask-image: url("pixelarticons/svg/mic.svg"); }
+:root[data-look="mono"] .icn[data-icon="heart"]::after { mask-image: url("pixelarticons/svg/heart.svg"); }
+:root[data-look="mono"] .icn[data-icon="cake"]::after { mask-image: url("pixelarticons/svg/cake.svg"); }
+:root[data-look="mono"] .icn[data-icon="target"]::after { mask-image: url("pixelarticons/svg/target.svg"); }
+:root[data-look="mono"] .icn[data-icon="pin"]::after { mask-image: url("pixelarticons/svg/map-pin.svg"); }
+:root[data-look="mono"] .icn[data-icon="sun"]::after { mask-image: url("pixelarticons/svg/sun.svg"); }
+:root[data-look="mono"] .icn[data-icon="slash"]::after { mask-image: url("pixelarticons/svg/cancel.svg"); }
+:root[data-look="mono"] .icn[data-icon="moon"]::after { mask-image: url("pixelarticons/svg/moon.svg"); }
+:root[data-look="mono"] .icn[data-icon="home"]::after { mask-image: url("pixelarticons/svg/home.svg"); }
+:root[data-look="mono"] .icn[data-icon="contacts"]::after { mask-image: url("pixelarticons/svg/contact.svg"); }
+:root[data-look="mono"] .icn[data-icon="portfolio"]::after { mask-image: url("pixelarticons/svg/briefcases.svg"); }
+:root[data-look="mono"] .icn[data-icon="devices"]::after { mask-image: url("pixelarticons/svg/computer.svg"); }
+:root[data-look="mono"] .icn[data-icon="colorSwatch"]::after { mask-image: url("pixelarticons/svg/colors-swatch.svg"); }
+:root[data-look="mono"] .icn[data-icon="shapes"]::after { mask-image: url("pixelarticons/svg/shapes.svg"); }
+:root[data-look="mono"] .icn[data-icon="bars"]::after { mask-image: url("pixelarticons/svg/menu.svg"); }
+:root[data-look="mono"] .icn[data-icon="borderAll"]::after { mask-image: url("pixelarticons/svg/grid-2x2-2.svg"); }
+:root[data-look="mono"] .icn[data-icon="barSpacing"]::after { mask-image: url("pixelarticons/svg/layout.svg"); }
+:root[data-look="mono"] .icn[data-icon="bubble"]::after { mask-image: url("pixelarticons/svg/sparkles.svg"); }
+:root[data-look="mono"] .icn[data-icon="playDotted"]::after { mask-image: url("pixelarticons/svg/play.svg"); }
+:root[data-look="mono"] .icn[data-icon="colorFilter"]::after { mask-image: url("pixelarticons/svg/invert.svg"); }
+:root[data-look="mono"] .icn[data-icon="component"]::after { mask-image: url("pixelarticons/svg/blocks.svg"); }
+:root[data-look="mono"] .icn[data-icon="componentFilled"]::after { mask-image: url("pixelarticons/svg/blocks-sharp.svg"); }
+:root[data-look="mono"] .icn[data-icon="slashCircle"]::after { mask-image: url("pixelarticons/svg/cancel.svg"); }
+:root[data-look="mono"] .icn[data-icon="thumbtack"]::after { mask-image: url("pixelarticons/svg/map-pin.svg"); }
+:root[data-look="mono"] .icn[data-icon="dockTop"]::after { mask-image: url("pixelarticons/svg/arrow-bar-up.svg"); }
+:root[data-look="mono"] .icn[data-icon="dockBottom"]::after { mask-image: url("pixelarticons/svg/arrow-bar-down.svg"); }
+:root[data-look="mono"] .icn[data-icon="dockLeft"]::after { mask-image: url("pixelarticons/svg/arrow-bar-left.svg"); }
+:root[data-look="mono"] .icn[data-icon="dockRight"]::after { mask-image: url("pixelarticons/svg/arrow-bar-right.svg"); }
+:root[data-look="mono"] .icn[data-icon="startrail"]::after { mask-image: url("pixelarticons/svg/star.svg"); }
+:root[data-look="mono"] .icn[data-icon="themeAuto"]::after { mask-image: url("pixelarticons/svg/invert.svg"); }
+:root[data-look="mono"] .icn[data-icon="leaf"]::after { mask-image: url("pixelarticons/svg/leaf.svg"); }
+:root[data-look="mono"] .icn[data-icon="bolt"]::after { mask-image: url("pixelarticons/svg/zap.svg"); }
+:root[data-look="mono"] .icn[data-icon="boltOff"]::after { mask-image: url("pixelarticons/svg/zap-off.svg"); }
+:root[data-look="mono"] .icn[data-icon="caution"]::after { mask-image: url("pixelarticons/svg/warning-diamond.svg"); }
+:root[data-look="mono"] .icn[data-icon="droplet"]::after { mask-image: url("pixelarticons/svg/waves.svg"); }
+:root[data-look="mono"] .icn[data-icon="cursorTrail"]::after { mask-image: url("pixelarticons/svg/pointer.svg"); }
+:root[data-look="mono"] .icn[data-icon="clock"]::after { mask-image: url("pixelarticons/svg/clock.svg"); }
+:root[data-look="mono"] .icn[data-icon="gradient"]::after { mask-image: url("pixelarticons/svg/spray-image.svg"); }
+:root[data-look="mono"] .icn[data-icon="media"]::after { mask-image: url("pixelarticons/svg/video.svg"); }
+:root[data-look="mono"] .icn[data-icon="arrowDownRight"]::after { mask-image: url("pixelarticons/svg/corner-down-right.svg"); }
+:root[data-look="mono"] .icn[data-icon="arrowDownLeft"]::after { mask-image: url("pixelarticons/svg/corner-down-left.svg"); }
+:root[data-look="mono"] .icn[data-icon="theme"]::after { mask-image: url("pixelarticons/svg/sliders.svg"); }
+:root[data-look="mono"] .icn[data-icon="paintbrush"]::after { mask-image: url("pixelarticons/svg/brush.svg"); }
+:root[data-look="mono"] .icn[data-icon="wallBrush"]::after { mask-image: url("pixelarticons/svg/spray-can.svg"); }
+:root[data-look="mono"] .icn[data-icon="chevronDown"]::after { mask-image: url("pixelarticons/svg/chevron-down.svg"); }
+:root[data-look="mono"] .icn[data-icon="chevronLeft"]::after { mask-image: url("pixelarticons/svg/chevron-left.svg"); }
+:root[data-look="mono"] .icn[data-icon="chevronRight"]::after { mask-image: url("pixelarticons/svg/chevron-right.svg"); }
+:root[data-look="mono"] .icn[data-icon="circleArrow"]::after { mask-image: url("pixelarticons/svg/reload.svg"); }
+:root[data-look="mono"] .icn[data-icon="close"]::after { mask-image: url("pixelarticons/svg/close.svg"); }
+:root[data-look="mono"] .icn[data-icon="layers"]::after { mask-image: url("pixelarticons/svg/copy.svg"); }
+:root[data-look="mono"] .icn[data-icon="globe"]::after { mask-image: url("pixelarticons/svg/globe.svg"); }
+:root[data-look="mono"] .icn[data-icon="music"]::after { mask-image: url("pixelarticons/svg/music.svg"); }
+:root[data-look="mono"] .icn[data-icon="shrink"]::after { mask-image: url("pixelarticons/svg/collapse.svg"); }
+:root[data-look="mono"] .icn[data-icon="expand"]::after { mask-image: url("pixelarticons/svg/expand.svg"); }
+:root[data-look="mono"] .icn[data-icon="fullscreen"]::after { mask-image: url("pixelarticons/svg/aspect-ratio.svg"); }
+:root[data-look="mono"] .icn[data-icon="exitFullscreen"]::after { mask-image: url("pixelarticons/svg/collapse.svg"); }
+:root[data-look="mono"] .icn[data-icon="film"]::after { mask-image: url("pixelarticons/svg/clapperboard.svg"); }
+:root[data-look="mono"] .icn[data-icon="play"]::after { mask-image: url("pixelarticons/svg/play.svg"); }
+:root[data-look="mono"] .icn[data-icon="pause"]::after { mask-image: url("pixelarticons/svg/pause.svg"); }
+:root[data-look="mono"] .icn[data-icon="skipBack"]::after { mask-image: url("pixelarticons/svg/chevron-left-2.svg"); }
+:root[data-look="mono"] .icn[data-icon="skipForward"]::after { mask-image: url("pixelarticons/svg/chevron-right-2.svg"); }
+:root[data-look="mono"] .icn[data-icon="list"]::after { mask-image: url("pixelarticons/svg/bulletlist.svg"); }
+:root[data-look="mono"] .icn[data-icon="sort"]::after { mask-image: url("pixelarticons/svg/sort-vertical.svg"); }
+:root[data-look="mono"] .icn[data-icon="search"]::after { mask-image: url("pixelarticons/svg/search.svg"); }
+:root[data-look="mono"] .icn[data-icon="filter"]::after { mask-image: url("pixelarticons/svg/filter.svg"); }
+:root[data-look="mono"] .icn[data-icon="calendar"]::after { mask-image: url("pixelarticons/svg/calendar.svg"); }
+:root[data-look="mono"] .icn[data-icon="playOnce"]::after { mask-image: url("pixelarticons/svg/play.svg"); }
+:root[data-look="mono"] .icn[data-icon="volumeHigh"]::after { mask-image: url("pixelarticons/svg/volume-3.svg"); }
+:root[data-look="mono"] .icn[data-icon="collection"]::after { mask-image: url("pixelarticons/svg/images.svg"); }
+:root[data-look="mono"] .icn[data-icon="box"]::after { mask-image: url("pixelarticons/svg/box.svg"); }
+:root[data-look="mono"] .icn[data-icon="album"]::after { mask-image: url("pixelarticons/svg/album.svg"); }
+:root[data-look="mono"] .icn[data-icon="reel"]::after { mask-image: url("pixelarticons/svg/video.svg"); }
+:root[data-look="mono"] .icn[data-icon="lampOn"]::after { mask-image: url("pixelarticons/svg/lightbulb.svg"); }
+:root[data-look="mono"] .icn[data-icon="lampSlash"]::after { mask-image: url("pixelarticons/svg/lightbulb-off.svg"); }
+:root[data-look="mono"] .icn[data-icon="volumeMute"]::after { mask-image: url("pixelarticons/svg/volume-x.svg"); }
+:root[data-look="mono"] .icn[data-icon="shirt"]::after { mask-image: url("pixelarticons/svg/shirt.svg"); }
+:root[data-look="mono"] .icn[data-icon="repeat"]::after { mask-image: url("pixelarticons/svg/repeat.svg"); }
+:root[data-look="mono"] .icn[data-icon="repeatOne"]::after { mask-image: url("pixelarticons/svg/repeat-1.svg"); }
+:root[data-look="mono"] .icn[data-icon="shuffle"]::after { mask-image: url("pixelarticons/svg/shuffle.svg"); }
+:root[data-look="mono"] .icn[data-icon="shapeRounded"]::after { mask-image: url("pixelarticons/svg/square.svg"); }
+:root[data-look="mono"] .icn[data-icon="shapePill"]::after { mask-image: url("pixelarticons/svg/radius.svg"); }
+:root[data-look="mono"] .icn[data-icon="triangles"]::after { mask-image: url("pixelarticons/svg/shapes.svg"); }
+:root[data-look="mono"] .icn[data-icon="diamond"]::after { mask-image: url("pixelarticons/svg/diamond-gem.svg"); }
+:root[data-look="mono"] .icn[data-icon="luminated"]::after { mask-image: url("pixelarticons/svg/lightbulb.svg"); }
+:root[data-look="mono"] .icn[data-icon="rainbow"]::after { mask-image: url("pixelarticons/svg/colors-swatch.svg"); }
+:root[data-look="mono"] .icn[data-icon="dualBlock"]::after { mask-image: url("pixelarticons/svg/layout.svg"); }
+:root[data-look="mono"] .icn[data-icon="osIos"]::after { mask-image: url("pixelarticons/svg/apple.svg"); }
+:root[data-look="mono"] .icn[data-icon="osApple"]::after { mask-image: url("pixelarticons/svg/apple.svg"); }
+:root[data-look="mono"] .icn[data-icon="osAndroid"]::after { mask-image: url("pixelarticons/svg/android.svg"); }
+:root[data-look="mono"] .icn[data-icon="osChrome"]::after { mask-image: url("pixelarticons/svg/google-chrome.svg"); }
+:root[data-look="mono"] .icn[data-icon="osGoogle"]::after { mask-image: url("pixelarticons/svg/google.svg"); }
+:root[data-look="mono"] .icn[data-icon="osWindows"]::after { mask-image: url("pixelarticons/svg/app-windows.svg"); }
+:root[data-look="mono"] .icn[data-icon="osLinux"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osUbuntu"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osFedora"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osDebian"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osArch"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osKali"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osMint"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osManjaro"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osSuse"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osPop"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osGentoo"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osNixos"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osElementary"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osZorin"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .icn[data-icon="osSteam"]::after { mask-image: url("pixelarticons/svg/linux.svg"); }
+:root[data-look="mono"] .contact-icon[data-brand="GitHub"]::after { mask-image: url("pixelarticons/svg/github.svg"); }
+:root[data-look="mono"] .contact-icon[data-brand="LinkedIn"]::after { mask-image: url("pixelarticons/svg/linkedin.svg"); }
+:root[data-look="mono"] .contact-icon[data-brand="Facebook"]::after { mask-image: url("pixelarticons/svg/facebook.svg"); }
+:root[data-look="mono"] .contact-icon[data-brand="YouTube"]::after { mask-image: url("pixelarticons/svg/youtube.svg"); }
+:root[data-look="mono"] .contact-icon[data-brand="Instagram"]::after { mask-image: url("pixelarticons/svg/instagram.svg"); }
+:root[data-look="mono"] .contact-icon[data-brand="Telegram"]::after { mask-image: url("pixelarticons/svg/telegram.svg"); }
+:root[data-look="mono"] .contact-icon[data-brand="TikTok"]::after { mask-image: url("pixelarticons/svg/tiktok.svg"); }
+:root[data-look="mono"] .contact-icon[data-brand="Email"]::after { mask-image: url("pixelarticons/svg/mail.svg"); }
+
+:root[data-look="mono"].has-bg-video :is(.hero--bottom, .hubar, .statusbar) {
+  --bg: #000000;
+  --ink: #ffffff;
+  --ink-solid: var(--ink);
+  --ink-dim: #a8a8a8;
+  --ink-dim-solid: var(--ink-dim);
+  --glass-border: var(--ink);
+  --shadow: 4px 4px 0 0 var(--ink);
+}
+:root[data-look="mono"].has-bg-video:not([data-look-colors="page"]) :is(.hero--bottom, .hubar, .statusbar) {
+  --accent: #ffffff;
+  --accent-soft: #d0d0d0;
+  --accent-contrast: #000000;
+}
+:root[data-look="mono"][data-look-colors="page"].has-bg-video :is(.hero--bottom, .hubar, .statusbar) {
+  --ink: color-mix(in oklch, var(--accent) 70%, #ffffff);
+  --ink-dim: var(--accent);
+}
+:root[data-look="mono"] .icn[data-icon="check"]::after { mask-image: url("pixelarticons/svg/check.svg"); }
+
+:root[data-look="mono"] .cz-row .btn { margin: 0 4px 4px 0; }
+:root[data-look="mono"] .icn[data-icon="clover"]::after { mask-image: url("pixelarticons/svg/blocks.svg"); }
+:root[data-look="mono"] .icn[data-icon="cloverFilled"]::after { mask-image: url("pixelarticons/svg/blocks-sharp.svg"); }

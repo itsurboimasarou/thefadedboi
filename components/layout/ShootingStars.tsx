@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useStars, useStarRate, DEFAULT_STAR_RATE } from "../controls/StarMode";
 import { useLiteMode } from "../controls/LiteMode";
+import { useLookTheme } from "@/lib/look";
 
 interface BurstRate {
   kind: "burst";
@@ -75,7 +76,15 @@ export default function ShootingStars() {
   const on = useStars();
   const lite = useLiteMode();
   const media = useMediaBackdrop();
-  const rate = RATES[useStarRate()] ?? RATES[DEFAULT_STAR_RATE];
+  const rateIndex = useStarRate();
+  const sky = useLookTheme().sky;
+  const rate: Rate = useMemo(
+    () =>
+      sky
+        ? { kind: "stream", ...(sky.rates[rateIndex] ?? sky.rates[DEFAULT_STAR_RATE]) }
+        : RATES[rateIndex] ?? RATES[DEFAULT_STAR_RATE],
+    [sky, rateIndex]
+  );
   const active = on && !lite && !media;
   const [stars, setStars] = useState<Star[]>([]);
   const seq = useRef(0);
@@ -99,7 +108,7 @@ export default function ShootingStars() {
 
     const spawn = () =>
       setStars((live) =>
-        live.length >= rate.maxLive ? live : [...live, makeStar(seq.current++)]
+        live.length >= rate.maxLive ? live : [...live, sky ? { id: seq.current++, style: sky.make() } : makeStar(seq.current++)]
       );
 
     const shower = (r: BurstRate) => {
@@ -145,7 +154,7 @@ export default function ShootingStars() {
       document.removeEventListener("visibilitychange", onVisibility);
       halt();
     };
-  }, [active, rate]);
+  }, [active, rate, sky]);
 
   if (!active) return null;
 
@@ -154,12 +163,14 @@ export default function ShootingStars() {
       {stars.map((s) => (
         <span
           key={s.id}
-          className="star"
+          className={sky ? `star ${sky.className}` : "star"}
           style={s.style}
           onAnimationEnd={() =>
             setStars((live) => live.filter((x) => x.id !== s.id))
           }
-        />
+        >
+          {sky?.glyph}
+        </span>
       ))}
     </div>
   );

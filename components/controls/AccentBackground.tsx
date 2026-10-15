@@ -7,6 +7,7 @@ import { THEME_EVT, type Theme } from "./ThemeToggle";
 import { useLocalized } from "@/lib/i18n";
 import { accentBgUi as ui } from "@/lib/ui-strings";
 import { createSetting } from "@/lib/setting";
+import { useLookTheme } from "@/lib/look";
 
 export type AccentBgMix = "theme" | "strong";
 export type GradientStyle = "hulight" | "linear";
@@ -156,9 +157,12 @@ function useAppearance(): Theme {
 
 export function GradientStyleSelect() {
   const t = useLocalized(ui);
+  const byTheme = !!useLookTheme().backdrop;
   const choice = useGradientChoice();
   const options: SelectOption<GradientChoice>[] = [
-    { key: "none", label: t.styleNone, icon: "slash" },
+    byTheme
+      ? { key: "none", label: t.styleTheme, icon: "component" }
+      : { key: "none", label: t.styleNone, icon: "slash" },
     { key: "linear", label: t.styleLinear, icon: "gradient" },
     { key: "hulight", label: t.styleHuLight, icon: "spark" },
   ];

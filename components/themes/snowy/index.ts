@@ -1,0 +1,24 @@
+import type { ThemeDef } from "@/lib/types";
+import previewDark from "./preview-dark.webp";
+import previewLight from "./preview-light.webp";
+import { snowfall } from "./snowfall";
+
+const snowy: ThemeDef = {
+  id: "snowy",
+  name: "Snowy",
+  description: {
+    en: "The Tsaritsa's winter: ice blue, frost and falling snow.",
+    vi: "Mùa đông của Nữ Hoàng Băng Giá: xanh băng, sương giá và tuyết rơi.",
+  },
+  preview: { dark: previewDark, light: previewLight },
+  backdrop: true,
+  season: { from: [12, 1], to: [1, 6] },
+  sky: snowfall,
+  icons: () => import("./icon-map").then((m) => m.default),
+  accent: {
+    dark: { accent: "#9cd6ff", soft: "#d4eeff", contrast: "#071a33" },
+    light: { accent: "#266ab2", soft: "#3477c0", contrast: "#ffffff" },
+  },
+};
+
+export default snowy;

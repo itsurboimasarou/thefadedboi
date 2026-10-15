@@ -3,6 +3,7 @@ import Icon from "../ui/Icons";
 import { reapplyAccentForTheme } from "./AccentSwitch";
 import { useLocalized } from "@/lib/i18n";
 import { themeUi as ui } from "@/lib/ui-strings";
+import { getLookTheme, useLookTheme } from "@/lib/look";
 
 export const THEME_EVT = "theme-change";
 const MODE_EVT = "theme-mode-change";
@@ -29,11 +30,16 @@ export function resolveTheme(mode: ThemeMode): Theme {
   return mode === "auto" ? browserTheme() : mode;
 }
 
-function applyTheme(theme: Theme) {
+function applyTheme(wanted: Theme) {
+  const theme = getLookTheme().scheme ?? wanted;
   if (document.documentElement.dataset.theme === theme) return;
   document.documentElement.dataset.theme = theme;
   reapplyAccentForTheme();
   window.dispatchEvent(new CustomEvent(THEME_EVT, { detail: theme }));
+}
+
+export function reapplyThemeMode() {
+  applyTheme(resolveTheme(getThemeMode()));
 }
 
 export function setThemeMode(mode: ThemeMode) {
@@ -71,6 +77,7 @@ export default function ThemeToggle() {
   const t = useLocalized(ui);
   const mode = useThemeMode();
   const [theme, setTheme] = useState<Theme>("dark");
+  const forced = !!useLookTheme().scheme;
 
   useEffect(() => {
     const read = () => setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
@@ -85,6 +92,7 @@ export default function ThemeToggle() {
       role="switch"
       aria-checked={theme === "light"}
       className="theme-switch"
+      disabled={forced}
       onClick={() => setThemeMode(theme === "light" ? "dark" : "light")}
       aria-label={t.toggle}
     >
@@ -100,6 +108,7 @@ export function AutoThemeToggle() {
   const mode = useThemeMode();
   const on = mode === "auto";
   const label = on ? t.autoOn : t.auto;
+  const forced = !!useLookTheme().scheme;
 
   return (
     <button
@@ -108,6 +117,7 @@ export function AutoThemeToggle() {
       aria-checked={on}
       aria-label={label}
       data-tip={label}
+      disabled={forced}
       onClick={() => setThemeMode(on ? resolveTheme("auto") : "auto")}
       className={`shape-toggle${on ? " shape-toggle--on" : ""}`}
     >

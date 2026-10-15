@@ -1,0 +1,260 @@
+@property --hollow-flame {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffd54a;
+}
+
+:root[data-look="hollow"] {
+  --radius: 18px;
+  --bg: #0f0a14;
+  --bg-plain: var(--bg);
+  --ink: #f6ebdd;
+  --ink-dim: #c3b2c4;
+  --ink-solid: #f6ebdd;
+  --ink-dim-solid: #c3b2c4;
+  --hubar-solid: #20142a;
+  --glass: color-mix(in srgb, #3a2148 32%, #120c18);
+  --glass-strong: color-mix(in srgb, #3a2148 48%, #120c18);
+  --glass-border: rgb(255 140 50 / 0.18);
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+
+  --hollow-purple: #7b3fa0;
+  --hollow-thread: rgb(236 226 255 / 0.17);
+  --hollow-web: clamp(170px, 24vmin, 300px);
+}
+
+@keyframes hollow-flicker {
+  0%, 100% { --hollow-flame: #ffd54a; }
+  9% { --hollow-flame: #ffb627; }
+  14% { --hollow-flame: #ffe27a; }
+  31% { --hollow-flame: #ff9f1a; }
+  37% { --hollow-flame: #ffd54a; }
+  58% { --hollow-flame: #ffc23a; }
+  63% { --hollow-flame: #ff8f14; }
+  71% { --hollow-flame: #ffe06a; }
+}
+@keyframes hollow-wobble {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -6deg; }
+  50% { rotate: 5deg; }
+  75% { rotate: -3deg; }
+}
+@keyframes hollow-dance {
+  0%, 100% { rotate: -9deg; translate: 0 0; }
+  25% { rotate: 0deg; translate: 0 -3px; }
+  50% { rotate: 9deg; translate: 0 0; }
+  75% { rotate: 0deg; translate: 0 -3px; }
+}
+@keyframes hollow-dangle {
+  from { translate: 0 0; }
+  to { translate: 0 46px; }
+}
+@keyframes hollow-fly {
+  0% { translate: -12vw 30vh; }
+  6% { translate: 14vw 18vh; }
+  12% { translate: 40vw 26vh; }
+  18% { translate: 66vw 12vh; }
+  24% { translate: 92vw 20vh; }
+  30%, 100% { translate: 114vw 8vh; }
+}
+@keyframes hollow-flap {
+  from { scale: 1 1; }
+  to { scale: 1 0.35; }
+}
+@keyframes hollow-mist-in {
+  from { opacity: 0; translate: 0 6%; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes hollow-mist-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 -6%; }
+}
+@keyframes hollow-ghost-pop {
+  from { scale: 0; opacity: 0; }
+  60% { opacity: 1; }
+  to { scale: 1; opacity: 1; }
+}
+@keyframes hollow-ghost-vanish {
+  to { scale: 0.3; opacity: 0; }
+}
+@keyframes hollow-float {
+  from { translate: 0 -6px; }
+  to { translate: 0 6px; }
+}
+
+:root[data-look="hollow"] {
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  &:not(.has-bg-video):not(.accent-bg) :is(.orb-field, .grad-preview) {
+    background:
+      radial-gradient(circle at 84% 10%, rgb(255 176 70 / 0.22) 0, rgb(255 122 26 / 0.08) 16%, transparent 38%),
+      radial-gradient(ellipse 80% 50% at 8% 108%, color-mix(in srgb, var(--hollow-purple) 34%, transparent), transparent 70%),
+      var(--bg);
+  }
+
+  &:not([style*="--logo-custom"]) .logo-mark {
+    background:
+      conic-gradient(from 150deg at 50% 0, var(--hollow-flame) 0 60deg, transparent 0) 27% 44% / 18% 16% no-repeat,
+      conic-gradient(from 150deg at 50% 0, var(--hollow-flame) 0 60deg, transparent 0) 73% 44% / 18% 16% no-repeat,
+      conic-gradient(from 150deg at 50% 0, var(--hollow-flame) 0 60deg, transparent 0) 50% 55% / 10% 9% no-repeat,
+      linear-gradient(90deg, transparent 22%, #c4520a 22% 31%, transparent 31% 62%, #c4520a 62% 71%, transparent 71%) 50% 72% / 52% 7% no-repeat,
+      radial-gradient(ellipse 50% 100% at 50% 0, var(--hollow-flame) 0 97%, transparent 100%) 50% 78% / 52% 16% no-repeat,
+      linear-gradient(100deg, #6c8a2e, #3e5a1b) 50% 0 / 11% 18% no-repeat,
+      radial-gradient(ellipse 22% 40% at 50% 58%, #ff9a2e 0 95%, transparent 100%),
+      radial-gradient(ellipse 22% 39% at 34% 59%, #f27c14 0 95%, transparent 100%),
+      radial-gradient(ellipse 22% 39% at 66% 59%, #f27c14 0 95%, transparent 100%),
+      radial-gradient(ellipse 19% 35% at 21% 61%, #d8620c 0 95%, transparent 100%),
+      radial-gradient(ellipse 19% 35% at 79% 61%, #d8620c 0 95%, transparent 100%);
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 0 4px rgb(255 140 30 / 0.55));
+    animation:
+      hollow-dance 1.3s ease-in-out infinite,
+      hollow-flicker 2.6s linear infinite;
+  }
+  .hubar-trigger:hover .logo-mark { animation-duration: 0.55s, 2.6s; }
+
+  .shell::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    width: var(--hollow-web);
+    aspect-ratio: 1;
+    pointer-events: none;
+    background:
+      repeating-conic-gradient(from 180deg at 100% 0, var(--hollow-thread) 0 0.45deg, transparent 0.45deg 15deg),
+      repeating-radial-gradient(circle at 100% 0, transparent 0 17px, var(--hollow-thread) 17px 18px);
+    -webkit-mask: radial-gradient(circle at 100% 0, #000 0 58%, transparent 71%);
+    mask: radial-gradient(circle at 100% 0, #000 0 58%, transparent 71%);
+  }
+
+  .shell::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    top: -90px;
+    right: calc(var(--hollow-web) * 0.4);
+    width: 26px;
+    height: 200px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 42% calc(100% - 12px), #ff7a1a 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 58% calc(100% - 12px), #ff7a1a 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 50% calc(100% - 12px), #2b1b36 0 5px, transparent 5.5px),
+      radial-gradient(ellipse 6px 8px at 50% calc(100% - 4px), #2b1b36 0 98%, transparent 100%),
+      linear-gradient(30deg, transparent 44%, #2b1b36 44% 56%, transparent 56%) 0 100% / 50% 18px no-repeat,
+      linear-gradient(-30deg, transparent 44%, #2b1b36 44% 56%, transparent 56%) 100% 100% / 50% 18px no-repeat,
+      linear-gradient(-30deg, transparent 44%, #2b1b36 44% 56%, transparent 56%) 0 calc(100% - 9px) / 50% 14px no-repeat,
+      linear-gradient(30deg, transparent 44%, #2b1b36 44% 56%, transparent 56%) 100% calc(100% - 9px) / 50% 14px no-repeat,
+      linear-gradient(var(--hollow-thread), var(--hollow-thread)) 50% 0 / 1px calc(100% - 16px) no-repeat;
+    filter: drop-shadow(0 0 3px rgb(255 160 80 / 0.35));
+    animation: hollow-dangle 3.4s ease-in-out infinite alternate;
+  }
+
+  .app-root::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 46px;
+    height: 22px;
+    pointer-events: none;
+    background: #07040a;
+    clip-path: polygon(50% 30%, 56% 14%, 58% 32%, 70% 10%, 84% 0, 100% 22%, 90% 26%, 85% 46%, 76% 40%, 68% 58%, 60% 50%, 50% 80%, 40% 50%, 32% 58%, 24% 40%, 15% 46%, 10% 26%, 0 22%, 16% 0, 30% 10%, 42% 32%, 44% 14%);
+    translate: -12vw 30vh;
+    animation:
+      hollow-fly 26s linear 4s infinite,
+      hollow-flap 0.16s ease-in-out infinite alternate;
+  }
+  &.lite-mode .app-root::after { display: none; }
+
+  h1 { text-shadow: 0 0 22px rgb(255 122 26 / 0.3); }
+
+  :is(.glass--hover, .gear-card):hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 28px rgb(255 122 26 / 0.22);
+  }
+
+  .hubar-indicator { box-shadow: 0 0 10px var(--accent); }
+
+  .btn {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--accent), var(--accent-soft)) border-box;
+    box-shadow: 0 4px 18px rgb(255 122 26 / 0.3);
+  }
+  .btn:hover { animation: hollow-wobble 0.5s ease-in-out; }
+  .hubar-item:hover .icn {
+    animation: hollow-wobble 0.5s ease-in-out;
+  }
+
+  .control-panel .knob,
+  .tri-switch .knob {
+    box-shadow: 0 0 10px rgb(255 122 26 / 0.45);
+  }
+
+  .stack-veil {
+    border: 0;
+    background:
+      radial-gradient(ellipse 120% 60% at 50% 110%, color-mix(in srgb, var(--hollow-purple) 38%, transparent), transparent 70%),
+      radial-gradient(circle at 84% 10%, rgb(255 176 70 / 0.16), transparent 40%),
+      var(--bg);
+  }
+  .stack-veil[data-phase="cover"] { animation: hollow-mist-in 300ms ease-out both; }
+  .stack-veil[data-phase="reveal"] { animation: hollow-mist-out 380ms ease-in both; }
+
+  /* The ghost pops in wherever the site would show its logo animation (first
+     load, page changes, page loader) or its loading bar, then floats there. */
+  .entrance-mark { visibility: hidden; }
+  :is(.entrance, .stack-veil, .page-loading, .page-progress)::before {
+    --g: var(--ghost-size, 64px);
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--g);
+    height: calc(var(--g) * 1.19);
+    margin: calc(var(--g) * -0.6) 0 0 calc(var(--g) / -2);
+    border-radius: calc(var(--g) / 2) calc(var(--g) / 2) 0 0;
+    background:
+      radial-gradient(ellipse 8% 9% at 36% 40%, #1b0b12 0 95%, transparent 100%),
+      radial-gradient(ellipse 8% 9% at 64% 40%, #1b0b12 0 95%, transparent 100%),
+      radial-gradient(ellipse 6% 7% at 50% 60%, #1b0b12 0 95%, transparent 100%),
+      #f6ebdd;
+    -webkit-mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--g) / 8) no-repeat,
+      radial-gradient(circle at 50% 0, #000 0 calc(var(--g) / 8), transparent calc(var(--g) / 8 + 0.5px)) bottom / calc(var(--g) / 4) calc(var(--g) / 8) repeat-x;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--g) / 8) no-repeat,
+      radial-gradient(circle at 50% 0, #000 0 calc(var(--g) / 8), transparent calc(var(--g) / 8 + 0.5px)) bottom / calc(var(--g) / 4) calc(var(--g) / 8) repeat-x;
+    pointer-events: none;
+    animation:
+      hollow-ghost-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+      hollow-float 0.7s ease-in-out 0.5s infinite alternate;
+  }
+  :is(.entrance--out, .mark-out)::before {
+    animation:
+      hollow-float 0.7s ease-in-out infinite alternate,
+      hollow-ghost-vanish 0.36s ease-in forwards;
+  }
+
+  /* The loading bar becomes a little ghost floating under the top edge. */
+  .page-progress {
+    --ghost-size: 22px;
+    left: 50%;
+    right: auto;
+    top: calc(16px + var(--hubar-h, 68px) + 18px);
+    width: 22px;
+    height: 26px;
+    margin-left: -11px;
+    overflow: visible;
+    background: none;
+  }
+  .page-progress-bar { display: none; }
+}
+
+:root[data-look="hollow"] .btn--ghost { color: var(--accent-contrast); }

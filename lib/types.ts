@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import type { ComponentType, CSSProperties, ReactNode, RefAttributes } from "react";
+import type { StaticImageData } from "next/image";
 import type { Localized } from "./i18n";
+import type { AccentVariant } from "./configs/accents.config";
 
 export interface Fact { label: string; value: string }
 
@@ -140,3 +142,43 @@ export interface DeviceSection {
 }
 
 export interface WithChildren { children?: ReactNode }
+
+export interface ThemeIconHandle {
+  startAnimation: () => void;
+  stopAnimation: () => void;
+}
+export type ThemeIcon = ComponentType<
+  { size?: number | string; className?: string } & RefAttributes<ThemeIconHandle>
+>;
+
+export interface SkyRate { gapMin: number; gapMax: number; maxLive: number }
+export interface ThemeSky {
+  rates: [SkyRate, SkyRate, SkyRate, SkyRate];
+  make: () => CSSProperties;
+  className: string;
+  glyph?: ReactNode;
+  icon: string;
+  ui: Localized<{
+    stars: string;
+    aboutStars: string;
+    starsTip: string;
+    lockedByLite: string;
+    rate: string;
+    rates: [string, string, string, string];
+    cost: [string, string];
+  }>;
+}
+
+export interface ThemeDef {
+  id: string;
+  name: string;
+  description: Localized<string>;
+  preview?: { dark: StaticImageData; light: StaticImageData };
+  backdrop?: boolean;
+  season?: { from: [number, number]; to: [number, number] };
+  sky?: ThemeSky;
+  scheme?: "dark" | "light";
+  shape?: "rounded" | "pill";
+  accent?: { dark: AccentVariant; light: AccentVariant };
+  icons?: () => Promise<Record<string, ThemeIcon>>;
+}

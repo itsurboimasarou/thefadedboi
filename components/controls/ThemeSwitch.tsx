@@ -1,0 +1,136 @@
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Icon from "../ui/Icons";
+import SetSelect from "./SetSelect";
+import { reapplyAccentForTheme } from "./AccentSwitch";
+import { THEME_EVT, getThemeMode, reapplyThemeMode, resolveTheme } from "./ThemeToggle";
+import { useLocalized } from "@/lib/i18n";
+import { lookUi as ui } from "@/lib/ui-strings";
+import { findTheme, themes } from "@/lib/configs/themes.config";
+import { inSeason, setLook, setPageColors, useLook, useThemeAccent } from "@/lib/look";
+import { useLang, type Lang } from "./LangSwitch";
+import type { ThemeDef } from "@/lib/types";
+
+
+export interface ThemeDraft {
+  active: string;
+  draft: string;
+  pick: (id: string) => void;
+  apply: () => void;
+}
+
+export function useThemeDraft(keep: boolean): ThemeDraft {
+  const active = useLook();
+  const [draft, setDraft] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!keep) setDraft(null);
+  }, [keep]);
+
+  const current = draft ?? active;
+  return {
+    active,
+    draft: current,
+    pick: (id) => setDraft(id === active ? null : id),
+    apply: () => {
+      setLook(current);
+      reapplyThemeMode();
+      reapplyAccentForTheme();
+      setDraft(null);
+    },
+  };
+}
+
+function seasonRange(season: NonNullable<ThemeDef["season"]>, lang: Lang): string {
+  const one = ([month, day]: [number, number]) =>
+    lang === "vi"
+      ? `${day}/${month}`
+      : new Date(Date.UTC(2000, month - 1, day)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return `${one(season.from)} – ${one(season.to)}`;
+}
+
+export function ThemeLooks({ active, draft, pick, apply }: ThemeDraft) {
+  const t = useLocalized(ui);
+  const lang = useLang();
+  const theme = findTheme(draft);
+  const description = useLocalized(theme.description);
+  const inUse = draft === active;
+  const options = themes.filter(inSeason).map((th) => ({
+    key: th.id,
+    label: th.season ? `${th.name} ${t.limited}` : th.name,
+    trailing: th.id === active ? "check" : undefined,
+  }));
+
+  return (
+    <>
+      <SetSelect value={draft} options={options} onPick={pick} label={t.looks} />
+      <p className="cz-note cz-note--foot">
+        {description}
+        {theme.season && <><br />{t.season.replace("{range}", seasonRange(theme.season, lang))}</>}
+      </p>
+      <div className="cz-row">
+        <span className="cz-note cz-note--inline">{inUse && t.applied}</span>
+        <button type="button" className="btn btn--small" disabled={inUse} onClick={apply}>
+          <Icon name="check" size={15} />
+          <span className="btn-label">{t.apply}</span>
+        </button>
+      </div>
+    </>
+  );
+}
+
+export function ThemeColorsToggle() {
+  const t = useLocalized(ui);
+  const on = !!useThemeAccent();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={t.themeColors}
+      data-tip={t.themeColors}
+      className="theme-switch lite-switch"
+      onClick={() => {
+        setPageColors(on);
+        reapplyAccentForTheme();
+      }}
+    >
+      <span className="knob" aria-hidden="true" />
+    </button>
+  );
+}
+
+function useWantedScheme(): "dark" | "light" {
+  const [scheme, setScheme] = useState<"dark" | "light">("dark");
+  useEffect(() => {
+    const read = () => setScheme(resolveTheme(getThemeMode()));
+    read();
+    window.addEventListener(THEME_EVT, read);
+    return () => window.removeEventListener(THEME_EVT, read);
+  }, []);
+  return scheme;
+}
+
+export function ThemePreview({ draft }: { draft: string }) {
+  const t = useLocalized(ui);
+  const theme = findTheme(draft);
+  const wanted = useWantedScheme();
+  const scheme = theme.scheme ?? wanted;
+  const shot = theme.preview?.[scheme];
+
+  return (
+    <div className="theme-preview">
+      {shot ? (
+        <Image
+          key={`${theme.id}-${scheme}`}
+          className="theme-preview-img"
+          src={shot}
+          alt={`${t.preview}: ${theme.name}`}
+          sizes="(max-width: 600px) 90vw, 440px"
+        />
+      ) : (
+        <span className="theme-preview-empty">{t.noPreview}</span>
+      )}
+    </div>
+  );
+}

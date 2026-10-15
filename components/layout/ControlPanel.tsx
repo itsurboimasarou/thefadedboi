@@ -17,6 +17,8 @@ import { siteVersion } from "@/lib/configs/site.config";
 import { isCompact, useCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
+import { LOOK_KEY, lookColorsKey } from "@/lib/look";
+import { themes } from "@/lib/configs/themes.config";
 import { useLocalized } from "@/lib/i18n";
 import { CUSTOM_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
 import { controlPanelUi as ui, barModeUi, clockUi, navAlignUi } from "@/lib/ui-strings";
@@ -32,8 +34,9 @@ function resetAllToDefault() {
     "accent-bg", "accent-bg-mix", "accent-bg-motion", "bg-backdrop", "bg-media",
     "accent-bg-style", "accent-bg-dir", "accent-bg-angle", "accent-bg-speed",
     "accent-bg-grain", "glass-tint", "bar-mode", "stars", "stars-rate",
-    "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", "entrance-loader", ...PRSM_KEYS,
+    "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", "entrance-loader", LOOK_KEY, ...PRSM_KEYS,
     ...accentSets.map((s) => `accent-element-${s.key}`),
+    ...themes.map((t) => lookColorsKey(t.id)),
   ];
   try {
     for (const k of keys) localStorage.removeItem(k);
@@ -251,7 +254,7 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
               aria-label={t.changelog}
             >
               <Icon name="blog" size={14} />
-              {t.changelog}
+              <span className="btn-label">{t.changelog}</span>
             </button>
             <button
               type="button"

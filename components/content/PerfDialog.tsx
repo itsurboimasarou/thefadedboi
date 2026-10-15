@@ -5,6 +5,8 @@ import { setLiteMode } from "../controls/LiteMode";
 import { PERF_ICONS, usePerf, type GpuTier, type PerfStatus } from "@/lib/perf";
 import { useLocalized } from "@/lib/i18n";
 import { perfUi as ui } from "@/lib/ui-strings";
+import { useLang } from "../controls/LangSwitch";
+import { useLookTheme } from "@/lib/look";
 
 const EVT = "perf-dialog-open";
 const TIERS: GpuTier[] = ["high", "mid", "low"];
@@ -15,6 +17,9 @@ export function openPerfDialog() {
 
 export default function PerfDialog() {
   const t = useLocalized(ui);
+  const lang = useLang();
+  const sky = useLookTheme().sky;
+  const costText = (key: keyof typeof t.costs) => (key === "stars" && sky ? sky.ui[lang].cost : t.costs[key]);
   const [open, setOpen] = useState(false);
   const { status, gpu, lite, load, good, fine, items } = usePerf();
 
@@ -111,11 +116,11 @@ export default function PerfDialog() {
             <ul className="perf-list">
               {items.map((i) => (
                 <li key={i.key} className={`perf-item${i.suggested ? " perf-item--suggested" : ""}`}>
-                  <span className="perf-item-name">{t.costs[i.key][0]}</span>
+                  <span className="perf-item-name">{costText(i.key)[0]}</span>
                   <span className="perf-item-cost" aria-hidden="true">
                     {"●".repeat(Math.max(1, Math.round(i.cost)))}
                   </span>
-                  {i.suggested && <span className="perf-item-tip">{t.costs[i.key][1]}</span>}
+                  {i.suggested && <span className="perf-item-tip">{costText(i.key)[1]}</span>}
                 </li>
               ))}
             </ul>

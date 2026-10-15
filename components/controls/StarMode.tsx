@@ -2,7 +2,13 @@ import SliderRow from "../ui/SliderRow";
 import { useLiteMode } from "./LiteMode";
 import { createSetting } from "@/lib/setting";
 import { useLocalized } from "@/lib/i18n";
-import { starsUi as ui } from "@/lib/ui-strings";
+import { starsUi } from "@/lib/ui-strings";
+import { useLookTheme } from "@/lib/look";
+
+export function useSkyUi() {
+  const sky = useLookTheme().sky;
+  return { icon: sky?.icon ?? "startrail", t: useLocalized(sky?.ui ?? starsUi) };
+}
 
 const starsSetting = createSetting<boolean>({
   key: "stars",
@@ -34,7 +40,7 @@ export const useStarRate = rateSetting.use;
 export const setStarRate = rateSetting.set;
 
 export function StarRateControl({ disabled = false }: { disabled?: boolean }) {
-  const t = useLocalized(ui);
+  const { t } = useSkyUi();
   const rate = useStarRate();
   return (
     <SliderRow
@@ -52,7 +58,7 @@ export function StarRateControl({ disabled = false }: { disabled?: boolean }) {
 }
 
 export default function StarToggle() {
-  const t = useLocalized(ui);
+  const { t } = useSkyUi();
   const on = useStars();
   const lite = useLiteMode();
 

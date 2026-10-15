@@ -119,6 +119,7 @@ export const accentBgUi: Localized<{
   drifting: string;
   style: string;
   styleNone: string;
+  styleTheme: string;
   styleLinear: string;
   styleHuLight: string;
   direction: string;
@@ -144,6 +145,7 @@ export const accentBgUi: Localized<{
     drifting: "Drifting",
     style: "Gradient style",
     styleNone: "None (plain colour)",
+    styleTheme: "By theme",
     styleLinear: "Linear",
     styleHuLight: "HuLight (corners)",
     direction: "Direction",
@@ -169,6 +171,7 @@ export const accentBgUi: Localized<{
     drifting: "Chuyển động",
     style: "Kiểu chuyển sắc",
     styleNone: "Không (màu trơn)",
+    styleTheme: "Theo chủ đề",
     styleLinear: "Tuyến tính",
     styleHuLight: "HuLight (góc)",
     direction: "Hướng",
@@ -732,6 +735,7 @@ export const prsmUi: Localized<{
 /* components/layout/CustomPanel.tsx */
 export const customPanelUi: Localized<{
   title: string;
+  tabLooks: string;
   tabTheme: string;
   tabBackdrop: string;
   tabEffects: string;
@@ -740,6 +744,7 @@ export const customPanelUi: Localized<{
 }> = {
   en: {
     title: "Customization",
+    tabLooks: "Theme",
     tabTheme: "Interface",
     tabBackdrop: "Backdrop",
     tabEffects: "Effects",
@@ -748,11 +753,66 @@ export const customPanelUi: Localized<{
   },
   vi: {
     title: "Tùy biến",
+    tabLooks: "Chủ đề",
     tabTheme: "Giao diện",
     tabBackdrop: "Kiểu nền",
     tabEffects: "Hiệu ứng",
     tabIdentity: "Kiểu & logo",
     liteNote: "Chế độ Lite đang bật nên các hiệu ứng này bị tắt. Tắt nó trong Điều khiển để dùng.",
+  },
+};
+
+/* components/controls/ThemeSwitch.tsx */
+export const lookUi: Localized<{
+  title: string;
+  about: string;
+  tip: string;
+  ownAccentNote: string;
+  themeColors: string;
+  themeColorsTip: string;
+  schemeNote: string;
+  shapeNote: string;
+  season: string;
+  limited: string;
+  looks: string;
+  preview: string;
+  noPreview: string;
+  apply: string;
+  applied: string;
+}> = {
+  en: {
+    title: "Theme",
+    about: "About themes",
+    tip: "Changes how everything is drawn, moves and is laid out. Your other settings stay as they are.",
+    ownAccentNote: "Using this theme's own colors. Turn Theme colors off to pick your own.",
+    themeColors: "Theme colors",
+    schemeNote: "This theme only comes in dark, so light mode is off while it is on.",
+    shapeNote: "This theme keeps its own bar style while it is on.",
+    season: "Seasonal: available {range}.",
+    limited: "(limited time)",
+    themeColorsTip: "On: the colors this theme comes with. Off: pick your own color below and the theme takes it on.",
+    looks: "Looks",
+    preview: "Preview",
+    noPreview: "No preview for this theme",
+    apply: "Apply",
+    applied: "In use",
+  },
+  vi: {
+    title: "Chủ đề",
+    about: "Về chủ đề",
+    tip: "Thay đổi cách mọi thứ được vẽ, chuyển động và sắp xếp. Các cài đặt khác của bạn vẫn giữ nguyên.",
+    ownAccentNote: "Đang dùng màu riêng của chủ đề. Tắt Màu của chủ đề để tự chọn màu.",
+    themeColors: "Màu của chủ đề",
+    schemeNote: "Chủ đề này chỉ có giao diện tối nên chế độ sáng tạm tắt khi đang dùng.",
+    shapeNote: "Chủ đề này giữ kiểu thanh riêng khi đang dùng.",
+    season: "Theo mùa: có từ {range}.",
+    limited: "(có thời hạn)",
+    themeColorsTip: "Bật: dùng màu đi kèm chủ đề. Tắt: tự chọn màu bên dưới và chủ đề sẽ dùng màu đó.",
+    looks: "Phong cách",
+    preview: "Xem trước",
+    noPreview: "Chủ đề này chưa có ảnh xem trước",
+    apply: "Áp dụng",
+    applied: "Đang dùng",
   },
 };
 
