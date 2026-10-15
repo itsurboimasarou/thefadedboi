@@ -54,9 +54,19 @@
     border-color: transparent;
   }
 
-  :is(.glass--hover, .gear-card, .spec-item summary, .like-bubble):hover {
+  :is(.glass--hover, .gear-card, .spec-item summary):hover {
     border-color: transparent;
     background-color: var(--glass-strong);
+  }
+
+  .chip,
+  .like-bubble:not([aria-pressed="true"]),
+  .gallery-pill:not(.gallery-pill--on) {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):is(:hover, :active) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
   }
 
   .hubar-divider,

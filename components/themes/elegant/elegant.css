@@ -16,20 +16,6 @@
   --el-ground: #060606;
   --el-light: 255 255 255;
   --el-grain: 0.9;
-  --el-band:
-    radial-gradient(ellipse 22% 20% at 3% 14%, rgb(var(--el-light) / 0.6), transparent 72%),
-    radial-gradient(ellipse 16% 13% at 11% 22%, rgb(var(--el-light) / 0.5), transparent 72%),
-    radial-gradient(ellipse 14% 10% at 19% 30%, rgb(var(--el-light) / 0.42), transparent 72%),
-    radial-gradient(ellipse 13% 9% at 27% 37%, rgb(var(--el-light) / 0.34), transparent 72%),
-    radial-gradient(ellipse 13% 8% at 35% 43%, rgb(var(--el-light) / 0.28), transparent 72%),
-    radial-gradient(ellipse 13% 8% at 43% 47%, rgb(var(--el-light) / 0.24), transparent 72%),
-    radial-gradient(ellipse 13% 8% at 51% 49%, rgb(var(--el-light) / 0.22), transparent 72%),
-    radial-gradient(ellipse 13% 8% at 59% 48%, rgb(var(--el-light) / 0.22), transparent 72%),
-    radial-gradient(ellipse 13% 8% at 67% 46%, rgb(var(--el-light) / 0.24), transparent 72%),
-    radial-gradient(ellipse 13% 9% at 75% 47%, rgb(var(--el-light) / 0.27), transparent 72%),
-    radial-gradient(ellipse 13% 10% at 83% 52%, rgb(var(--el-light) / 0.32), transparent 72%),
-    radial-gradient(ellipse 14% 13% at 90% 60%, rgb(var(--el-light) / 0.4), transparent 72%),
-    radial-gradient(ellipse 18% 20% at 97% 70%, rgb(var(--el-light) / 0.52), transparent 72%);
 }
 
 :root[data-look="elegant"][data-theme="light"] {
@@ -73,6 +59,12 @@
   from { clip-path: inset(0); }
   to { clip-path: inset(50% 0 50% 0); }
 }
+
+@keyframes elegant-flow-glow {
+  from { transform: translate3d(-3%, 2%, 0) scaleY(0.92); }
+  to { transform: translate3d(3%, -2%, 0) scaleY(1.08); }
+}
+
 @keyframes elegant-menu {
   from { opacity: 0; translate: 0 -4px; }
   to { opacity: 1; translate: 0 0; }
@@ -86,13 +78,14 @@
 
   &:is([data-backdrop="none"], [data-backdrop="gradient"]):not(.has-bg-video):not(.accent-bg) {
     .orb-field { background: var(--el-ground); }
-    .orb-field::before {
-      content: "";
-      position: absolute;
-      inset: -12%;
-      pointer-events: none;
-      background: var(--el-band);
-      filter: blur(34px);
+    .el-flow { display: block; }
+    &[data-el-flow="1"] :is(.el-glow, .el-lines),
+    &:not([data-el-flow="1"]) .el-band {
+      display: none;
+    }
+    &:is(.lite-mode, .el-flow-still) .el-band {
+      animation: none;
+      will-change: auto;
     }
     .orb-field::after {
       content: "";
@@ -113,7 +106,7 @@
   }
   h2, h3 { font-weight: 700; letter-spacing: -0.02em; }
 
-  .eyebrow { color: color-mix(in oklch, var(--accent) 60%, var(--ink)); }
+  :is(.eyebrow, .album-subdivider) { color: color-mix(in oklch, var(--accent) 60%, var(--ink)); }
 
   :is(.fact-grid dt, .notice-section-heading, .changelog-body .cl-version, .grad-slider-label, .vis-tag,
       .year-menu-head, .spec-item summary .spec-tag, .spec-list dt, .collection-meta .spec-tag,
@@ -143,10 +136,13 @@
     border-radius: 6px;
   }
   :is(.theme-switch, .tri-switch, .lang-switch) .knob,
-  :is(.cz-tabs::before, .set-option, .tri-switch-slot) {
+  .cz-tabs::before,
+  :is(.set-option, .tri-switch-slot) {
     border-radius: 4px;
   }
   .avatar { border-radius: 10px; }
+  .season-bulletin { border-radius: 10px; }
+  .season-bulletin-close { border-radius: 6px; }
 
   :is(.glass--hover, .gear-card) {
     transition: transform 0.6s var(--el-ease), border-color 0.6s var(--el-ease), box-shadow 0.6s var(--el-ease);
@@ -221,15 +217,49 @@
   .stack-veil[data-phase="reveal"] { animation: elegant-curtain-out 380ms cubic-bezier(0.65, 0, 0.35, 1) both; }
 }
 
+.el-flow {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.el-flow canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.el-band {
+  left: -12%;
+  top: -12%;
+  width: 124%;
+  height: 124%;
+  will-change: transform;
+  animation: elegant-flow-glow 26s ease-in-out infinite alternate;
+}
+.el-glow,
+.el-lines {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.el-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+
 :root[data-look="elegant"]:not(.accent-bg) .grad-preview {
   background: var(--el-ground);
 }
-:root[data-look="elegant"]:not(.accent-bg) .grad-preview::before {
-  content: "";
-  position: absolute;
-  inset: -40% -10%;
-  background: var(--el-band);
-  filter: blur(8px);
+
+@media (prefers-reduced-motion: reduce) {
+  .el-band {
+    animation: none;
+  }
 }
 :root[data-look="elegant"]:not(.accent-bg) .grad-preview::after {
   content: "";

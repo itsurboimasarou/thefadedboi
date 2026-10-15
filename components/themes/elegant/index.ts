@@ -1,6 +1,7 @@
 import type { ThemeDef } from "@/lib/types";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
+import ElegantFlow, { FlowControls, FlowPreview } from "./flow";
 
 const elegant: ThemeDef = {
   id: "elegant",
@@ -17,6 +18,9 @@ const elegant: ThemeDef = {
     light: { accent: "#121212", soft: "#3a3936", contrast: "#f7f6f2" },
   },
   icons: () => import("./icon-map").then((m) => m.default),
+  scene: ElegantFlow,
+  backdropControls: FlowControls,
+  backdropPreview: FlowPreview,
 };
 
 export default elegant;

@@ -69,15 +69,32 @@ export const useThemeAccent = (): ThemeDef["accent"] =>
 
 const SEASON_ZONE = homeStatus.timezone;
 const dateKey = (month: number, day: number) => month * 100 + day;
-let today = { at: -Infinity, key: 0 };
+let today = { at: -Infinity, key: 0, year: 0 };
 
-function todayKey(): number {
+function zoneToday() {
   const now = Date.now();
-  if (now - today.at < 60_000) return today.key;
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: SEASON_ZONE, month: "numeric", day: "numeric" }).formatToParts(new Date(now));
+  if (now - today.at < 60_000) return today;
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: SEASON_ZONE, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(now));
   const pick = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
-  today = { at: now, key: dateKey(pick("month"), pick("day")) };
-  return today.key;
+  today = { at: now, key: dateKey(pick("month"), pick("day")), year: pick("year") };
+  return today;
+}
+const todayKey = () => zoneToday().key;
+
+export function inSeasonNow(theme: ThemeDef): boolean {
+  if (!theme.season || typeof window === "undefined") return false;
+  const from = dateKey(...theme.season.from);
+  const to = dateKey(...theme.season.to);
+  const key = todayKey();
+  return from <= to ? key >= from && key <= to : key >= from || key <= to;
+}
+
+export function seasonRun(theme: ThemeDef): number {
+  const { key, year } = zoneToday();
+  if (!theme.season) return year;
+  const from = dateKey(...theme.season.from);
+  const to = dateKey(...theme.season.to);
+  return from > to && key <= to ? year - 1 : year;
 }
 
 export function inSeason(theme: ThemeDef): boolean {

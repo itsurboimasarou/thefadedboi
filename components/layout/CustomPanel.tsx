@@ -134,6 +134,7 @@ export default function CustomPanel({
   const themeHasColors = !!useLookTheme().accent;
   const forcedScheme = !!useLookTheme().scheme;
   const forcedShape = !!useLookTheme().shape;
+  const ThemeBackdropControls = useLookTheme().backdropControls;
   const ownAccent = !!useThemeAccent();
   const [tab, setTab] = useState<Tab>("look");
   const themeDraft = useThemeDraft(open && tab === "look");
@@ -386,6 +387,7 @@ export default function CustomPanel({
               >
                 <GradientPreview />
                 <GradientStyleSelect />
+                {!gradientOn && ThemeBackdropControls && <ThemeBackdropControls />}
                 {gradientOn && (
                   <>
                     <div className="cz-pair">

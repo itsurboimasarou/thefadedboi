@@ -181,4 +181,7 @@ export interface ThemeDef {
   shape?: "rounded" | "pill";
   accent?: { dark: AccentVariant; light: AccentVariant };
   icons?: () => Promise<Record<string, ThemeIcon>>;
+  scene?: ComponentType;
+  backdropControls?: ComponentType;
+  backdropPreview?: ComponentType;
 }

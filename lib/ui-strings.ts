@@ -554,6 +554,9 @@ export const perfUi: Localized<{
       prsm: ["Luminated backdrop", "Switch Backdrop to Colour / Gradient or None."],
       prsmLight: ["Luminated light in motion", "Use the Gradient light with Waves off."],
       prsmMusic: ["Luminated music fills", "Turn the Music switch off."],
+      flow: ["Elegant flow animation", "Turn Flow animation off."],
+      flowDots: ["Flow dots around the cursor", "Switch Flow style to Omnious, or turn Flow animation off."],
+      flowMusic: ["Flow beat sync", "Turn Beat sync off."],
     },
   },
   vi: {
@@ -599,6 +602,9 @@ export const perfUi: Localized<{
       prsm: ["Nền Phát sáng", "Chuyển Kiểu nền sang Màu / Chuyển sắc hoặc Tắt."],
       prsmLight: ["Ánh sáng Phát sáng chuyển động", "Dùng ánh sáng Chuyển sắc và tắt Gợn sóng."],
       prsmMusic: ["Tô nhạc của Phát sáng", "Tắt công tắc Nhạc."],
+      flow: ["Chuyển động dòng chảy Elegant", "Tắt Chuyển động dòng chảy."],
+      flowDots: ["Chấm dòng chảy quanh con trỏ", "Đổi Kiểu dòng chảy sang Omnious, hoặc tắt Chuyển động dòng chảy."],
+      flowMusic: ["Dòng chảy theo nhịp nhạc", "Tắt Theo nhịp nhạc."],
     },
   },
 };
@@ -1348,5 +1354,32 @@ export const contactsPageUi: Localized<{
     workProfiles: "Profile công việc",
     otherSocial: "Các mạng xã hội khác",
     buyCoffee: "Donate cho mình (Momo)",
+  },
+};
+
+/* components/controls/SeasonBulletin.tsx */
+export const seasonUi: Localized<{
+  inSeason: string;
+  ask: string;
+  apply: string;
+  notNow: string;
+  never: string;
+  confirm: string;
+}> = {
+  en: {
+    inSeason: "is in season.",
+    ask: "Switch to its look?",
+    apply: "Apply",
+    notNow: "Not now",
+    never: "Don't show again",
+    confirm: "Got it, no more seasonal offers. Reset all settings to bring them back.",
+  },
+  vi: {
+    inSeason: "đang vào mùa.",
+    ask: "Chuyển sang giao diện này?",
+    apply: "Áp dụng",
+    notNow: "Để sau",
+    never: "Không hiện lại",
+    confirm: "Đã hiểu, sẽ không gợi ý giao diện theo mùa nữa. Đặt lại toàn bộ cài đặt để bật lại.",
   },
 };

@@ -256,7 +256,13 @@ export function GradientGrainControl({ disabled = false }: { disabled?: boolean 
 }
 
 export function GradientPreview() {
-  return <div className="grad-preview" aria-hidden="true" />;
+  const choice = useGradientChoice();
+  const Preview = useLookTheme().backdropPreview;
+  return (
+    <div className="grad-preview" aria-hidden="true">
+      {choice === "none" && Preview && <Preview />}
+    </div>
+  );
 }
 
 export function AccentBgMixControl({ disabled = false }: { disabled?: boolean }) {

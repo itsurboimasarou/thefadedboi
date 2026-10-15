@@ -2362,6 +2362,7 @@ html[data-theme="light"] .logo-option-swatch--default {
 }
 
 /* Theme tab: a sunken sample screen under the Looks list. */
+.cz-row--end { justify-content: flex-end; }
 .cz-row .btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -2401,3 +2402,86 @@ html[data-theme="light"] .logo-option-swatch--default {
   color: var(--ink-dim);
   text-align: center;
 }
+
+/* ── Seasonal bulletin ─────────────────────────────── */
+.season-bulletin {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 5px 5px 5px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--chrome-bg);
+  -webkit-backdrop-filter: var(--chrome-blur);
+  backdrop-filter: var(--chrome-blur);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 0.85rem;
+  animation: season-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+body:has(.hubar--top:not(.hubar--hidden)) .season-bulletin {
+  top: calc(16px + var(--hubar-h, 68px) + 10px);
+}
+.season-bulletin--out { animation: season-out 0.22s ease both; }
+.season-bulletin--done { min-height: var(--season-h, 42px); padding-right: 16px; }
+.season-bulletin-confirm { animation: season-text-in 0.3s ease both; }
+@keyframes season-text-in {
+  from { opacity: 0; }
+}
+/* Icon centred on the capitals, whatever the font: sit it on the text's
+   baseline, then drop it by half of what it stands taller than a capital. */
+.season-bulletin-lead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.season-bulletin-icon {
+  flex-shrink: 0;
+  align-self: baseline;
+  translate: 0 calc((16px - 1cap) / 2);
+  color: var(--accent);
+}
+.season-bulletin-text { margin: 0; line-height: 1.3; }
+.season-bulletin-ask { color: var(--ink-dim); }
+.season-bulletin-apply { flex-shrink: 0; padding: 6px 14px; }
+.season-bulletin-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.season-bulletin-close:hover { color: var(--ink); background: var(--glass-strong); }
+.season-bulletin-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .season-bulletin-ask { display: none; }
+}
+html.lite-mode :is(.season-bulletin, .season-bulletin-confirm) { animation: none; }
+@keyframes season-in {
+  from { opacity: 0; translate: -50% -10px; }
+}
+@keyframes season-out {
+  to { opacity: 0; translate: -50% -10px; }
+}
+.season-bulletin-never {
+  flex-shrink: 0;
+  padding: 4px 2px;
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.season-bulletin-never:hover { color: var(--ink); }

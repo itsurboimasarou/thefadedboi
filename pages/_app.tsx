@@ -18,6 +18,7 @@ import StatusBar from "@/components/layout/StatusBar";
 import { useBarMode } from "@/components/controls/BarMode";
 import { siteName, siteHandle, siteFooter, siteGithub, siteUrl, siteBanner, siteDescription } from "@/lib/configs/site.config";
 import ImportantNotice from "@/components/controls/ImportantNotice";
+import SeasonBulletin from "@/components/controls/SeasonBulletin";
 import PerfDialog from "@/components/content/PerfDialog";
 import PageLoader from "@/components/layout/PageLoader";
 import EntranceLoader from "@/components/layout/EntranceLoader";
@@ -28,6 +29,7 @@ import LuminatedBackdrop from "@/components/layout/LuminatedBackdrop";
 import { LangProvider } from "@/components/controls/LangSwitch";
 import PageStackTransition from "@/components/layout/PageStackTransition";
 import { epilogue, spaceMono } from "@/components/themes/elegant/font";
+import { themes } from "@/lib/configs/themes.config";
 import { handjet } from "@/components/themes/mono/font";
 
 const display = Work_Sans({ subsets: ["latin"], weight: ["500", "600", "700"], display: "swap", variable: "--font-display" });
@@ -81,6 +83,7 @@ function AppShell({ Component, pageProps }: AppProps) {
       <EntranceLoader />
       <div id="orb-field" className="orb-field" aria-hidden="true">
         <div className="wash" />
+        {themes.map(({ id, scene: Scene }) => Scene && <Scene key={id} />)}
         <LuminatedBackdrop />
         <ShootingStars />
       </div>
@@ -98,6 +101,7 @@ function AppShell({ Component, pageProps }: AppProps) {
       <StatusBar />
       <ControlPanel changelog={changelog} />
       <ImportantNotice />
+      <SeasonBulletin />
       <PerfDialog />
       <PageLoader />
     </div>

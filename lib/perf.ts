@@ -9,6 +9,8 @@ import {
   useGrain,
 } from "@/components/controls/AccentBackground";
 import { usePrsmMusic, usePrsmStyle, usePrsmWave } from "@/components/controls/Luminated";
+import { useFlowMotion, useFlowMusic, useFlowStyle } from "@/components/themes/elegant/flow";
+import { useLook } from "./look";
 import {
   resolveMedia,
   useBackdropAvailability,
@@ -109,6 +111,9 @@ export function useGpu(): GpuInfo {
 
 const MID_HEAVY = 3.25;
 
+const hoverPointer = () =>
+  typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 const BUDGET: Record<GpuTier, [number, number]> = {
   high: [9, 14],
   mid: [4, 8],
@@ -124,7 +129,8 @@ export const PERF_ICONS: Record<PerfStatus, string> = {
 
 export type PerfCost =
   | "glassAll" | "glassBar" | "stars" | "video" | "gradient" | "drift" | "grain"
-  | "prsm" | "prsmLight" | "prsmMusic";
+  | "prsm" | "prsmLight" | "prsmMusic"
+  | "flow" | "flowDots" | "flowMusic";
 
 export interface PerfItem {
   key: PerfCost;
@@ -159,6 +165,10 @@ export function usePerf(): Perf {
   const avail = useBackdropAvailability();
   const mediaOn = useMediaBackdrop();
   const media = useBackdropMedia();
+  const look = useLook();
+  const flowStyle = useFlowStyle();
+  const flowMotion = useFlowMotion();
+  const flowMusic = useFlowMusic();
 
   const costs: [PerfCost, number][] = [];
   if (!lite) {
@@ -177,6 +187,13 @@ export function usePerf(): Perf {
       costs.push(["prsm", 2]);
       if (prsmStyle === "cursor" || (prsmStyle === "gradient" && prsmWave)) costs.push(["prsmLight", 1]);
       if (prsmMusic) costs.push(["prsmMusic", 2]);
+    }
+    // Elegant's own backdrop shows for None, and for Colour / Gradient set to "By theme".
+    const themeBackdrop = backdrop === "none" || (backdrop === "gradient" && gradient === "none");
+    if (look === "elegant" && themeBackdrop && flowMotion) {
+      costs.push(["flow", 0.5]);
+      if (flowStyle === "2" && hoverPointer()) costs.push(["flowDots", 1]);
+      if (flowStyle === "2" && flowMusic) costs.push(["flowMusic", 0.5]);
     }
   }
   costs.sort((a, b) => b[1] - a[1]);

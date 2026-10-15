@@ -19,6 +19,12 @@ export interface ThemeDraft {
   apply: () => void;
 }
 
+export function applyLook(id: string) {
+  setLook(id);
+  reapplyThemeMode();
+  reapplyAccentForTheme();
+}
+
 export function useThemeDraft(keep: boolean): ThemeDraft {
   const active = useLook();
   const [draft, setDraft] = useState<string | null>(null);
@@ -33,9 +39,7 @@ export function useThemeDraft(keep: boolean): ThemeDraft {
     draft: current,
     pick: (id) => setDraft(id === active ? null : id),
     apply: () => {
-      setLook(current);
-      reapplyThemeMode();
-      reapplyAccentForTheme();
+      applyLook(current);
       setDraft(null);
     },
   };
@@ -68,11 +72,10 @@ export function ThemeLooks({ active, draft, pick, apply }: ThemeDraft) {
         {description}
         {theme.season && <><br />{t.season.replace("{range}", seasonRange(theme.season, lang))}</>}
       </p>
-      <div className="cz-row">
-        <span className="cz-note cz-note--inline">{inUse && t.applied}</span>
+      <div className="cz-row cz-row--end">
         <button type="button" className="btn btn--small" disabled={inUse} onClick={apply}>
           <Icon name="check" size={15} />
-          <span className="btn-label">{t.apply}</span>
+          <span className="btn-label">{inUse ? t.applied : t.apply}</span>
         </button>
       </div>
     </>
