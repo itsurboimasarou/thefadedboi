@@ -11,6 +11,7 @@ const mono: ThemeDef = {
   },
   preview: { dark: previewDark, light: previewLight },
   backdrop: true,
+  shape: "rounded",
   accent: {
     dark: { accent: "#ffffff", soft: "#d0d0d0", contrast: "#000000" },
     light: { accent: "#000000", soft: "#333333", contrast: "#ffffff" },
