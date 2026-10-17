@@ -36,8 +36,14 @@ export interface GpuInfo {
 const UNKNOWN: GpuInfo = { tier: "mid", name: null, renderer: null, tiered: true };
 let gpu: GpuInfo | null = null;
 
-const LOW = /swiftshader|llvmpipe|software|basic render|mali-(4|t)|mali-g(3|5)\d|adreno (\(tm\) )?([2-5]\d\d|61[0-5])|powervr|videocore|hd graphics (2|3|4|5)\d\d\d?\b|intel\(r\) hd graphics\b(?! (6|p6))|gma|geforce (gt )?[2-7]\d\d\b|radeon hd/;
-const ENTRY = /gtx (9[56]0|10[35]0|16[35]0)|rtx 2050|geforce (gt|mx) ?\d|\bmx ?\d{3}/;
+const LOW = [
+  /swiftshader|llvmpipe|software|basic render/,
+  /mali-(4|t)|mali-g(3|5)\d|adreno (\(tm\) )?([2-5]\d\d|61[0-5])|powervr|videocore/,
+  /\bu?hd graphics\b|\biris(\(r\)|\(tm\))?\s+(plus\s+|pro\s+)?graphics\b|\biris (pro |plus )?opengl engine|\bgma\b/,
+  /radeon(\(tm\))?\s+(rx\s+)?vega\s+(3|6|7|8|9|10|11)\b|\b(raven2?|picasso|renoir|lucienne|cezanne|barcelo|dali|pollock)\b|radeon hd|radeon(\(tm\))?\s+r[2-7]\s+graphics/,
+  /geforce (8|9)\d{3}\b|geforce (gtx |gts |gt )?([2-5]\d\d|6[0-5]\d|7[0-4]\d)\b|\bgt 10[13]0\b|\bgtx? 1630\b/,
+];
+const ENTRY = /gtx (6[6-9]\d|7[5-9]\d|9[56]0|10[35]0|16[35]0)|rtx 2050|geforce (gt|mx) ?\d|\bmx ?\d{3}/;
 const MOBILE_HIGH = /adreno (\(tm\) )?(750|8[2-6]\d)|g720-immortalis|immortalis-g720|mali-g925|immortalis-g925|mali-g\d-(ultra|premium)/;
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/;
 const HIGH = /rtx|gtx|geforce|quadro|radeon (rx|pro)|\brx \d{3,4}|arc\b|apple m\d|titan/;
@@ -97,7 +103,7 @@ function detect(): GpuInfo {
     const key = raw.toLowerCase();
     if (key.trim() === "apple gpu") return appleDevice(renderer, appleSilicon);
     if (SOFTWARE.test(key)) return { tier: "low", name: tidy(raw) || null, renderer, tiered: false, unmeasured: "software" };
-    const tier: GpuTier = appleA(key) ?? (LOW.test(key) ? "low" : ENTRY.test(key) ? "mid" : HIGH.test(key) || MOBILE_HIGH.test(key) ? "high" : "mid");
+    const tier: GpuTier = appleA(key) ?? (LOW.some((r) => r.test(key)) ? "low" : ENTRY.test(key) ? "mid" : HIGH.test(key) || MOBILE_HIGH.test(key) ? "high" : "mid");
     const apple = raw.match(/Apple [AM]\d+[XZ]?(?: (?:Pro|Max|Ultra|Bionic))?/);
     if (apple) return { tier, name: apple[0], renderer, tiered: true, generalized };
     return { tier, name: tidy(raw) || null, renderer, tiered: true, generalized };
@@ -205,7 +211,6 @@ export function usePerf(): Perf {
       if (prsmStyle === "cursor" || (prsmStyle === "gradient" && prsmWave)) costs.push(["prsmLight", 1]);
       if (prsmMusic) costs.push(["prsmMusic", 2]);
     }
-    // Elegant's own backdrop shows for None, and for Colour / Gradient set to "By theme".
     const themeBackdrop = backdrop === "none" || (backdrop === "gradient" && gradient === "none");
     if (look === "elegant" && themeBackdrop && flowMotion) {
       costs.push(["flow", 0.5]);
