@@ -23,6 +23,7 @@ import PerfDialog from "@/components/content/PerfDialog";
 import PageLoader from "@/components/layout/PageLoader";
 import EntranceLoader from "@/components/layout/EntranceLoader";
 import useTips from "@/lib/functions/useTips";
+import { useThemeColor } from "@/lib/functions/useThemeColor";
 import ControlPanel from "@/components/layout/ControlPanel";
 import ShootingStars from "@/components/layout/ShootingStars";
 import LuminatedBackdrop from "@/components/layout/LuminatedBackdrop";
@@ -50,6 +51,7 @@ export default function App(props: AppProps) {
 function AppShell({ Component, pageProps }: AppProps) {
   useTips();
   const barMode = useBarMode();
+  const themeColor = useThemeColor();
   const changelog: string = (pageProps as { changelog?: string }).changelog ?? "";
   const [footerPre, footerPost] = siteFooter.split(siteHandle);
 
@@ -78,7 +80,7 @@ function AppShell({ Component, pageProps }: AppProps) {
         <meta key="og:image:alt" property="og:image:alt" content={siteName} />
         <meta key="twitter:card" name="twitter:card" content="summary_large_image" />
 
-        <meta name="theme-color" content="#6fd6b4" />
+        <meta name="theme-color" content={themeColor} />
       </Head>
       <EntranceLoader />
       <div id="orb-field" className="orb-field" aria-hidden="true">
