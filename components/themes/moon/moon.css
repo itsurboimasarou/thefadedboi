@@ -29,6 +29,17 @@
   --glass-strong: #ffffff;
   --shadow: 0 8px 26px rgb(30 40 80 / 0.1);
   --moon-bar: #ffffff;
+  --moon-item: color-mix(in srgb, var(--ink) 5%, #ffffff);
+  --moon-item-hover: color-mix(in srgb, var(--ink) 9%, #ffffff);
+}
+
+:root[data-look="moon"][data-theme="light"] {
+  :is(.gear-card, .spec-item summary) {
+    background: var(--moon-item);
+  }
+  :is(.gear-card, .spec-item summary):hover {
+    background: var(--moon-item-hover);
+  }
 }
 
 :root[data-look="moon"] {
@@ -84,6 +95,55 @@
   }
   :is(.shape-toggle:not(.shape-toggle--on), .panel-icon-btn:not(.panel-icon-btn--active)) {
     background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  /* Hover fills with a soft neutral surface, like Moon's chips and pills,
+     instead of drawing an accent border. */
+  :is(
+    .panel-back-btn,
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .panel-indicator-btn:not(.panel-indicator-btn--active),
+    .set-select-btn,
+    .theme-switch:not(.lite-switch[aria-checked="true"]),
+    .tri-switch,
+    .shape-toggle:not(.shape-toggle--on),
+    .logo-option:not(.logo-option--on),
+    .player-search,
+    .player-album-trigger,
+    .accent-swatch--reset,
+    .motion-arrow
+  ) {
+    transition: color 0.2s, background-color 0.2s;
+  }
+  :is(
+    .panel-back-btn,
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .panel-indicator-btn:not(.panel-indicator-btn--active),
+    .set-select-btn,
+    .theme-switch:not(.lite-switch[aria-checked="true"]),
+    .tri-switch,
+    .shape-toggle:not(.shape-toggle--on),
+    .logo-option:not(.logo-option--on),
+    .player-album-trigger,
+    .motion-arrow
+  ):is(:hover, :focus-visible),
+  .accent-swatch--reset:hover:not(:disabled),
+  .player-search:is(:hover, :focus-within),
+  .search-pill:focus-within {
+    border-color: transparent;
+    color: var(--ink);
+    background-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  /* Switches already rest at 14%, so they step one shade further. */
+  :is(.theme-switch:not(.lite-switch[aria-checked="true"]), .tri-switch):is(:hover, :focus-visible) {
+    background-color: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+
+  /* Seek bar: --glass is white and its border transparent in Moon, so the
+     unplayed track vanished into the player. Give it a visible rail. */
+  .player-progress {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--ink) 20%, transparent);
   }
 }
 

@@ -13,7 +13,8 @@ export interface DetailsContent {
 export const detailsAvatar = "/profile.jpg";
 export const detailsSkills = [
   "React / Next.js", "TypeScript", "Python", "Figma",
-  "Video editing", "Affinity", "Node.js",
+  "Video editing", "Affinity", "Node.js", "Rust", "Swift",
+  "Agentic coding"
 ];
 
 export const detailsFacts = {

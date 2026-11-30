@@ -110,12 +110,12 @@
     color-mix(in srgb, var(--accent) 22%, transparent) 62%,
     color-mix(in srgb, var(--snow-violet) 45%, transparent));
 }
-:root[data-look="snowy"] :is(.glass, .gear-card, .cz-card, .control-panel, .hubar:not(.hubar--dual), .set-menu) {
+:root[data-look="snowy"] :is(.glass, .gear-card, .cz-card, .control-panel, .hubar:not(.hubar--dual)) {
   border-width: 0;
   box-shadow: var(--shadow), inset 0 0 0 1px rgb(255 255 255 / 0.04);
 }
 :root[data-look="snowy"] :is(.glass, .gear-card, .cz-card) { position: relative; }
-:root[data-look="snowy"] :is(.glass, .gear-card, .cz-card, .control-panel, .hubar:not(.hubar--dual), .set-menu)::before {
+:root[data-look="snowy"] :is(.glass, .gear-card, .cz-card, .control-panel, .hubar:not(.hubar--dual))::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -126,6 +126,15 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
+}
+
+:root[data-look="snowy"] .set-menu {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--snow-ring) border-box,
+    linear-gradient(var(--bg), var(--bg)) border-box;
+  box-shadow: var(--shadow), inset 0 0 0 1px rgb(255 255 255 / 0.04);
 }
 
 :root[data-look="snowy"] {
