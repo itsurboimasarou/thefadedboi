@@ -98,18 +98,16 @@ export function seasonRun(theme: ThemeDef): number {
 }
 
 export function inSeason(theme: ThemeDef): boolean {
-  return true;
-  // if (!theme.season || typeof window === "undefined") return true;
-  // const from = dateKey(...theme.season.from);
-  // const to = dateKey(...theme.season.to);
-  // const key = todayKey();
-  // return from <= to ? key >= from && key <= to : key >= from || key <= to;
+  if (!theme.season || typeof window === "undefined") return true;
+  const from = dateKey(...theme.season.from);
+  const to = dateKey(...theme.season.to);
+  const key = todayKey();
+  return from <= to ? key >= from && key <= to : key >= from || key <= to;
 }
 
 export const lookSchemeInit = (() => {
   const ids = JSON.stringify(themes.map((t) => t.id));
-  const seasons = "{}";
-  // const seasons = JSON.stringify(Object.fromEntries(themes.filter((t) => t.season).map((t) => [t.id, [dateKey(...t.season!.from), dateKey(...t.season!.to)]])));
+  const seasons = JSON.stringify(Object.fromEntries(themes.filter((t) => t.season).map((t) => [t.id, [dateKey(...t.season!.from), dateKey(...t.season!.to)]])));
   const schemes = JSON.stringify(Object.fromEntries(themes.filter((t) => t.scheme).map((t) => [t.id, t.scheme])));
   const fallback = JSON.stringify(DEFAULT_THEME);
   return `var lk=${fallback};try{lk=localStorage.getItem(${JSON.stringify(LOOK_KEY)});if(${ids}.indexOf(lk)<0)lk=${fallback};var se=(${seasons})[lk];if(se){var pp=new Intl.DateTimeFormat("en-US",{timeZone:${JSON.stringify(SEASON_ZONE)},month:"numeric",day:"numeric"}).formatToParts(new Date()),mm=0,dd=0;for(var pi=0;pi<pp.length;pi++){if(pp[pi].type==="month")mm=+pp[pi].value;if(pp[pi].type==="day")dd=+pp[pi].value;}var md=mm*100+dd;if(!(se[0]<=se[1]?md>=se[0]&&md<=se[1]:md>=se[0]||md<=se[1]))lk=${fallback};}var sc=(${schemes})[lk];if(sc){t=sc;document.documentElement.dataset.theme=t;}}catch(e){lk=${fallback};}`;

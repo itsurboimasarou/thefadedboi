@@ -2,16 +2,38 @@
 
 All notable changes to this site are documented here.
 
-## 甘雨 (latin: Ganyu, codename: chuntian)
+## platform-3
 
-### [6.2 - 10/10/2026]
+A UI rebuild with more illumination & styles - a huge step-up from the previous platform.
+
+#### Season-1 (Hiyuki)
+- Introducing Dual Blocks - now the default layout, with animated left/right positions
+- Introducing Customization panel with Looks & Themes choices
+- Introducing Luminated - light patterns & effects that follow your cursor
+- Entrance animations with Shuffle mode & more fade endings
+- Perf status with measurement, GPU list & browser detections
+- Clock format options, new status bar & mobile layout
+- Introducing intro and more loading animations, with optimized loading sequences
+- Hero & heading animations
+- Switched to Fluent UI icons
+- Site version moved to the Controls footer
+- Theme color support for Chromium browsers (mobile)
+- Updated to React 19 with secured Workers access & protected tracks CDN
+
+## platform-2
+
+First introduced in version 3.0, used till version 6.x.
+
+### 甘雨 (latin: Ganyu, codename: chuntian)
+
+#### [6.2 - 10/10/2026]
 - Introducing Search in Gallery & Music - help you find photos quicker
 - Implement play single track mode & playing track auto-save in MusicPlayer
 - Fixed a visual bug which caused vertical volume slider unable to set at exact 50% & dynamically rescale it
 - Gallery: specific Album sets in each genre, Sort by filter & timeline scrollbar
 - Rescale VideoPlayer for large DPI display
 
-### [6.1 - 10/08/2026]
+#### [6.1 - 10/08/2026]
 - Introducing Ambient mode for Music Player!
 - Visual & bugs fixes
 - Gallery now has List filter with more mobile UI optimizations 
@@ -22,7 +44,7 @@ All notable changes to this site are documented here.
 - [update-1] Move site-assets database directly on D1 SQlite for quicker access (and easier for me to manage!)
 - [update-2] Animation optimization
 
-### [6.0 - 10/06/2026]
+#### [6.0 - 10/06/2026]
 - Goodbye Snow, it's the Year of G(oat)anyu!
 - Introducing HuBar - a new combination of Topbar & navpill, with options on styles & positions!
 - Updated At a glance - now with themes customization & changelog viewer!
@@ -40,9 +62,9 @@ All notable changes to this site are documented here.
 - Added indicator swipe for multiple panels & improved swipe gestures
 - Repaired hovertips & switch page indicator from circle backdrop to highlighted dash
 
-## Царица (a.k.a Анастасия Фёдоровна Снежная, codename: frost)
+### Царица (a.k.a Анастасия Фёдоровна Снежная, codename: frost)
 
-### [5.0 - 08/20/2026]
+#### [5.0 - 08/20/2026]
 - Introducing Snow theme! Hall to Tsaritsa!
 - Revamped Home UI with background video
 - At a glance panel now hidden with the navpill
@@ -55,15 +77,15 @@ All notable changes to this site are documented here.
 - Rebrand to more masarou!
 - Animation optimization & banner scaling fixes
 
-## Columbina (codename: moon)
+### Columbina (codename: moon)
 
-### [4.2 - 08/07/2026]
+#### [4.2 - 08/07/2026]
 - Gallery rebuild & refreshed UI
 - Added OLED mode for dark theme
 - Bring back topbar blur (removed in testing animation previously)
 - [update-1] Packing sub-albums onto a scrollbar
 
-### [4.1 - 07/21/2026]
+#### [4.1 - 07/21/2026]
 - Switch completely to TypeScript
 - The end of glassy boxes, reduced up to 30% GPU usage
 - Removed fluid animation & replaced with shooting stars (and moon, with massive GPU usage reduction) 
@@ -71,18 +93,18 @@ All notable changes to this site are documented here.
 - I'm no longer a cosplayer...
 - [update-1] Re-optimized mesh background & row of chips (in Gallery)
 
-### [4.0 - 07/13/2026]
+#### [4.0 - 07/13/2026]
 - Friendship ended with Furina, now Columbina Hyposelenia is my friend!
 - Navigation pill now can be interchangable between left and bottom auto-hide (and disabled when Lite mode activated, available for desktop scale only)
 - Changelog now can be viewed directly on page
 - Backdrop changed from waves to fluid particles
 - Better pills on At a glance
 
-## Furina (codename: soap)
+### Furina (codename: soap)
 
-### [3.1 - 07/07/2026]
+#### [3.1 - 07/07/2026]
 - Included changelog.md
 
-### [3.0 - 07/05/2026]
+#### [3.0 - 07/05/2026]
 - Initial release
 - Implement Lite mode for weak hardware

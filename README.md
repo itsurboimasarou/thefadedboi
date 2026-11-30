@@ -2,7 +2,7 @@
 
 ![Vercel](https://img.shields.io/github/deployments/itsurboimasarou/thefadedboi/production?label=deploy&logo=vercel)
 
-This wasn't just a new alias to me, but also a brand new identity — and this site is
+This wasn't just a new alias to me, but also alternative identity — this site is
 my web space corner where you can find everything around me: my hobbies, my
 photographs, my cosplays, my own stuff, etc.
 

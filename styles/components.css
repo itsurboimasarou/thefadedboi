@@ -516,6 +516,10 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   letter-spacing: 0.1em;
   color: var(--ink-dim);
 }
+.changelog-body .cl-version--accent { color: var(--accent); }
+.changelog-dialog > p { margin: 6px 0 0; color: var(--ink-dim); }
+.cl-tabs { margin: 12px 0 0; }
+.cl-tabs .cz-tab { padding: 7px 8px; font-size: 0.8rem; }
 .changelog-body li { margin-left: 18px; color: var(--ink-dim); }
 .changelog-body p  { color: var(--ink-dim); }
 
