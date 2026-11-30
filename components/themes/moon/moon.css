@@ -93,9 +93,35 @@
   :is(.theme-switch, .tri-switch):not(.lite-switch[aria-checked="true"]) {
     background: color-mix(in srgb, var(--ink) 14%, transparent);
   }
-  :is(.shape-toggle:not(.shape-toggle--on), .panel-icon-btn:not(.panel-icon-btn--active)) {
+
+  :is(
+    .shape-toggle:not(.shape-toggle--on),
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .panel-back-btn,
+    .player-album-trigger,
+    .player-search
+  ) {
     background: color-mix(in srgb, var(--ink) 8%, transparent);
   }
+
+  &:not(.glass-fx--all) .mode-switch { background: var(--moon-bar); }
+  .mode-switch-knob {
+    box-shadow: none;
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+
+  :is(.theme-switch, .tri-switch):not(.lang-switch) .knob {
+    top: -1px;
+    bottom: -1px;
+    left: -1px;
+    border: calc(var(--pad) + 1px) solid transparent;
+    background-clip: padding-box;
+  }
+  .theme-switch:not(.lang-switch)[aria-checked="true"] .knob,
+  .tri-switch[data-pos="2"] .knob {
+    left: calc(100% + 1px);
+  }
+  .tri-switch[data-pos="1"] .knob { left: 50%; }
 
   /* Hover fills with a soft neutral surface, like Moon's chips and pills,
      instead of drawing an accent border. */
@@ -190,7 +216,8 @@
   from { translate: 0 0; }
   to { translate: 4px -8px; }
 }
-:root[data-look="moon"]:not(.lite-mode) .orb-field::before {
+
+:root[data-look="moon"]:not(.lite-mode):not([data-backdrop="none"]) .orb-field::before {
   animation: moon-drift 9s ease-in-out infinite alternate;
 }
 

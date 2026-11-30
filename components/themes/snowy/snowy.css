@@ -53,7 +53,7 @@
     color: var(--accent-contrast);
   }
 
-  &:is([data-backdrop="none"], [data-backdrop="gradient"]):not(.has-bg-video):not(.accent-bg) .orb-field,
+  &[data-backdrop="gradient"]:not(.has-bg-video):not(.accent-bg) .orb-field,
   &:not(.accent-bg) .grad-preview {
     background: var(--snow-sky);
   }
@@ -158,6 +158,9 @@
 @keyframes snow-spin {
   to { rotate: 360deg; }
 }
+@keyframes snow-spin-in {
+  from { scale: 0.4; opacity: 0; }
+}
 @keyframes snow-spin-out {
   to { scale: 0.4; opacity: 0; }
 }
@@ -174,7 +177,7 @@
 :root[data-look="snowy"] .stack-veil[data-phase="reveal"] { animation: snow-melt 380ms cubic-bezier(0.4, 0, 0.55, 1) both; }
 
 :root[data-look="snowy"] .entrance-mark { visibility: hidden; }
-:root[data-look="snowy"] :is(.entrance, .stack-veil, .page-loading, .page-progress)::before {
+:root[data-look="snowy"] :is(.entrance, .stack-veil:has(.entrance-mark), .page-loading, .page-progress)::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -187,6 +190,9 @@
   mask: var(--snow-shape) center / contain no-repeat;
   animation: snow-spin 2.4s linear infinite;
   pointer-events: none;
+}
+:root[data-look="snowy"] .stack-veil:not(.mark-out)::before {
+  animation: snow-spin 2.4s linear infinite, snow-spin-in 0.25s ease-out backwards;
 }
 :root[data-look="snowy"] :is(.entrance--out, .mark-out)::before {
   animation: snow-spin 2.4s linear infinite, snow-spin-out 0.36s ease-in forwards;

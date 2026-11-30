@@ -193,6 +193,8 @@
       hollow-flap 0.16s ease-in-out infinite alternate;
   }
   &.lite-mode .app-root::after { display: none; }
+  &[data-backdrop="none"] .shell::after { animation: none; }
+  &[data-backdrop="none"] .app-root::after { display: none; }
 
   h1 { text-shadow: 0 0 22px rgb(255 122 26 / 0.3); }
 
@@ -231,7 +233,7 @@
   /* The ghost pops in wherever the site would show its logo animation (first
      load, page changes, page loader) or its loading bar, then floats there. */
   .entrance-mark { visibility: hidden; }
-  :is(.entrance, .stack-veil, .page-loading, .page-progress)::before {
+  :is(.entrance, .stack-veil:has(.entrance-mark), .page-loading, .page-progress)::before {
     --g: var(--ghost-size, 64px);
     content: "";
     position: absolute;

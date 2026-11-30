@@ -76,7 +76,7 @@
     color: var(--bg);
   }
 
-  &:is([data-backdrop="none"], [data-backdrop="gradient"]):not(.has-bg-video):not(.accent-bg) {
+  &[data-backdrop="gradient"]:not(.has-bg-video):not(.accent-bg) {
     .orb-field { background: var(--el-ground); }
     .el-flow { display: block; }
     &[data-el-flow="1"] :is(.el-glow, .el-lines),

@@ -127,8 +127,7 @@ const MAX_RIPPLES = 4;
 
 const isLight = () => document.documentElement.dataset.theme === "light";
 const shown = (root: HTMLElement) => {
-  const b = root.dataset.backdrop;
-  return (b === "none" || b === "gradient") && !root.classList.contains("accent-bg") && !root.classList.contains("has-bg-video");
+  return root.dataset.backdrop === "gradient" && !root.classList.contains("accent-bg") && !root.classList.contains("has-bg-video");
 };
 const px = (v: number) => Math.max(1, Math.round(v));
 

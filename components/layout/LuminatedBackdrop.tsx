@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { useBackdropChoice } from "@/lib/backdrop";
 import { useLiteMode } from "../controls/LiteMode";
 import { getAccent, getAccentSet } from "../controls/AccentSwitch";
+import { getThemeAccent } from "@/lib/look";
 import {
   usePrsmDim,
   usePrsmFollow,
@@ -213,7 +214,10 @@ export default function LuminatedBackdrop() {
       const set = getAccentSet();
       const key = getAccent();
       const current = set.colors.find((c) => c.key === key) ?? set.colors[0];
-      accent = current ? current.light.accent : getComputedStyle(canvas).color;
+      const own = getThemeAccent();
+      accent = own
+        ? own[html.dataset.theme === "light" ? "light" : "dark"].accent
+        : current ? current.light.accent : getComputedStyle(canvas).color;
       palette = set.colors.map((c) => c.light.accent);
     };
     let fill = "";
