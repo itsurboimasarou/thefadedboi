@@ -91,7 +91,7 @@ export default function ThemeToggle() {
       type="button"
       role="switch"
       aria-checked={theme === "light"}
-      className="theme-switch"
+      className="theme-switch appearance-switch"
       disabled={forced}
       onClick={() => setThemeMode(theme === "light" ? "dark" : "light")}
       aria-label={t.toggle}

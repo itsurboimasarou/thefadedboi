@@ -86,6 +86,10 @@
   translate: -100% 0;
 }
 
+.theme-switch.appearance-switch .knob {
+  transition: none;
+}
+
 .tri-switch-slot {
   position: relative;
   z-index: 1;
