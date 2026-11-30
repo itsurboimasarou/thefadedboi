@@ -10,8 +10,8 @@ const MODES: BarMode[] = ["hubar", "split"];
 const modeSetting = createSetting<BarMode>({
   key: "bar-mode",
   event: "bar-mode-change",
-  fallback: "hubar",
-  parse: (raw) => (raw === "split" ? "split" : "hubar"),
+  fallback: "split",
+  parse: (raw) => (raw === "hubar" ? "hubar" : "split"),
   apply: (v) => {
     if (typeof document !== "undefined") document.documentElement.dataset.barMode = v;
   },
