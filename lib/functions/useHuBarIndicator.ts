@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 type Placement = { center: number; size: number; vertical: boolean; jump: boolean };
 
 export default function useHuBarIndicator(
-  groupRef: React.RefObject<HTMLElement>,
+  groupRef: React.RefObject<HTMLElement | null>,
   pathname: string,
   vertical: boolean
 ) {

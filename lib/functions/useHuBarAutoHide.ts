@@ -27,7 +27,7 @@ function inwardDelta(dock: Dock, start: { x: number; y: number }, x: number, y: 
 }
 
 export default function useHuBarAutoHide(
-  railRef: React.RefObject<HTMLElement>,
+  railRef: React.RefObject<HTMLElement | null>,
   dock: Dock,
   pinned: boolean
 ) {

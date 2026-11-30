@@ -1,5 +1,6 @@
 import { MailFilled } from "@fluentui/react-icons";
 import type React from "react";
+import type { JSX } from "react";
 import { brandMark } from "@/components/ui/Icons";
 import HoverIcon from "@/components/ui/HoverIcon";
 import { useLookIcons } from "@/lib/look-icons";

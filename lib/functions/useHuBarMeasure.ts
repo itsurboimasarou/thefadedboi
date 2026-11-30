@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-export default function useHuBarMeasure(railRef: React.RefObject<HTMLElement>) {
+export default function useHuBarMeasure(railRef: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = railRef.current;
     if (!el) return;

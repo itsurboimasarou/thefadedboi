@@ -42,6 +42,7 @@ export const motionIconNames: Record<string, [string, AnimationType]> = {
   chip: ["Cpu", "pulse"],
   gpu: ["Cpu", "pulse"],
   memory: ["MemoryStick", "pulse"],
+  motherboard: ["CircuitBoard", "pulse"],
   storage: ["HardDrive", "pulse"],
   os: ["Terminal", "wiggle"],
   keyboard: ["Keyboard", "wiggle"],

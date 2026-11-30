@@ -13,7 +13,7 @@ import {
   CheckmarkFilled, CheckmarkRegular, CloverFilled, CloverRegular, ChevronLeftFilled, ChevronLeftRegular, ChevronRightFilled, ChevronRightRegular, CircleOffFilled,
   CircleOffRegular, ClockFilled, ClockRegular, CollectionsFilled, CollectionsRegular, ColorFilled,
   ColorRegular, CursorClickFilled, CursorClickRegular, CursorFilled, CursorRegular, DarkThemeFilled,
-  DarkThemeRegular, DesktopFilled, DesktopRegular, DeveloperBoardFilled,
+  BoardFilled, BoardRegular, DarkThemeRegular, DesktopFilled, DesktopRegular, DeveloperBoardFilled,
   DeveloperBoardLightningFilled, DeveloperBoardLightningRegular, DeveloperBoardRegular,
   DismissFilled, DismissRegular, DocumentTextFilled, DocumentTextRegular, DropFilled, DropRegular,
   FilmstripFilled, FilmstripRegular, FilterFilled, FilterRegular, FlashFilled, FlashOffFilled, FlashOffRegular, FlashRegular,
@@ -70,6 +70,7 @@ const fluent: Record<string, FluentIcon | [FluentIcon, FluentIcon]> = {
   display: [DesktopRegular, DesktopFilled],
   chip: [DeveloperBoardRegular, DeveloperBoardFilled],
   memory: [RamRegular, RamFilled],
+  motherboard: [BoardRegular, BoardFilled],
   gpu: [DeveloperBoardLightningRegular, DeveloperBoardLightningFilled],
   battery: [Battery10Regular, Battery10Filled],
   os: [WindowRegular, WindowFilled],
@@ -250,6 +251,7 @@ export function osIconFor(value: string): string {
 }
 
 const specMap: ReadonlyArray<readonly [string, string]> = [
+  ["motherboard", "motherboard"], ["mainboard", "motherboard"], ["mobo", "motherboard"],
   ["display", "display"], ["screen", "display"],
   ["chip", "chip"], ["cpu", "chip"], ["processor", "chip"], ["soc", "chip"], ["apu", "chip"],
   ["memory", "memory"], ["ram", "memory"],

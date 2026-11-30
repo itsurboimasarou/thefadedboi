@@ -57,12 +57,22 @@ export async function cdnFetch(target: URL | string): Promise<Response | null> {
   return res?.ok ? res : null;
 }
 
+function apiHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {};
+  const key = process.env.ASSETS_API_KEY;
+  if (key) headers.Authorization = `Bearer ${key}`;
+  const id = process.env.CF_ACCESS_CLIENT_ID;
+  const secret = process.env.CF_ACCESS_CLIENT_SECRET;
+  if (id && secret) {
+    headers["CF-Access-Client-Id"] = id;
+    headers["CF-Access-Client-Secret"] = secret;
+  }
+  return headers;
+}
+
 async function fetchApi<T = any>(path: string): Promise<T | null> {
   try {
-    const key = process.env.ASSETS_API_KEY;
-    const res = await fetch(`${API}${path}`, {
-      headers: key ? { Authorization: `Bearer ${key}` } : undefined,
-    });
+    const res = await fetch(`${API}${path}`, { headers: apiHeaders() });
     if (!res.ok) {
       if (res.status !== 404) console.warn(`[assets] ${res.status} fetching ${path}`);
       return null;
