@@ -606,3 +606,48 @@
 :root[data-look="mono"] .cz-row .btn { margin: 0 4px 4px 0; }
 :root[data-look="mono"] .icn[data-icon="clover"]::after { mask-image: url("pixelarticons/svg/blocks.svg"); }
 :root[data-look="mono"] .icn[data-icon="cloverFilled"]::after { mask-image: url("pixelarticons/svg/blocks-sharp.svg"); }
+
+:root[data-look="mono"] .hubar {
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, visibility 0s;
+  animation: mono-dither-in 0.24s steps(1, end) both;
+}
+:root[data-look="mono"] .hubar.hubar--hidden {
+  translate: none;
+  opacity: 1;
+  visibility: hidden;
+  pointer-events: none;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, visibility 0s 0.24s;
+  animation: mono-dither-out 0.24s steps(1, end) both;
+}
+:root[data-look="mono"]:not(.compact) .hubar.hubar--hidden:not(.hubar--dual):is(.hubar--left, .hubar--right) {
+  translate: 0 -50%;
+}
+:root[data-look="mono"]:not(.compact) .hubar.hubar--dual.hubar--hidden:is(.hubar--left, .hubar--right) {
+  translate: none;
+}
+
+:root[data-look="mono"]:not(.compact) .hubar--dual .hubar-block::before {
+  transition: inset 0.24s steps(6, end), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+:root[data-look="mono"]:not(.compact) .hubar--dual .hubar-reveal > :is(.hubar-item, .hubar-divider) {
+  --slide: 0 0;
+  --stagger: calc((var(--nav-n) - var(--i)) * 24ms);
+  transition:
+    opacity 0.04s steps(1, end) var(--stagger),
+    color 0.2s,
+    background 0.2s;
+}
+:root[data-look="mono"]:not(.compact) .hubar--dual .hubar-block--open .hubar-reveal > :is(.hubar-item, .hubar-divider) {
+  --stagger: calc(var(--i) * 40ms + 60ms);
+}
+
+:root[data-look="mono"] .hubar-status-reveal {
+  transition: grid-template-columns 0.24s steps(6, end), opacity 0s 0.24s;
+}
+:root[data-look="mono"] .hubar-status:is(:hover, :focus-visible) .hubar-status-reveal {
+  transition: grid-template-columns 0.24s steps(6, end), opacity 0s;
+}
+:root[data-look="mono"] .hubar-status-label {
+  translate: none;
+  transition: none;
+}
