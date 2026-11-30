@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { cdnTarget, cdnFetch } from "@/lib/assets";
+import { cdnTarget, cdnFetch, isProtectedCdnPath } from "@/lib/assets";
 
 export const config = { api: { responseLimit: false } };
 
@@ -11,7 +11,7 @@ function filenameFrom(pathname: string): string {
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { src } = req.query;
   const target = typeof src === "string" ? cdnTarget(src) : null;
-  if (!target) {
+  if (!target || isProtectedCdnPath(target.pathname)) {
     res.status(400).end();
     return;
   }

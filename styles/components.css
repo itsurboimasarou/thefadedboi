@@ -513,7 +513,6 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
 .changelog-body .cl-version {
   margin: 8px 0 4px;
   font-size: 1.0rem;
-  text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--ink-dim);
 }

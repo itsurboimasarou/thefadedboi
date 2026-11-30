@@ -1,4 +1,5 @@
 import { parseWebStream, selectCover } from "music-metadata";
+import { accessHeaders, NO_REDIRECT } from "./cfAccess";
 import type { AudioFormat } from "./types";
 
 export interface TrackPicture {
@@ -33,7 +34,7 @@ export function formatFromFile(file: string): AudioFormat | undefined {
 
 async function fetchTrackMeta(url: string): Promise<FileTrackMeta> {
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { headers: accessHeaders(), ...NO_REDIRECT });
     if (!res.ok || !res.body) return {};
     const { common, format } = await parseWebStream(
       res.body,

@@ -12,6 +12,7 @@ import type { Localized } from "./i18n";
 import { HEAVY_BYTES } from "./thumbs";
 import { deviceFrom, validateCameras, type CameraTable } from "./cameras";
 import { weekdayOf } from "./weekdays";
+import { accessHeaders, NO_REDIRECT } from "./cfAccess";
 
 const isLocalizedString = (v: any): v is Localized<string> =>
   !!v && typeof v.en === "string" && typeof v.vi === "string";
@@ -53,20 +54,16 @@ export function cdnTarget(src: string): URL | null {
 }
 
 export async function cdnFetch(target: URL | string): Promise<Response | null> {
-  const res = await fetch(target).catch(() => null);
+  const res = await fetch(target, NO_REDIRECT).catch(() => null);
   return res?.ok ? res : null;
 }
 
+export const isProtectedCdnPath = (pathname: string) => /^\/tracks(\/|$)/i.test(pathname);
+
 function apiHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...accessHeaders() };
   const key = process.env.ASSETS_API_KEY;
   if (key) headers.Authorization = `Bearer ${key}`;
-  const id = process.env.CF_ACCESS_CLIENT_ID;
-  const secret = process.env.CF_ACCESS_CLIENT_SECRET;
-  if (id && secret) {
-    headers["CF-Access-Client-Id"] = id;
-    headers["CF-Access-Client-Secret"] = secret;
-  }
   return headers;
 }
 

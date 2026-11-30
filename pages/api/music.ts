@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { getMusicManifest, trackUrl } from "@/lib/assets";
+import { getMusicManifest } from "@/lib/assets";
 import { formatFromFile } from "@/lib/musicMeta";
 import { createStreamToken } from "@/lib/streamToken";
 import type { ScannedPlaylist, Track } from "@/lib/types";
@@ -14,7 +14,7 @@ export default async function handler(
 
   const resolved: ScannedPlaylist[] = playlists.map((p) => ({
     ...p,
-    cover: p.cover ? trackUrl(p.folder, p.cover) : undefined,
+    cover: p.cover ? `/api/stream?t=${createStreamToken(p.folder, p.cover)}` : undefined,
     tracks: p.tracks.map((t): Track => {
       const token = createStreamToken(p.folder, t.file);
       return {

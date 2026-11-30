@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { verifyStreamToken } from "@/lib/streamToken";
 import { trackUrl } from "@/lib/assets";
+import { accessHeaders, NO_REDIRECT } from "@/lib/cfAccess";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { t } = req.query;
@@ -15,19 +16,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return;
   }
 
-  const upstreamHeaders: HeadersInit = {};
+  const upstreamHeaders: Record<string, string> = accessHeaders();
   if (req.headers.range) upstreamHeaders.Range = req.headers.range;
 
   let upstream: Response;
   try {
-    upstream = await fetch(trackUrl(payload.folder, payload.file), { headers: upstreamHeaders });
+    upstream = await fetch(trackUrl(payload.folder, payload.file), { headers: upstreamHeaders, ...NO_REDIRECT });
   } catch {
     res.status(502).end();
     return;
   }
 
   if (!upstream.ok || !upstream.body) {
-    res.status(upstream.status || 502).end();
+    const redirected = upstream.status >= 300 && upstream.status < 400;
+    if (redirected) console.warn("[stream] CDN refused credentials; check CF_ACCESS_CLIENT_ID/SECRET");
+    res.status(redirected ? 502 : upstream.status || 502).end();
     return;
   }
 
