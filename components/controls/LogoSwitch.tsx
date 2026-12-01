@@ -24,7 +24,7 @@ export const setLogo = logoSetting.set;
 export const useLogo = logoSetting.use;
 
 function nameOf(file: string) {
-  return file.replace(/\.[^.]+$/, "");
+  return file.replace(/\.[^.]+$/, "").replace(/_/g, " ");
 }
 
 export default function LogoSwitch() {

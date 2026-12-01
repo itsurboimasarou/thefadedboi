@@ -11,7 +11,7 @@ export default function handler(_req: NextApiRequest, res: NextApiResponse<strin
   try {
     files = fs
       .readdirSync(dir)
-      .filter((f) => EXTENSIONS.has(path.extname(f).toLowerCase()) && !EXCLUDED.has(path.parse(f).name))
+      .filter((f) => EXTENSIONS.has(path.extname(f).toLowerCase()) && !EXCLUDED.has(path.parse(f).name) && !/\s/.test(f))
       .sort();
   } catch {
     files = [];
