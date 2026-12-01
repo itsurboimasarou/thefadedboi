@@ -4,9 +4,15 @@ All notable changes to this site are documented here.
 
 ## platform-3
 
-A UI rebuild with more illumination & styles - a huge step-up from the previous platform.
+### Season-1 (Hiyuki)
 
-#### Season-1 (Hiyuki)
+#### S1.1 (12/01/2026)
+- Switched to downscaled GIFs
+- Fixed duplicate loading icons (seasonal themes)
+- Emergency theme visual fixes
+- Added Xmas elements
+
+#### S1.0 (11/30/2026)
 - Introducing Dual Blocks - now the default layout, with animated left/right positions
 - Introducing Customization panel with Looks & Themes choices
 - Introducing Luminated - light patterns & effects that follow your cursor
