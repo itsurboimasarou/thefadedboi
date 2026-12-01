@@ -11,6 +11,7 @@ All notable changes to this site are documented here.
 - Fixed duplicate loading icons (seasonal themes)
 - Emergency theme visual fixes
 - Added Xmas elements
+- [Update1] Logo file naming fixes & content warp fixes (for boxes & dialogs contents)
 
 #### S1.0 (11/30/2026)
 - Introducing Dual Blocks - now the default layout, with animated left/right positions
