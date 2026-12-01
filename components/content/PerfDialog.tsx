@@ -58,114 +58,116 @@ export default function PerfDialog() {
         aria-label={t.title}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="perf-dialog-head">
-          <h2>{t.title}</h2>
-          <span className={`perf perf--pill perf--${status}`}>
-            <Icon name={PERF_ICONS[status]} size={14} />
-            <span className="perf-label">{labels[status]}</span>
-          </span>
-        </div>
+        <div className="dialog-scroll">
+          <div className="perf-dialog-head">
+            <h2>{t.title}</h2>
+            <span className={`perf perf--pill perf--${status}`}>
+              <Icon name={PERF_ICONS[status]} size={14} />
+              <span className="perf-label">{labels[status]}</span>
+            </span>
+          </div>
 
-        <div className="perf-toggle">
-          <span>{t.measure}</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={measuring}
-            aria-label={t.measure}
-            className="theme-switch lite-switch"
-            onClick={() => setPerfMeasure(!measuring)}
-          >
-            <span className="knob" aria-hidden="true" />
-          </button>
-        </div>
+          <div className="perf-toggle">
+            <span>{t.measure}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={measuring}
+              aria-label={t.measure}
+              className="theme-switch lite-switch"
+              onClick={() => setPerfMeasure(!measuring)}
+            >
+              <span className="knob" aria-hidden="true" />
+            </button>
+          </div>
 
-        <section className="perf-info">
-          <h3 className="notice-section-heading">{t.info}</h3>
-          <dl className={`perf-facts${gpu.tiered ? ` perf-gpu--${gpu.tier}` : ""}`}>
-            <div>
-              <dt>{t.graphics}</dt>
-              <dd className="perf-gpu-name">{gpu.name ?? t.unknownGpu}</dd>
-            </div>
-            <div>
-              <dt>{t.renderer}</dt>
-              <dd>{gpu.renderer ?? t.unknownGpu}</dd>
-            </div>
-          </dl>
-          {gpu.tiered && (
-          <ul className="perf-legend">
-            {TIERS.map((tier) => (
-              <li
-                key={tier}
-                className={`perf-legend-item perf-gpu--${tier}${tier === gpu.tier ? " perf-legend-item--on" : ""}`}
-              >
-                <span className="perf-legend-dot" aria-hidden="true" />
-                {tiers[tier]}
-              </li>
-            ))}
-          </ul>
-          )}
-        </section>
-
-        <p className="perf-summary">{lite && measured ? t.sumLite : summaries[status]}</p>
-        {gpu.generic && <p className="perf-hint">{t.sumGenericMac}</p>}
-        {gpu.generalized && <p className="perf-hint">{t.sumFirefox}</p>}
-
-        {measured && (
-        <div
-          className="perf-meter"
-          role="img"
-          aria-label={`${t.loadLabel}: ${labels[status]}`}
-          style={{ "--good": at(good), "--fine": at(fine), "--load": at(load) } as CSSProperties}
-        >
-          <span className={`perf-meter-mark perf--${status}`} />
-        </div>
-        )}
-
-        {measured && (
-        <>
-        <section className="notice-section">
-          <h3 className="notice-section-heading">{t.costing}</h3>
-          {items.length === 0 ? (
-            <p>{t.none}</p>
-          ) : (
-            <ul className="perf-list">
-              {items.map((i) => (
-                <li key={i.key} className={`perf-item${i.suggested ? " perf-item--suggested" : ""}`}>
-                  <span className="perf-item-name">{costText(i.key)[0]}</span>
-                  <span className="perf-item-cost" aria-hidden="true">
-                    {"●".repeat(Math.max(1, Math.round(i.cost)))}
-                  </span>
-                  {i.suggested && <span className="perf-item-tip">{costText(i.key)[1]}</span>}
+          <section className="perf-info">
+            <h3 className="notice-section-heading">{t.info}</h3>
+            <dl className={`perf-facts${gpu.tiered ? ` perf-gpu--${gpu.tier}` : ""}`}>
+              <div>
+                <dt>{t.graphics}</dt>
+                <dd className="perf-gpu-name">{gpu.name ?? t.unknownGpu}</dd>
+              </div>
+              <div>
+                <dt>{t.renderer}</dt>
+                <dd>{gpu.renderer ?? t.unknownGpu}</dd>
+              </div>
+            </dl>
+            {gpu.tiered && (
+            <ul className="perf-legend">
+              {TIERS.map((tier) => (
+                <li
+                  key={tier}
+                  className={`perf-legend-item perf-gpu--${tier}${tier === gpu.tier ? " perf-legend-item--on" : ""}`}
+                >
+                  <span className="perf-legend-dot" aria-hidden="true" />
+                  {tiers[tier]}
                 </li>
               ))}
             </ul>
+            )}
+          </section>
+
+          <p className="perf-summary">{lite && measured ? t.sumLite : summaries[status]}</p>
+          {gpu.generic && <p className="perf-hint">{t.sumGenericMac}</p>}
+          {gpu.generalized && <p className="perf-hint">{t.sumFirefox}</p>}
+
+          {measured && (
+          <div
+            className="perf-meter"
+            role="img"
+            aria-label={`${t.loadLabel}: ${labels[status]}`}
+            style={{ "--good": at(good), "--fine": at(fine), "--load": at(load) } as CSSProperties}
+          >
+            <span className={`perf-meter-mark perf--${status}`} />
+          </div>
           )}
-          {suggested.length > 0 && <p className="perf-hint">{t.suggest}</p>}
-        </section>
 
-        <section className="notice-section">
-          <h3 className="notice-section-heading">{t.onThisChip}</h3>
-          <p>{notes[gpu.tier]}</p>
-        </section>
-        </>
-        )}
+          {measured && (
+          <>
+          <section className="notice-section">
+            <h3 className="notice-section-heading">{t.costing}</h3>
+            {items.length === 0 ? (
+              <p>{t.none}</p>
+            ) : (
+              <ul className="perf-list">
+                {items.map((i) => (
+                  <li key={i.key} className={`perf-item${i.suggested ? " perf-item--suggested" : ""}`}>
+                    <span className="perf-item-name">{costText(i.key)[0]}</span>
+                    <span className="perf-item-cost" aria-hidden="true">
+                      {"●".repeat(Math.max(1, Math.round(i.cost)))}
+                    </span>
+                    {i.suggested && <span className="perf-item-tip">{costText(i.key)[1]}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {suggested.length > 0 && <p className="perf-hint">{t.suggest}</p>}
+          </section>
 
-        {measured && <p className="notice-footnote">{t.estimate}</p>}
+          <section className="notice-section">
+            <h3 className="notice-section-heading">{t.onThisChip}</h3>
+            <p>{notes[gpu.tier]}</p>
+          </section>
+          </>
+          )}
 
-        <div className="notice-actions perf-actions">
-          {!lite && (measured ? status !== "good" : gpu.unmeasured === "software") && (
-            <button
-              type="button"
-              className="btn btn--small btn--ghost"
-              onClick={() => setLiteMode(true)}
-            >
-              {t.useLite}
+          {measured && <p className="notice-footnote">{t.estimate}</p>}
+
+          <div className="notice-actions perf-actions">
+            {!lite && (measured ? status !== "good" : gpu.unmeasured === "software") && (
+              <button
+                type="button"
+                className="btn btn--small btn--ghost"
+                onClick={() => setLiteMode(true)}
+              >
+                {t.useLite}
+              </button>
+            )}
+            <button type="button" className="btn btn--small" onClick={() => setOpen(false)} autoFocus>
+              {t.close}
             </button>
-          )}
-          <button type="button" className="btn btn--small" onClick={() => setOpen(false)} autoFocus>
-            {t.close}
-          </button>
+          </div>
         </div>
       </div>
     </div>,

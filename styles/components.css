@@ -433,8 +433,19 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
   max-width: 580px;
   width: 100%;
   max-height: calc(100dvh - 40px);
+}
+
+:is(.important-notice, .perf-dialog) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.dialog-scroll {
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: clamp(20px, 3vw, 32px);
 }
 
 .important-notice-head {
@@ -1147,8 +1158,6 @@ span.perf { cursor: default; }
 .perf-dialog {
   max-width: 520px;
   max-height: calc(100dvh - 40px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 .perf-dialog-head {
   display: flex;

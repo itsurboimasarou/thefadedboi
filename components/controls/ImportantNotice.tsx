@@ -53,54 +53,56 @@ export default function ImportantNotice() {
         aria-modal="true"
         aria-labelledby="important-notice-title"
       >
-        <div className="important-notice-head">
-          <h2 id="important-notice-title" className="important-notice-title">
-            {t.title}
-          </h2>
-          <LangSwitch />
-        </div>
-
-        <section className="notice-section">
-          <h3 className="notice-section-heading">{t.motionHeading}</h3>
-          <p>{t.motionBody}</p>
-          <p className={`notice-rec notice-rec--${wantsLite ? "lite" : "default"}`}>
-            <Icon name={wantsLite ? "caution" : "leaf"} size={16} />
-            <span>
-              {recs[gpu.tier]}
-              {gpu.name && <span className="notice-rec-gpu"> ({gpu.name})</span>}
-            </span>
-          </p>
-          <div className="notice-actions">
-            <button
-              type="button"
-              className={`btn btn--small${wantsLite ? " btn--ghost" : ""}`}
-              onClick={() => choose(false)}
-            >
-              {t.keepDefault}
-            </button>
-            <button
-              type="button"
-              className={`btn btn--small${wantsLite ? "" : " btn--ghost"}`}
-              onClick={() => choose(true)}
-            >
-              {t.useLite}
-            </button>
+        <div className="dialog-scroll">
+          <div className="important-notice-head">
+            <h2 id="important-notice-title" className="important-notice-title">
+              {t.title}
+            </h2>
+            <LangSwitch />
           </div>
-        </section>
 
-        <section className="notice-section">
-          <h3 className="notice-section-heading">{t.blockerHeading}</h3>
-          <p>{t.blockerBody}</p>
-        </section>
-
-        {linux && (
           <section className="notice-section">
-            <h3 className="notice-section-heading">{t.videoHeading}</h3>
-            <p>{t.videoBody}</p>
+            <h3 className="notice-section-heading">{t.motionHeading}</h3>
+            <p>{t.motionBody}</p>
+            <p className={`notice-rec notice-rec--${wantsLite ? "lite" : "default"}`}>
+              <Icon name={wantsLite ? "caution" : "leaf"} size={16} />
+              <span>
+                {recs[gpu.tier]}
+                {gpu.name && <span className="notice-rec-gpu"> ({gpu.name})</span>}
+              </span>
+            </p>
+            <div className="notice-actions">
+              <button
+                type="button"
+                className={`btn btn--small${wantsLite ? " btn--ghost" : ""}`}
+                onClick={() => choose(false)}
+              >
+                {t.keepDefault}
+              </button>
+              <button
+                type="button"
+                className={`btn btn--small${wantsLite ? "" : " btn--ghost"}`}
+                onClick={() => choose(true)}
+              >
+                {t.useLite}
+              </button>
+            </div>
           </section>
-        )}
 
-        <p className="notice-footnote">{t.once}</p>
+          <section className="notice-section">
+            <h3 className="notice-section-heading">{t.blockerHeading}</h3>
+            <p>{t.blockerBody}</p>
+          </section>
+
+          {linux && (
+            <section className="notice-section">
+              <h3 className="notice-section-heading">{t.videoHeading}</h3>
+              <p>{t.videoBody}</p>
+            </section>
+          )}
+
+          <p className="notice-footnote">{t.once}</p>
+        </div>
       </div>
     </div>
   );
