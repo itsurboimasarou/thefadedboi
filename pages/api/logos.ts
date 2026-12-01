@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import fs from "fs";
 import path from "path";
 
-const EXTENSIONS = new Set([".png", ".webp", ".svg", ".jpg", ".jpeg"]);
+const EXTENSIONS = new Set([".png", ".webp", ".gif", ".svg", ".jpg", ".jpeg"]);
 const EXCLUDED = new Set(["logo-dark", "logo-light"]);
 
 export default function handler(_req: NextApiRequest, res: NextApiResponse<string[]>) {
