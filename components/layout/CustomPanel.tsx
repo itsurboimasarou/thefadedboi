@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Icon from "../ui/Icons";
+import Card from "./PanelCard";
 import ThemeToggle, { AutoThemeToggle } from "../controls/ThemeToggle";
 import { useLiteMode } from "../controls/LiteMode";
 import StarToggle, { StarRateControl, useSkyUi, useStars } from "../controls/StarMode";
@@ -81,42 +82,6 @@ const TABS: { key: Tab; icon: string }[] = [
 
 const MIN_HEIGHT = 420;
 
-function Card({
-  icon,
-  title,
-  tip,
-  tipLabel,
-  control,
-  off,
-  children,
-}: {
-  icon: string;
-  title: string;
-  tip?: string;
-  tipLabel?: string;
-  control?: ReactNode;
-  off?: boolean;
-  children?: ReactNode;
-}) {
-  return (
-    <section className={`cz-card${off ? " cz-card--off" : ""}`}>
-      <div className="cz-card-head">
-        <span className="cz-card-icon" aria-hidden="true">
-          <Icon name={icon} size={15} />
-        </span>
-        <h3 className="cz-card-title">{title}</h3>
-        {tip && (
-          <span className="info-tip" tabIndex={0} aria-label={tipLabel} data-tip={tip}>
-            <Icon name="infoFilled" size={17} />
-          </span>
-        )}
-        {control && <div className="cz-card-control">{control}</div>}
-      </div>
-      {children && <div className="cz-card-body">{children}</div>}
-    </section>
-  );
-}
-
 export default function CustomPanel({
   open,
   onClose,
@@ -135,6 +100,7 @@ export default function CustomPanel({
   const forcedScheme = !!useLookTheme().scheme;
   const forcedShape = !!useLookTheme().shape;
   const ThemeBackdropControls = useLookTheme().backdropControls;
+  const ThemeControls = useLookTheme().themeControls;
   const ownAccent = !!useThemeAccent();
   const [tab, setTab] = useState<Tab>("look");
   const themeDraft = useThemeDraft(open && tab === "look");
@@ -287,6 +253,7 @@ export default function CustomPanel({
                   control={<ThemeColorsToggle />}
                 />
               )}
+              {ThemeControls && <ThemeControls />}
               <Card icon="colorSwatch" title={t.colorSets}>
                 <div className={ownAccent ? "cz-locked" : undefined} aria-disabled={ownAccent || undefined}>
                   <AccentSetSwitch />

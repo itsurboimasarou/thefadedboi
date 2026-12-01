@@ -2,6 +2,7 @@ import type { ThemeDef } from "@/lib/types";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
 import { snowfall } from "./snowfall";
+import SnowyXmas, { XmasControls } from "./xmas";
 
 const snowy: ThemeDef = {
   id: "snowy",
@@ -14,6 +15,8 @@ const snowy: ThemeDef = {
   backdrop: true,
   season: { from: [12, 1], to: [1, 6] },
   sky: snowfall,
+  scene: SnowyXmas,
+  themeControls: XmasControls,
   icons: () => import("./icon-map").then((m) => m.default),
   accent: {
     dark: { accent: "#9cd6ff", soft: "#d4eeff", contrast: "#071a33" },

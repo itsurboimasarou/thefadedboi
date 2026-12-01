@@ -182,6 +182,7 @@ export interface ThemeDef {
   accent?: { dark: AccentVariant; light: AccentVariant };
   icons?: () => Promise<Record<string, ThemeIcon>>;
   scene?: ComponentType;
+  themeControls?: ComponentType;
   backdropControls?: ComponentType;
   backdropPreview?: ComponentType;
 }

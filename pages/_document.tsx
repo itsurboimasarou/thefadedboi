@@ -2,6 +2,7 @@ import { Html, Head, Main, NextScript } from "next/document";
 import { lookInit, lookSchemeInit } from "@/lib/look";
 import { accentSets, DEFAULT_SET } from "@/lib/configs/accents.config";
 import { flowInit } from "@/components/themes/elegant/flow";
+import { xmasInit } from "@/components/themes/snowy/xmas";
 
 const accentDefaults = JSON.stringify(Object.fromEntries(accentSets.map((s) => [s.key, s.defaultKey])));
 const accentTable = (tone: "dark" | "light") =>
@@ -18,6 +19,7 @@ export default function Document() {
     <Html lang="en" data-scroll-behavior="smooth">
       <Head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <script dangerouslySetInnerHTML={{ __html: xmasInit }} />
       </Head>
       <body>
         <Main />
