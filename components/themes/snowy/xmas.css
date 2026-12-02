@@ -101,6 +101,10 @@
 :root[data-look="snowy"][data-xmas][data-backdrop="gradient"]:not(.has-bg-video):not(.accent-bg) .xmas-scene {
   display: block;
 }
+:root[data-look="snowy"][data-xmas][data-xmas-media].has-bg-video .xmas-scene {
+  display: block;
+  z-index: 1;
+}
 .xmas-scene svg {
   display: block;
   overflow: visible;
@@ -177,6 +181,10 @@
   right: 0;
   height: 60px;
 }
+
+:root:has(.statusbar--top) .xmas-garland {
+  top: calc(var(--statusbar-h) + env(safe-area-inset-top, 0px) + 1px);
+}
 .xmas-garland > span {
   position: absolute;
   inset: 0;
@@ -184,21 +192,21 @@
   mask: var(--xmas-mask) center top / var(--xmas-tile) repeat-x;
 }
 .xmas-garland-wire {
-  --xmas-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60'%3E%3Cpath d='M0 8Q90 40 180 8' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Crect x='43' y='19' width='4' height='4.5' rx='1'/%3E%3Crect x='88' y='23' width='4' height='4.5' rx='1'/%3E%3Crect x='133' y='19' width='4' height='4.5' rx='1'/%3E%3C/svg%3E");
+  --xmas-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60'%3E%3Cpath d='M0 .8Q90 32.8 180 .8' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Crect x='43' y='11.8' width='4' height='4.5' rx='1'/%3E%3Crect x='88' y='15.8' width='4' height='4.5' rx='1'/%3E%3Crect x='133' y='11.8' width='4' height='4.5' rx='1'/%3E%3C/svg%3E");
   background: var(--xmas-wire);
 }
 .xmas-garland-bulbs--0 {
-  --xmas-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60'%3E%3Ccircle cx='45' cy='28' r='10' opacity='.14'/%3E%3Ccircle cx='45' cy='28' r='6.5' opacity='.3'/%3E%3Cellipse cx='45' cy='28' rx='3.3' ry='4.8'/%3E%3C/svg%3E");
+  --xmas-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60'%3E%3Ccircle cx='45' cy='20.8' r='10' opacity='.14'/%3E%3Ccircle cx='45' cy='20.8' r='6.5' opacity='.3'/%3E%3Cellipse cx='45' cy='20.8' rx='3.3' ry='4.8'/%3E%3C/svg%3E");
   background: var(--xmas-red);
   animation: xmas-twinkle 2.8s steps(1, end) infinite;
 }
 .xmas-garland-bulbs--1 {
-  --xmas-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60'%3E%3Ccircle cx='90' cy='32' r='10' opacity='.14'/%3E%3Ccircle cx='90' cy='32' r='6.5' opacity='.3'/%3E%3Cellipse cx='90' cy='32' rx='3.3' ry='4.8'/%3E%3C/svg%3E");
+  --xmas-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60'%3E%3Ccircle cx='90' cy='24.8' r='10' opacity='.14'/%3E%3Ccircle cx='90' cy='24.8' r='6.5' opacity='.3'/%3E%3Cellipse cx='90' cy='24.8' rx='3.3' ry='4.8'/%3E%3C/svg%3E");
   background: var(--xmas-gold);
   animation: xmas-twinkle 3.4s steps(1, end) -1.3s infinite;
 }
 .xmas-garland-bulbs--2 {
-  --xmas-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60'%3E%3Ccircle cx='135' cy='28' r='10' opacity='.14'/%3E%3Ccircle cx='135' cy='28' r='6.5' opacity='.3'/%3E%3Cellipse cx='135' cy='28' rx='3.3' ry='4.8'/%3E%3C/svg%3E");
+  --xmas-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60'%3E%3Ccircle cx='135' cy='20.8' r='10' opacity='.14'/%3E%3Ccircle cx='135' cy='20.8' r='6.5' opacity='.3'/%3E%3Cellipse cx='135' cy='20.8' rx='3.3' ry='4.8'/%3E%3C/svg%3E");
   background: var(--xmas-green);
   animation: xmas-twinkle 4s steps(1, end) -2.6s infinite;
 }
