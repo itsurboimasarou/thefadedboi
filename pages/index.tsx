@@ -6,6 +6,7 @@ import { useLocalized } from "@/lib/i18n";
 import { homePageUi as ui } from "@/lib/ui-strings";
 import { getChangelog } from "@/lib/changelog";
 import VideoBackground from "@/components/layout/VideoBackground";
+import Fireworks from "@/components/layout/Fireworks";
 import Icon from "@/components/ui/Icons";
 
 export async function getStaticProps() {
@@ -37,6 +38,7 @@ export default function Home() {
   return (
     <>
       <VideoBackground />
+      <Fireworks />
       <section className="hero hero--bottom reveal">
         <p className="eyebrow">{homeEyebrow}</p>
         <h1 ref={titleRef} className="hero-title">

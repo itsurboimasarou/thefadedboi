@@ -1,0 +1,89 @@
+.fireworks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.firework {
+  --p: max(3px, 0.55vmin);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--p);
+  aspect-ratio: 1;
+  translate: -50% calc(100vh - var(--y));
+  background:
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 59.2% 50.0%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 39.4% 59.7%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 51.5% 32.5%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 62.3% 66.0%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 28.1% 46.1%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 70.4% 37.0%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 43.3% 74.9%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 37.4% 25.8%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 77.0% 59.9%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 22.2% 61.5%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 63.2% 21.7%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 59.7% 80.9%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 21.0% 33.2%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 83.7% 42.6%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 29.6% 79.1%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 45.3% 13.8%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 78.6% 74.1%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 11.7% 51.6%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 77.8% 22.4%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 48.2% 90.0%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 23.8% 18.6%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 91.3% 55.6%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 15.2% 74.2%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 59.5% 7.9%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 71.8% 88.1%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 7.5% 36.5%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 91.1% 31.0%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 32.3% 92.4%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 34.2% 6.2%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 91.8% 72.0%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 3.7% 62.2%,
+    radial-gradient(circle closest-side, var(--c2) 75%, #0000) 76.2% 9.2%,
+    radial-gradient(circle closest-side, var(--c3) 75%, #0000) 58.3% 98.4%,
+    radial-gradient(circle closest-side, var(--c1) 75%, #0000) 10.7% 19.6%;
+  background-size: var(--p) var(--p);
+  background-repeat: no-repeat;
+  animation:
+    firework-fly var(--dur) var(--delay) both,
+    firework-fade var(--dur) var(--delay) both;
+}
+.firework::before,
+.firework::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+}
+.firework::before { rotate: 25deg; scale: 0.82; }
+.firework::after { rotate: -37deg; scale: 0.64; }
+
+@keyframes firework-fly {
+  0% {
+    translate: -50% calc(100vh - var(--y));
+    width: var(--p);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.45, 1);
+  }
+  42% {
+    translate: -50% -50%;
+    width: var(--p);
+    animation-timing-function: cubic-bezier(0.1, 0.75, 0.3, 1);
+  }
+  100% {
+    translate: -50% calc(-50% + 4vmin);
+    width: var(--burst);
+  }
+}
+@keyframes firework-fade {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+:root[data-theme="light"]:not(.has-bg-video) .firework { --c3: var(--c1); }
