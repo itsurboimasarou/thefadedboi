@@ -266,6 +266,21 @@ body:has(.statusbar--top) .mode-switch {
   opacity: 1;
 }
 
+:where(html.small) .cl-tabs {
+  display: grid;
+  gap: 0;
+  width: auto;
+  max-width: none;
+  margin-inline: 0;
+}
+:where(html.small) .cl-tabs .cz-tab { min-width: 0; }
+:where(html.small) .cl-tabs .cz-tab-label {
+  max-width: 100%;
+  margin-left: 0;
+  opacity: 1;
+  transition: none;
+}
+
 
 :where(html.compact) .main {
   padding-left: clamp(20px, 5vw, 64px);
