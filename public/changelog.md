@@ -6,12 +6,17 @@ All notable changes to this site are documented here.
 
 ### Season-1 (Hiyuki)
 
+#### S1.2 (12/06/2026)
+- Fixed light bulbs decorations covered by status bar (mobile view)
+- Fixed abnormally text on changelog platform switcher (mobile view)
+- Added Fireworks
+
 #### S1.1 (12/01/2026)
 - Switched to downscaled GIFs
 - Fixed duplicate loading icons (seasonal themes)
 - Emergency theme visual fixes
 - Added Xmas elements
-- [Update1] Logo file naming fixes & content warp fixes (for boxes & dialogs contents)
+- [update-1] Logo file naming fixes & content warp fixes (for boxes & dialogs contents)
 
 #### S1.0 (11/30/2026)
 - Introducing Dual Blocks - now the default layout, with animated left/right positions
