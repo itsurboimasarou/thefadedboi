@@ -7,6 +7,7 @@ import StatusClock from "../widgets/StatusClock";
 import PerfIndicator from "../widgets/PerfIndicator";
 import { useDock } from "../controls/HuBarDock";
 import { useCompact } from "@/lib/functions/useHuBarFit";
+import { appScroller } from "@/lib/functions/appScroller";
 import { useMusicPlayback } from "@/lib/musicState";
 import { toggleControlPanel, toggleMusicPlayer, usePanelView } from "@/lib/panels";
 import { useLocalized } from "@/lib/i18n";
@@ -36,7 +37,7 @@ export default function StatusBar() {
       queued = 0;
       const scroller = document.documentElement.classList.contains("no-scroll")
         ? document.querySelector(".main")
-        : document.scrollingElement;
+        : appScroller();
       if (!scroller) return;
       const above = scroller.scrollTop;
       const below = scroller.scrollHeight - scroller.clientHeight - above;

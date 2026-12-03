@@ -198,8 +198,7 @@ html.glass-fx--all .control-panel {
 
 html.glass-fx--all .control-panel--open,
 html.glass-fx--all .control-panel--dragging,
-html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden),
-html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
+html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   -webkit-backdrop-filter: var(--panel-blur);
   backdrop-filter: var(--panel-blur);
 }
@@ -536,6 +535,13 @@ html.glass-fx--all .mode-switch:not(.mode-switch--hidden) {
 .icn svg {
   width: 100%;
   height: 100%;
+}
+
+/* Optical centring. Fluent's brush-and-sparkles sits high in its box and its
+   sparkles run out to one side, so in a tile it reads off centre; this
+   moves the glyph, not the box. Theme icon sets bring their own glyphs. */
+.icn[data-icon="wallBrush"]:not([data-themed]) > svg {
+  translate: -6% 4%;
 }
 
 .h-with-icon {

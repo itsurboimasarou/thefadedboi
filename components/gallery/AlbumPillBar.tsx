@@ -1,14 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ListBy } from "./ListBySelect";
 import type { SortBy } from "./SortBySelect";
 import GalleryFilterMenu from "./GalleryFilterMenu";
 import Search from "../widgets/Search";
+import { useAppOverlay } from "../layout/AppWindow";
 import { useDock } from "../controls/HuBarDock";
 import { useCompact } from "@/lib/functions/useHuBarFit";
 import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
 import useHorizontalScroller from "@/lib/functions/useHorizontalScroller";
-import useBetweenBlocks from "@/lib/functions/useBetweenBlocks";
 
 export interface AlbumChip { key: string; label: string; count: number }
 
@@ -43,7 +43,11 @@ export default function AlbumPillBar({
   query,
   onQueryChange,
 }: AlbumPillBarProps) {
-  const scrolledAway = useHideOnScrollDown();
+  const overlay = useAppOverlay();
+  const [barEl, setBarEl] = useState<HTMLDivElement | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  barRef.current = barEl;
+  const scrolledAway = useHideOnScrollDown(true, barRef);
   const compact = useCompact();
   const [panelOpen, setPanelOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -57,13 +61,11 @@ export default function AlbumPillBar({
   const barAtBottom = dock === "bottom";
   const hidden = barAtBottom && (scrolledAway || (panelOpen && compact));
   const { ref: chipScrollRef, overflow } = useHorizontalScroller([chips]);
-  const [barEl, setBarEl] = useState<HTMLDivElement | null>(null);
-  const between = useBetweenBlocks(barEl, "bottom");
 
   const bar = (
     <div
       ref={setBarEl}
-      className={`gallery-pillbar${hidden ? " gallery-pillbar--hidden" : ""}${between ? " gallery-pillbar--between" : ""}`}
+      className={`gallery-pillbar${hidden ? " gallery-pillbar--hidden" : ""}`}
     >
       <div
         className="gallery-pillbar-scroll"
@@ -98,6 +100,6 @@ export default function AlbumPillBar({
     </div>
   );
 
-  if (!mounted) return null;
-  return createPortal(bar, document.body);
+  if (!mounted || !overlay) return null;
+  return createPortal(bar, overlay);
 }

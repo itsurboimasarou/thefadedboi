@@ -4,6 +4,8 @@ import { getDevices, deviceImage } from "@/lib/assets";
 import { getChangelog } from "@/lib/changelog";
 import Icon, { specIconFor } from "@/components/ui/Icons";
 import Box from "@/components/layout/Box";
+import AppWindow from "@/components/layout/AppWindow";
+import useSectionSpy from "@/lib/functions/useSectionSpy";
 import type { DeviceItem } from "@/lib/types";
 import { useLocalized } from "@/lib/i18n";
 import { devicesPageUi as ui } from "@/lib/ui-strings";
@@ -70,24 +72,46 @@ export async function getStaticProps() {
   return { props: { changelog: await getChangelog(), devices: await getDevices() }, revalidate: 300 };
 }
 
+const sectionId = (category: string) => `devices-${category}`;
+
 export default function Devices({
   devices,
 }: InferGetStaticPropsType<typeof getStaticProps>) {
   const t = useLocalized(ui);
   const lang = useLang();
+  const ids = devices.map((g) => sectionId(g.category));
+  const [current, go] = useSectionSpy(ids);
+
   return (
-    <div className="stack reveal">
-      <header>
-        <p className="eyebrow">{t.eyebrow}</p>
-        <h1>{t.heading}</h1>
-        <p style={{ marginTop: 12, maxWidth: "100ch" }}>
-          {t.description}
-        </p>
-      </header>
+    <AppWindow app="/devices" heading={t.heading} description={<p>{t.description}</p>}>
+      {devices.length > 1 && (
+        <Box variant="menu" icon="list" title={t.categories}>
+          {devices.map((group) => {
+            const id = sectionId(group.category);
+            return (
+              <a
+                key={group.category}
+                href={`#${id}`}
+                className="box-menu-item"
+                aria-current={current === id ? "true" : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go(id);
+                }}
+              >
+                <Icon name={SECTION_ICONS[group.category] ?? group.category} size={18} />
+                <span>{group.categoryName[lang]}</span>
+                <span className="box-menu-count">{group.items.length}</span>
+              </a>
+            );
+          })}
+        </Box>
+      )}
 
       {devices.map((group) => (
         <Box
           key={group.category}
+          id={sectionId(group.category)}
           icon={SECTION_ICONS[group.category] ?? group.category}
           title={group.categoryName[lang]}
         >
@@ -113,6 +137,6 @@ export default function Devices({
           )}
         </Box>
       ))}
-    </div>
+    </AppWindow>
   );
 }

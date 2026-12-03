@@ -3,15 +3,73 @@ import Icon from "../ui/Icons";
 import { useLocalized } from "@/lib/i18n";
 import { boxUi as ui } from "@/lib/ui-strings";
 
+export type BoxVariant = "window" | "section" | "menu";
+
 export default function Box({
+  variant = "window",
   icon,
   title,
   control,
+  id,
+  className,
   children,
 }: {
-  icon: string;
-  title: string;
+  variant?: BoxVariant;
+  icon?: string;
+  title?: string;
   control?: ReactNode;
+  id?: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  if (variant === "menu") {
+    return (
+      <nav id={id} className={`box box--menu${className ? ` ${className}` : ""}`} aria-label={title}>
+        <div className="box-menu-inner">
+          {title && (
+            <p className="box-heading">
+              {icon && <Icon name={icon} size={16} />}
+              <span className="box-title">{title}</span>
+            </p>
+          )}
+          <div className="box-menu-items">{children}</div>
+        </div>
+      </nav>
+    );
+  }
+
+  if (variant === "section") {
+    return (
+      <section id={id} className={`box box--section${control ? " box--has-control" : ""}${className ? ` ${className}` : ""}`}>
+        {title && (
+          <div className="box-heading">
+            {icon && <Icon name={icon} size={18} />}
+            <h2 className="box-title">{title}</h2>
+            <span className="box-rule" aria-hidden="true" />
+            {control && <div className="box-control">{control}</div>}
+          </div>
+        )}
+        <div className="box-body">{children}</div>
+      </section>
+    );
+  }
+
+  return <WindowBox id={id} icon={icon} title={title} control={control} className={className}>{children}</WindowBox>;
+}
+
+function WindowBox({
+  icon,
+  title,
+  control,
+  id,
+  className,
+  children,
+}: {
+  icon?: string;
+  title?: string;
+  control?: ReactNode;
+  id?: string;
+  className?: string;
   children?: ReactNode;
 }) {
   const t = useLocalized(ui);
@@ -20,9 +78,12 @@ export default function Box({
   const label = open ? t.collapse : t.expand;
 
   return (
-    <section className={`glass box${control ? " box--has-control" : ""}${open ? "" : " box--collapsed"}`}>
+    <section
+      id={id}
+      className={`glass box box--window${control ? " box--has-control" : ""}${open ? "" : " box--collapsed"}${className ? ` ${className}` : ""}`}
+    >
       <div className="box-head">
-        <Icon name={icon} size={18} />
+        {icon && <Icon name={icon} size={18} />}
         <h2 className="box-title">{title}</h2>
         {control && <div className="box-control">{control}</div>}
         <button

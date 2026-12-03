@@ -4,6 +4,7 @@ import { useLocalized } from "@/lib/i18n";
 import { portfolioPageUi as ui } from "@/lib/ui-strings";
 import AchievementGrid from "@/components/content/AchievementGrid";
 import Box from "@/components/layout/Box";
+import AppWindow from "@/components/layout/AppWindow";
 import { listImages } from "@/lib/assets";
 import { getChangelog } from "@/lib/changelog";
 
@@ -23,12 +24,7 @@ export default function Portfolio({
   const portfolio = useLocalized(portfolioConfig);
   const t = useLocalized(ui);
   return (
-    <div className="stack reveal">
-      <header>
-        <p className="eyebrow">Portfolio</p>
-        <h1>{t.heading}</h1>
-      </header>
-
+    <AppWindow app="/portfolio" heading={t.heading}>
       <Box icon="trophy" title={t.achievements}>
         {achievements.length > 0 ? (
           <AchievementGrid images={achievements} title={t.achievements} />
@@ -37,7 +33,7 @@ export default function Portfolio({
         )}
       </Box>
 
-      <Box icon="briefcase" title={t.projects}>
+      <Box variant="section" icon="briefcase" title={t.projects}>
         <div className="grid grid--2">
           {portfolio.projects.map((p) => {
             const isPrivate = p.visibility === "private";
@@ -73,7 +69,7 @@ export default function Portfolio({
         </div>
       </Box>
 
-      <Box icon="notebook" title={t.workJourney}>
+      <Box variant="section" icon="notebook" title={t.workJourney}>
         <ol className="timeline">
           {portfolio.journey.map((j) => (
             <li key={j.period}>
@@ -85,6 +81,6 @@ export default function Portfolio({
           ))}
         </ol>
       </Box>
-    </div>
+    </AppWindow>
   );
 }

@@ -9,6 +9,7 @@ import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
 import Icon from "../ui/Icons";
 import { useLocalized } from "@/lib/i18n";
 import { motionUi as ui } from "@/lib/ui-strings";
+import { appScroller, scrollerBox } from "@/lib/functions/appScroller";
 
 const MORPH_MS = 380;
 
@@ -76,8 +77,10 @@ export default function MotionSection({
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const player = el.parentElement?.querySelector(":scope > .vplayer")?.getBoundingClientRect();
-    floor.current = Math.max(rect.bottom, player?.bottom ?? rect.bottom) + window.scrollY;
-    scrolled.current = window.scrollY;
+    const scroller = appScroller(el);
+    const origin = scroller.scrollTop - scrollerBox(scroller).top;
+    floor.current = Math.max(rect.bottom, player?.bottom ?? rect.bottom) + origin;
+    scrolled.current = scroller.scrollTop;
     span.current.rest = rect.height;
     setBrowsing(true);
   };
@@ -94,11 +97,12 @@ export default function MotionSection({
     let { full } = span.current;
     if (browsing) {
       const now = el.getBoundingClientRect();
-      full = floor.current - (now.top + window.scrollY);
+      const scroller = appScroller(el);
+      full = floor.current - (now.top + scroller.scrollTop - scrollerBox(scroller).top);
       span.current.full = full;
       setBoxHeight(full);
       el.style.height = `${full}px`;
-      window.scrollTo({ top: scrolled.current, behavior: "instant" });
+      scroller.scrollTo({ top: scrolled.current, behavior: "instant" });
     } else {
       setBoxHeight(undefined);
     }

@@ -3,13 +3,6 @@
    portfolio, gallery + lightbox, devices. */
 
 /* ── Details page ───────────────────────────────────── */
-.about-hero {
-  display: flex;
-  align-items: center;
-  gap: clamp(20px, 4vw, 40px);
-  flex-wrap: wrap;
-}
-
 .avatar {
   width: clamp(120px, 16vw, 168px);
   height: clamp(120px, 16vw, 168px);
@@ -429,7 +422,7 @@ html.compact body:has(.gallery-page) {
 
 /* ── Gallery: timeline ────────────────────────────────── */
 .gallery-timeline {
-  position: fixed;
+  position: absolute;
   top: 50%;
   translate: 0 -50%;
   z-index: 20;
@@ -857,44 +850,26 @@ html.compact body:has(.gallery-page) {
   color: var(--ink-dim);
 }
 
-/* ── Still / Motion switch ────────────────────────────── */
+/* ── Still / Motion switch ────────────────────────────
+   The Gallery's app menu: it sits in the title bar (AppWindow), so it never
+   scrolls away and needs no hiding of its own. */
 .mode-switch {
-  position: sticky;
-  top: 16px;
-  z-index: 29;
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   width: fit-content;
   max-width: 100%;
-  margin: 22px auto 4px;
-  padding: 5px;
+  padding: 3px;
   border-radius: 999px;
   border: 1px solid var(--glass-border);
-  background: var(--bg);
-  box-shadow: var(--shadow);
-  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
-  will-change: translate, opacity;
-}
-
-body:has(.hubar--top) .mode-switch {
-  top: calc(16px + var(--hubar-h, 68px) + 16px);
-}
-
-body:has(.hubar--top) .mode-switch.mode-switch--between {
-  top: 22px;
-}
-
-.mode-switch--hidden {
-  translate: 0 calc(-100% - 28px);
-  opacity: 0;
-  pointer-events: none;
+  background: color-mix(in srgb, var(--ink) 5%, var(--bg));
 }
 
 .mode-switch-knob {
   position: absolute;
-  inset: 5px auto 5px 5px;
-  width: calc(50% - 5px);
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
@@ -909,8 +884,8 @@ body:has(.hubar--top) .mode-switch.mode-switch--between {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 10px 22px;
+  gap: 8px;
+  padding: 5px 18px;
   border: 0;
   border-radius: 999px;
   background: none;
@@ -928,7 +903,7 @@ body:has(.hubar--top) .mode-switch.mode-switch--between {
 }
 
 .mode-switch-label {
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.15;
 }
@@ -1728,7 +1703,7 @@ html.lite-mode .vplayer-list { animation: none; }
   align-items: stretch;
   gap: 10px;
   width: fit-content;
-  max-width: min(var(--gallery-w, 1200px), calc(100vw - 32px));
+  max-width: min(var(--gallery-w, 1200px), calc(100% - 32px));
   height: 46px;
   padding: 0 6px;
   border-radius: 999px;
@@ -1738,13 +1713,11 @@ html.lite-mode .vplayer-list { animation: none; }
   z-index: 30;
   transition: translate 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease 0.1s,
     bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  /* Same reason as .mode-switch: a standing layer, so hiding and showing on
-     scroll is a move and a fade of something already drawn. */
   will-change: translate, opacity;
 }
 
 .gallery-pillbar {
-  position: fixed;
+  position: absolute;
   left: 0;
   right: 0;
   bottom: 16px;
@@ -1761,9 +1734,6 @@ body:has(.hubar--bottom.hubar--hidden) .gallery-pillbar {
   bottom: 16px;
 }
 
-body:has(.hubar--bottom:not(.hubar--hidden)) .gallery-pillbar.gallery-pillbar--between {
-  bottom: calc(16px + (var(--hubar-h, 58px) - 46px) / 2);
-}
 
 /* Drops straight down out of frame; nothing above it to travel behind, so
    the fade and the slide can run together. */
@@ -1835,19 +1805,8 @@ body:has(.hubar--bottom:not(.hubar--hidden)) .gallery-pillbar.gallery-pillbar--b
   opacity: 0.9;
 }
 
-/* Reserve space so the grid never sits under the fixed bottom bar. Only the
-   ≤798px breakpoint reserves space for a bottom HuBar, so this accounts for
-   the full offset itself. Motion floats no bar -- its album chips ride inside
-   the box -- so it reserves nothing and the footer sits up close to the box,
-   leaving only a bottom HuBar to clear. */
-.gallery-page { padding-bottom: 62px; }
-body:has(.hubar--bottom) .gallery-page { padding-bottom: calc(var(--hubar-h, 68px) + 62px); }
-body:has(.gallery-pillbar--between) .gallery-page { padding-bottom: calc(var(--hubar-h, 68px) + 32px); }
-
-.gallery-page--motion { padding-bottom: 10px; }
-body:has(.hubar--bottom) .gallery-page--motion {
-  padding-bottom: calc(var(--hubar-h, 68px) + 10px);
-}
+.gallery-page .app-content { padding-bottom: 62px; }
+.gallery-page--motion .app-content { padding-bottom: 0; }
 
 .lightbox {
   position: fixed;
@@ -2391,24 +2350,6 @@ html[data-entrance="outline"] .page-loading.mark-out { animation-delay: 0.96s; }
   margin: 0 auto;
   color: var(--ink-dim);
   line-height: 1.55;
-}
-
-.hero-actions {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  width: fit-content;
-  margin-inline: auto;
-  gap: 12px;
-  margin-top: 26px;
-}
-
-/* Too narrow for two across: stack them, still matched at full width. */
-@media (max-width: 420px) {
-  .hero-actions {
-    grid-auto-flow: row;
-    width: 100%;
-  }
 }
 
 /* ── Control panel ─────────────────────────────────── */

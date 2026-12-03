@@ -6,6 +6,7 @@ import "@/styles/fireworks.css";
 import "@/styles/layout.css";
 import "@/styles/components.css";
 import "@/styles/pages.css";
+import "@/styles/app.css";
 import "@/styles/modes.css";
 import "@/styles/themes.css";
 
@@ -17,11 +18,10 @@ import HuBar from "@/components/layout/HuBar";
 import DualBar from "@/components/layout/DualBar";
 import StatusBar from "@/components/layout/StatusBar";
 import { useBarMode } from "@/components/controls/BarMode";
-import { siteName, siteHandle, siteFooter, siteGithub, siteUrl, siteBanner, siteDescription } from "@/lib/configs/site.config";
+import { siteName, siteUrl, siteBanner, siteDescription } from "@/lib/configs/site.config";
 import ImportantNotice from "@/components/controls/ImportantNotice";
 import SeasonBulletin from "@/components/controls/SeasonBulletin";
 import PerfDialog from "@/components/content/PerfDialog";
-import PageLoader from "@/components/layout/PageLoader";
 import EntranceLoader from "@/components/layout/EntranceLoader";
 import useTips from "@/lib/functions/useTips";
 import { useThemeColor } from "@/lib/functions/useThemeColor";
@@ -30,6 +30,8 @@ import ShootingStars from "@/components/layout/ShootingStars";
 import LuminatedBackdrop from "@/components/layout/LuminatedBackdrop";
 import { LangProvider } from "@/components/controls/LangSwitch";
 import PageStackTransition from "@/components/layout/PageStackTransition";
+import Desktop from "@/components/layout/Desktop";
+import WindowManager, { WindowLayer } from "@/components/layout/WindowManager";
 import { epilogue, spaceMono } from "@/components/themes/elegant/font";
 import { themes } from "@/lib/configs/themes.config";
 import { handjet } from "@/components/themes/mono/font";
@@ -43,19 +45,20 @@ const boxTitle = Google_Sans_Code({ subsets: ["latin", "latin-ext", "vietnamese"
 export default function App(props: AppProps) {
   return (
     <LangProvider>
-      <PageStackTransition>
-        <AppShell {...props} />
-      </PageStackTransition>
+      <WindowManager Component={props.Component} pageProps={props.pageProps}>
+        <PageStackTransition>
+          <AppShell {...props} />
+        </PageStackTransition>
+      </WindowManager>
     </LangProvider>
   );
 }
 
-function AppShell({ Component, pageProps }: AppProps) {
+function AppShell({ pageProps }: AppProps) {
   useTips();
   const barMode = useBarMode();
   const themeColor = useThemeColor();
   const changelog: string = (pageProps as { changelog?: string }).changelog ?? "";
-  const [footerPre, footerPost] = siteFooter.split(siteHandle);
 
   useEffect(() => {
     document.body.classList.add(display.variable, body.variable, script.variable, mono.variable, boxTitle.variable, spaceMono.variable, epilogue.variable, handjet.variable);
@@ -93,13 +96,9 @@ function AppShell({ Component, pageProps }: AppProps) {
       </div>
       <div className="shell">
         <main className="main">
-          <Component {...pageProps} />
-          <footer className="footer">
-            {footerPre}
-            <a href={siteGithub} target="_blank" rel="noopener noreferrer">{siteHandle}</a>
-            {footerPost}
-          </footer>
+          <WindowLayer />
         </main>
+        <Desktop />
       </div>
       {barMode === "split" ? <DualBar /> : <HuBar />}
       <StatusBar />
@@ -107,7 +106,6 @@ function AppShell({ Component, pageProps }: AppProps) {
       <ImportantNotice />
       <SeasonBulletin />
       <PerfDialog />
-      <PageLoader />
     </div>
   );
 }

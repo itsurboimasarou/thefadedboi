@@ -1,0 +1,965 @@
+/* ═══ app.css ═══
+   The desktop and its apps. Home is the desktop (Desktop.tsx): wallpaper,
+   greeting and app icons, kept mounted under everything. Every other page
+   is an app in its own window (AppWindow), and any number can be open
+   (WindowManager). With windows (html.windowed: desktops, and tablets
+   unless set otherwise) a window is fixed over the desktop, moves by its
+   title bar, resizes by its edges, stacks with the others, minimizes to
+   the HuBar and, for an expandable app, goes full screen; its body
+   scrolls. Without (phones) the app in front runs full screen, on the
+   document's scroll, with the others kept alive out of sight.
+   The chrome (HuBar, status bar) still follows .compact.
+   Loaded after pages.css, before modes.css. */
+
+/* ── Geometry ─────────────────────────────────────────
+   --app-dock-*: room kept for the HuBar on the edge it is docked to (left
+   and right only while pinned, the way .main kept room before). A window
+   keeps that room in both states; full screen only drops the gap. */
+:root {
+  --app-gap: 22px;
+  --app-dock-top: 0px;
+  --app-dock-bottom: 0px;
+  --app-dock-left: 0px;
+  --app-dock-right: 0px;
+  --app-top: max(var(--app-dock-top), var(--app-gap));
+  --app-bottom: max(var(--app-dock-bottom), var(--app-gap));
+  --app-left: max(var(--app-dock-left), var(--app-gap));
+  --app-right: max(var(--app-dock-right), var(--app-gap));
+  --app-radius: calc(var(--radius) + 2px);
+  --app-pad: clamp(20px, 3.2vw, 44px);
+  --app-line: color-mix(in srgb, var(--accent) 16%, var(--glass-border));
+  --app-solid: color-mix(in srgb, var(--ink) 3%, var(--bg));
+  /* Opaque: windows stack, and the one behind must not read through. Glass
+     mode trades that for a blur. */
+  --app-surface: var(--app-solid);
+  --app-bar-bg: color-mix(in srgb, var(--ink) 3.5%, transparent);
+  --app-blur: none;
+  --app-shadow: 0 28px 70px rgb(0 0 0 / 0.42), var(--shadow);
+  --app-shadow-back: 0 14px 34px rgb(0 0 0 / 0.3);
+  --app-close: #e5484d;
+}
+:root[data-theme="light"] {
+  --app-solid: color-mix(in srgb, var(--ink) 2.5%, var(--bg));
+  --app-shadow: 0 24px 60px rgb(30 60 100 / 0.16), var(--shadow);
+  --app-shadow-back: 0 10px 28px rgb(30 60 100 / 0.1);
+}
+
+html.glass-fx {
+  --app-surface: color-mix(in srgb, var(--bg) var(--tint), transparent);
+  --app-blur: var(--chrome-blur);
+}
+html.lite-mode {
+  --app-surface: var(--app-solid);
+  --app-blur: none;
+  --app-shadow: none;
+  --app-shadow-back: none;
+}
+
+html:not(.compact):has(.hubar--top) { --app-dock-top: calc(16px + var(--hubar-h, 68px) + 12px); }
+html:not(.compact):has(.hubar--bottom.hubar--pinned) { --app-dock-bottom: calc(16px + var(--hubar-h, 68px) + 12px); }
+html:not(.compact):has(.hubar--left.hubar--pinned) { --app-dock-left: calc(16px + var(--hubar-w, 62px) + 12px); }
+html:not(.compact):has(.hubar--right.hubar--pinned) { --app-dock-right: calc(16px + var(--hubar-w, 62px) + 12px); }
+
+/* Compact: what is docked on each edge (status bar, HuBar), for the
+   desktop and the apps to keep clear of. */
+html.compact {
+  --chrome-top: env(safe-area-inset-top, 0px);
+  --chrome-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+html.compact:has(.statusbar--top) { --chrome-top: calc(var(--statusbar-h) + env(safe-area-inset-top, 0px)); }
+html.compact:has(.hubar--top) { --chrome-top: calc(16px + var(--hubar-h, 58px) + 10px); }
+html.compact:has(.statusbar--bottom) { --chrome-bottom: calc(var(--statusbar-h) + env(safe-area-inset-bottom, 0px) + 18px); }
+html.compact:has(.hubar--bottom) { --chrome-bottom: calc(16px + var(--hubar-h, 58px) + 18px); }
+
+html:not(.compact) {
+  --chrome-top: env(safe-area-inset-top, 0px);
+  --chrome-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  --chrome-left: 0px;
+  --chrome-right: 0px;
+}
+html:not(.compact):has(.hubar--top) { --chrome-top: calc(16px + var(--hubar-h, 68px) + 10px); }
+html:not(.compact):has(.hubar--bottom) { --chrome-bottom: calc(16px + var(--hubar-h, 68px) + 18px); }
+html:not(.compact):has(.hubar--left.hubar--pinned) { --chrome-left: calc(16px + var(--hubar-w, 62px) + 12px); }
+html:not(.compact):has(.hubar--right.hubar--pinned) { --chrome-right: calc(16px + var(--hubar-w, 62px) + 12px); }
+
+/* Windows on a tablet keep clear of the compact chrome the same way. */
+html.windowed.compact {
+  --app-dock-top: var(--chrome-top);
+  --app-dock-bottom: var(--chrome-bottom);
+}
+
+/* ── Window ─────────────────────────────────────────── */
+.app-window {
+  --app-bar-clear: 0px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--app-surface);
+  -webkit-backdrop-filter: var(--app-blur);
+  backdrop-filter: var(--app-blur);
+}
+
+html.windowed:has(.app-window),
+html.windowed:has(.app-window) body {
+  overflow: hidden;
+}
+
+/* The page's own entrance would move every window with it (and, on compact,
+   the overlay that has to stay put); windows bring their own. */
+html .app-root .main:has(> .app-window) {
+  animation: none;
+}
+
+/* Wide: fixed, centred in the room the HuBar leaves, then moved by the
+   drag offset (--win-x/y, set by AppWindow). The window's own animations
+   use transform, so they never fight the translate. */
+html.windowed .app-window {
+  --app-w: 1180px;
+  position: fixed;
+  top: var(--app-top);
+  bottom: var(--app-bottom);
+  left: var(--app-left);
+  right: var(--app-right);
+  width: min(var(--app-w), 100vw - var(--app-left) - var(--app-right));
+  margin-inline: auto;
+  translate: var(--win-x, 0px) var(--win-y, 0px);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+  animation: app-open 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.04s backwards;
+  transition: border-radius 0.3s ease, border-color 0.3s ease, box-shadow 0.25s ease;
+}
+html.windowed .app-window--wide { --app-w: 1480px; }
+
+/* Behind another window: a lower shadow and a quieter title bar. */
+html.windowed .app-window:not(.app-window--focused) { box-shadow: var(--app-shadow-back); }
+html.windowed .app-window:not(.app-window--focused) .app-bar-row > :is(.app-bar-id, .app-bar-menu) { opacity: 0.6; }
+
+/* Full screen fills what the HuBar leaves, and is not draggable. The boot
+   rule covers the first paint, before the stored state is read (the init
+   script in _document has set data-app-max for the app being loaded). */
+html.windowed .app-window.app-window--max,
+html[data-app-max].windowed .app-window--boot.app-window--expandable {
+  top: var(--app-dock-top);
+  bottom: var(--app-dock-bottom);
+  left: var(--app-dock-left);
+  right: var(--app-dock-right);
+  width: auto;
+  height: auto;
+  margin: 0;
+  translate: none;
+  border-radius: 0;
+  border-color: transparent;
+  box-shadow: none;
+}
+/* A docked HuBar still has its strip; the window meets it with a rule. */
+html.windowed:has(.hubar--top) .app-window--max { border-top-color: var(--app-line); }
+html.windowed:has(.hubar--bottom.hubar--pinned) .app-window--max { border-bottom-color: var(--app-line); }
+html.windowed:has(.hubar--left.hubar--pinned) .app-window--max { border-left-color: var(--app-line); }
+html.windowed:has(.hubar--right.hubar--pinned) .app-window--max { border-right-color: var(--app-line); }
+
+/* Placed: moved or resized, so it has a box of its own (AppWindow sets
+   --win-left/top/w/h). Full screen still overrides it (higher specificity,
+   above). */
+html.windowed .app-window--placed {
+  top: var(--win-top);
+  left: var(--win-left);
+  right: auto;
+  bottom: auto;
+  width: var(--win-w);
+  height: var(--win-h);
+  margin: 0;
+  translate: none;
+}
+
+/* Moving by the title bar. Nothing on it may start a drag of its own or a
+   selection, or a quick move ends up dragging that instead (a native drag
+   dropped on the tab strip opens a new browser window). */
+html.windowed .app-window:not(.app-window--max) > .app-bar { touch-action: none; }
+.app-bar,
+.app-resize {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+.app-bar :is(img, svg) { -webkit-user-drag: none; }
+:is(.app-window--dragging, .app-window--resizing) {
+  transition: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.app-window--dragging > .app-bar { cursor: grabbing; }
+:is(.app-window--dragging, .app-window--resizing) .app-body { pointer-events: none; }
+
+/* Resizing by the edges and corners: thin strips inside the frame, thicker
+   under a finger. The bottom-right corner shows a grip where there is no
+   hover to find the edges by. */
+.app-resize { display: none; }
+html.windowed .app-window:not(.app-window--max) > .app-resize {
+  --rz: 6px;
+  --rc: 16px;
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+.app-resize > span {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+}
+.app-resize-n { top: 0; left: var(--rc); right: var(--rc); height: var(--rz); cursor: ns-resize; }
+.app-resize-s { bottom: 0; left: var(--rc); right: var(--rc); height: var(--rz); cursor: ns-resize; }
+.app-resize-e { right: 0; top: var(--rc); bottom: var(--rc); width: var(--rz); cursor: ew-resize; }
+.app-resize-w { left: 0; top: var(--rc); bottom: var(--rc); width: var(--rz); cursor: ew-resize; }
+.app-resize-ne { top: 0; right: 0; width: var(--rc); height: var(--rc); cursor: nesw-resize; }
+.app-resize-sw { bottom: 0; left: 0; width: var(--rc); height: var(--rc); cursor: nesw-resize; }
+.app-resize-nw { top: 0; left: 0; width: var(--rc); height: var(--rc); cursor: nwse-resize; }
+.app-resize-se { bottom: 0; right: 0; width: var(--rc); height: var(--rc); cursor: nwse-resize; }
+
+@media (pointer: coarse) {
+  html.windowed .app-window:not(.app-window--max) > .app-resize {
+    --rz: 14px;
+    --rc: 34px;
+  }
+  .app-resize-se::after {
+    content: "";
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    width: 12px;
+    height: 12px;
+    border-right: 2px solid color-mix(in srgb, var(--ink) 45%, transparent);
+    border-bottom: 2px solid color-mix(in srgb, var(--ink) 45%, transparent);
+    border-bottom-right-radius: 4px;
+  }
+}
+
+@keyframes app-open {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+/* Out of the icon that launched or restored it, and back into the HuBar
+   (minimized) or its desktop icon (closed). AppWindow aims --launch-x/y in
+   the window's own coordinates. A page taking over from the window's loader
+   is "settled": it came in already. */
+html.windowed .app-window:is(.app-window--launch, .app-window--minimized, .app-window--closing) {
+  transform-origin: var(--launch-x, 50%) var(--launch-y, 50%);
+}
+html.windowed .app-window.app-window--launch {
+  animation: app-launch 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+html.windowed .app-window.app-window--settled {
+  animation: none;
+}
+html.windowed .app-window.app-window--minimized {
+  pointer-events: none;
+  visibility: hidden;
+  animation: app-minimize 0.32s cubic-bezier(0.55, 0, 0.75, 0.3) forwards;
+  transition: visibility 0s linear 0.32s;
+}
+html.windowed .app-window.app-window--closing {
+  pointer-events: none;
+  animation: app-minimize 0.32s cubic-bezier(0.55, 0, 0.75, 0.3) forwards;
+}
+
+@keyframes app-launch {
+  from {
+    opacity: 0;
+    transform: scale(0.18);
+  }
+  40% { opacity: 1; }
+}
+@keyframes app-minimize {
+  60% { opacity: 1; }
+  to {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+}
+
+/* Held until the page veil lifts, the way the title wipe is. */
+html:has(.entrance--in) .app-window,
+html:has(.stack-veil[data-phase="drag"]) .app-window {
+  animation-play-state: paused;
+}
+
+/* Going full screen and back: a view transition morphs the window's box
+   (AppWindow names that one window for its length). The pictures keep
+   their own size and are cropped by the moving frame instead of being
+   stretched into it. */
+::view-transition-group(app-window) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(app-window),
+::view-transition-new(app-window) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top center;
+  animation-duration: 0.3s;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* ── Overlay: what an app floats over its own window ────
+   (AlbumPillBar, GalleryTimeline portal here.) On wide screens it is the
+   window's box, so it moves and stacks with it; without windows the
+   viewport, since the app is full screen and the document scrolls. */
+.app-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.app-overlay > * { pointer-events: auto; }
+html:not(.windowed) .app-overlay { position: fixed; }
+
+/* ── The app's own loader ───────────────────────────────
+   An app opened is on screen at once; this fills its window until the page
+   has loaded. */
+.app-loading {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  min-height: 100%;
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--ink-dim);
+}
+html:not(.windowed) .app-loading {
+  min-height: calc(100svh - var(--app-bar-h, 120px));
+}
+.app-loading > .page-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+}
+.app-loading-icon {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  animation: app-loading-pulse 1.4s ease-in-out infinite;
+}
+.app-loading--failed .app-loading-icon {
+  animation: none;
+  background: color-mix(in srgb, var(--app-close) 14%, transparent);
+  color: var(--app-close);
+}
+.app-loading-mark .entrance-mark {
+  width: min(28vmin, 120px);
+}
+@keyframes app-loading-pulse {
+  50% { opacity: 0.55; transform: scale(0.96); }
+}
+html.lite-mode .app-loading-icon { animation: none; }
+
+/* ── Title bar ──────────────────────────────────────── */
+.app-bar {
+  flex: none;
+  z-index: 25;
+  padding-top: var(--app-bar-clear);
+  border-bottom: 1px solid var(--app-line);
+  background: var(--app-bar-bg);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: box-shadow 0.25s ease, translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-window--collapsed .app-bar {
+  box-shadow: 0 10px 22px -16px rgb(0 0 0 / 0.55);
+}
+
+.app-bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "id actions";
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 54px;
+  padding: 8px 10px 8px 12px;
+  transition: opacity 0.2s ease;
+}
+.app-window--has-menu .app-bar-row {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "id menu actions";
+}
+
+.app-bar-id {
+  grid-area: id;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.app-bar-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.app-bar-names {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.app-bar-name {
+  flex: none;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* The heading follows the name into the bar once the hero has scrolled
+   away, so the window still says where you are. */
+.app-bar-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.9rem;
+  color: var(--ink-dim);
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 0.22s ease, translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-bar-sub-sep {
+  margin: 0 8px;
+  opacity: 0.5;
+}
+.app-window--collapsed .app-bar-sub {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.app-bar-menu {
+  grid-area: menu;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.app-bar-actions {
+  grid-area: actions;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.app-bar-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.app-bar-btn:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.app-bar-btn[aria-pressed="true"] { color: var(--accent); }
+.app-bar-btn > svg { display: block; }
+.app-bar-btn--close:hover {
+  color: #fff;
+  background: var(--app-close);
+}
+.app-bar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ── Body ───────────────────────────────────────────── */
+.app-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.app-body:focus { outline: none; }
+html.windowed .app-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.app-body:hover {
+  scrollbar-color: var(--sb-thumb-live) transparent;
+}
+.app-body:hover::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb-live);
+  background-clip: padding-box;
+}
+
+.app-inner {
+  container: app / inline-size;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 0 var(--app-pad) var(--app-pad);
+}
+.app-window--wide .app-inner { max-width: none; }
+
+.app-inner > .footer { margin-top: 40px; }
+
+/* ── Hero: the app's own heading ────────────────────── */
+.app-hero {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(18px, 3.4vw, 36px);
+  padding: clamp(26px, 4.2vw, 48px) 0 clamp(20px, 2.6vw, 30px);
+}
+.app-window--wide .app-hero {
+  max-width: var(--gallery-w, 1200px);
+  margin-inline: auto;
+}
+.app-hero-text { min-width: 0; flex: 1 1 18rem; }
+.app-desc {
+  margin-top: 12px;
+  max-width: 80ch;
+}
+.app-desc > p { margin-top: 0; }
+
+/* ── Content ────────────────────────────────────────── */
+.app-content > * + * { margin-top: 22px; }
+.app-content > * + .box--section { margin-top: 40px; }
+.app-content > .box--section + * { margin-top: 32px; }
+
+/* ── Box: section (in-app content) ──────────────────── */
+.box--section {
+  container: box / inline-size;
+}
+.box-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.box-heading > .icn {
+  flex: none;
+  color: color-mix(in srgb, var(--accent) 55%, var(--ink-dim));
+}
+.box-heading > .box-title {
+  flex: none;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 300;
+  line-height: inherit;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.box--section > .box-heading { margin-bottom: 16px; }
+.box--section > .box-body { padding: 0; }
+.box-rule {
+  flex: 1 1 auto;
+  min-width: 24px;
+  height: 1px;
+  background: var(--glass-border);
+}
+@container box (width < 34rem) {
+  .box--section.box--has-control > .box-heading { flex-wrap: wrap; }
+  .box--section.box--has-control > .box-heading > .box-control { flex-basis: 100%; }
+}
+
+/* ── Box: menu (the app's own navigation) ───────────── */
+.box--menu {
+  position: sticky;
+  top: var(--app-stick, 0px);
+  z-index: 15;
+  margin-inline: calc(-1 * var(--app-pad));
+  padding: 10px var(--app-pad);
+  border-bottom: 1px solid var(--app-line);
+  background: color-mix(in srgb, var(--app-solid) 96%, transparent);
+  -webkit-backdrop-filter: var(--chrome-blur);
+  backdrop-filter: var(--chrome-blur);
+  transition: top 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.box--menu > .box-menu-inner > .box-heading { display: none; }
+
+.box-menu-items {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.box-menu-items::-webkit-scrollbar { display: none; }
+
+.box-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 11px;
+  color: var(--ink-dim);
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 0.92rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.2s, background 0.2s;
+}
+.box-menu-item:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.box-menu-item[aria-current] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.box-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.box-menu-count {
+  margin-left: auto;
+  padding-left: 6px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-dim);
+}
+
+.app-content:has(> .box--menu) > [id] {
+  scroll-margin-top: calc(var(--app-stick, 0px) + 78px);
+}
+
+/* Wide windows: the menu becomes a rail beside the content. The rail spans
+   the content's full height so its inner list can stick while it scrolls. */
+@container app (width >= 880px) {
+  .app-content:has(> .box--menu) {
+    position: relative;
+    padding-left: calc(var(--menu-w, 220px) + 32px);
+  }
+  .app-content > .box--menu {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--menu-w, 220px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .app-content > .box--menu + * { margin-top: 0; }
+  .box--menu > .box-menu-inner {
+    position: sticky;
+    top: calc(var(--app-stick, 0px) + 18px);
+  }
+  .box--menu > .box-menu-inner > .box-heading {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+  .box-menu-items {
+    flex-direction: column;
+    gap: 2px;
+    overflow: visible;
+  }
+  .app-content:has(> .box--menu) > [id] {
+    scroll-margin-top: calc(var(--app-stick, 0px) + 18px);
+  }
+}
+
+/* ── Desktop ────────────────────────────────────────────
+   Fixed under every app window (z 1 against the window's 10). Wide: the
+   icons run down the left in columns, wrapping the way desktop icons do,
+   and the greeting sits bottom-centre. Compact: a home screen, with the
+   icons in a grid up top and the greeting above the dock. */
+.desktop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--app-top) clamp(24px, 5vw, 64px) 20px;
+}
+
+.desktop .desktop-hero.hero--bottom {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: clamp(28px, 6vh, 64px);
+}
+.desktop > .footer { padding-top: 0; }
+
+.desktop-icons {
+  position: absolute;
+  top: var(--app-top);
+  bottom: var(--app-bottom);
+  left: var(--app-left);
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 108px);
+  grid-auto-columns: 96px;
+  align-content: start;
+  gap: 2px 6px;
+  color: var(--ink);
+}
+
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 4px 6px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s;
+}
+.desktop-icon:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.desktop-icon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.desktop-icon-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 17px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--glass-border));
+  background: color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--bg) 72%, transparent));
+  -webkit-backdrop-filter: var(--chrome-blur);
+  backdrop-filter: var(--chrome-blur);
+  box-shadow: var(--shadow);
+  color: var(--accent);
+  transition: scale 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
+}
+.desktop-icon:hover .desktop-icon-tile { scale: 1.06; border-color: var(--accent); }
+.desktop-icon:active .desktop-icon-tile { scale: 0.94; }
+.desktop-icon--system .desktop-icon-tile {
+  background: color-mix(in srgb, var(--ink) 8%, color-mix(in srgb, var(--bg) 72%, transparent));
+  border-color: var(--glass-border);
+  color: var(--ink);
+}
+
+/* Running: the app is open (wider for the one in front), or the panel is
+   up. */
+.desktop-icon:is([data-running], [aria-pressed="true"]) .desktop-icon-tile::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  translate: -50% 0;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.desktop-icon[aria-current] .desktop-icon-tile::after { width: 14px; }
+
+/* The HuBar is the taskbar: a dot under every app with a window open; the
+   one in front already has the dash. */
+.hubar-item[data-running]:not([aria-current])::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  translate: -50% 0;
+  opacity: 0.75;
+}
+:is(.hubar--left, .hubar--right) .hubar-item[data-running]:not([aria-current])::after {
+  left: auto;
+  bottom: auto;
+  top: 50%;
+  translate: 0 -50%;
+}
+.hubar--left .hubar-item[data-running]:not([aria-current])::after { right: 2px; }
+.hubar--right .hubar-item[data-running]:not([aria-current])::after { left: 2px; }
+
+.desktop-icon-label {
+  max-width: 100%;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 8px color-mix(in srgb, var(--bg) 80%, transparent);
+}
+
+html.compact .desktop {
+  padding: var(--chrome-top) var(--app-pad) var(--chrome-bottom);
+}
+html:not(.windowed) .desktop:not(.desktop--active) { display: none; }
+html.compact .desktop-icons {
+  position: relative;
+  inset: auto;
+  grid-auto-flow: row;
+  grid-template-rows: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-columns: auto;
+  gap: 12px 6px;
+  width: 100%;
+  max-width: 460px;
+  margin: 14px auto 0;
+}
+html.compact .desktop-icon { padding-inline: 0; }
+html.compact .desktop-icon:hover { background: none; }
+html.compact .desktop-icon-tile {
+  width: 58px;
+  height: 58px;
+}
+
+html.lite-mode .desktop-icon-tile {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--glass);
+}
+
+/* ── Panels are windows too ─────────────────────────────
+   Controls, Customize and Music share the app title bar's language: the
+   icon in its tile, and a close that turns red. The tile is the icon's own
+   background spread out by a shadow, so it adds nothing to the title's
+   size: on compact screens the title is a 26px box that clips, and the
+   tile (18 + 2 × 4) fills it exactly. The margins give back the spread. */
+.control-panel .panel-title > .icn {
+  --tile: color-mix(in srgb, var(--accent) 16%, transparent);
+  margin-inline: 4px 2px;
+  border-radius: 4px;
+  background: var(--tile);
+  box-shadow: 0 0 0 4px var(--tile);
+  color: var(--accent);
+}
+.control-panel .panel-close-btn:hover {
+  color: #fff;
+  border-color: var(--app-close);
+  background: var(--app-close);
+}
+
+/* ── Gallery bits in the window overlay ─────────────────
+   On wide screens the overlay is the window's box, and the docked bars are
+   outside it: the pill bar just sits at the window's foot. */
+html.windowed .app-overlay > .gallery-pillbar { bottom: 16px; }
+html.windowed .app-body .album-section { scroll-margin-top: 20px; }
+
+/* ── Without windows: every app is full screen ──────────────────
+   The document scrolls, so the title bar sticks to the top and keeps room
+   above its row for whatever is docked there (status bar or HuBar). It
+   steps out of the way while scrolling down, the way the HuBar and the
+   gallery bars do. */
+html:not(.windowed) .app-root .main:has(> .app-window) {
+  max-width: none;
+  padding: 0;
+}
+
+/* Only the app in front is shown; the rest stay mounted, out of sight. No
+   backdrop blur here: it would make the window the containing block of its
+   fixed overlay. */
+html:not(.windowed) .app-window:not(.app-window--focused) { display: none; }
+html:not(.windowed) .app-window--launch > :is(.app-bar, .app-body) {
+  animation: app-launch-compact 0.38s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes app-launch-compact {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.98);
+  }
+}
+
+html:not(.windowed) .app-window {
+  margin-inline: var(--chrome-left, 0px) var(--chrome-right, 0px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  --app-bar-clear: var(--chrome-top);
+  --app-bottom-clear: var(--chrome-bottom);
+  --app-stick: calc(var(--app-bar-h, 0px) - 1px);
+  --app-pad: clamp(16px, 5vw, 32px);
+  min-height: 100svh;
+}
+
+/* Content scrolls under the bar here, so it is near-solid unless glass is on
+   to blur what passes behind it. */
+html:not(.windowed) .app-bar {
+  position: sticky;
+  top: 0;
+  background: color-mix(in srgb, var(--app-solid) 96%, transparent);
+}
+html.glass-fx:not(.windowed) .app-bar {
+  background: var(--chrome-bg);
+  -webkit-backdrop-filter: var(--chrome-blur);
+  backdrop-filter: var(--chrome-blur);
+}
+html:not(.windowed) .app-window--bar-hidden {
+  --app-stick: calc(var(--app-bar-clear) - 1px);
+}
+html:not(.windowed) .app-window--bar-hidden .app-bar {
+  translate: 0 calc(var(--app-bar-clear) - var(--app-bar-h, 100px));
+}
+html:not(.windowed) .app-window--bar-hidden .app-bar-row {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html:not(.windowed) .app-bar-btn--max { display: none; }
+
+html.compact:not(.windowed) .app-window--has-menu .app-bar-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "id actions"
+    "menu menu";
+  padding-bottom: 10px;
+}
+html.compact:not(.windowed) .app-bar-menu > * { width: 100%; }
+
+html:not(.windowed) .app-inner {
+  padding-bottom: var(--app-bottom-clear);
+}
+html:not(.windowed) .app-body .album-section {
+  scroll-margin-top: calc(var(--app-stick, 0px) + 16px);
+}
+
+/* ── Lite mode / reduced motion ─────────────────────── */
+html.lite-mode .app-window { animation: none; }
+html.lite-mode .app-bar,
+html.lite-mode .box--menu {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-window { animation: none; }
+}

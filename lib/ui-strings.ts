@@ -75,6 +75,54 @@ export const boxUi: Localized<{ collapse: string; expand: string }> = {
   vi: { collapse: "Thu gọn", expand: "Mở rộng" },
 };
 
+/* components/layout/AppWindow.tsx */
+export const appWindowUi: Localized<{
+  close: string;
+  minimize: string;
+  expand: string;
+  restore: string;
+  loading: string;
+  failed: string;
+  retry: string;
+}> = {
+  en: {
+    close: "Close",
+    minimize: "Minimize",
+    expand: "Full screen",
+    restore: "Restore window",
+    loading: "Opening…",
+    failed: "This app couldn't open.",
+    retry: "Try again",
+  },
+  vi: {
+    close: "Đóng",
+    minimize: "Thu nhỏ",
+    expand: "Toàn màn hình",
+    restore: "Thu về cửa sổ",
+    loading: "Đang mở…",
+    failed: "Không mở được ứng dụng này.",
+    retry: "Thử lại",
+  },
+};
+
+/* components/controls/TabletWindows.tsx */
+export const tabletUi: Localized<{ title: string; windows: string; fullScreen: string; about: string; tip: string }> = {
+  en: {
+    title: "Tablet apps",
+    windows: "Windows",
+    fullScreen: "Full screen",
+    about: "About tablet apps",
+    tip: "On a tablet, apps can open as windows you move, resize and stack, or full screen one at a time, the way they do on a phone.",
+  },
+  vi: {
+    title: "Ứng dụng trên tablet",
+    windows: "Cửa sổ",
+    fullScreen: "Toàn màn hình",
+    about: "Về ứng dụng trên tablet",
+    tip: "Trên tablet, ứng dụng có thể mở dạng cửa sổ để di chuyển, đổi kích thước và xếp chồng, hoặc toàn màn hình từng cái một như trên điện thoại.",
+  },
+};
+
 /* components/controls/BoxTone.tsx */
 export const boxToneUi: Localized<{ title: string; darken: string; lighten: string }> = {
   en: { title: "Box header tone", darken: "Darken", lighten: "Lighten" },
@@ -1213,14 +1261,19 @@ export const nowPlayingUi: Localized<{ openPlayer: string }> = {
 /* ── Pages ─────────────────────────────────────── */
 
 /* pages/index.tsx */
-export const homePageUi: Localized<{ greeting: string; viewGallery: string; aboutMe: string }> = {
-  en: { greeting: "Hi, I'm", viewGallery: "View gallery", aboutMe: "About me" },
-  vi: { greeting: "Xin chào, mình là", viewGallery: "Xem thư viện", aboutMe: "Về mình" },
+export const homePageUi: Localized<{ greeting: string }> = {
+  en: { greeting: "Hi, I'm" },
+  vi: { greeting: "Xin chào, mình là" },
+};
+
+/* components/layout/Desktop.tsx */
+export const desktopUi: Localized<{ apps: string; music: string; controls: string; customize: string }> = {
+  en: { apps: "Apps", music: "Music", controls: "Controls", customize: "Customize" },
+  vi: { apps: "Ứng dụng", music: "Nhạc", controls: "Điều khiển", customize: "Tùy biến" },
 };
 
 /* pages/about.tsx */
 export const aboutPageUi: Localized<{
-  eyebrow: string;
   heading: string;
   aboutMe: string;
   favouritesAndFacts: string;
@@ -1234,7 +1287,6 @@ export const aboutPageUi: Localized<{
   buyCoffee: string;
 }> = {
   en: {
-    eyebrow: "Details",
     heading: "About me",
     aboutMe: "Who am I?",
     favouritesAndFacts: "Favourites & Facts",
@@ -1248,7 +1300,6 @@ export const aboutPageUi: Localized<{
     buyCoffee: "Buy me a coffee (Momo)",
   },
   vi: {
-    eyebrow: "Chi tiết",
     heading: "Mọi thứ về mình",
     aboutMe: "Mình là ai?",
     favouritesAndFacts: "Sở thích & Thông tin",
@@ -1288,16 +1339,16 @@ export const portfolioPageUi: Localized<{
 };
 
 /* pages/devices.tsx */
-export const devicesPageUi: Localized<{ eyebrow: string; heading: string; description: string }> = {
+export const devicesPageUi: Localized<{ heading: string; description: string; categories: string }> = {
   en: {
-    eyebrow: "Devices & Equipment",
     heading: "Techy stuffs",
     description: "The hardware behind the work — phones, laptop, and the gears around them.",
+    categories: "Categories",
   },
   vi: {
-    eyebrow: "Thiết bị & Dụng cụ",
     heading: "Mấy món đồ công nghệ",
     description: "Phần cứng đằng sau mọi thứ mình làm — điện thoại, laptop, và các món đồ xung quanh nó.",
+    categories: "Danh mục",
   },
 };
 
@@ -1308,7 +1359,6 @@ const EN_MONTHS = [
 
 /* pages/gallery.tsx */
 export const galleryPageUi: Localized<{
-  eyebrow: string;
   heading: string;
   all: string;
   photosToBeAdded: string;
@@ -1322,7 +1372,6 @@ export const galleryPageUi: Localized<{
   otherDays: string;
 }> = {
   en: {
-    eyebrow: "Gallery",
     heading: "Precious moments",
     all: "All",
     photosToBeAdded: "Photos to be added.",
@@ -1342,7 +1391,6 @@ export const galleryPageUi: Localized<{
     otherDays: "Other days",
   },
   vi: {
-    eyebrow: "Thư viện",
     heading: "Những khoảnh khắc đẹp nhất",
     all: "Tất cả",
     photosToBeAdded: "Ảnh sẽ được thêm sau.",

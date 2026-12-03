@@ -1,0 +1,547 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { flushSync } from "react-dom";
+import Icon from "../ui/Icons";
+import SiteFooter from "./SiteFooter";
+import { EntranceMark } from "./EntranceLoader";
+import { useWindows, useWindowSlot, type Rect } from "./WindowManager";
+import { useLang } from "../controls/LangSwitch";
+import { useEntranceLoader } from "../controls/EntranceStyle";
+import { useLiteMode } from "../controls/LiteMode";
+import { findApp } from "@/lib/configs/nav.config";
+import { useLocalized } from "@/lib/i18n";
+import { appWindowUi as ui } from "@/lib/ui-strings";
+import { createSetting, type Setting } from "@/lib/setting";
+import { isWindowed, useWindowed } from "@/lib/functions/useWindowed";
+import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
+import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
+import { appScroller, isDocScroller, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
+
+export const appMaxKey = (href: string) => `app-max:${href}`;
+
+const maxSettings = new Map<string, Setting<boolean>>();
+
+function maxSetting(href: string): Setting<boolean> {
+  let s = maxSettings.get(href);
+  if (!s) {
+    s = createSetting<boolean>({
+      key: appMaxKey(href),
+      event: "app-max-change",
+      fallback: false,
+      parse: (raw) => raw === "1",
+      serialize: (v) => (v ? "1" : null),
+    });
+    maxSettings.set(href, s);
+  }
+  return s;
+}
+
+const noSubscribe = () => () => {};
+const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, () => false);
+
+type ViewTransitionDoc = Document & {
+  startViewTransition?: (update: () => void) => { finished: Promise<void> };
+};
+
+function calm(): boolean {
+  return (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.classList.contains("lite-mode")
+  );
+}
+
+const isFullScreen = () => !isWindowed();
+
+const INTERACTIVE = "button, a, input, select, textarea, [role='radiogroup'], [role='tablist']";
+const DRAG_SLOP = 4;
+const KEEP_X = 140;
+const KEEP_Y = 56;
+const MIN_W = 360;
+const MIN_H = 260;
+
+type Point = { x: number; y: number };
+type Edge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
+const EDGES: Edge[] = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
+
+const rectOf = (el: HTMLElement): Rect => {
+  const b = el.getBoundingClientRect();
+  return { x: b.left, y: b.top, w: b.width, h: b.height };
+};
+
+function fitRect(r: Rect): Rect {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const w = Math.min(Math.max(r.w, Math.min(MIN_W, vw)), vw);
+  const h = Math.min(Math.max(r.h, Math.min(MIN_H, vh)), vh);
+  const x = Math.min(Math.max(r.x, KEEP_X - w), vw - KEEP_X);
+  const y = Math.min(Math.max(r.y, 0), vh - KEEP_Y);
+  return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+}
+
+const sameRect = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+
+function paintRect(win: HTMLElement, r: Rect) {
+  win.style.setProperty("--win-left", `${r.x}px`);
+  win.style.setProperty("--win-top", `${r.y}px`);
+  win.style.setProperty("--win-w", `${r.w}px`);
+  win.style.setProperty("--win-h", `${r.h}px`);
+}
+
+function aimAt(win: HTMLElement, at: Point, offset: Point) {
+  win.style.setProperty("--launch-x", `${Math.round(at.x - win.offsetLeft - offset.x)}px`);
+  win.style.setProperty("--launch-y", `${Math.round(at.y - win.offsetTop - offset.y)}px`);
+}
+
+function centreOf(selector: string): Point | null {
+  const el = document.querySelector(selector);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  if (!r.width && !r.height) return null;
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+const taskbarSpot = (app: string) =>
+  centreOf(`.hubar-item[href="${app}"]`) ?? centreOf(`.desktop-icon[data-app="${app}"] .desktop-icon-tile`);
+const desktopSpot = (app: string) =>
+  centreOf(`.desktop-icon[data-app="${app}"] .desktop-icon-tile`) ?? centreOf(`.hubar-item[href="${app}"]`);
+
+const FrameCtx = createContext<{ overlay: HTMLElement | null }>({ overlay: null });
+export const useAppOverlay = () => useContext(FrameCtx).overlay;
+
+type Motion = "open" | "launch" | "settled";
+
+export default function AppWindow({
+  app,
+  pending,
+  heading,
+  headingText,
+  description,
+  media,
+  menu,
+  wide,
+  className,
+  children,
+}: {
+  app: string;
+  pending?: boolean;
+  heading?: ReactNode;
+  headingText?: string;
+  description?: ReactNode;
+  media?: ReactNode;
+  menu?: ReactNode;
+  wide?: boolean;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const lang = useLang();
+  const t = useLocalized(ui);
+  const wm = useWindows();
+  const slot = useWindowSlot();
+  const windowed = useWindowed();
+  const full = !windowed;
+  const hydrated = useHydrated();
+  const meta = findApp(app);
+  const name = meta?.label[lang] ?? "";
+  const expandable = !!meta?.expandable;
+  const roomy = wide ?? !!meta?.wide;
+
+  const focused = slot?.focused ?? true;
+  const minimized = !!slot?.minimized;
+  const closing = !!slot?.closing;
+  const offset = slot?.offset ?? { x: 0, y: 0 };
+  const rect = slot?.rect ?? null;
+  const visible = !minimized && !closing && (windowed || focused);
+
+  const setting = maxSetting(app);
+  const max = setting.use() && expandable;
+  const shift = max || rect ? { x: 0, y: 0 } : offset;
+
+  const winRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLHeadingElement>(null);
+  const titleId = useId();
+  const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [motion, setMotion] = useState<Motion>("open");
+  const [handling, setHandling] = useState<null | "move" | "resize">(null);
+  const barHidden = useHideOnScrollDown(full && focused, winRef);
+  useIsoLayoutEffect(() => {
+    const win = winRef.current;
+    if (!win || !slot) return;
+    if (slot.shown) setMotion("settled");
+    else if (slot.launchFrom && !calm()) {
+      if (!isFullScreen()) aimAt(win, slot.launchFrom, shift);
+      setMotion("launch");
+    }
+    wm.markShown(app);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const wasAway = useRef(minimized);
+  useIsoLayoutEffect(() => {
+    const win = winRef.current;
+    if (!win || isFullScreen()) return;
+    if (minimized || closing) {
+      wasAway.current = true;
+      const spot = closing ? desktopSpot(app) : taskbarSpot(app);
+      if (spot) aimAt(win, spot, shift);
+      return;
+    }
+    if (!wasAway.current) return;
+    wasAway.current = false;
+    if (slot?.launchFrom && !calm()) {
+      aimAt(win, slot.launchFrom, shift);
+      setMotion("launch");
+    } else setMotion("open");
+    wm.markShown(app);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minimized, closing]);
+
+  useEffect(() => {
+    if (visible) return;
+    winRef.current?.querySelectorAll("video, audio").forEach((m) => (m as HTMLMediaElement).pause());
+  }, [visible]);
+
+  useEffect(() => {
+    const bar = barRef.current;
+    const win = winRef.current;
+    if (!bar || !win) return;
+    const ro = new ResizeObserver(() => win.style.setProperty("--app-bar-h", `${bar.offsetHeight}px`));
+    ro.observe(bar);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const body = bodyRef.current;
+    const win = winRef.current;
+    if (!body || !win || full || !focused) return;
+    if (!win.contains(document.activeElement)) body.focus({ preventScroll: true });
+  }, [full, focused]);
+
+  const savedY = useRef(0);
+  useIsoLayoutEffect(() => {
+    if (!full || !focused) return;
+    window.scrollTo({ top: savedY.current, behavior: "instant" });
+    return onAppScroll(() => (savedY.current = window.scrollY), () => winRef.current);
+  }, [full, focused]);
+
+  useEffect(() => {
+    if (!rect || !windowed) return;
+    const fit = () => {
+      const next = fitRect(rect);
+      if (!sameRect(next, rect)) wm.place(app, next);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [rect, windowed, wm, app]);
+
+  useEffect(() => {
+    if (pending) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const head = headRef.current;
+      if (!head) return;
+      const s = appScroller(head);
+      const edge = isDocScroller(s) ? (barRef.current?.offsetHeight ?? 0) : scrollerBox(s).top;
+      setCollapsed(head.getBoundingClientRect().bottom <= edge + 2);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    const off = onAppScroll(schedule, () => headRef.current);
+    window.addEventListener("resize", schedule);
+    return () => {
+      off();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [windowed, max, pending]);
+
+  const toggleMax = () => {
+    const win = winRef.current;
+    const next = !max;
+    const update = () => {
+      flushSync(() => setting.set(next));
+    };
+    const doc = document as ViewTransitionDoc;
+    if (!win || calm() || !doc.startViewTransition) return update();
+    win.style.viewTransitionName = "app-window";
+    doc.startViewTransition(update)?.finished.finally(() => (win.style.viewTransitionName = ""));
+  };
+
+  const onBarDoubleClick = (e: MouseEvent) => {
+    if (!expandable || full) return;
+    if ((e.target as Element).closest(INTERACTIVE)) return;
+    toggleMax();
+  };
+
+  const gesture = useRef<{
+    id: number;
+    kind: "move" | Edge;
+    sx: number;
+    sy: number;
+    from: Rect;
+    to: Rect;
+    active: boolean;
+  } | null>(null);
+
+  const activate = (g: NonNullable<typeof gesture.current>) => {
+    g.active = true;
+    if (!slot?.rect) wm.place(app, g.from);
+    setHandling(g.kind === "move" ? "move" : "resize");
+  };
+
+  const begin = (e: PointerEvent<HTMLElement>, kind: "move" | Edge) => {
+    const win = winRef.current;
+    if (!win || !slot || full || max || e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const from = rectOf(win);
+    const g = { id: e.pointerId, kind, sx: e.clientX, sy: e.clientY, from, to: from, active: false };
+    gesture.current = g;
+    if (kind !== "move") activate(g);
+  };
+
+  const onGestureMove = (e: PointerEvent<HTMLElement>) => {
+    const g = gesture.current;
+    const win = winRef.current;
+    if (!g || !win || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.sx;
+    const dy = e.clientY - g.sy;
+    if (!g.active) {
+      if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+      activate(g);
+    }
+    const f = g.from;
+    let { x, y, w, h } = f;
+    if (g.kind === "move") {
+      x += dx;
+      y += dy;
+    } else {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (g.kind.includes("e")) w = Math.min(Math.max(f.w + dx, MIN_W), vw - f.x);
+      if (g.kind.includes("w")) {
+        w = Math.min(Math.max(f.w - dx, MIN_W), f.x + f.w);
+        x = f.x + f.w - w;
+      }
+      if (g.kind.includes("s")) h = Math.min(Math.max(f.h + dy, MIN_H), vh - f.y);
+      if (g.kind.includes("n")) {
+        h = Math.min(Math.max(f.h - dy, MIN_H), f.y + f.h);
+        y = f.y + f.h - h;
+      }
+    }
+    g.to = fitRect({ x, y, w, h });
+    paintRect(win, g.to);
+  };
+
+  const onGestureEnd = (e: PointerEvent<HTMLElement>) => {
+    const g = gesture.current;
+    if (!g || e.pointerId !== g.id) return;
+    gesture.current = null;
+    if (e.currentTarget.hasPointerCapture(g.id)) e.currentTarget.releasePointerCapture(g.id);
+    if (!g.active) return;
+    setHandling(null);
+    wm.place(app, g.to);
+  };
+
+  const gestureHandlers = {
+    onPointerMove: onGestureMove,
+    onPointerUp: onGestureEnd,
+    onPointerCancel: onGestureEnd,
+    onLostPointerCapture: onGestureEnd,
+    onDragStart: (e: React.DragEvent) => e.preventDefault(),
+  };
+
+  const classes = [
+    "app-window",
+    expandable && "app-window--expandable",
+    max && "app-window--max",
+    !hydrated && "app-window--boot",
+    roomy && "app-window--wide",
+    menu && "app-window--has-menu",
+    pending && "app-window--pending",
+    focused && "app-window--focused",
+    rect && "app-window--placed",
+    handling === "move" && "app-window--dragging",
+    handling === "resize" && "app-window--resizing",
+    minimized && "app-window--minimized",
+    closing && "app-window--closing",
+    motion === "launch" && "app-window--launch",
+    motion === "settled" && "app-window--settled",
+    collapsed && "app-window--collapsed",
+    barHidden && "app-window--bar-hidden",
+    className,
+  ].filter(Boolean).join(" ");
+
+  const sub = headingText ?? (typeof heading === "string" ? heading : undefined);
+
+  return (
+    <article
+      ref={winRef}
+      className={classes}
+      aria-labelledby={titleId}
+      inert={minimized || closing || (full && !focused) ? true : undefined}
+      style={
+        {
+          zIndex: 10 + (slot?.z ?? 0),
+          ...(rect
+            ? { "--win-left": `${rect.x}px`, "--win-top": `${rect.y}px`, "--win-w": `${rect.w}px`, "--win-h": `${rect.h}px` }
+            : { "--win-x": `${offset.x}px`, "--win-y": `${offset.y}px` }),
+        } as React.CSSProperties
+      }
+      onPointerDownCapture={() => {
+        if (slot && !focused && !closing) wm.focus(app);
+      }}
+    >
+      <div
+        ref={barRef}
+        className="app-bar"
+        onDoubleClick={onBarDoubleClick}
+        onPointerDown={(e) => {
+          if (!(e.target as Element).closest(INTERACTIVE)) begin(e, "move");
+        }}
+        {...gestureHandlers}
+      >
+        <div className="app-bar-row">
+          <div className="app-bar-id">
+            <span className="app-bar-icon" aria-hidden="true">
+              {meta && <Icon name={meta.icon} size={17} weight="Filled" />}
+            </span>
+            <span className="app-bar-names">
+              <span className="app-bar-name" id={pending ? titleId : undefined}>{name}</span>
+              {sub && (
+                <span className="app-bar-sub" aria-hidden="true">
+                  <span className="app-bar-sub-sep">/</span>
+                  {sub}
+                </span>
+              )}
+            </span>
+          </div>
+          {menu && <div className="app-bar-menu">{menu}</div>}
+          <div className="app-bar-actions">
+            <button
+              type="button"
+              className="app-bar-btn app-bar-btn--min"
+              aria-label={t.minimize}
+              data-tip={t.minimize}
+              onClick={() => wm.minimize(app)}
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path d="M3.5 8h9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </button>
+            {expandable && (
+              <button
+                type="button"
+                className="app-bar-btn app-bar-btn--max"
+                aria-pressed={max}
+                aria-label={max ? t.restore : t.expand}
+                data-tip={max ? t.restore : t.expand}
+                onClick={toggleMax}
+              >
+                <Icon name={max ? "shrink" : "expand"} size={16} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="app-bar-btn app-bar-btn--close"
+              aria-label={t.close}
+              data-tip={t.close}
+              onClick={() => wm.close(app)}
+            >
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div ref={bodyRef} className="app-body" tabIndex={-1}>
+        {pending ? (
+          <WindowLoader icon={meta?.icon} failed={!!slot?.failed} onRetry={() => wm.retry(app)} />
+        ) : (
+          <FrameCtx.Provider value={{ overlay }}>
+            <div className="app-inner">
+              <header className={`app-hero${media ? " app-hero--media" : ""}`}>
+                {media}
+                <div className="app-hero-text">
+                  <h1 ref={headRef} id={titleId} className="app-heading">{heading}</h1>
+                  {description && <div className="app-desc">{description}</div>}
+                </div>
+              </header>
+              <div className="app-content reveal">{children}</div>
+              <SiteFooter />
+            </div>
+          </FrameCtx.Provider>
+        )}
+      </div>
+      <div ref={setOverlay} className="app-overlay" />
+      <div className="app-resize" aria-hidden="true">
+        {EDGES.map((edge) => (
+          <span
+            key={edge}
+            className={`app-resize-${edge}`}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              begin(e, edge);
+            }}
+            {...gestureHandlers}
+          />
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function WindowLoader({ icon, failed, onRetry }: { icon?: string; failed: boolean; onRetry: () => void }) {
+  const t = useLocalized(ui);
+  const logo = useEntranceLoader();
+  const lite = useLiteMode();
+
+  if (failed) {
+    return (
+      <div className="app-loading app-loading--failed" role="alert">
+        <span className="app-loading-icon">
+          <Icon name="caution" size={30} />
+        </span>
+        <p>{t.failed}</p>
+        <button type="button" className="btn btn--ghost" onClick={onRetry}>
+          <Icon name="circleArrow" size={16} />
+          {t.retry}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="app-loading" role="status" aria-live="polite">
+      <div className="page-progress app-loading-bar" aria-hidden="true">
+        <span className="page-progress-bar page-progress-bar--primary" />
+        <span className="page-progress-bar page-progress-bar--secondary" />
+      </div>
+      {logo && !lite ? (
+        <div className="app-loading-mark" aria-hidden="true">
+          <EntranceMark />
+        </div>
+      ) : (
+        <span className="app-loading-icon" aria-hidden="true">
+          {icon && <Icon name={icon} size={34} weight="Filled" />}
+        </span>
+      )}
+      <span className="sr-only">{t.loading}</span>
+    </div>
+  );
+}
