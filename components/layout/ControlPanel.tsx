@@ -22,6 +22,7 @@ import { isCompact, useCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { LOOK_KEY, lookColorsKey } from "@/lib/look";
+import { BOX_TONE_KEY } from "../controls/BoxTone";
 import { themes } from "@/lib/configs/themes.config";
 import { useLocalized } from "@/lib/i18n";
 import { CUSTOM_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
@@ -34,7 +35,7 @@ const CLOSE_TRAVEL = 56;
 function resetAllToDefault() {
   const keys = [
     "theme", "glass-fx", "lite-mode", "hubar-pinned", "hubar-dock",
-    "lang", "logo-custom", "accent-set", "hubar-shape",
+    "lang", "logo-custom", "accent-set", "hubar-shape", BOX_TONE_KEY,
     "accent-bg", "accent-bg-mix", "accent-bg-motion", "bg-backdrop", "bg-media",
     "accent-bg-style", "accent-bg-dir", "accent-bg-angle", "accent-bg-speed",
     "accent-bg-grain", "glass-tint", "bar-mode", "stars", "stars-rate",

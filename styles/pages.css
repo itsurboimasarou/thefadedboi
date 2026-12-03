@@ -1,5 +1,5 @@
 /* ═══ pages.css ═══
-   Page-specific: details, contacts,
+   Page-specific: details (incl. contacts),
    portfolio, gallery + lightbox, devices. */
 
 /* ── Details page ───────────────────────────────────── */
@@ -56,11 +56,172 @@
   animation: page-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ── Contacts page ──────────────────────────────────── */
-.contact-card {
-  display: flex !important;
+/* ── Social bar (Details) ──────────────────────────── */
+.social-dock {
+  width: var(--idle-w, fit-content);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.social-bar {
+  display: flex;
   align-items: center;
-  gap: 16px;
+  width: max-content;
+  padding: 7px 4px;
+  border-radius: 16px;
+  background: var(--chrome-bg);
+  -webkit-backdrop-filter: var(--chrome-blur);
+  backdrop-filter: var(--chrome-blur);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-border));
+  box-shadow: var(--shadow);
+}
+
+.social-link {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 3px;
+  border-radius: 12px;
+  outline: none;
+}
+
+.social-bar .contact-icon {
+  --brand-on: #ffffff;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.social-bar .contact-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.social-bar .contact-icon[data-brand="GitHub"] { --brand-on: var(--bg); }
+.social-bar .contact-icon[data-brand="Email"] { --brand-on: var(--accent-contrast); }
+
+/* Hover fills the tile with its brand colour. */
+.social-bar .social-link:is(:hover, :focus-visible) .contact-icon {
+  background: var(--brand, var(--accent));
+  border-color: var(--brand, var(--accent));
+  color: var(--brand-on);
+}
+.social-link:focus-visible .contact-icon {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --name-w is the link's own name width, set on hover. */
+.social-name {
+  width: 0;
+  overflow: hidden;
+  transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.social-name > span {
+  display: block;
+  width: max-content;
+  padding: 0 10px;
+  white-space: nowrap;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  opacity: 0;
+  translate: -14px 0;
+  transition:
+    opacity 0.2s ease,
+    translate 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.social-link:is(:hover, :focus-visible) .social-name {
+  width: var(--name-w, auto);
+}
+.social-link:is(:hover, :focus-visible) .social-name > span {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 40ms;
+}
+
+.social-divider {
+  flex: none;
+  width: 1px;
+  height: 26px;
+  margin: 0 6px;
+  background: var(--glass-border);
+}
+
+.social-support {
+  flex: none;
+  height: 40px;
+  margin: 0 3px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+
+.social-out {
+  display: none;
+  justify-content: center;
+}
+.btn--pill {
+  border-radius: 999px;
+  padding: 12px 26px;
+}
+
+html.narrow .social-dock {
+  width: auto;
+}
+html.narrow .social-bar {
+  justify-content: space-between;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 5px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html.narrow .social-bar :is(.social-name, .social-divider, .social-support) {
+  display: none;
+}
+html.narrow .social-bar .social-link {
+  flex: 1 0 auto;
+  justify-content: center;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html.narrow .social-bar .social-link .contact-icon {
+  position: relative;
+  width: 36px;
+  height: 40px;
+  border-color: transparent;
+  background: none;
+  color: var(--ink-dim);
+  transition: color 0.2s, background-color 0.2s, scale 0.15s;
+}
+html.narrow .social-bar .social-link .contact-icon::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand, var(--accent));
+  translate: -50% 0;
+  scale: 0 1;
+  transition: scale 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.narrow .social-bar .social-link:is(:hover, :focus-visible, :active) .contact-icon {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--brand, var(--accent)) 14%, transparent);
+  color: var(--brand, var(--accent));
+}
+html.narrow .social-bar .social-link:is(:hover, :focus-visible, :active) .contact-icon::before {
+  scale: 1 1;
+}
+html.narrow .social-bar .social-link:active .contact-icon {
+  scale: 0.9;
+}
+html.narrow .social-out {
+  display: flex;
 }
 
 .contact-icon {
@@ -78,11 +239,6 @@
 .contact-icon svg {
   width: 22px;
   height: 22px;
-}
-
-.btn--pill {
-  border-radius: 999px;
-  padding: 12px 26px;
 }
 
 /* ── Project cards & tags ──────────────────────────── */

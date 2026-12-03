@@ -4,7 +4,7 @@ export const contacts = {
   email: "itsurboimasarou@gmail.com",
   donateUrl: "https://me.momo.vn/masarou",
   direct: [
-    { label: "GitHub", value: "@itsurboimasarou", href: "https://github.com/thefadedboi" },
+    { label: "GitHub", value: "@itsurboimasarou", href: "https://github.com/itsurboimasarou" },
     { label: "LinkedIn", value: "???", href: "https://linkedin.com/in/#" },
   ] as LinkItem[],
   socials: [
@@ -12,7 +12,6 @@ export const contacts = {
     { label: "YouTube", value: "@itsurboimasarou", href: "https://youtube.com/@itsurboimasarou" },
     { label: "Instagram", value: "@itsurboimasarou", href: "https://instagram.com/itsurboimasarou" },
     { label: "Telegram", value: "@itsurboimasarou", href: "https://t.me/itsurboimasarou" },
-    { label: "TikTok", value: "@itsurboimasarou", href: "https://tiktok.com/@itsurboimasarou" },
     { label: "TikTok", value: "@masarou.fake", href: "https://tiktok.com/@masarou.fake" },
     { label: "bilibili", value: "masarou", href: "https://space.bilibili.com/3493093460413289" },
   ] as LinkItem[],

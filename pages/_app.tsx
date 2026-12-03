@@ -12,7 +12,7 @@ import "@/styles/themes.css";
 import Head from "next/head";
 import type { AppProps } from "next/app";
 import { useEffect } from "react";
-import { Work_Sans, IBM_Plex_Sans, Momo_Signature, Space_Grotesk } from "next/font/google";
+import { Work_Sans, IBM_Plex_Sans, Momo_Signature, Space_Grotesk, Google_Sans_Code } from "next/font/google";
 import HuBar from "@/components/layout/HuBar";
 import DualBar from "@/components/layout/DualBar";
 import StatusBar from "@/components/layout/StatusBar";
@@ -38,6 +38,7 @@ const display = Work_Sans({ subsets: ["latin"], weight: ["500", "600", "700"], d
 const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-body" });
 const script = Momo_Signature({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-script" });
 const mono = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], display: "swap", variable: "--font-lang" });
+const boxTitle = Google_Sans_Code({ subsets: ["latin", "latin-ext", "vietnamese"], weight: "300", display: "swap", variable: "--font-box-title" });
 
 export default function App(props: AppProps) {
   return (
@@ -57,12 +58,12 @@ function AppShell({ Component, pageProps }: AppProps) {
   const [footerPre, footerPost] = siteFooter.split(siteHandle);
 
   useEffect(() => {
-    document.body.classList.add(display.variable, body.variable, script.variable, mono.variable, spaceMono.variable, epilogue.variable, handjet.variable);
-    return () => document.body.classList.remove(display.variable, body.variable, script.variable, mono.variable, spaceMono.variable, epilogue.variable, handjet.variable);
+    document.body.classList.add(display.variable, body.variable, script.variable, mono.variable, boxTitle.variable, spaceMono.variable, epilogue.variable, handjet.variable);
+    return () => document.body.classList.remove(display.variable, body.variable, script.variable, mono.variable, boxTitle.variable, spaceMono.variable, epilogue.variable, handjet.variable);
   }, []);
 
   return (
-    <div className={`app-root ${display.variable} ${body.variable} ${script.variable} ${mono.variable} ${spaceMono.variable} ${epilogue.variable} ${handjet.variable}`}>
+    <div className={`app-root ${display.variable} ${body.variable} ${script.variable} ${mono.variable} ${boxTitle.variable} ${spaceMono.variable} ${epilogue.variable} ${handjet.variable}`}>
       <Head>
         <title>{`${siteName}`}</title>
         <meta name="description" content={siteDescription} />

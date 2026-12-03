@@ -84,6 +84,8 @@
   .timeline::before {
     background: var(--moon-line);
   }
+  .box-head { border-bottom-color: var(--moon-line); }
+  .social-bar { border-color: transparent; }
   :is(.notice-section + .notice-section, .panel-quick-links, .year-menu-head:not(:first-child), .motion-albums) {
     border-top-color: var(--moon-line);
   }

@@ -110,15 +110,13 @@
 
   :is(.fact-grid dt, .notice-section-heading, .changelog-body .cl-version, .grad-slider-label, .vis-tag,
       .year-menu-head, .spec-item summary .spec-tag, .spec-list dt, .collection-meta .spec-tag,
-      .lightbox-title-device, .chip, .status-clock-time, .cz-tab, .set-select-btn, .set-option, .text-btn, .panel-back-btn) {
+      .lightbox-title-device, .chip, .status-clock-time, .cz-tab, .box-switch-tab, .set-select-btn, .set-option, .text-btn, .panel-back-btn) {
     font-family: var(--font-display);
   }
   .status-clock-time { font-variant-numeric: tabular-nums; }
 
   :is(.statusbar, .hubar) { font-family: var(--font-display); }
 
-  .h-with-icon:not(.panel-title) { align-items: flex-start; }
-  .h-with-icon:not(.panel-title) > .icn { margin-top: calc((1lh - var(--icn-size, 20px)) / 2); }
 
   .text-btn {
     background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px;
@@ -129,7 +127,7 @@
     background-size: 100% 1px;
   }
 
-  :is(.cz-card, .gear-card, .spec-item summary, .set-menu, .cz-tabs) { border-radius: 8px; }
+  :is(.cz-card, .gear-card, .spec-item summary, .set-menu, .cz-tabs, .box-switch) { border-radius: 8px; }
   :is(.control-panel, .hubar) { border-radius: 10px; }
   &:not(.compact) .hubar--dual .hubar-block::before { border-radius: 10px; }
   :is(.set-select-btn, .btn, .chip, .vis-tag, .like-bubble, .contact-icon, .shape-toggle, .panel-icon-btn, .accent-swatch, .cz-card-icon, .theme-switch, .tri-switch, .lang-switch) {
@@ -137,6 +135,7 @@
   }
   :is(.theme-switch, .tri-switch, .lang-switch) .knob,
   .cz-tabs::before,
+  .box-switch::before,
   :is(.set-option, .tri-switch-slot) {
     border-radius: 4px;
   }
@@ -151,6 +150,14 @@
     transform: translateY(-2px);
     border-color: var(--el-rule);
   }
+  .box-head { border-bottom-color: var(--el-rule); }
+  .social-bar { border-radius: 10px; }
+  .social-bar .social-link:is(:hover, :focus-visible) .contact-icon {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  &.narrow .social-bar .contact-icon::before { display: none; }
 
   .contact-icon {
     --brand: var(--ink);
