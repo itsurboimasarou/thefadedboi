@@ -3,7 +3,7 @@ import { portfolio as portfolioConfig } from "@/lib/configs/portfolio.config";
 import { useLocalized } from "@/lib/i18n";
 import { portfolioPageUi as ui } from "@/lib/ui-strings";
 import AchievementGrid from "@/components/content/AchievementGrid";
-import Icon from "@/components/ui/Icons";
+import Box from "@/components/layout/Box";
 import { listImages } from "@/lib/assets";
 import { getChangelog } from "@/lib/changelog";
 
@@ -29,17 +29,15 @@ export default function Portfolio({
         <h1>{t.heading}</h1>
       </header>
 
-      <section className="glass">
-        <h2 className="h-with-icon"><Icon name="trophy" />{t.achievements}</h2>
+      <Box icon="trophy" title={t.achievements}>
         {achievements.length > 0 ? (
           <AchievementGrid images={achievements} title={t.achievements} />
         ) : (
           <p className="album-empty">{t.photosToBeAdded}</p>
         )}
-      </section>
+      </Box>
 
-      <section className="glass">
-        <h2 className="h-with-icon"><Icon name="briefcase" />{t.projects}</h2>
+      <Box icon="briefcase" title={t.projects}>
         <div className="grid grid--2">
           {portfolio.projects.map((p) => {
             const isPrivate = p.visibility === "private";
@@ -73,10 +71,9 @@ export default function Portfolio({
             );
           })}
         </div>
-      </section>
+      </Box>
 
-      <section className="glass">
-        <h2 className="h-with-icon"><Icon name="notebook" />{t.workJourney}</h2>
+      <Box icon="notebook" title={t.workJourney}>
         <ol className="timeline">
           {portfolio.journey.map((j) => (
             <li key={j.period}>
@@ -87,7 +84,7 @@ export default function Portfolio({
             </li>
           ))}
         </ol>
-      </section>
+      </Box>
     </div>
   );
 }

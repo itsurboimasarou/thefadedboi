@@ -3,6 +3,7 @@ import type { InferGetStaticPropsType } from "next";
 import { getDevices, deviceImage } from "@/lib/assets";
 import { getChangelog } from "@/lib/changelog";
 import Icon, { specIconFor } from "@/components/ui/Icons";
+import Box from "@/components/layout/Box";
 import type { DeviceItem } from "@/lib/types";
 import { useLocalized } from "@/lib/i18n";
 import { devicesPageUi as ui } from "@/lib/ui-strings";
@@ -85,8 +86,11 @@ export default function Devices({
       </header>
 
       {devices.map((group) => (
-        <section key={group.category} className="glass">
-          <h2 className="h-with-icon"><Icon name={SECTION_ICONS[group.category] ?? group.category} />{group.categoryName[lang]}</h2>
+        <Box
+          key={group.category}
+          icon={SECTION_ICONS[group.category] ?? group.category}
+          title={group.categoryName[lang]}
+        >
           {group.description && <p className="collection-desc">{group.description[lang]}</p>}
           {group.layout === "collection" ? (
             <div className="collection-grid">
@@ -107,7 +111,7 @@ export default function Devices({
               ))}
             </div>
           )}
-        </section>
+        </Box>
       ))}
     </div>
   );

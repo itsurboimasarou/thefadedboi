@@ -7,6 +7,7 @@ import StarToggle, { StarRateControl, useSkyUi, useStars } from "../controls/Sta
 import GlassToggle, { GlassTintControl, useGlass } from "../controls/GlassMode";
 import { useBarMode } from "../controls/BarMode";
 import ShapeControl from "../controls/HuBarShape";
+import BoxToneControl from "../controls/BoxTone";
 import {
   useBackdropAvailability,
   useBackdropChoice,
@@ -60,7 +61,7 @@ import PerfIndicator from "../widgets/PerfIndicator";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { useLocalized } from "@/lib/i18n";
-import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, prsmUi, entranceUi, lookUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, prsmUi, entranceUi, lookUi, boxToneUi } from "@/lib/ui-strings";
 
 const BACKDROPS: BackdropChoice[] = ["none", "gradient", "luminated"];
 
@@ -96,6 +97,7 @@ export default function CustomPanel({
   const barT = useLocalized(barModeUi);
   const { t: starT, icon: skyIcon } = useSkyUi();
   const lookT = useLocalized(lookUi);
+  const boxToneT = useLocalized(boxToneUi);
   const themeHasColors = !!useLookTheme().accent;
   const forcedScheme = !!useLookTheme().scheme;
   const forcedShape = !!useLookTheme().shape;
@@ -428,6 +430,7 @@ export default function CustomPanel({
               >
                 {forcedShape && <p className="cz-note cz-note--flush">{lookT.shapeNote}</p>}
               </Card>
+              <Card icon="borderAll" title={boxToneT.title} control={<BoxToneControl />} />
               <Card icon="image" title={t.logo}>
                 <LogoSwitch />
               </Card>

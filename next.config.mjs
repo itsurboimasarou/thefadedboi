@@ -15,6 +15,9 @@ const nextConfig = {
     ],
   },
   devIndicators: false,
+  async redirects() {
+    return [{ source: "/contacts", destination: "/about", permanent: true }];
+  },
   // Google sign-in on our own domain (NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=thefadedboi.me): serve Firebase's
   // auth handler from /__/auth/*. The project id comes from the environment (.env.local / Vercel env);
   // without it there's no rewrite.

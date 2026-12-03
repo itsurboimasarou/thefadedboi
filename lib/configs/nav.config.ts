@@ -9,7 +9,6 @@ export interface NavItem {
 export const navItems: NavItem[] = [
   { href: "/", label: { en: "Home", vi: "Trang chủ" }, icon: "home" },
   { href: "/about", label: { en: "Details", vi: "Chi tiết" }, icon: "user" },
-  { href: "/contacts", label: { en: "Contacts", vi: "Liên hệ" }, icon: "contacts" },
   { href: "/portfolio", label: { en: "Portfolio", vi: "Portfolio" }, icon: "portfolio" },
   { href: "/gallery", label: { en: "Gallery", vi: "Thư viện" }, icon: "image" },
   {

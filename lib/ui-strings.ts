@@ -69,6 +69,18 @@ export const shapeUi: Localized<{ shape: string; rounded: string; pill: string }
   vi: { shape: "Kiểu viền HuBar", rounded: "Bo góc", pill: "Bo tròn" },
 };
 
+/* components/layout/Box.tsx */
+export const boxUi: Localized<{ collapse: string; expand: string }> = {
+  en: { collapse: "Collapse", expand: "Expand" },
+  vi: { collapse: "Thu gọn", expand: "Mở rộng" },
+};
+
+/* components/controls/BoxTone.tsx */
+export const boxToneUi: Localized<{ title: string; darken: string; lighten: string }> = {
+  en: { title: "Box header tone", darken: "Darken", lighten: "Lighten" },
+  vi: { title: "Tông màu đầu hộp", darken: "Tối hơn", lighten: "Sáng hơn" },
+};
+
 /* components/controls/LogoSwitch.tsx */
 export const logoUi: Localized<{ logo: string; default: string; noLogos: string }> = {
   en: { logo: "Logo", default: "Default", noLogos: "No logo presented." },
@@ -1211,37 +1223,43 @@ export const aboutPageUi: Localized<{
   eyebrow: string;
   heading: string;
   aboutMe: string;
+  favouritesAndFacts: string;
   favourites: string;
-  skills: string;
-  quickFacts: string;
+  facts: string;
   birthday: string;
   alias: string;
   currently: string;
   location: string;
+  socialMedia: string;
+  buyCoffee: string;
 }> = {
   en: {
     eyebrow: "Details",
     heading: "About me",
-    aboutMe: "A bit info about myself",
+    aboutMe: "Who am I?",
+    favouritesAndFacts: "Favourites & Facts",
     favourites: "Favourites",
-    skills: "Skills",
-    quickFacts: "Quick facts",
+    facts: "Facts",
     birthday: "Birthday",
     alias: "Alias",
     currently: "Currently",
     location: "Location",
+    socialMedia: "Social media",
+    buyCoffee: "Buy me a coffee (Momo)",
   },
   vi: {
     eyebrow: "Chi tiết",
     heading: "Mọi thứ về mình",
-    aboutMe: "Một chút thông tin về bản thân",
+    aboutMe: "Mình là ai?",
+    favouritesAndFacts: "Sở thích & Thông tin",
     favourites: "Sở thích",
-    skills: "Kỹ năng",
-    quickFacts: "Tóm tắt bản thân",
+    facts: "Thông tin",
     birthday: "Sinh nhật",
     alias: "Biệt danh",
     currently: "Tình trạng hiện tại",
     location: "Vị trí",
+    socialMedia: "Mạng xã hội",
+    buyCoffee: "Donate cho mình (Momo)",
   },
 };
 
@@ -1339,33 +1357,6 @@ export const galleryPageUi: Localized<{
     },
     dayShort: (weekday) => ["T2", "T3", "T4", "T5", "T6", "T7", "CN"][weekday - 1],
     otherDays: "Ngày khác",
-  },
-};
-
-/* pages/contacts.tsx */
-export const contactsPageUi: Localized<{
-  eyebrow: string;
-  heading: string;
-  intro: string;
-  workProfiles: string;
-  otherSocial: string;
-  buyCoffee: string;
-}> = {
-  en: {
-    eyebrow: "Contacts",
-    heading: "Say hello",
-    intro: "The fastest way to reach me is email — I usually reply within a day.",
-    workProfiles: "Work profiles",
-    otherSocial: "Other social media",
-    buyCoffee: "Buy me a coffee (Momo)",
-  },
-  vi: {
-    eyebrow: "Liên hệ",
-    heading: "Say hello",
-    intro: "Trường hợp nhanh nhất bạn có thể gửi email cho mình, mình thường sẽ luôn phản hồi trong ngày",
-    workProfiles: "Profile công việc",
-    otherSocial: "Các mạng xã hội khác",
-    buyCoffee: "Donate cho mình (Momo)",
   },
 };
 

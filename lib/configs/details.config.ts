@@ -11,17 +11,11 @@ export interface DetailsContent {
 }
 
 export const detailsAvatar = "/profile.jpg";
-export const detailsSkills = [
-  "React / Next.js", "TypeScript", "Python", "Figma",
-  "Video editing", "Affinity", "Node.js", "Rust", "Swift",
-  "Agentic coding"
-];
 
 export const detailsFacts = {
   birthday: "2004-07-07",
   alias: "masarou, thefadedboi",
 };
-
 const en: DetailsContent = {
   aboutMe: [
     "I'm Lê Nhật Lâm a.k.a masarou. I'm currently a freelance photophone, cosplayer, (a bit) designer & also a developer. Living in Vietnam & on the road to study abroad.",
