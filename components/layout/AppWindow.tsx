@@ -12,7 +12,6 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import Icon from "../ui/Icons";
-import SiteFooter from "./SiteFooter";
 import { EntranceMark } from "./EntranceLoader";
 import { useWindows, useWindowSlot, type Rect } from "./WindowManager";
 import { useLang } from "../controls/LangSwitch";
@@ -483,7 +482,6 @@ export default function AppWindow({
                 </div>
               </header>
               <div className="app-content reveal">{children}</div>
-              <SiteFooter />
             </div>
           </FrameCtx.Provider>
         )}

@@ -2318,40 +2318,6 @@ html[data-entrance="outline"] .page-loading.mark-out { animation-delay: 0.96s; }
   opacity: 0.55;
 }
 
-/* ── Home hero: anchored bottom-centre over the video ── */
-.hero--bottom {
-  /* fills whatever height .main gives it rather than adding its own 100vh,
-     which would overflow the now-clipped container */
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  text-align: center;
-  padding-bottom: clamp(90px, 14vh, 160px);
-}
-
-/* The one place the script face goes big. The h1 itself is inline-sized
-   (width: fit-content) so the JS measurement reads the text, not the column. */
-.hero-title {
-  font-size: clamp(3.2rem, 9vw, 6rem);
-  line-height: 1.1;
-  --title-gap: 10px;
-  width: fit-content;
-  margin-inline: auto;
-}
-
-/* Body face, not the script. Width is set inline from the measured h1; the
-   ch value is only the pre-measurement fallback for the first paint. */
-.hero-copy {
-  font-size: 1.12rem;
-  max-width: 48ch;
-  margin: 0 auto;
-  color: var(--ink-dim);
-  line-height: 1.55;
-}
-
 /* ── Control panel ─────────────────────────────────── */
 .control-panel {
   position: fixed;
@@ -2369,9 +2335,6 @@ html[data-entrance="outline"] .page-loading.mark-out { animation-delay: 0.96s; }
   display: flex;
   flex-direction: column;
   --panel-max-h: calc(100dvh - var(--hubar-h, 68px) - 46px);
-  /* usePanelFit sets --panel-zoom once the panel cannot get any shorter: the
-     whole thing scales about the edge it hangs from, and the cap is loosened
-     by the same factor so what is on screen still ends at --panel-max-h. */
   max-height: calc(var(--panel-max-h) / var(--panel-zoom, 1));
   scale: var(--panel-zoom, 1);
   transform-origin: var(--panel-ox, center) var(--panel-oy, bottom);

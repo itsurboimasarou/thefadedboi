@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import Icon from "../ui/Icons";
 import StackLink from "./StackLink";
-import SiteFooter from "./SiteFooter";
 import VideoBackground from "./VideoBackground";
 import Fireworks from "./Fireworks";
 import { useWindows } from "./WindowManager";
 import { useLang } from "../controls/LangSwitch";
 import { navItems } from "@/lib/configs/nav.config";
-import { site as siteConfig, siteName } from "@/lib/configs/site.config";
-import { homeEyebrow } from "@/lib/configs/home.config";
+import { siteName } from "@/lib/configs/site.config";
 import { useLocalized } from "@/lib/i18n";
-import { desktopUi, homePageUi } from "@/lib/ui-strings";
+import { desktopUi } from "@/lib/ui-strings";
 import { useWindowed } from "@/lib/functions/useWindowed";
-import { toggleControlPanel, toggleCustomPanel, toggleMusicPlayer, usePanelView, type PanelView } from "@/lib/panels";
+import { toggleControlPanel, toggleCustomPanel, toggleMusicPlayer, usePanelView } from "@/lib/panels";
+import { openSys, useSysOpen } from "@/lib/sysWindows";
 
 const HOME = "/";
 const apps = navItems.filter((i) => i.href !== HOME);
@@ -24,9 +23,8 @@ export default function Desktop() {
   const full = !useWindowed();
   const lang = useLang();
   const t = useLocalized(desktopUi);
-  const home = useLocalized(homePageUi);
-  const site = useLocalized(siteConfig);
   const view = usePanelView();
+  const aboutOpen = useSysOpen("about");
 
   useEffect(() => {
     if (!active) return;
@@ -34,10 +32,11 @@ export default function Desktop() {
     return () => document.documentElement.classList.remove("no-scroll");
   }, [active]);
 
-  const system: { key: Exclude<PanelView, "none">; icon: string; label: string; run: () => void }[] = [
-    { key: "player", icon: "music", label: t.music, run: toggleMusicPlayer },
-    { key: "customize", icon: "wallBrush", label: t.customize, run: toggleCustomPanel },
-    { key: "controls", icon: "gear", label: t.controls, run: toggleControlPanel },
+  const system: { key: string; icon: string; label: string; on: boolean; run: () => void }[] = [
+    { key: "player", icon: "music", label: t.music, on: view === "player", run: toggleMusicPlayer },
+    { key: "customize", icon: "wallBrush", label: t.customize, on: view === "customize", run: toggleCustomPanel },
+    { key: "controls", icon: "gear", label: t.controls, on: view === "controls", run: toggleControlPanel },
+    { key: "about", icon: "info", label: t.about, on: aboutOpen, run: () => openSys("about") },
   ];
 
   return (
@@ -72,7 +71,7 @@ export default function Desktop() {
             key={s.key}
             type="button"
             className="desktop-icon desktop-icon--system"
-            aria-pressed={view === s.key}
+            aria-pressed={s.on}
             onClick={s.run}
           >
             <span className="desktop-icon-tile" aria-hidden="true">
@@ -83,36 +82,7 @@ export default function Desktop() {
         ))}
       </nav>
 
-      {active && <Greeting greeting={home.greeting} tagline={site.tagline} />}
-      {active && <SiteFooter />}
+      {active && <h1 className="sr-only">{siteName}</h1>}
     </div>
-  );
-}
-
-function Greeting({ greeting, tagline }: { greeting: string; tagline: string }) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const [titleW, setTitleW] = useState<number | null>(null);
-
-  useEffect(() => {
-    const el = titleRef.current;
-    if (!el) return;
-    const measure = () => setTitleW(el.getBoundingClientRect().width);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    document.fonts?.ready.then(measure);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <section className="hero hero--bottom desktop-hero reveal">
-      <p className="eyebrow">{homeEyebrow}</p>
-      <h1 ref={titleRef} className="hero-title">
-        {greeting} <span className="gradient-text">{siteName}</span>
-      </h1>
-      <p className="hero-copy" style={titleW ? { maxWidth: titleW } : undefined}>
-        {tagline}
-      </p>
-    </section>
   );
 }

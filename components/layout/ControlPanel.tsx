@@ -22,6 +22,7 @@ import { siteVersion } from "@/lib/configs/site.config";
 import { isCompact, useCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
 import { TABLET_WINDOWS_KEY, useIsTablet } from "@/lib/functions/useWindowed";
+import { SETUP_KEY, openSys } from "@/lib/sysWindows";
 import { appMaxKey } from "./AppWindow";
 import { expandableApps } from "@/lib/configs/nav.config";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
@@ -30,7 +31,7 @@ import { BOX_TONE_KEY } from "../controls/BoxTone";
 import { themes } from "@/lib/configs/themes.config";
 import { useLocalized } from "@/lib/i18n";
 import { CUSTOM_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
-import { controlPanelUi as ui, barModeUi, clockUi, navAlignUi, tabletUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, barModeUi, clockUi, navAlignUi, tabletUi, aboutUi } from "@/lib/ui-strings";
 
 const SWIPE_IGNORE = 'input[type="range"], [role="slider"], .player-progress';
 const CLOSE_FULL = 130;
@@ -44,7 +45,7 @@ function resetAllToDefault() {
     "accent-bg-style", "accent-bg-dir", "accent-bg-angle", "accent-bg-speed",
     "accent-bg-grain", "glass-tint", "bar-mode", "stars", "stars-rate",
     "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", "entrance-loader", LOOK_KEY, ...PRSM_KEYS, ...FLOW_KEYS, ...XMAS_KEYS, SEASON_OFF_KEY, PERF_MEASURE_KEY,
-    TABLET_WINDOWS_KEY, ...expandableApps.map(appMaxKey),
+    TABLET_WINDOWS_KEY, SETUP_KEY, ...expandableApps.map(appMaxKey),
     ...accentSets.map((s) => `accent-element-${s.key}`),
     ...themes.map((t) => lookColorsKey(t.id)),
   ];
@@ -60,6 +61,7 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const clockT = useLocalized(clockUi);
   const alignT = useLocalized(navAlignUi);
   const tabT = useLocalized(tabletUi);
+  const aboutT = useLocalized(aboutUi);
   const tablet = useIsTablet();
   const [visiblePanel, setVisiblePanel] = useState<PanelView>("none");
   const open = visiblePanel === "controls";
@@ -390,7 +392,19 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
         </div>
 
         <p className="panel-version">
-          {t.version}: <span className="panel-version-value">{siteVersion}</span>
+          <button
+            type="button"
+            className="panel-about-btn"
+            onClick={() => {
+              navigateTo("none");
+              openSys("about");
+            }}
+          >
+            <Icon name="info" size={14} />
+            {aboutT.title}
+            <span aria-hidden="true">·</span>
+            <span className="panel-version-value">{siteVersion}</span>
+          </button>
         </p>
       </div>
 
