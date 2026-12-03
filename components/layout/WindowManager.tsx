@@ -13,6 +13,7 @@ import {
 import { useRouter } from "next/router";
 import { findApp } from "@/lib/configs/nav.config";
 import { isWindowed, useWindowedClass } from "@/lib/functions/useWindowed";
+import { prepareLaunch } from "@/lib/functions/morph";
 import AppWindow from "./AppWindow";
 
 type Point = { x: number; y: number };
@@ -57,7 +58,8 @@ interface WindowsApi {
 }
 
 export const HOME = "/";
-export const CLOSE_MS = 320;
+/* Long enough for a closing window to shrink back into its icon. */
+export const CLOSE_MS = 600;
 const CASCADE = { x: 30, y: 26, steps: 6 };
 
 export const isApp = (path: string) => path !== HOME && !!findApp(path);
@@ -219,7 +221,7 @@ export default function WindowManager({
         go(next ?? HOME);
       }
       closed.current.add(href);
-      setTimeout(() => setWins((ws) => ws.filter((w) => w.href !== href)), isFullScreen() ? 0 : CLOSE_MS);
+      setTimeout(() => setWins((ws) => ws.filter((w) => w.href !== href)), CLOSE_MS);
     },
     [go]
   );
@@ -227,6 +229,7 @@ export default function WindowManager({
   const launch = useCallback(
     (href: string, opts: LaunchOptions = {}) => {
       const from = centre(opts.from);
+      if (href !== HOME) prepareLaunch(href, opts.from);
       if (href === HOME) {
         setWins((ws) => ws.map((w) => (w.closing ? w : { ...w, minimized: true })));
         setFocused(null);

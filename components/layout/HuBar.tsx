@@ -19,7 +19,7 @@ import StackLink from "./StackLink";
 import { useActiveApp, useWindows } from "./WindowManager";
 import { useLang } from "../controls/LangSwitch";
 
-const items = navItems;
+const items = navItems.filter((i) => i.href !== "/");
 
 export default function HuBar() {
   const lang = useLang();
@@ -69,7 +69,7 @@ export default function HuBar() {
               href={item.href}
               className="hubar-item"
               aria-current={pathname === item.href ? "page" : undefined}
-              data-running={item.href !== "/" && isOpen(item.href) ? "" : undefined}
+              data-running={isOpen(item.href) ? "" : undefined}
               toggle
               aria-label={item.label[lang]}
               data-tip={item.label[lang]}
