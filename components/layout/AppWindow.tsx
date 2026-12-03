@@ -25,6 +25,7 @@ import { isWindowed, useWindowed } from "@/lib/functions/useWindowed";
 import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
 import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
 import { appScroller, isDocScroller, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
+import { calmMotion, closeMorph, homeIcon, openMorph, resumeOpen, takeLaunch } from "@/lib/functions/morph";
 
 export const appMaxKey = (href: string) => `app-max:${href}`;
 
@@ -68,7 +69,6 @@ const KEEP_Y = 56;
 const MIN_W = 360;
 const MIN_H = 260;
 
-type Point = { x: number; y: number };
 type Edge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
 const EDGES: Edge[] = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 
@@ -95,24 +95,6 @@ function paintRect(win: HTMLElement, r: Rect) {
   win.style.setProperty("--win-w", `${r.w}px`);
   win.style.setProperty("--win-h", `${r.h}px`);
 }
-
-function aimAt(win: HTMLElement, at: Point, offset: Point) {
-  win.style.setProperty("--launch-x", `${Math.round(at.x - win.offsetLeft - offset.x)}px`);
-  win.style.setProperty("--launch-y", `${Math.round(at.y - win.offsetTop - offset.y)}px`);
-}
-
-function centreOf(selector: string): Point | null {
-  const el = document.querySelector(selector);
-  if (!el) return null;
-  const r = el.getBoundingClientRect();
-  if (!r.width && !r.height) return null;
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-}
-
-const taskbarSpot = (app: string) =>
-  centreOf(`.hubar-item[href="${app}"]`) ?? centreOf(`.desktop-icon[data-app="${app}"] .desktop-icon-tile`);
-const desktopSpot = (app: string) =>
-  centreOf(`.desktop-icon[data-app="${app}"] .desktop-icon-tile`) ?? centreOf(`.hubar-item[href="${app}"]`);
 
 const FrameCtx = createContext<{ overlay: HTMLElement | null }>({ overlay: null });
 export const useAppOverlay = () => useContext(FrameCtx).overlay;
@@ -163,7 +145,6 @@ export default function AppWindow({
 
   const setting = maxSetting(app);
   const max = setting.use() && expandable;
-  const shift = max || rect ? { x: 0, y: 0 } : offset;
 
   const winRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -173,39 +154,74 @@ export default function AppWindow({
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [motion, setMotion] = useState<Motion>("open");
+  const launchRef = useRef<ReturnType<typeof takeLaunch>>(null);
+  const [launchTick, setLaunchTick] = useState(0);
   const [handling, setHandling] = useState<null | "move" | "resize">(null);
   const barHidden = useHideOnScrollDown(full && focused, winRef);
   useIsoLayoutEffect(() => {
     const win = winRef.current;
     if (!win || !slot) return;
-    if (slot.shown) setMotion("settled");
-    else if (slot.launchFrom && !calm()) {
-      if (!isFullScreen()) aimAt(win, slot.launchFrom, shift);
-      setMotion("launch");
+    if (slot.shown) {
+      setMotion("settled");
+      resumeOpen(app, win);
+    } else {
+      const from = takeLaunch(app);
+      if (from && !calmMotion()) {
+        launchRef.current = from;
+        setMotion("launch");
+        setLaunchTick((n) => n + 1);
+      }
     }
     wm.markShown(app);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useIsoLayoutEffect(() => {
+    const win = winRef.current;
+    const from = launchRef.current;
+    if (!launchTick || !win || !from) return;
+    launchRef.current = null;
+    openMorph(app, win, from, isFullScreen());
+  }, [launchTick]);
+
   const wasAway = useRef(minimized);
   useIsoLayoutEffect(() => {
     const win = winRef.current;
-    if (!win || isFullScreen()) return;
+    if (!win) return;
     if (minimized || closing) {
+      if (wasAway.current) return;
       wasAway.current = true;
-      const spot = closing ? desktopSpot(app) : taskbarSpot(app);
-      if (spot) aimAt(win, spot, shift);
+      if (calmMotion() || isFullScreen()) return;
+      const icon = homeIcon(app);
+      if (icon) closeMorph(win, icon, false);
       return;
     }
     if (!wasAway.current) return;
     wasAway.current = false;
-    if (slot?.launchFrom && !calm()) {
-      aimAt(win, slot.launchFrom, shift);
+    const from = takeLaunch(app);
+    if (from && !calmMotion()) {
+      launchRef.current = from;
       setMotion("launch");
+      setLaunchTick((n) => n + 1);
     } else setMotion("open");
     wm.markShown(app);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [minimized, closing]);
+
+  const wasFocused = useRef(focused);
+  const [leaving, setLeaving] = useState(false);
+  const goingHome =
+    full && wasFocused.current && !focused && wm.focused === null && typeof window !== "undefined" && !calmMotion();
+  useIsoLayoutEffect(() => {
+    const was = wasFocused.current;
+    wasFocused.current = focused;
+    if (!full || !was || focused || wm.focused !== null || calmMotion()) return;
+    const win = winRef.current;
+    const icon = homeIcon(app);
+    setLeaving(true);
+    (win && icon ? closeMorph(win, icon, true) : Promise.resolve()).finally(() => setLeaving(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused, full]);
 
   useEffect(() => {
     if (visible) return;
@@ -382,6 +398,7 @@ export default function AppWindow({
     closing && "app-window--closing",
     motion === "launch" && "app-window--launch",
     motion === "settled" && "app-window--settled",
+    (goingHome || leaving) && "app-window--leaving",
     collapsed && "app-window--collapsed",
     barHidden && "app-window--bar-hidden",
     className,
@@ -398,6 +415,7 @@ export default function AppWindow({
       style={
         {
           zIndex: 10 + (slot?.z ?? 0),
+          ...(goingHome || leaving ? { "--leave-top": `${-savedY.current}px` } : {}),
           ...(rect
             ? { "--win-left": `${rect.x}px`, "--win-top": `${rect.y}px`, "--win-w": `${rect.w}px`, "--win-h": `${rect.h}px` }
             : { "--win-x": `${offset.x}px`, "--win-y": `${offset.y}px` }),

@@ -14,7 +14,9 @@ import useHuBarMeasure from "@/lib/functions/useHuBarMeasure";
 import useHuBarAutoHide from "@/lib/functions/useHuBarAutoHide";
 import { useCompact, useHuBarFit } from "@/lib/functions/useHuBarFit";
 import useHuBarIndicator from "@/lib/functions/useHuBarIndicator";
-import { navItems as items } from "@/lib/configs/nav.config";
+import { navItems } from "@/lib/configs/nav.config";
+
+const items = navItems.filter((i) => i.href !== "/");
 import StackLink from "./StackLink";
 import { useActiveApp, useWindows } from "./WindowManager";
 import { useLang } from "../controls/LangSwitch";
@@ -93,7 +95,7 @@ export default function DualBar() {
                 href={item.href}
                 className="hubar-item"
                 aria-current={pathname === item.href ? "page" : undefined}
-                data-running={item.href !== "/" && isOpen(item.href) ? "" : undefined}
+                data-running={isOpen(item.href) ? "" : undefined}
                 toggle
                 aria-label={item.label[lang]}
                 data-tip={item.label[lang]}

@@ -245,15 +245,14 @@ html.windowed .app-window:not(.app-window--max) > .app-resize {
   }
 }
 
-/* Out of the icon that launched or restored it, and back into the HuBar
-   (minimized) or its desktop icon (closed). AppWindow aims --launch-x/y in
-   the window's own coordinates. A page taking over from the window's loader
-   is "settled": it came in already. */
-html.windowed .app-window:is(.app-window--launch, .app-window--minimized, .app-window--closing) {
-  transform-origin: var(--launch-x, 50%) var(--launch-y, 50%);
-}
-html.windowed .app-window.app-window--launch {
-  animation: app-launch 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+/* Launched, minimized, closed: the icon morph (lib/functions/morph.ts)
+   moves the window itself, grown out of its icon and shrunk back into it,
+   so a launching window has no animation of its own, and a closing or
+   minimized one is held visible by the morph until it lands. A page taking
+   over from the window's loader is "settled": it came in already (or picks
+   the morph up where its loader left it). */
+html .app-window.app-window--launch {
+  animation: none;
 }
 html.windowed .app-window.app-window--settled {
   animation: none;
@@ -261,27 +260,34 @@ html.windowed .app-window.app-window--settled {
 html.windowed .app-window.app-window--minimized {
   pointer-events: none;
   visibility: hidden;
-  animation: app-minimize 0.32s cubic-bezier(0.55, 0, 0.75, 0.3) forwards;
-  transition: visibility 0s linear 0.32s;
+  animation: app-hide 0.16s ease forwards;
+  transition: visibility 0s linear 0.16s;
 }
 html.windowed .app-window.app-window--closing {
   pointer-events: none;
-  animation: app-minimize 0.32s cubic-bezier(0.55, 0, 0.75, 0.3) forwards;
+  animation: app-hide 0.16s ease forwards;
+}
+@keyframes app-hide {
+  to { opacity: 0; }
 }
 
-@keyframes app-launch {
-  from {
-    opacity: 0;
-    transform: scale(0.18);
-  }
-  40% { opacity: 1; }
-}
-@keyframes app-minimize {
-  60% { opacity: 1; }
-  to {
-    opacity: 0;
-    transform: scale(0.12);
-  }
+/* The travelling copy of an icon. */
+.morph-ghost.morph-ghost {
+  position: fixed;
+  z-index: 59;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  transition: none;
+  scale: none;
+  translate: none;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Held until the page veil lifts, the way the title wipe is. */
@@ -736,6 +742,9 @@ html.windowed .app-body {
 .desktop-icon:hover {
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
+/* The app is open: its icon became the window, and its place stays empty
+   until the window is minimized or closed and shrinks back into it. */
+.desktop-icon--out { visibility: hidden; }
 .desktop-icon:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
@@ -1277,15 +1286,24 @@ html:not(.windowed) .app-root .main:has(> .app-window) {
 /* Only the app in front is shown; the rest stay mounted, out of sight. No
    backdrop blur here: it would make the window the containing block of its
    fixed overlay. */
-html:not(.windowed) .app-window:not(.app-window--focused) { display: none; }
-html:not(.windowed) .app-window--launch > :is(.app-bar, .app-body) {
-  animation: app-launch-compact 0.38s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+html:not(.windowed) .app-window:not(.app-window--focused):not(.app-window--leaving) { display: none; }
+
+/* Full screen, the morph plays over the home screen: the app opening sits
+   above it, the home screen stays shown until the app has grown out (it
+   zooms away meanwhile), and an app going home is pinned where it was
+   while it shrinks back into its icon. */
+html:not(.windowed) .app-window.app-window--launch {
+  position: relative;
+  z-index: 3;
 }
-@keyframes app-launch-compact {
-  from {
-    opacity: 0;
-    transform: translateY(26px) scale(0.98);
-  }
+html.app-morphing:not(.windowed) .desktop:not(.desktop--active) { display: flex; }
+html:not(.windowed) .app-window.app-window--leaving {
+  position: fixed;
+  top: var(--leave-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  pointer-events: none;
 }
 
 html:not(.windowed) .app-window {

@@ -55,7 +55,7 @@ export default function Desktop() {
           <StackLink
             key={app.href}
             href={app.href}
-            className="desktop-icon"
+            className={`desktop-icon${wm.wins.some((w) => w.href === app.href && !w.minimized && !w.closing) ? " desktop-icon--out" : ""}`}
             data-app={app.href}
             data-running={wm.isOpen(app.href) ? "" : undefined}
             aria-current={wm.focused === app.href ? "page" : undefined}
