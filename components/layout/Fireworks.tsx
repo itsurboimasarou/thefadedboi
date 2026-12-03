@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { isNewYear } from "@/lib/new-year";
+import { afterEntrance } from "@/lib/functions/afterEntrance";
 
 export const FIREWORKS_EVT = "fireworks-play";
 
@@ -29,24 +30,6 @@ const SHOW_MS = (Math.max(...SHOTS.map((s) => s.delay)) + DUR) * 1000 + 300;
 const calm = () =>
   document.documentElement.classList.contains("lite-mode") ||
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function afterEntrance(run: () => void): () => void {
-  const clear = () => {
-    const e = document.querySelector(".entrance");
-    return !e || e.classList.contains("entrance--out");
-  };
-  if (clear()) {
-    run();
-    return () => {};
-  }
-  const mo = new MutationObserver(() => {
-    if (!clear()) return;
-    mo.disconnect();
-    run();
-  });
-  mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
-  return () => mo.disconnect();
-}
 
 export default function Fireworks() {
   const [field, setField] = useState<HTMLElement | null>(null);

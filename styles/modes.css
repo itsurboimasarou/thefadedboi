@@ -16,10 +16,6 @@ html:where(.compact) {
   font-size: clamp(1.25rem, 5vw, 1.5rem);
 }
 
-:where(html.compact) .hero p:not(.eyebrow) {
-  font-size: 1.05rem;
-}
-
 :where(html.compact) .eyebrow {
   font-size: 0.72rem;
 }
@@ -341,7 +337,6 @@ body:has(.statusbar--bottom) .backdrop-tools {
 :where(html.narrow) .panel-close-btn,
 :where(html.narrow) .player-close-btn { display: none; }
 
-:where(html.narrow) .hero--bottom { padding-bottom: clamp(110px, 18vh, 170px); }
 
 
 /* Mobile: plain uniform squares, ignoring each photo's real ratio —

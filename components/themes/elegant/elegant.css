@@ -277,14 +277,14 @@
   opacity: var(--el-grain);
 }
 
-:root[data-look="elegant"].has-bg-video :is(.hero--bottom, .desktop-icons, .hubar, .statusbar) {
+:root[data-look="elegant"].has-bg-video :is(.desktop-icons, .hubar, .statusbar) {
   --bg: #0b0b0b;
   --ink: #f1eee8;
   --ink-dim: #b9b5ad;
   --glass-border: rgb(241 238 232 / 0.22);
   --el-rule: rgb(241 238 232 / 0.3);
 }
-:root[data-look="elegant"].has-bg-video:not([data-look-colors="page"]) :is(.hero--bottom, .desktop-icons, .hubar, .statusbar) {
+:root[data-look="elegant"].has-bg-video:not([data-look-colors="page"]) :is(.desktop-icons, .hubar, .statusbar) {
   --accent: #f1eee8;
   --accent-soft: #c9c5bc;
   --accent-contrast: #0b0b0b;

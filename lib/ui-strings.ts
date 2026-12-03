@@ -105,6 +105,191 @@ export const appWindowUi: Localized<{
   },
 };
 
+/* components/content/SetupWizard.tsx */
+export const setupUi: Localized<{
+  title: string;
+  start: string;
+  skip: string;
+  next: string;
+  back: string;
+  finish: string;
+  step: (n: number, of: number) => string;
+  prefsTitle: string;
+  prefsBody: string;
+  language: string;
+  appearance: string;
+  prefsMore: string;
+  desktopTitle: string;
+  desktopBody: string;
+  tipApps: [string, string];
+  tipWindows: [string, string];
+  tipFull: [string, string];
+  tipMinimize: [string, string];
+  tipHome: [string, string];
+  tipCustomize: [string, string];
+  tipControls: [string, string];
+  doneTitle: string;
+  doneBody: string;
+  openAbout: string;
+}> = {
+  en: {
+    title: "Setup",
+    start: "Get started",
+    skip: "Skip",
+    next: "Next",
+    back: "Back",
+    finish: "Start exploring",
+    step: (n, of) => `Step ${n} of ${of}`,
+    prefsTitle: "Make it yours",
+    prefsBody: "Pick a language and how bright you like it. Both can change later.",
+    language: "Language",
+    appearance: "Appearance",
+    prefsMore: "Themes, colours, backdrops and logos are all in Customize, behind the logo on the HuBar.",
+    desktopTitle: "Getting around",
+    desktopBody: "This site works like a little desktop: everything opens as an app.",
+    tipApps: ["Apps", "Open one from the desktop or the HuBar: Details, Portfolio, Gallery, Devices."],
+    tipWindows: ["Windows", "Move a window by its title bar and resize it from its edges. Keep several open; the one in front sets the address."],
+    tipFull: ["Full screen", "Each app takes the whole screen. Swipe in from an edge to go to the next one."],
+    tipMinimize: ["Minimize", "Puts a window away on the HuBar. A dot there means it is still open; tap it to bring it back."],
+    tipHome: ["Home", "Takes you back to the desktop and keeps your apps open in the background."],
+    tipCustomize: ["Customize", "The logo on the HuBar opens it: themes, colours, backdrops, logos."],
+    tipControls: ["Controls", "Lite mode, the bar's position, the clock, and About, with what this site is running."],
+    doneTitle: "You're all set",
+    doneBody: "Have a look around. This guide is in About if you want it again.",
+    openAbout: "Open About",
+  },
+  vi: {
+    title: "Thiết lập",
+    start: "Bắt đầu",
+    skip: "Bỏ qua",
+    next: "Tiếp",
+    back: "Quay lại",
+    finish: "Khám phá thôi",
+    step: (n, of) => `Bước ${n}/${of}`,
+    prefsTitle: "Theo ý bạn",
+    prefsBody: "Chọn ngôn ngữ và độ sáng bạn thích. Đổi lại lúc nào cũng được.",
+    language: "Ngôn ngữ",
+    appearance: "Giao diện",
+    prefsMore: "Chủ đề, màu sắc, hình nền và logo đều nằm trong Tùy biến, ở logo trên HuBar.",
+    desktopTitle: "Làm quen một chút",
+    desktopBody: "Trang này như một màn hình máy tính nhỏ: mọi thứ đều mở ra thành ứng dụng.",
+    tipApps: ["Ứng dụng", "Mở từ màn hình chính hoặc HuBar: Chi tiết, Portfolio, Thư viện, Thiết bị."],
+    tipWindows: ["Cửa sổ", "Kéo thanh tiêu đề để di chuyển, kéo các cạnh để đổi kích thước. Mở nhiều cái cùng lúc; cái ở trên cùng quyết định địa chỉ trang."],
+    tipFull: ["Toàn màn hình", "Mỗi ứng dụng chiếm cả màn hình. Vuốt từ cạnh vào để sang ứng dụng kế tiếp."],
+    tipMinimize: ["Thu nhỏ", "Cất cửa sổ xuống HuBar. Dấu chấm ở đó nghĩa là nó vẫn đang mở; chạm vào để mở lại."],
+    tipHome: ["Trang chủ", "Đưa bạn về màn hình chính, các ứng dụng vẫn mở ở chế độ nền."],
+    tipCustomize: ["Tùy biến", "Logo trên HuBar mở bảng này: chủ đề, màu sắc, hình nền, logo."],
+    tipControls: ["Điều khiển", "Chế độ Lite, vị trí thanh, đồng hồ, và mục Giới thiệu về những gì trang đang chạy."],
+    doneTitle: "Xong rồi!",
+    doneBody: "Cứ thoải mái khám phá. Hướng dẫn này nằm trong mục Giới thiệu nếu bạn cần xem lại.",
+    openAbout: "Mở Giới thiệu",
+  },
+};
+
+/* components/content/AboutApp.tsx */
+export const aboutUi: Localized<{
+  title: string;
+  site: string;
+  visitor: string;
+  version: string;
+  platform: string;
+  look: string;
+  accent: string;
+  apps: string;
+  uptime: string;
+  os: string;
+  browser: string;
+  display: string;
+  cpu: string;
+  gpu: string;
+  memory: string;
+  storage: string;
+  battery: string;
+  network: string;
+  locale: string;
+  dark: string;
+  light: string;
+  threads: (n: number) => string;
+  open: (n: number, windowed: boolean) => string;
+  charging: string;
+  duration: (seconds: number) => string;
+  setup: string;
+  themeColors: string;
+}> = {
+  en: {
+    title: "About",
+    site: "Site Information",
+    visitor: "Visitor Information",
+    version: "Version",
+    platform: "Platform",
+    look: "Theme",
+    accent: "Accent",
+    apps: "Apps",
+    uptime: "Uptime",
+    os: "OS",
+    browser: "Browser",
+    display: "Display",
+    cpu: "CPU",
+    gpu: "GPU",
+    memory: "Memory",
+    storage: "Storage",
+    battery: "Battery",
+    network: "Network",
+    locale: "Locale",
+    dark: "dark",
+    light: "light",
+    threads: (n) => `${n} thread${n === 1 ? "" : "s"}`,
+    open: (n, windowed) => `${n} open · ${windowed ? "windows" : "full screen"}`,
+    charging: "Charging",
+    duration: (s) => {
+      if (s < 60) return `${s} sec${s === 1 ? "" : "s"}`;
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m} min${m === 1 ? "" : "s"}`;
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      return `${h} hour${h === 1 ? "" : "s"}${r ? `, ${r} min${r === 1 ? "" : "s"}` : ""}`;
+    },
+    setup: "Setup guide",
+    themeColors: "theme colors",
+  },
+  vi: {
+    title: "Giới thiệu",
+    site: "Thông tin trang",
+    visitor: "Thông tin khách",
+    version: "Phiên bản",
+    platform: "Nền tảng",
+    look: "Chủ đề",
+    accent: "Màu nhấn",
+    apps: "Ứng dụng",
+    uptime: "Thời gian",
+    os: "Hệ điều hành",
+    browser: "Trình duyệt",
+    display: "Màn hình",
+    cpu: "CPU",
+    gpu: "GPU",
+    memory: "Bộ nhớ",
+    storage: "Lưu trữ",
+    battery: "Pin",
+    network: "Mạng",
+    locale: "Khu vực",
+    dark: "tối",
+    light: "sáng",
+    threads: (n) => `${n} luồng`,
+    open: (n, windowed) => `${n} đang mở · ${windowed ? "cửa sổ" : "toàn màn hình"}`,
+    charging: "Đang sạc",
+    duration: (s) => {
+      if (s < 60) return `${s} giây`;
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m} phút`;
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      return `${h} giờ${r ? ` ${r} phút` : ""}`;
+    },
+    setup: "Hướng dẫn thiết lập",
+    themeColors: "màu của chủ đề",
+  },
+};
+
 /* components/controls/TabletWindows.tsx */
 export const tabletUi: Localized<{ title: string; windows: string; fullScreen: string; about: string; tip: string }> = {
   en: {
@@ -1267,9 +1452,9 @@ export const homePageUi: Localized<{ greeting: string }> = {
 };
 
 /* components/layout/Desktop.tsx */
-export const desktopUi: Localized<{ apps: string; music: string; controls: string; customize: string }> = {
-  en: { apps: "Apps", music: "Music", controls: "Controls", customize: "Customize" },
-  vi: { apps: "Ứng dụng", music: "Nhạc", controls: "Điều khiển", customize: "Tùy biến" },
+export const desktopUi: Localized<{ apps: string; music: string; controls: string; customize: string; about: string }> = {
+  en: { apps: "Apps", music: "Music", controls: "Controls", customize: "Customize", about: "About" },
+  vi: { apps: "Ứng dụng", music: "Nhạc", controls: "Điều khiển", customize: "Tùy biến", about: "Giới thiệu" },
 };
 
 /* pages/about.tsx */
