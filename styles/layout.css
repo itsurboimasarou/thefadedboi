@@ -22,7 +22,6 @@
   overflow-x: clip;
 }
 
-body:has(.gallery-page) .main { max-width: 1560px; }
 
 .app-root:has(.hubar--left.hubar--pinned) .main,
 .app-root:has(.hubar--right.hubar--pinned) .main {
@@ -549,10 +548,10 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
   gap: 0;
   box-sizing: content-box;
   height: var(--statusbar-h);
-  padding-inline: max(10px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
   background: transparent;
   color: var(--ink);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   line-height: 1;
   transition: background 0.2s ease, border-color 0.2s ease;
   touch-action: none;
@@ -568,7 +567,8 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
   border-top: 1px solid transparent;
 }
 
-.statusbar--solid {
+.statusbar--solid,
+html.windowed .statusbar {
   background: var(--chrome-bg);
   backdrop-filter: var(--chrome-blur);
   border-color: var(--glass-border);
@@ -582,7 +582,7 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
   min-width: 0;
   max-width: 50%;
   height: 100%;
-  padding: 0 12px 0 4px;
+  padding: 0 12px 0 0;
   border: 0;
   background: none;
   color: inherit;
@@ -634,7 +634,7 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
 .statusbar .hubar-status {
   height: 24px;
   padding: 0 5px;
-  font-size: 0.76rem;
+  font-size: inherit;
 }
 .statusbar .status-dot {
   width: 8px;
@@ -646,8 +646,14 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
 }
 .statusbar .perf--icon .icn { scale: 0.84; }
 .statusbar .status-clock {
-  padding: 5px 4px 5px 6px;
-  font-size: 0.8rem;
+  padding: 5px 0 5px 6px;
+  font-size: inherit;
+}
+
+.statusbar-track-title,
+.statusbar .hubar-status-label {
+  text-box: trim-both cap alphabetic;
+  padding-block: 0.35em;
 }
 
 /* ── Entrance (the mark, drawn in over the first load) ─ */

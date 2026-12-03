@@ -93,6 +93,7 @@ const subscribe = (fn: () => void) => {
 };
 
 export const isCompact = () => compact;
+export const subscribeCompact = subscribe;
 export const useCompact = () => useSyncExternalStore(subscribe, () => compact, () => false);
 
 export function useHuBarFit(railRef: React.RefObject<HTMLElement | null>) {

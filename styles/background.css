@@ -326,7 +326,7 @@ html.has-bg-video[data-theme="light"] .logo-mark {
   background-image: var(--logo-custom, url("../public/logo-light.png"));
 }
 
-html.has-bg-video .hero--bottom {
+html.has-bg-video :is(.hero--bottom, .desktop-icons) {
   --ink: #eaf4fb;
   --ink-dim: #8fa6bf;
   --accent: var(--accent-dark-custom, var(--accent-custom, #6fd6b4));

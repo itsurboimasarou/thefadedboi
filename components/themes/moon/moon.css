@@ -253,3 +253,8 @@
     radial-gradient(circle 70px at 9% 100%, color-mix(in srgb, var(--moon-mauve) 34%, transparent), transparent 100%),
     var(--bg-plain);
 }
+
+:root[data-look="moon"] {
+  --app-line: var(--moon-line);
+  .box-rule { background: var(--moon-line); }
+}

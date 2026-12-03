@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { useDock } from "../controls/HuBarDock";
 import { useLocalized } from "@/lib/i18n";
 import { galleryTimelineUi as ui } from "@/lib/ui-strings";
+import { appScroller, offsetWithin, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
+import { useAppOverlay } from "../layout/AppWindow";
 
 export interface TimelineMark { id: string; group: string; label: string }
 
@@ -26,6 +28,7 @@ interface GalleryTimelineProps {
 export default function GalleryTimeline({ marks, container }: GalleryTimelineProps) {
   const t = useLocalized(ui);
   const dock = useDock();
+  const overlay = useAppOverlay();
   const [current, setCurrent] = useState(marks[0]?.id);
   const [place, setPlace] = useState<Place | null>(null);
   const [awake, setAwake] = useState(false);
@@ -65,50 +68,55 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
   };
 
   useEffect(() => {
-    if (!mounted) return;
-    let frame = 0;
+    if (!mounted || !overlay) return;
+    let raf = 0;
     const measure = () => {
-      frame = 0;
-      const line = window.innerHeight * READ_LINE;
+      raf = 0;
+      const scroller = appScroller(container.current);
+      const view = scrollerBox(scroller);
+      const line = view.top + view.height * READ_LINE;
       let found = marks[0]?.id;
       for (const m of marks) {
         const el = sectionOf(m.id);
         if (el && el.getBoundingClientRect().top <= line) found = m.id;
       }
-      const page = document.documentElement;
-      if (window.innerHeight + window.scrollY >= page.scrollHeight - 2) found = marks[marks.length - 1]?.id;
+      if (scroller.clientHeight + scroller.scrollTop >= scroller.scrollHeight - 2) found = marks[marks.length - 1]?.id;
       setCurrent(found);
 
       const box = container.current?.getBoundingClientRect();
-      if (!box) return;
+      const pane = overlay?.getBoundingClientRect();
+      if (!box || !pane) return;
       const side = document.querySelector(".hubar--left") ? "right" : "left";
       const width = railRef.current?.offsetWidth ?? 0;
-      const room = side === "left" ? box.left : document.documentElement.clientWidth - box.right;
+      const room = side === "left" ? box.left - pane.left : pane.right - box.right;
       const gap = Math.min(GAP, room - width - EDGE_MARGIN);
       const next: Place =
         gap >= MIN_GAP
-          ? { mode: "gutter", side, x: Math.round(side === "left" ? box.left - gap - width : box.right + gap) }
+          ? { mode: "gutter", side, x: Math.round((side === "left" ? box.left - gap - width : box.right + gap) - pane.left) }
           : { mode: "edge", side, x: 0 };
       setPlace((p) =>
         p && p.mode === next.mode && p.side === next.side && p.x === next.x ? p : next
       );
     };
     const onResize = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
+      if (!raf) raf = requestAnimationFrame(measure);
     };
     const onScroll = () => {
       wake();
       onResize();
     };
     measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const offScroll = onAppScroll(onScroll, () => container.current);
     window.addEventListener("resize", onResize);
+    const ro = new ResizeObserver(onResize);
+    if (container.current) ro.observe(container.current);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+      offScroll();
+      ro.disconnect();
       window.removeEventListener("resize", onResize);
     };
-  }, [marks, mounted, dock]);
+  }, [marks, mounted, dock, overlay]);
 
   useEffect(() => () => {
     clearTimeout(sleepTimer.current);
@@ -119,9 +127,10 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
     const section = sectionOf(id);
     if (!section) return;
     const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
-    const top = section.getBoundingClientRect().top + window.scrollY - margin;
+    const scroller = appScroller(section);
+    const top = offsetWithin(section, scroller) - margin;
     const calm = !smooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top, behavior: calm ? "instant" : "smooth" });
+    scroller.scrollTo({ top, behavior: calm ? "instant" : "smooth" });
   };
 
   const stopAt = (clientY: number): Scrub | null => {
@@ -147,7 +156,7 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-      window.scrollBy({ top: e.deltaY * unit * WHEEL_BOOST, behavior: "instant" });
+      appScroller(nav).scrollBy({ top: e.deltaY * unit * WHEEL_BOOST, behavior: "instant" });
       use();
     };
     nav.addEventListener("wheel", onWheel, { passive: false });
@@ -175,7 +184,7 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
   const shownGroup = marks.find((m) => m.id === shown)?.group;
   const edge = place?.mode === "edge";
 
-  if (!mounted) return null;
+  if (!mounted || !overlay) return null;
   return createPortal(
     <nav
       ref={navRef}
@@ -255,6 +264,6 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
         </span>
       )}
     </nav>,
-    document.body
+    overlay
   );
 }

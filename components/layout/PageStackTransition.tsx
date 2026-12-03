@@ -1,36 +1,14 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import { useRouter } from "next/router";
-import { stackDirection, stackNeighbour } from "@/lib/configs/nav.config";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { stackNeighbour } from "@/lib/configs/nav.config";
 import useEdgeSwipeNav, { type StackDir } from "@/lib/functions/useEdgeSwipeNav";
 import { primeBgVideo } from "./VideoBackground";
-import { EntranceMark, MIN_SHOWN, markOutMs } from "./EntranceLoader";
-import { useEntranceLoader } from "../controls/EntranceStyle";
+import { useActiveApp, useWindows } from "./WindowManager";
 
-type Phase = "idle" | "cover" | "reveal";
 
-const COVER_MS = 300;
 const REVEAL_MS = 380;
 const SETTLE_MS = 240;
-const MARK_AFTER_MS = 150;
-
-let veiled = false;
-export const isStackNavigating = () => veiled;
 
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
-
-const NavigateCtx = createContext<(href: string) => void>(() => {});
-
-export function useStackNavigate(): (href: string) => void {
-  return useContext(NavigateCtx);
-}
 
 function motionDisabled(): boolean {
   return (
@@ -44,64 +22,18 @@ function veilOffset(dir: StackDir, progress: number): number {
 }
 
 export default function PageStackTransition({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [dir, setDir] = useState<StackDir>("up");
+  const wm = useWindows();
+  const active = useActiveApp();
   const [drag, setDrag] = useState<{ dir: StackDir; progress: number; settle: boolean } | null>(null);
+  const [reveal, setReveal] = useState<StackDir | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const awaitingLoad = useRef(false);
-  const [mark, setMark] = useState<"off" | "in" | "out">("off");
-  const markAt = useRef(0);
-  const logo = useRef(false);
-  logo.current = useEntranceLoader();
 
-  const push = useCallback(
-    (href: string) => {
-      router.push(href);
-      if (!logo.current) return;
-      timers.current.push(
-        setTimeout(() => {
-          markAt.current = performance.now();
-          setMark("in");
-        }, MARK_AFTER_MS)
-      );
-    },
-    [router]
-  );
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const clearTimers = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  };
-  useEffect(() => () => clearTimers(), []);
-
-  const navigate = useCallback(
-    (href: string) => {
-      if (href === router.pathname || awaitingLoad.current) return;
-      primeBgVideo(href);
-      if (motionDisabled()) {
-        router.push(href);
-        return;
-      }
-
-      clearTimers();
-      setDir(stackDirection(router.pathname, href));
-      setPhase("cover");
-      awaitingLoad.current = true;
-      veiled = true;
-
-      timers.current.push(setTimeout(() => push(href), COVER_MS));
-    },
-    [router, push]
-  );
-
-  const target = useCallback(
-    (d: StackDir) => stackNeighbour(router.pathname, d === "up" ? 1 : -1),
-    [router.pathname]
-  );
+  const target = (d: StackDir) => stackNeighbour(active, d === "up" ? 1 : -1);
 
   useEdgeSwipeNav({
-    canGo: (d) => !awaitingLoad.current && !!target(d),
+    canGo: (d) => !reveal && !!target(d),
     onDrag: (d, progress) => {
       if (motionDisabled()) return;
       setDrag({ dir: d, progress, settle: false });
@@ -115,66 +47,23 @@ export default function PageStackTransition({ children }: { children: ReactNode 
       }
       primeBgVideo(href);
       if (motionDisabled()) {
-        router.push(href);
+        setDrag(null);
+        wm.launch(href);
         return;
       }
-      clearTimers();
-      setDir(d);
       setDrag({ dir: d, progress: 1, settle: true });
-      awaitingLoad.current = true;
-      veiled = true;
-      timers.current.push(setTimeout(() => push(href), SETTLE_MS));
+      timers.current.push(
+        setTimeout(() => {
+          wm.launch(href);
+          setDrag(null);
+          setReveal(d);
+          timers.current.push(setTimeout(() => setReveal(null), REVEAL_MS));
+        }, SETTLE_MS)
+      );
     },
   });
 
-  useEffect(() => {
-    const onComplete = () => {
-      if (!awaitingLoad.current) return;
-      clearTimers();
-      const reveal = () => {
-        awaitingLoad.current = false;
-        veiled = false;
-        setDrag(null);
-        setPhase("reveal");
-        timers.current.push(
-          setTimeout(() => {
-            setPhase("idle");
-            setMark("off");
-          }, REVEAL_MS)
-        );
-      };
-      if (!markAt.current) {
-        reveal();
-        return;
-      }
-      const left = Math.max(0, MIN_SHOWN - (performance.now() - markAt.current));
-      markAt.current = 0;
-      timers.current.push(
-        setTimeout(() => {
-          setMark("out");
-          timers.current.push(setTimeout(reveal, markOutMs()));
-        }, left)
-      );
-    };
-    const onError = () => {
-      awaitingLoad.current = false;
-      veiled = false;
-      markAt.current = 0;
-      clearTimers();
-      setDrag(null);
-      setMark("off");
-      setPhase("idle");
-    };
-
-    router.events.on("routeChangeComplete", onComplete);
-    router.events.on("routeChangeError", onError);
-    return () => {
-      router.events.off("routeChangeComplete", onComplete);
-      router.events.off("routeChangeError", onError);
-    };
-  }, [router.events]);
-
-  const visible = phase !== "idle" || drag !== null;
+  const visible = drag !== null || reveal !== null;
   const swiping = drag !== null;
 
   useEffect(() => {
@@ -195,6 +84,7 @@ export default function PageStackTransition({ children }: { children: ReactNode 
       window.removeEventListener("keydown", keys);
     };
   }, [visible]);
+
   useEffect(() => {
     if (!swiping) return;
     const root = document.documentElement;
@@ -203,20 +93,18 @@ export default function PageStackTransition({ children }: { children: ReactNode 
   }, [swiping]);
 
   return (
-    <NavigateCtx.Provider value={navigate}>
+    <>
       {children}
       {visible && (
         <div
-          className={`stack-veil${mark === "out" ? " mark-out" : ""}`}
-          data-phase={drag ? "drag" : phase}
-          data-dir={drag ? drag.dir : dir}
+          className="stack-veil"
+          data-phase={drag ? "drag" : "reveal"}
+          data-dir={drag ? drag.dir : reveal ?? "up"}
           data-settle={drag?.settle ? "" : undefined}
-          style={drag ? { "--stack-at": `${veilOffset(drag.dir, drag.progress)}%` } as React.CSSProperties : undefined}
+          style={drag ? ({ "--stack-at": `${veilOffset(drag.dir, drag.progress)}%` } as React.CSSProperties) : undefined}
           aria-hidden="true"
-        >
-          {mark !== "off" && <EntranceMark />}
-        </div>
+        />
       )}
-    </NavigateCtx.Provider>
+    </>
   );
 }

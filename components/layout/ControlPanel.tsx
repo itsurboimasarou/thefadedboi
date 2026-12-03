@@ -11,6 +11,7 @@ import MusicPlayer from "../widgets/MusicPlayer";
 import CustomPanel from "./CustomPanel";
 import ClockFormatControl from "../controls/ClockFormat";
 import NavAlignControl from "../controls/NavAlign";
+import TabletWindowsControl from "../controls/TabletWindows";
 import { PRSM_KEYS } from "../controls/Luminated";
 import { FLOW_KEYS } from "../themes/elegant/flow";
 import { XMAS_KEYS } from "../themes/snowy/xmas";
@@ -20,13 +21,16 @@ import { accentSets } from "@/lib/configs/accents.config";
 import { siteVersion } from "@/lib/configs/site.config";
 import { isCompact, useCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
+import { TABLET_WINDOWS_KEY, useIsTablet } from "@/lib/functions/useWindowed";
+import { appMaxKey } from "./AppWindow";
+import { expandableApps } from "@/lib/configs/nav.config";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { LOOK_KEY, lookColorsKey } from "@/lib/look";
 import { BOX_TONE_KEY } from "../controls/BoxTone";
 import { themes } from "@/lib/configs/themes.config";
 import { useLocalized } from "@/lib/i18n";
 import { CUSTOM_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
-import { controlPanelUi as ui, barModeUi, clockUi, navAlignUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, barModeUi, clockUi, navAlignUi, tabletUi } from "@/lib/ui-strings";
 
 const SWIPE_IGNORE = 'input[type="range"], [role="slider"], .player-progress';
 const CLOSE_FULL = 130;
@@ -40,6 +44,7 @@ function resetAllToDefault() {
     "accent-bg-style", "accent-bg-dir", "accent-bg-angle", "accent-bg-speed",
     "accent-bg-grain", "glass-tint", "bar-mode", "stars", "stars-rate",
     "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", "entrance-loader", LOOK_KEY, ...PRSM_KEYS, ...FLOW_KEYS, ...XMAS_KEYS, SEASON_OFF_KEY, PERF_MEASURE_KEY,
+    TABLET_WINDOWS_KEY, ...expandableApps.map(appMaxKey),
     ...accentSets.map((s) => `accent-element-${s.key}`),
     ...themes.map((t) => lookColorsKey(t.id)),
   ];
@@ -54,6 +59,8 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const barT = useLocalized(barModeUi);
   const clockT = useLocalized(clockUi);
   const alignT = useLocalized(navAlignUi);
+  const tabT = useLocalized(tabletUi);
+  const tablet = useIsTablet();
   const [visiblePanel, setVisiblePanel] = useState<PanelView>("none");
   const open = visiblePanel === "controls";
   const customOpen = visiblePanel === "customize";
@@ -217,6 +224,7 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
       !(t as Element).closest?.(".lang-switch") &&
       !(t as Element).closest?.(".hubar-nowplaying-group") &&
       !(t as Element).closest?.(".statusbar-track, .statusbar-rest") &&
+      !(t as Element).closest?.(".desktop-icon--system") &&
       !(t as Element).closest?.(".notice-backdrop");
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !logOpen && !resetOpen) navigateTo("none");
@@ -342,6 +350,21 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
                 <NavAlignControl />
               </dd>
             </div>
+
+            {tablet && (
+              <div className="glance-row--tablet">
+                <dt>
+                  <Icon name="os" size={15} />
+                  {tabT.title}
+                </dt>
+                <dd className="dd-row">
+                  <TabletWindowsControl />
+                  <span className="info-tip" tabIndex={0} aria-label={tabT.about} data-tip={tabT.tip}>
+                    <Icon name="infoFilled" size={17} />
+                  </span>
+                </dd>
+              </div>
+            )}
 
             <div className="glance-row--clock">
               <dt>

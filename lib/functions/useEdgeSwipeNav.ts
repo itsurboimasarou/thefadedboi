@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { isCompact } from "./useHuBarFit";
+import { isWindowed } from "./useWindowed";
 
 export type StackDir = "up" | "down";
 
@@ -43,7 +43,9 @@ export default function useEdgeSwipeNav(o: Options) {
         if (!mine(e.touches)) finish(false);
         else return;
       }
-      if (!isCompact() || e.touches.length !== 1) return;
+      /* Only where apps run full screen: with windows there is a desktop to
+         move them around on instead. */
+      if (isWindowed() || e.touches.length !== 1) return;
       const target = e.target as Element | null;
       if (target?.closest?.(BLOCK)) return;
       if (document.querySelector(".control-panel--open")) return;

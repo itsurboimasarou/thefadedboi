@@ -6,6 +6,7 @@ import MotionSection from "@/components/gallery/MotionSection";
 import type { ListBy } from "@/components/gallery/ListBySelect";
 import type { SortBy } from "@/components/gallery/SortBySelect";
 import GalleryModeSwitch, { type GalleryMode } from "@/components/gallery/GalleryModeSwitch";
+import AppWindow from "@/components/layout/AppWindow";
 import { getManifest, listImages, listVideos } from "@/lib/assets";
 import { getChangelog } from "@/lib/changelog";
 import type { GalleryImage, ScannedGalleryAlbum, ScannedVideoAlbum } from "@/lib/types";
@@ -355,24 +356,20 @@ export default function GalleryIndex({
       : t.heading;
 
   return (
-    <div
-      className={`stack reveal gallery-page${
-        view === "motion" ? " gallery-page--motion" : ""
-      }`}
-    >
-      <header>
-        <p className="eyebrow">{t.eyebrow}</p>
-        <h1>{t.heading}</h1>
-        {quoteText && (
+    <AppWindow
+      app="/gallery"
+      className={`gallery-page${view === "motion" ? " gallery-page--motion" : ""}`}
+      heading={t.heading}
+      description={
+        quoteText && (
           <p className="gallery-quote">
             &quot;{quoteText}&quot;
             {quoteBy && <cite className="gallery-quote-by"> - {quoteBy}</cite>}
           </p>
-        )}
-      </header>
-
-      <GalleryModeSwitch mode={mode} onChange={setMode} />
-
+        )
+      }
+      menu={<GalleryModeSwitch mode={mode} onChange={setMode} />}
+    >
       {view === "still" && (
         <AlbumPillBar
           chips={chips}
@@ -409,6 +406,6 @@ export default function GalleryIndex({
       ) : (
         <AlbumGrid images={shownImages} title={gridTitle} sections={sections} />
       )}
-    </div>
+    </AppWindow>
   );
 }

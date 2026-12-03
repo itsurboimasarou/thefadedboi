@@ -20,11 +20,12 @@ const BACKDROP_CLASSES = ["has-bg-video"];
 export function primeBgVideo(href: string) {
   if (href === HOME) return;
   const root = document.documentElement;
+  if (root.classList.contains("windowed")) return;
   if (!BACKDROP_CLASSES.some((c) => root.classList.contains(c))) return;
   root.classList.remove(...BACKDROP_CLASSES);
 }
 
-export default function VideoBackground() {
+export default function VideoBackground({ hold = false }: { hold?: boolean }) {
   const t = useLocalized(ui);
   const ref = useRef<HTMLVideoElement>(null);
   const [orbField, setOrbField] = useState<HTMLElement | null>(null);
@@ -36,6 +37,9 @@ export default function VideoBackground() {
   const kind = resolveMedia(avail, on, media);
   const isMedia = kind !== null;
   const canSwap = isMedia && canSwapMedia(avail);
+  const userPaused = useRef(false);
+  const holdRef = useRef(hold);
+  holdRef.current = hold;
 
   useEffect(() => {
     setOrbField(document.getElementById("orb-field"));
@@ -58,15 +62,16 @@ export default function VideoBackground() {
       setPaused(true);
       return;
     }
-    v.play().catch(() => { });
-  }, [kind]);
+    if (hold) v.pause();
+    else if (!userPaused.current) v.play().catch(() => { });
+  }, [kind, hold]);
 
   useEffect(() => {
     const onLite = (e: Event) => {
       const v = ref.current;
       if (!v) return;
       if ((e as CustomEvent<boolean>).detail) v.pause();
-      else v.play().catch(() => { });
+      else if (!holdRef.current && !userPaused.current) v.play().catch(() => { });
     };
     window.addEventListener("lite-mode-change", onLite);
     return () => window.removeEventListener("lite-mode-change", onLite);
@@ -75,6 +80,7 @@ export default function VideoBackground() {
   const toggle = () => {
     const v = ref.current;
     if (!v) return;
+    userPaused.current = !v.paused;
     if (v.paused) v.play().catch(() => { });
     else v.pause();
   };
@@ -90,7 +96,7 @@ export default function VideoBackground() {
         muted
         loop
         playsInline
-        autoPlay
+        autoPlay={!hold}
         preload="auto"
         aria-hidden="true"
         tabIndex={-1}
@@ -110,7 +116,7 @@ export default function VideoBackground() {
     );
 
   const tools =
-    body && (kind === "video" || canSwap)
+    body && !hold && (kind === "video" || canSwap)
       ? createPortal(
           <div className="backdrop-tools">
             {kind === "video" && (

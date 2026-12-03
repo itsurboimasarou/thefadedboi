@@ -1,4 +1,3 @@
-import { useRouter } from "next/router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Icon from "../ui/Icons";
 import StatusClock from "../widgets/StatusClock";
@@ -17,13 +16,15 @@ import { useCompact, useHuBarFit } from "@/lib/functions/useHuBarFit";
 import useHuBarIndicator from "@/lib/functions/useHuBarIndicator";
 import { navItems as items } from "@/lib/configs/nav.config";
 import StackLink from "./StackLink";
+import { useActiveApp, useWindows } from "./WindowManager";
 import { useLang } from "../controls/LangSwitch";
 
 const CLOSE_DELAY = 160;
 
 export default function DualBar() {
   const lang = useLang();
-  const { pathname } = useRouter();
+  const pathname = useActiveApp();
+  const { isOpen } = useWindows();
   const dock = useDock();
   const pinned = usePinned();
   const navAlign = useNavAlign();
@@ -92,6 +93,8 @@ export default function DualBar() {
                 href={item.href}
                 className="hubar-item"
                 aria-current={pathname === item.href ? "page" : undefined}
+                data-running={item.href !== "/" && isOpen(item.href) ? "" : undefined}
+                toggle
                 aria-label={item.label[lang]}
                 data-tip={item.label[lang]}
                 style={{ "--i": i + 1 } as CSSProperties}

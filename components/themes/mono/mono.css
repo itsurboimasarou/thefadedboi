@@ -593,7 +593,7 @@
 :root[data-look="mono"] .contact-icon[data-brand="TikTok"]::after { mask-image: url("pixelarticons/svg/tiktok.svg"); }
 :root[data-look="mono"] .contact-icon[data-brand="Email"]::after { mask-image: url("pixelarticons/svg/mail.svg"); }
 
-:root[data-look="mono"].has-bg-video :is(.hero--bottom, .hubar, .statusbar) {
+:root[data-look="mono"].has-bg-video :is(.hero--bottom, .desktop-icons, .hubar, .statusbar) {
   --bg: #000000;
   --ink: #ffffff;
   --ink-solid: var(--ink);
@@ -602,12 +602,12 @@
   --glass-border: var(--ink);
   --shadow: 4px 4px 0 0 var(--ink);
 }
-:root[data-look="mono"].has-bg-video:not([data-look-colors="page"]) :is(.hero--bottom, .hubar, .statusbar) {
+:root[data-look="mono"].has-bg-video:not([data-look-colors="page"]) :is(.hero--bottom, .desktop-icons, .hubar, .statusbar) {
   --accent: #ffffff;
   --accent-soft: #d0d0d0;
   --accent-contrast: #000000;
 }
-:root[data-look="mono"][data-look-colors="page"].has-bg-video :is(.hero--bottom, .hubar, .statusbar) {
+:root[data-look="mono"][data-look-colors="page"].has-bg-video :is(.hero--bottom, .desktop-icons, .hubar, .statusbar) {
   --ink: color-mix(in oklch, var(--accent) 70%, #ffffff);
   --ink-dim: var(--accent);
 }
@@ -660,4 +660,22 @@
 :root[data-look="mono"] .hubar-status-label {
   translate: none;
   transition: none;
+}
+
+:root[data-look="mono"] {
+  --app-line: var(--ink);
+  --app-shadow: 8px 8px 0 0 var(--ink);
+  --app-solid: var(--bg);
+
+  &.windowed .app-window { border-width: 2px; }
+  .app-bar,
+  .box--menu { border-bottom-width: 2px; }
+  :is(.app-bar-icon, .app-bar-btn, .box-menu-item, .desktop-icon, .desktop-icon-tile) { border-radius: 0; }
+  .desktop-icon-tile { border: 2px solid var(--ink); background: var(--bg); color: var(--ink); }
+  .control-panel .panel-title > .icn { --tile: var(--ink); border-radius: 0; color: var(--bg); }
+  .app-bar-icon { background: var(--ink); color: var(--bg); }
+  .app-bar-name { font-family: var(--font-display); }
+  .box-rule { height: 2px; background: var(--ink); }
+  .box-menu-item[aria-current] { background: var(--ink); color: var(--bg); }
+  .box-menu-item[aria-current] .box-menu-count { color: inherit; }
 }

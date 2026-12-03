@@ -7,6 +7,7 @@ import { aboutPageUi as ui } from "@/lib/ui-strings";
 import type { LinkItem } from "@/lib/types";
 import Icon from "@/components/ui/Icons";
 import Box from "@/components/layout/Box";
+import AppWindow from "@/components/layout/AppWindow";
 import FavouritesFacts from "@/components/content/FavouritesFacts";
 import { ContactIcon } from "@/components/contact/ContactIcon";
 import Image from "next/image";
@@ -106,8 +107,11 @@ export default function About() {
     </a>
   );
   return (
-    <div className="stack reveal">
-      <header className="about-hero">
+    <AppWindow
+      app="/about"
+      heading={t.heading}
+      description={<p>{homeEyebrow}</p>}
+      media={
         <Image
           src={detailsAvatar}
           alt={`Portrait of ${siteName}`}
@@ -118,14 +122,9 @@ export default function About() {
           priority
           sizes="(max-width: 768px) 120px, 168px"
         />
-        <div>
-          <p className="eyebrow">{t.eyebrow}</p>
-          <h1>{t.heading}</h1>
-          <p style={{ marginTop: 10 }}>{homeEyebrow}</p>
-        </div>
-      </header>
-
-      <Box icon="pen" title={t.aboutMe}>
+      }
+    >
+      <Box variant="section" icon="pen" title={t.aboutMe}>
         {details.aboutMe.map((para, i) => (
           <p key={i} style={{ marginTop: i ? 12 : 0 }}>{para}</p>
         ))}
@@ -135,6 +134,6 @@ export default function About() {
 
       <SocialBar label={t.socialMedia}>{support("social-support")}</SocialBar>
       <div className="social-out">{support("btn--pill")}</div>
-    </div>
+    </AppWindow>
   );
 }
