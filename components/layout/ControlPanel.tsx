@@ -9,6 +9,7 @@ import ChangelogDialog from "../content/ChangelogDialog";
 import ConfirmDialog from "../content/ConfirmDialog";
 import MusicPlayer from "../widgets/MusicPlayer";
 import CustomPanel from "./CustomPanel";
+import Launcher from "./Launcher";
 import ClockFormatControl from "../controls/ClockFormat";
 import NavAlignControl from "../controls/NavAlign";
 import TabletWindowsControl from "../controls/TabletWindows";
@@ -30,7 +31,7 @@ import { LOOK_KEY, lookColorsKey } from "@/lib/look";
 import { BOX_TONE_KEY } from "../controls/BoxTone";
 import { themes } from "@/lib/configs/themes.config";
 import { useLocalized } from "@/lib/i18n";
-import { CUSTOM_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
+import { CUSTOM_EVT, LAUNCHER_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
 import { controlPanelUi as ui, barModeUi, clockUi, navAlignUi, tabletUi, aboutUi } from "@/lib/ui-strings";
 
 const SWIPE_IGNORE = 'input[type="range"], [role="slider"], .player-progress';
@@ -67,6 +68,7 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const open = visiblePanel === "controls";
   const customOpen = visiblePanel === "customize";
   const playerOpen = visiblePanel === "player";
+  const launcherOpen = visiblePanel === "launcher";
   const visiblePanelRef = useRef<PanelView>("none");
   useEffect(() => { visiblePanelRef.current = visiblePanel; }, [visiblePanel]);
 
@@ -91,13 +93,16 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
     const onControls = () => toggle("controls");
     const onPlayer = () => toggle("player");
     const onCustom = () => toggle("customize");
+    const onLauncher = () => toggle("launcher");
     window.addEventListener(PANEL_EVT, onControls);
     window.addEventListener(CUSTOM_EVT, onCustom);
     window.addEventListener(MUSIC_EVT, onPlayer);
+    window.addEventListener(LAUNCHER_EVT, onLauncher);
     return () => {
       window.removeEventListener(PANEL_EVT, onControls);
       window.removeEventListener(CUSTOM_EVT, onCustom);
       window.removeEventListener(MUSIC_EVT, onPlayer);
+      window.removeEventListener(LAUNCHER_EVT, onLauncher);
     };
   }, []);
 
@@ -412,6 +417,8 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
         open={customOpen}
         onClose={() => navigateTo("none")}
       />
+
+      <Launcher open={launcherOpen} onClose={() => navigateTo("none")} />
 
       <ChangelogDialog
         open={logOpen}

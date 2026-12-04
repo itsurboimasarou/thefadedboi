@@ -126,7 +126,7 @@ export const setupUi: Localized<{
   tipFull: [string, string];
   tipMinimize: [string, string];
   tipHome: [string, string];
-  tipCustomize: [string, string];
+  tipMenu: [string, string];
   tipControls: [string, string];
   doneTitle: string;
   doneBody: string;
@@ -144,15 +144,15 @@ export const setupUi: Localized<{
     prefsBody: "Pick a language and how bright you like it. Both can change later.",
     language: "Language",
     appearance: "Appearance",
-    prefsMore: "Themes, colours, backdrops and logos are all in Customize, behind the logo on the HuBar.",
+    prefsMore: "Themes, colours, backdrops and logos are all in Customize, on the desktop or in the Menu.",
     desktopTitle: "Getting around",
     desktopBody: "This site works like a little desktop: everything opens as an app.",
     tipApps: ["Apps", "Open one from the desktop or the HuBar: Details, Portfolio, Gallery, Devices."],
     tipWindows: ["Windows", "Move a window by its title bar and resize it from its edges. Keep several open; the one in front sets the address."],
     tipFull: ["Full screen", "Each app takes the whole screen. Swipe in from an edge to go to the next one."],
-    tipMinimize: ["Minimize", "Puts a window away on the HuBar. A dot there means it is still open; tap it to bring it back."],
-    tipHome: ["Home", "Takes you back to the desktop and keeps your apps open in the background."],
-    tipCustomize: ["Customize", "The logo on the HuBar opens it: themes, colours, backdrops, logos."],
+    tipMinimize: ["Minimize", "Puts a window away on the HuBar. A dot there means it is still open; tap it to bring it back. The sliver at the end of the bar clears the desktop."],
+    tipHome: ["Home & open apps", "Swipe the bar towards the middle of the screen to go home. Hold it to see your open apps, and swipe a card up to close one."],
+    tipMenu: ["Menu", "The logo on the HuBar: every view, Music, Customize, Controls and About, and the way back to the desktop."],
     tipControls: ["Controls", "Lite mode, the bar's position, the clock, and About, with what this site is running."],
     doneTitle: "You're all set",
     doneBody: "Have a look around. This guide is in About if you want it again.",
@@ -170,15 +170,15 @@ export const setupUi: Localized<{
     prefsBody: "Chọn ngôn ngữ và độ sáng bạn thích. Đổi lại lúc nào cũng được.",
     language: "Ngôn ngữ",
     appearance: "Giao diện",
-    prefsMore: "Chủ đề, màu sắc, hình nền và logo đều nằm trong Tùy biến, ở logo trên HuBar.",
+    prefsMore: "Chủ đề, màu sắc, hình nền và logo đều nằm trong Tùy biến, trên màn hình chính hoặc trong Menu.",
     desktopTitle: "Làm quen một chút",
     desktopBody: "Trang này như một màn hình máy tính nhỏ: mọi thứ đều mở ra thành ứng dụng.",
     tipApps: ["Ứng dụng", "Mở từ màn hình chính hoặc HuBar: Chi tiết, Portfolio, Thư viện, Thiết bị."],
     tipWindows: ["Cửa sổ", "Kéo thanh tiêu đề để di chuyển, kéo các cạnh để đổi kích thước. Mở nhiều cái cùng lúc; cái ở trên cùng quyết định địa chỉ trang."],
     tipFull: ["Toàn màn hình", "Mỗi ứng dụng chiếm cả màn hình. Vuốt từ cạnh vào để sang ứng dụng kế tiếp."],
-    tipMinimize: ["Thu nhỏ", "Cất cửa sổ xuống HuBar. Dấu chấm ở đó nghĩa là nó vẫn đang mở; chạm vào để mở lại."],
-    tipHome: ["Trang chủ", "Đưa bạn về màn hình chính, các ứng dụng vẫn mở ở chế độ nền."],
-    tipCustomize: ["Tùy biến", "Logo trên HuBar mở bảng này: chủ đề, màu sắc, hình nền, logo."],
+    tipMinimize: ["Thu nhỏ", "Cất cửa sổ xuống HuBar. Dấu chấm ở đó nghĩa là nó vẫn đang mở; chạm vào để mở lại. Vạch nhỏ ở cuối thanh sẽ dọn trống màn hình chính."],
+    tipHome: ["Về màn hình chính", "Vuốt thanh vào giữa màn hình để về màn hình chính. Giữ thanh để xem các ứng dụng đang mở, vuốt thẻ lên để đóng."],
+    tipMenu: ["Menu", "Logo trên HuBar: mọi trang, Nhạc, Tùy biến, Điều khiển, Giới thiệu, và lối về màn hình chính."],
     tipControls: ["Điều khiển", "Chế độ Lite, vị trí thanh, đồng hồ, và mục Giới thiệu về những gì trang đang chạy."],
     doneTitle: "Xong rồi!",
     doneBody: "Cứ thoải mái khám phá. Hướng dẫn này nằm trong mục Giới thiệu nếu bạn cần xem lại.",
@@ -651,8 +651,65 @@ export const controlPanelUi: Localized<{
 
 /* components/layout/HuBarTrigger.tsx */
 export const hubarTriggerUi: Localized<{ open: string; close: string }> = {
-  en: { open: "Customization", close: "Close customization" },
-  vi: { open: "Tùy biến", close: "Đóng bảng tùy biến" },
+  en: { open: "Menu", close: "Close menu" },
+  vi: { open: "Menu", close: "Đóng menu" },
+};
+
+/* components/layout/AppSwitcher.tsx */
+export const switcherUi: Localized<{
+  title: string;
+  empty: string;
+  hint: string;
+  closeAll: string;
+  open: (app: string) => string;
+  close: (app: string) => string;
+}> = {
+  en: {
+    title: "Open apps",
+    empty: "No apps open",
+    hint: "Swipe a card up to close it",
+    closeAll: "Close all apps",
+    open: (app) => `Open ${app}`,
+    close: (app) => `Close ${app}`,
+  },
+  vi: {
+    title: "Ứng dụng đang mở",
+    empty: "Không có ứng dụng nào đang mở",
+    hint: "Vuốt thẻ lên để đóng",
+    closeAll: "Đóng tất cả ứng dụng",
+    open: (app) => `Mở ${app}`,
+    close: (app) => `Đóng ${app}`,
+  },
+};
+
+/* components/layout/Launcher.tsx (the Menu) */
+export const launcherUi: Localized<{
+  title: string;
+  views: string;
+  actions: string;
+  showDesktop: string;
+  restoreWindows: string;
+  openApps: string;
+  shortcut: string;
+}> = {
+  en: {
+    title: "Menu",
+    views: "Views",
+    actions: "Actions",
+    showDesktop: "Show desktop",
+    restoreWindows: "Bring windows back",
+    openApps: "Open apps",
+    shortcut: "Alt Shift D shows the desktop",
+  },
+  vi: {
+    title: "Menu",
+    views: "Trang",
+    actions: "Thao tác",
+    showDesktop: "Hiện màn hình chính",
+    restoreWindows: "Mở lại các cửa sổ",
+    openApps: "Ứng dụng đang mở",
+    shortcut: "Alt Shift D để hiện màn hình chính",
+  },
 };
 
 /* components/controls/NavAlign.tsx */

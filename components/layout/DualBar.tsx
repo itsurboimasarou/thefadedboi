@@ -14,19 +14,25 @@ import useHuBarMeasure from "@/lib/functions/useHuBarMeasure";
 import useHuBarAutoHide from "@/lib/functions/useHuBarAutoHide";
 import { useCompact, useHuBarFit } from "@/lib/functions/useHuBarFit";
 import useHuBarIndicator from "@/lib/functions/useHuBarIndicator";
+import useBarGestures from "@/lib/functions/useBarGestures";
+import { useLocalized } from "@/lib/i18n";
+import { launcherUi } from "@/lib/ui-strings";
 import { navItems } from "@/lib/configs/nav.config";
 
-const items = navItems.filter((i) => i.href !== "/");
 import StackLink from "./StackLink";
 import { useActiveApp, useWindows } from "./WindowManager";
 import { useLang } from "../controls/LangSwitch";
+import { openSwitcher } from "@/lib/panels";
+
+const items = navItems.filter((i) => i.href !== "/");
 
 const CLOSE_DELAY = 160;
 
 export default function DualBar() {
   const lang = useLang();
   const pathname = useActiveApp();
-  const { isOpen } = useWindows();
+  const { isOpen, showDesktop, desktopShown } = useWindows();
+  const lt = useLocalized(launcherUi);
   const dock = useDock();
   const pinned = usePinned();
   const navAlign = useNavAlign();
@@ -42,6 +48,8 @@ export default function DualBar() {
   useHuBarMeasure(railRef);
   useHuBarFit(railRef);
   const { hidden, touchMode, railHandlers, hotzoneHandlers } = useHuBarAutoHide(railRef, effectiveDock, pinned);
+  useBarGestures(railRef, effectiveDock, compact, { home: () => showDesktop(false), hold: openSwitcher });
+  const desktopLabel = desktopShown ? lt.restoreWindows : lt.showDesktop;
 
   const [navOpen, setNavOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -124,6 +132,14 @@ export default function DualBar() {
           <NowPlaying />
           <StatusClock />
           <LangSwitch />
+          <button
+            type="button"
+            className="hubar-desktop"
+            aria-pressed={desktopShown}
+            aria-label={desktopLabel}
+            data-tip={desktopLabel}
+            onClick={() => showDesktop()}
+          />
         </div>
       </nav>
     </>

@@ -1,10 +1,10 @@
-import { toggleCustomPanel, usePanelView } from "@/lib/panels";
+import { toggleLauncher, usePanelView } from "@/lib/panels";
 import { siteName } from "@/lib/configs/site.config";
 import { useLocalized } from "@/lib/i18n";
 import { hubarTriggerUi as ui } from "@/lib/ui-strings";
 
 export default function HuBarTrigger() {
-  const open = usePanelView() === "customize";
+  const open = usePanelView() === "launcher";
   const t = useLocalized(ui);
   const label = open ? t.close : t.open;
 
@@ -12,9 +12,9 @@ export default function HuBarTrigger() {
     <button
       type="button"
       className={`hubar-trigger${open ? " hubar-trigger--open" : ""}`}
-      onClick={toggleCustomPanel}
+      onClick={() => toggleLauncher()}
       aria-expanded={open}
-      aria-controls="custom-panel"
+      aria-controls="launcher-panel"
       aria-label={label}
       data-tip={label}
     >

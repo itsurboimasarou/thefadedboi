@@ -53,12 +53,13 @@ interface WindowsApi {
   minimize: (href: string) => void;
   close: (href: string) => void;
   place: (href: string, rect: Rect) => void;
+  showDesktop: (toggle?: boolean) => void;
+  desktopShown: boolean;
   markShown: (href: string) => void;
   retry: (href: string) => void;
 }
 
 export const HOME = "/";
-/* Long enough for a closing window to shrink back into its icon. */
 export const CLOSE_MS = 600;
 const CASCADE = { x: 30, y: 26, steps: 6 };
 
@@ -125,6 +126,12 @@ export default function WindowManager({
   currentRef.current = current;
   const inFlight = useRef<string | null>(null);
   const closed = useRef(new Set<string>());
+  const stash = useRef<{ hrefs: string[]; focused: string | null } | null>(null);
+  const [stashed, setStashed] = useState(false);
+  const dropStash = () => {
+    stash.current = null;
+    setStashed(false);
+  };
 
   const go = useCallback(
     (href: string, push = false) => {
@@ -193,6 +200,7 @@ export default function WindowManager({
       }
       const win = winsRef.current.find((w) => w.href === href);
       if (!win || win.closing) return;
+      if (win.minimized) dropStash();
       if (focusedRef.current !== href || win.minimized) raise(href, { minimized: false });
       setFocused(href);
       if (!win.Component) go(href, true);
@@ -215,6 +223,7 @@ export default function WindowManager({
   const close = useCallback(
     (href: string) => {
       setWins((ws) => ws.map((w) => (w.href === href ? { ...w, closing: true } : w)));
+      dropStash();
       if (focusedRef.current === href) {
         const next = nextFocus(href);
         setFocused(next);
@@ -229,13 +238,12 @@ export default function WindowManager({
   const launch = useCallback(
     (href: string, opts: LaunchOptions = {}) => {
       const from = centre(opts.from);
-      if (href !== HOME) prepareLaunch(href, opts.from);
       if (href === HOME) {
-        setWins((ws) => ws.map((w) => (w.closing ? w : { ...w, minimized: true })));
-        setFocused(null);
-        go(HOME);
+        showDesktopRef.current(false);
         return;
       }
+      prepareLaunch(href, opts.from);
+      dropStash();
       const win = winsRef.current.find((w) => w.href === href && !w.closing);
       if (!win) {
         closed.current.delete(href);
@@ -259,6 +267,52 @@ export default function WindowManager({
     },
     [go, minimize]
   );
+
+  const showDesktop = useCallback(
+    (toggle = true) => {
+      const visible = winsRef.current.filter((w) => !w.minimized && !w.closing);
+      if (visible.length) {
+        stash.current = { hrefs: visible.map((w) => w.href), focused: focusedRef.current };
+        setStashed(true);
+        setWins((ws) => ws.map((w) => (w.closing ? w : { ...w, minimized: true })));
+        setFocused(null);
+        go(HOME);
+        return;
+      }
+      const s = stash.current;
+      dropStash();
+      if (!toggle || !s) {
+        setFocused(null);
+        go(HOME);
+        return;
+      }
+      const back = s.hrefs.filter((h) => winsRef.current.some((w) => w.href === h && !w.closing));
+      if (!back.length) return;
+      for (const href of back) prepareLaunch(href, document.querySelector(`.desktop-icon[data-app="${href}"]`));
+      const next = s.focused && back.includes(s.focused) ? s.focused : back[back.length - 1];
+      setWins((ws) => {
+        const restored = ws.map((w) => (back.includes(w.href) ? { ...w, minimized: false } : w));
+        const top = restored.find((w) => w.href === next);
+        return top ? [...restored.filter((w) => w.href !== next), top] : restored;
+      });
+      setFocused(next);
+      go(next);
+    },
+    [go]
+  );
+  const showDesktopRef = useRef(showDesktop);
+  showDesktopRef.current = showDesktop;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === "KeyD") {
+        e.preventDefault();
+        showDesktopRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const place = useCallback((href: string, rect: Rect) => {
     setWins((ws) => ws.map((w) => (w.href === href ? { ...w, rect } : w)));
@@ -286,8 +340,21 @@ export default function WindowManager({
   const isOpen = useCallback((href: string) => list.some((w) => w.href === href && !w.closing), [list]);
 
   const api = useMemo<WindowsApi>(
-    () => ({ wins: list, focused, isOpen, launch, focus, minimize, close, place, markShown, retry }),
-    [list, focused, isOpen, launch, focus, minimize, close, place, markShown, retry]
+    () => ({
+      wins: list,
+      focused,
+      isOpen,
+      launch,
+      focus,
+      minimize,
+      close,
+      place,
+      markShown,
+      retry,
+      showDesktop,
+      desktopShown: stashed && !list.some((w) => !w.minimized && !w.closing),
+    }),
+    [list, focused, isOpen, launch, focus, minimize, close, place, markShown, retry, showDesktop, stashed]
   );
 
   const layer = useMemo(() => ({ list, current, Component, pageProps }), [list, current, Component, pageProps]);

@@ -2428,7 +2428,7 @@ html[data-entrance="outline"] .page-loading.mark-out { animation-delay: 0.96s; }
 /* Dual block: each panel opens against the block that summons it --
    Customization by the logo, Controls and the player by the clock and
    now-playing at the other end. */
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) #custom-panel {
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) :is(#custom-panel, #launcher-panel) {
   --panel-ox: left;
   left: 16px;
   right: auto;
@@ -2445,7 +2445,7 @@ html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar-
    out sideways from the bar as they fade in, and back the same way. Every
    selector here carries the id, open state included: without it the closed
    offset, which has one, would outrank it and the panel would never move. */
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) #custom-panel {
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#custom-panel, #launcher-panel) {
   top: 16px;
 }
 html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#control-panel, #music-player) {
@@ -2453,13 +2453,13 @@ html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar
   top: auto;
   bottom: 16px;
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(.hubar--left) :is(#custom-panel, #control-panel, #music-player) {
+html[data-bar-mode="split"]:not(.compact) .app-root:has(.hubar--left) :is(#custom-panel, #launcher-panel, #control-panel, #music-player) {
   transform: translateX(-16px);
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(.hubar--right) :is(#custom-panel, #control-panel, #music-player) {
+html[data-bar-mode="split"]:not(.compact) .app-root:has(.hubar--right) :is(#custom-panel, #launcher-panel, #control-panel, #music-player) {
   transform: translateX(16px);
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#custom-panel, #control-panel, #music-player).control-panel--open {
+html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#custom-panel, #launcher-panel, #control-panel, #music-player).control-panel--open {
   transform: translateX(0);
 }
 

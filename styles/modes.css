@@ -168,7 +168,7 @@ body:has(.statusbar--bottom) .backdrop-tools {
   bottom: calc(var(--statusbar-h) + 14px);
 }
 
-:where(html.compact) .app-root:has(.statusbar) :is(#control-panel, #music-player, #custom-panel) {
+:where(html.compact) .app-root:has(.statusbar) :is(#control-panel, #music-player, #custom-panel, #launcher-panel) {
   --panel-max-h: calc(100dvh - var(--hubar-h, 68px) - var(--statusbar-h) - 58px);
 }
 :where(html.compact) .app-root:has(.statusbar) :is(#control-panel, #music-player) {
@@ -211,17 +211,17 @@ body:has(.statusbar--bottom) .backdrop-tools {
   html.compact .hubar.hubar--nav-right:is(.hubar--top, .hubar--bottom) {
     margin-inline: auto 16px;
   }
-  html.compact .app-root:has(.hubar--nav-left) #custom-panel,
-  html.compact .app-root:has(.hubar--nav-right) #custom-panel {
+  html.compact .app-root:has(.hubar--nav-left) :is(#custom-panel, #launcher-panel),
+  html.compact .app-root:has(.hubar--nav-right) :is(#custom-panel, #launcher-panel) {
     margin-inline: 0;
     transform-origin: var(--panel-ox) var(--panel-oy, bottom);
   }
-  html.compact .app-root:has(.hubar--nav-left) #custom-panel {
+  html.compact .app-root:has(.hubar--nav-left) :is(#custom-panel, #launcher-panel) {
     --panel-ox: left;
     left: 16px;
     right: auto;
   }
-  html.compact .app-root:has(.hubar--nav-right) #custom-panel {
+  html.compact .app-root:has(.hubar--nav-right) :is(#custom-panel, #launcher-panel) {
     --panel-ox: right;
     left: auto;
     right: 16px;
