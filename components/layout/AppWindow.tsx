@@ -25,7 +25,7 @@ import { isWindowed, useWindowed } from "@/lib/functions/useWindowed";
 import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
 import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
 import { appScroller, isDocScroller, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
-import { calmMotion, closeMorph, homeIcon, isSwitching, openMorph, resumeOpen, takeLaunch } from "@/lib/functions/morph";
+import { calmMotion, closeMorph, homeIcon, isSwitching, motionMode, openMorph, resumeOpen, takeLaunch } from "@/lib/functions/morph";
 
 export const appMaxKey = (href: string) => `app-max:${href}`;
 
@@ -53,12 +53,10 @@ type ViewTransitionDoc = Document & {
   startViewTransition?: (update: () => void) => { finished: Promise<void> };
 };
 
-function calm(): boolean {
-  return (
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    document.documentElement.classList.contains("lite-mode")
-  );
-}
+const calm = () => {
+  const m = motionMode();
+  return m === "off" || m === "basic";
+};
 
 const isFullScreen = () => !isWindowed();
 
@@ -192,8 +190,7 @@ export default function AppWindow({
       if (wasAway.current) return;
       wasAway.current = true;
       if (calmMotion() || isFullScreen()) return;
-      const icon = homeIcon(app);
-      if (icon) closeMorph(win, icon, false);
+      closeMorph(win, homeIcon(app), false);
       return;
     }
     if (!wasAway.current) return;
@@ -223,9 +220,9 @@ export default function AppWindow({
     wasFocused.current = focused;
     if (!full || !was || focused || wm.focused !== null || calmMotion() || isSwitching()) return;
     const win = winRef.current;
-    const icon = homeIcon(app);
+    if (!win) return;
     setLeaving(true);
-    (win && icon ? closeMorph(win, icon, true) : Promise.resolve()).finally(() => setLeaving(false));
+    closeMorph(win, homeIcon(app), true, () => flushSync(() => setLeaving(false)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused, full]);
 

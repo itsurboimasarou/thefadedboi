@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import type { StatusConfig, StatusState } from "@/lib/types";
 
 const hourIn = (tz: string): number =>
@@ -14,15 +14,17 @@ const resolve = (cfg: Omit<StatusConfig, "labels">): StatusState => {
   return hit?.state ?? "offline";
 };
 
+const everyMinute = (onChange: () => void) => {
+  const id = setInterval(onChange, 60_000);
+  return () => clearInterval(id);
+};
+
 export function useLiveStatus(cfg: Omit<StatusConfig, "labels">): StatusState {
-  const [state, setState] = useState<StatusState>(() => resolve(cfg));
-  useEffect(() => {
-    const tick = () => setState(resolve(cfg));
-    tick();
-    const id = setInterval(tick, 60_000);
-    return () => clearInterval(id);
-  }, [cfg]);
-  return state;
+  return useSyncExternalStore(
+    everyMinute,
+    () => resolve(cfg),
+    () => cfg.override ?? "online"
+  );
 }
 
 export const StatusDot = ({ state }: { state: StatusState }) => (

@@ -8,7 +8,19 @@ import { switcherUi as ui } from "@/lib/ui-strings";
 import { SWITCHER_EVT } from "@/lib/panels";
 import { isWindowed } from "@/lib/functions/useWindowed";
 import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
-import { CLOSE_CURVE, CLOSE_MS, FRAMES, OPEN_CURVE, OPEN_MS, calmMotion } from "@/lib/functions/morph";
+import {
+  BALANCED_CLOSE,
+  BALANCED_CLOSE_MS,
+  BALANCED_OPEN,
+  BALANCED_OPEN_MS,
+  CLOSE_CURVE,
+  CLOSE_MS,
+  FRAMES,
+  OPEN_CURVE,
+  OPEN_MS,
+  calmMotion,
+  motionMode,
+} from "@/lib/functions/morph";
 
 const RADIUS = 18;
 const SLOP = 8;
@@ -87,6 +99,15 @@ function snapshot(win: HTMLElement, y: number): HTMLElement {
 function flip(shot: HTMLElement, grow: boolean): Promise<void> {
   const r = shot.getBoundingClientRect();
   const k = window.innerWidth / r.width;
+  if (motionMode() === "balanced") {
+    const big = `translate(${-r.left}px, ${-r.top}px) scale(${k})`;
+    const a = shot.animate(grow ? [{ transform: "none" }, { transform: big }] : [{ transform: big }, { transform: "none" }], {
+      duration: grow ? BALANCED_OPEN_MS : BALANCED_CLOSE_MS,
+      easing: grow ? BALANCED_OPEN : BALANCED_CLOSE,
+      fill: grow ? "forwards" : "none",
+    });
+    return a.finished.then(() => {}, () => {});
+  }
   const frames = (grow ? OPEN_CURVE : CLOSE_CURVE).map((c, i) => {
     const p = grow ? c : 1 - c;
     const s = lerp(1, k, p);
@@ -193,7 +214,8 @@ export default function AppSwitcher() {
       [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
       { duration: 340, delay: 160, easing: EASE_OUT, fill: "backwards" }
     );
-    const lead = front.current;
+    // Basic: every card fades in alike, the app in front included.
+    const lead = motionMode() === "basic" ? null : front.current;
     cardsRef.current.forEach((href, i) => {
       const card = cardEls.current.get(href);
       const shot = shots.current.get(href);
@@ -228,6 +250,7 @@ export default function AppSwitcher() {
       const shot = shots.current.get(href);
       const card = cardEls.current.get(href);
       if (!shot || !card || calmMotion()) return finish();
+      if (motionMode() === "basic") return fadeOut();
       for (const a of card.getAnimations({ subtree: true })) {
         try {
           a.finish();
@@ -236,7 +259,7 @@ export default function AppSwitcher() {
       card.style.zIndex = "3";
       flip(shot, true).then(finish);
     },
-    [finish]
+    [finish, fadeOut]
   );
 
   const dismiss = useCallback(() => {
