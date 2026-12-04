@@ -25,6 +25,7 @@ import EntranceLoader from "@/components/layout/EntranceLoader";
 import useTips from "@/lib/functions/useTips";
 import { useThemeColor } from "@/lib/functions/useThemeColor";
 import ControlPanel from "@/components/layout/ControlPanel";
+import AppSwitcher from "@/components/layout/AppSwitcher";
 import ShootingStars from "@/components/layout/ShootingStars";
 import LuminatedBackdrop from "@/components/layout/LuminatedBackdrop";
 import { LangProvider } from "@/components/controls/LangSwitch";
@@ -112,6 +113,7 @@ function AppShell({ pageProps }: AppProps) {
       {barMode === "split" ? <DualBar /> : <HuBar />}
       <StatusBar />
       <ControlPanel changelog={changelog} />
+      <AppSwitcher />
       {onboarded && !setupOpen && <SeasonBulletin />}
       <SetupWizard />
       <AboutApp />

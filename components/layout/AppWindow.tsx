@@ -25,7 +25,7 @@ import { isWindowed, useWindowed } from "@/lib/functions/useWindowed";
 import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
 import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
 import { appScroller, isDocScroller, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
-import { calmMotion, closeMorph, homeIcon, openMorph, resumeOpen, takeLaunch } from "@/lib/functions/morph";
+import { calmMotion, closeMorph, homeIcon, isSwitching, openMorph, resumeOpen, takeLaunch } from "@/lib/functions/morph";
 
 export const appMaxKey = (href: string) => `app-max:${href}`;
 
@@ -211,11 +211,17 @@ export default function AppWindow({
   const wasFocused = useRef(focused);
   const [leaving, setLeaving] = useState(false);
   const goingHome =
-    full && wasFocused.current && !focused && wm.focused === null && typeof window !== "undefined" && !calmMotion();
+    full &&
+    wasFocused.current &&
+    !focused &&
+    wm.focused === null &&
+    typeof window !== "undefined" &&
+    !calmMotion() &&
+    !isSwitching();
   useIsoLayoutEffect(() => {
     const was = wasFocused.current;
     wasFocused.current = focused;
-    if (!full || !was || focused || wm.focused !== null || calmMotion()) return;
+    if (!full || !was || focused || wm.focused !== null || calmMotion() || isSwitching()) return;
     const win = winRef.current;
     const icon = homeIcon(app);
     setLeaving(true);
@@ -248,7 +254,12 @@ export default function AppWindow({
   useIsoLayoutEffect(() => {
     if (!full || !focused) return;
     window.scrollTo({ top: savedY.current, behavior: "instant" });
-    return onAppScroll(() => (savedY.current = window.scrollY), () => winRef.current);
+    const off = onAppScroll(() => (savedY.current = window.scrollY), () => winRef.current);
+    const win = winRef.current;
+    return () => {
+      off();
+      if (win) win.dataset.scrollY = String(savedY.current);
+    };
   }, [full, focused]);
 
   useEffect(() => {
@@ -410,6 +421,7 @@ export default function AppWindow({
     <article
       ref={winRef}
       className={classes}
+      data-app={app}
       aria-labelledby={titleId}
       inert={minimized || closing || (full && !focused) ? true : undefined}
       style={

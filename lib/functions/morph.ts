@@ -9,7 +9,7 @@ export interface IconSnap {
 }
 
 const FRESH_MS = 8000;
-const FRAMES = 30;
+export const FRAMES = 30;
 export const OPEN_MS = 560;
 export const CLOSE_MS = 440;
 
@@ -20,6 +20,8 @@ const boxOf = (el: Element): Box => {
   const r = el.getBoundingClientRect();
   return { x: r.left, y: r.top, w: r.width, h: r.height };
 };
+
+export const isSwitching = () => document.documentElement.classList.contains("app-switching");
 
 export function calmMotion(): boolean {
   return (
@@ -82,8 +84,8 @@ function curve(ms: number, ease: (t: number) => number): number[] {
   return out;
 }
 
-const OPEN_CURVE = curve(OPEN_MS, spring(0.8, 13.5));
-const CLOSE_CURVE = curve(CLOSE_MS, spring(1, 15.5));
+export const OPEN_CURVE = curve(OPEN_MS, spring(0.8, 13.5));
+export const CLOSE_CURVE = curve(CLOSE_MS, spring(1, 15.5));
 
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 const lerpBox = (a: Box, b: Box, p: number): Box => ({

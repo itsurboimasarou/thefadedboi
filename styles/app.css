@@ -1267,6 +1267,359 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
 }
 .panel-about-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
+
+/* ── Menu (the launcher behind the logo) ──────────────── */
+.launcher-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.launcher-label {
+  margin: 4px 2px 8px;
+  font-family: var(--font-box-title), var(--font-display, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.launcher-grid + .launcher-label { margin-top: 14px; }
+.launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.launcher-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 4px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.launcher-app:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.launcher-app:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.launcher-app .desktop-icon-tile.desktop-icon-tile {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  box-shadow: none;
+}
+.launcher-app:hover .desktop-icon-tile { scale: 1.05; border-color: var(--accent); }
+.launcher-tile--system.launcher-tile--system {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  border-color: var(--glass-border);
+  color: var(--ink);
+}
+.launcher-app[data-running] .desktop-icon-tile::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  translate: -50% 0;
+}
+.launcher-app-label {
+  max-width: 100%;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.launcher-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-line);
+}
+.launcher-desktop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.launcher-desktop:hover { border-color: var(--accent); color: var(--accent); }
+.launcher-desktop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.launcher-count {
+  min-width: 18px;
+  padding: 2px 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.7rem;
+  line-height: 14px;
+  text-align: center;
+}
+.launcher-keys {
+  min-width: 0;
+  font-size: 0.72rem;
+  text-align: right;
+  color: var(--ink-dim);
+}
+@media (pointer: coarse) {
+  .launcher-keys { display: none; }
+}
+
+/* ── Show desktop: the sliver at the end of the HuBar ──── */
+.hubar-desktop {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 34px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.hubar-desktop::before {
+  content: "";
+  position: absolute;
+  inset: 5px 5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+  transition: background 0.2s, inset 0.2s;
+}
+.hubar-desktop:is(:hover, :focus-visible)::before { inset: 2px 4px; background: var(--accent); }
+.hubar-desktop[aria-pressed="true"]::before { background: var(--accent); }
+.hubar-desktop:focus-visible { outline: none; }
+:is(.hubar--left, .hubar--right) .hubar-desktop {
+  width: 34px;
+  height: 14px;
+  margin: 2px 0 0;
+}
+
+
+/* ── App switcher (phones) ───────────────────────────── */
+.switcher {
+  --card-gap: 18px;
+  --foot-h: 120px;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overscroll-behavior: contain;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.switcher-backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  backdrop-filter: blur(22px) saturate(1.15);
+}
+html.lite-mode .switcher-backdrop {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.switcher-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--card-gap);
+  padding: env(safe-area-inset-top, 0px) calc((100% - var(--card-w)) / 2) var(--foot-h);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+}
+.switcher-track::-webkit-scrollbar { display: none; }
+.switcher-card {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  width: var(--card-w);
+  scroll-snap-align: center;
+  touch-action: pan-x;
+}
+.switcher-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 28px;
+  padding-inline: 2px;
+  color: var(--ink);
+}
+.switcher-card-head .switcher-card-icon.desktop-icon-tile {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.switcher-card-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.switcher-card-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+}
+.switcher-card-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switcher-shot {
+  position: relative;
+  display: block;
+  width: var(--card-w);
+  height: var(--card-h);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--app-solid, var(--bg));
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.42), 0 0 0 1px var(--glass-border);
+  transform-origin: 0 0;
+  cursor: pointer;
+}
+.switcher-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.switcher:focus { outline: none; }
+.switcher-shot-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.switcher-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--snap-w);
+  height: var(--snap-h);
+  overflow: hidden;
+  transform: scale(var(--snap-s));
+  transform-origin: 0 0;
+  contain: strict;
+}
+.switcher-frame-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.switcher .app-window.app-window--snap {
+  display: flex !important;
+  position: relative;
+  animation: none;
+}
+.switcher-frame *,
+.switcher-frame *::before,
+.switcher-frame *::after {
+  animation-delay: 0s !important;
+  animation-duration: 0s !important;
+  transition: none !important;
+}
+
+.switcher--opening .switcher-card:not(.switcher-card--chosen),
+.switcher--opening .switcher-card--chosen .switcher-card-head,
+.switcher--opening .switcher-foot {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.switcher-empty {
+  position: absolute;
+  inset: 0 0 var(--foot-h);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--ink-dim);
+  font-weight: 600;
+}
+.switcher-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+.switcher-foot > * { pointer-events: auto; }
+.switcher-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-dim);
+}
+.switcher-clear {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  transition: scale 0.15s ease, background 0.2s ease;
+}
+.switcher-clear:active { scale: 0.92; }
+.switcher-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-height: 500px) {
+  .switcher { --foot-h: 84px; }
+  .switcher-hint { display: none; }
+  .switcher-clear { width: 46px; height: 46px; }
+}
+
+/* The phone's bar takes swipes and holds (useBarGestures): no page pan or
+   pull-to-refresh from it, and no link menu on a long press. */
+html.compact .hubar {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* ── Gallery bits in the window overlay ─────────────────
    On wide screens the overlay is the window's box, and the docked bars are
    outside it: the pill bar just sits at the window's foot. */

@@ -219,7 +219,7 @@ function Desktop() {
     { icon: "home", text: t.tipApps },
     windowed ? { icon: "os", text: t.tipWindows } : { icon: "fullscreen", text: t.tipFull },
     windowed ? { icon: "shrink", text: t.tipMinimize } : { icon: "home", text: t.tipHome },
-    { icon: "wallBrush", text: t.tipCustomize },
+    { icon: "borderAll", text: t.tipMenu },
     { icon: "gear", text: t.tipControls },
   ];
   return (

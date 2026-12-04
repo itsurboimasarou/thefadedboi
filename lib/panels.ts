@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 
-export type PanelView = "none" | "controls" | "customize" | "player";
+export type PanelView = "none" | "controls" | "customize" | "player" | "launcher";
 
 export const PANEL_EVT = "control-panel-toggle";
 export const CUSTOM_EVT = "custom-panel-toggle";
 export const MUSIC_EVT = "music-player-toggle";
+export const LAUNCHER_EVT = "launcher-toggle";
+export const SWITCHER_EVT = "app-switcher-open";
 export const PANEL_STATE_EVT = "control-panel-state";
 
 export function toggleControlPanel() {
@@ -17,6 +19,14 @@ export function toggleCustomPanel() {
 
 export function toggleMusicPlayer() {
   window.dispatchEvent(new CustomEvent(MUSIC_EVT));
+}
+
+export function toggleLauncher() {
+  window.dispatchEvent(new CustomEvent(LAUNCHER_EVT));
+}
+
+export function openSwitcher() {
+  window.dispatchEvent(new CustomEvent(SWITCHER_EVT));
 }
 
 export function usePanelView(): PanelView {
