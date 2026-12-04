@@ -1,3 +1,5 @@
+import { motionMode, type MotionLevel } from "@/lib/motion";
+
 export type Box = { x: number; y: number; w: number; h: number };
 
 export interface IconSnap {
@@ -11,10 +13,10 @@ export interface IconSnap {
 const FRESH_MS = 8000;
 export const FRAMES = 30;
 export const OPEN_MS = 560;
-export const CLOSE_MS = 440;
+export const CLOSE_MS = 460;
 
 const pending = new Map<string, IconSnap & { at: number }>();
-const opening = new Map<string, { icon: IconSnap; start: number; full: boolean }>();
+const opening = new Map<string, { icon: IconSnap; start: number; full: boolean; level: MotionLevel }>();
 
 const boxOf = (el: Element): Box => {
   const r = el.getBoundingClientRect();
@@ -23,12 +25,9 @@ const boxOf = (el: Element): Box => {
 
 export const isSwitching = () => document.documentElement.classList.contains("app-switching");
 
-export function calmMotion(): boolean {
-  return (
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    document.documentElement.classList.contains("lite-mode")
-  );
-}
+export { motionMode };
+
+export const calmMotion = (): boolean => motionMode() === "off";
 
 function tileOf(el: Element | null | undefined): HTMLElement | null {
   if (!el) return null;
@@ -72,20 +71,22 @@ export function homeIcon(href: string): IconSnap | null {
 
 /* ── Curves ── */
 
-function spring(zeta: number, omega: number) {
-  if (zeta >= 1) return (t: number) => 1 - Math.exp(-omega * t) * (1 + omega * t);
+function spring(zeta: number, omega: number, v0 = 0) {
+  if (zeta >= 1) return (t: number) => 1 - (1 + (omega - v0) * t) * Math.exp(-omega * t);
   const wd = omega * Math.sqrt(1 - zeta * zeta);
-  return (t: number) => 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + ((zeta * omega) / wd) * Math.sin(wd * t));
+  return (t: number) =>
+    1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + ((zeta * omega - v0) / wd) * Math.sin(wd * t));
 }
 
-function curve(ms: number, ease: (t: number) => number): number[] {
+function curve(ms: number, ease: (t: number) => number, land = false): number[] {
+  const end = land ? ease(ms / 1000) : 1;
   const out: number[] = [];
-  for (let k = 0; k <= FRAMES; k++) out.push(k === FRAMES ? 1 : ease(((k / FRAMES) * ms) / 1000));
+  for (let k = 0; k <= FRAMES; k++) out.push(k === FRAMES ? 1 : ease(((k / FRAMES) * ms) / 1000) / end);
   return out;
 }
 
 export const OPEN_CURVE = curve(OPEN_MS, spring(0.8, 13.5));
-export const CLOSE_CURVE = curve(CLOSE_MS, spring(1, 15.5));
+export const CLOSE_CURVE = curve(CLOSE_MS, spring(1, 16, 9), true);
 
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 const lerpBox = (a: Box, b: Box, p: number): Box => ({
@@ -96,7 +97,7 @@ const lerpBox = (a: Box, b: Box, p: number): Box => ({
 });
 const ramp = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)));
 
-/* ── Frames ── */
+/* ── Geometry ── */
 
 interface Geometry {
   el: Box;
@@ -111,6 +112,27 @@ function geometryOf(win: HTMLElement, full: boolean): Geometry {
   const view = full ? { x: el.x, y: top, w: el.w, h: Math.max(0, bottom - top) } : el;
   return { el, view, radius: full ? 0 : parseFloat(getComputedStyle(win).borderTopLeftRadius) || 0 };
 }
+
+function centres(g: Geometry, icon: IconSnap) {
+  const cx = g.view.x + g.view.w / 2;
+  const cy = g.view.y + g.view.h / 2;
+  const ix = icon.box.x + icon.box.w / 2;
+  const iy = icon.box.y + icon.box.h / 2;
+  const s = icon.box.w / Math.min(g.view.w, g.view.h);
+  return {
+    origin: `${cx - g.el.x}px ${cy - g.el.y}px`,
+    small: `translate(${ix - cx}px, ${iy - cy}px) scale(${s})`,
+    big: `translate(${cx - ix}px, ${cy - iy}px) scale(${1 / s})`,
+  };
+}
+
+function pinView(win: HTMLElement, g: Geometry, round: number) {
+  const top = g.view.y - g.el.y;
+  const bottom = g.el.y + g.el.h - (g.view.y + g.view.h);
+  win.style.clipPath = `inset(${top}px 0px ${bottom}px 0px round ${round}px)`;
+}
+
+/* ── Fluid frames ── */
 
 function windowFrames(g: Geometry, icon: IconSnap, ps: number[]) {
   const s0 = Math.max(icon.box.w / g.view.w, icon.box.h / g.view.h);
@@ -132,78 +154,200 @@ function windowFrames(g: Geometry, icon: IconSnap, ps: number[]) {
   });
 }
 
-function iconFrames(g: Geometry, icon: IconSnap, ps: number[], opacity: (p: number) => number) {
-  return ps.map((p) => {
+const iconsAcross = (r: Box, icon: IconSnap) => Math.max(r.w / icon.box.w, r.h / icon.box.h);
+
+function ghostFrames(g: Geometry, icon: IconSnap, ps: number[], opacity: (r: Box, p: number) => number) {
+  const frames = ps.map((p) => {
     const r = lerpBox(icon.box, g.view, p);
+    const sx = r.w / icon.box.w;
+    const sy = r.h / icon.box.h;
+    const round = lerp(icon.radius, g.radius, p);
     return {
-      left: `${r.x}px`,
-      top: `${r.y}px`,
-      width: `${r.w}px`,
-      height: `${r.h}px`,
-      borderRadius: `${lerp(icon.radius, g.radius, p)}px`,
-      opacity: opacity(p),
+      transform: `translate(${r.x - icon.box.x}px, ${r.y - icon.box.y}px) scale(${sx}, ${sy})`,
+      borderRadius: `${round / sx}px / ${round / sy}px`,
+      opacity: opacity(r, p),
     };
   });
+  let held: string | undefined;
+  for (const f of frames) if (f.opacity > 0) held ??= f.borderRadius;
+  for (const f of frames) {
+    if (f.opacity > 0) held = f.borderRadius;
+    else if (held) f.borderRadius = held;
+  }
+  return frames;
 }
 
 const glyphFrames = (g: Geometry, icon: IconSnap, ps: number[]) =>
-  ps.map((p) => ({ transform: `scale(${Math.min(3.2, lerpBox(icon.box, g.view, p).w / icon.box.w)})` }));
+  ps.map((p) => {
+    const r = lerpBox(icon.box, g.view, p);
+    const sx = r.w / icon.box.w;
+    const sy = r.h / icon.box.h;
+    const k = Math.min(3.2, sx, sy);
+    return { transform: `scale(${k / sx}, ${k / sy})` };
+  });
 
-function ghostOf(icon: IconSnap): { ghost: HTMLElement; glyph: HTMLElement | null } {
+function ghostOf(icon: IconSnap, origin: string): { ghost: HTMLElement; glyph: HTMLElement | null } {
   const ghost = icon.node.cloneNode(true) as HTMLElement;
   ghost.classList.add("morph-ghost");
   ghost.setAttribute("aria-hidden", "true");
+  Object.assign(ghost.style, {
+    left: `${icon.box.x}px`,
+    top: `${icon.box.y}px`,
+    width: `${icon.box.w}px`,
+    height: `${icon.box.h}px`,
+    borderRadius: `${icon.radius}px`,
+    transformOrigin: origin,
+  });
   document.body.appendChild(ghost);
   return { ghost, glyph: ghost.querySelector<HTMLElement>(".icn") };
 }
 
 const desktopEl = () => document.querySelector<HTMLElement>(".desktop");
 
-const offsets = (frames: Keyframe[]) => frames.map((f, k) => ({ ...f, offset: k / FRAMES }));
+const spread = (frames: Keyframe[]) => frames.map((f, k) => ({ ...f, offset: k / FRAMES }));
 
 /* ── Runs ── */
+
+type Part = [Element | null | undefined, Keyframe[], KeyframeAnimationOptions];
 
 interface Run {
   anims: Animation[];
   done: Promise<void>;
 }
 
-function play(parts: [Element | null | undefined, Keyframe[]][], ms: number, at = 0): Run {
+function play(parts: Part[], at = 0): Run {
   const anims = parts
-    .filter((x): x is [Element, Keyframe[]] => !!x[0])
-    .map(([el, frames]) => {
-      const a = el.animate(offsets(frames), { duration: ms, easing: "linear" });
+    .filter((x): x is [Element, Keyframe[], KeyframeAnimationOptions] => !!x[0])
+    .map(([el, frames, opts]) => {
+      const a = el.animate(frames, { fill: "forwards", ...opts });
       if (at) a.currentTime = at;
       return a;
     });
   return { anims, done: Promise.allSettled(anims.map((a) => a.finished)).then(() => {}) };
 }
 
+const release = (run: Run) => run.anims.forEach((a) => a.cancel());
+
+const LINEAR = { easing: "linear" } as const;
+
+export const BALANCED_OPEN_MS = 420;
+export const BALANCED_CLOSE_MS = 360;
+export const BALANCED_OPEN = "cubic-bezier(0.2, 0.9, 0.3, 1.03)";
+export const BALANCED_CLOSE = "cubic-bezier(0.3, 0.75, 0.25, 1)";
+const BASIC_OPEN_MS = 220;
+const BASIC_CLOSE_MS = 200;
+const BASIC_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+
+/* ── Open ── */
+
+function openParts(level: MotionLevel, g: Geometry, win: HTMLElement, icon: IconSnap, full: boolean): Part[] {
+  if (level === "fluid") return [[win, spread(windowFrames(g, icon, OPEN_CURVE)), { duration: OPEN_MS, ...LINEAR }]];
+  if (level === "balanced") {
+    const c = centres(g, icon);
+    const t = { duration: BALANCED_OPEN_MS, easing: BALANCED_OPEN };
+    return [
+      [win, [{ transform: c.small }, { transform: "none" }], t],
+      [win, [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }], t],
+    ];
+  }
+  const t = { duration: BASIC_OPEN_MS, easing: BASIC_EASE };
+  return [[win, [{ opacity: 0, transform: `scale(${full ? 0.92 : 0.94})` }, { opacity: 1, transform: "none" }], t]];
+}
+
+const framedBy = new WeakMap<HTMLElement, number>();
+let framing = 0;
+
+function frameWindow(level: MotionLevel, g: Geometry, win: HTMLElement, icon: IconSnap | null, full: boolean): () => void {
+  const token = ++framing;
+  framedBy.set(win, token);
+  win.style.removeProperty("clip-path");
+  win.classList.remove("app-window--moving");
+  if (level === "fluid") {
+    win.style.removeProperty("transform-origin");
+    return () => {};
+  }
+  win.style.transformOrigin =
+    level === "balanced" && icon ? centres(g, icon).origin : `50% ${g.view.y + g.view.h / 2 - g.el.y}px`;
+  if (full) pinView(win, g, level === "balanced" ? 28 : 0);
+  win.classList.add("app-window--moving");
+  return () => {
+    if (framedBy.get(win) !== token) return;
+    framedBy.delete(win);
+    win.style.removeProperty("transform-origin");
+    win.style.removeProperty("clip-path");
+    win.classList.remove("app-window--moving");
+  };
+}
+
+function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boolean): { parts: Part[]; ghost: HTMLElement } {
+  const desktop = full ? desktopEl() : null;
+  if (level === "fluid") {
+    const { ghost, glyph } = ghostOf(icon, "0 0");
+    const t = { duration: OPEN_MS, ...LINEAR };
+    return {
+      ghost,
+      parts: [
+        [ghost, spread(ghostFrames(g, icon, OPEN_CURVE, (_, p) => 1 - ramp(p, 0.08, 0.42))), t],
+        [glyph, spread(glyphFrames(g, icon, OPEN_CURVE)), t],
+        [desktop, spread(OPEN_CURVE.map((p) => ({ transform: `scale(${1 + 0.08 * Math.min(p, 1)})`, opacity: 1 - Math.min(p, 1) }))), t],
+      ],
+    };
+  }
+  if (level === "balanced") {
+    const { ghost } = ghostOf(icon, "50% 50%");
+    const c = centres(g, icon);
+    const t = { duration: BALANCED_OPEN_MS, easing: BALANCED_OPEN };
+    return {
+      ghost,
+      parts: [
+        [ghost, [{ transform: "none" }, { transform: c.big }], t],
+        [ghost, [{ opacity: 1 }, { opacity: 1, offset: 0.05 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], t],
+        [desktop, [{ opacity: 1 }, { opacity: 0 }], t],
+      ],
+    };
+  }
+  const { ghost } = ghostOf(icon, "50% 50%");
+  return {
+    ghost,
+    parts: [
+      [
+        ghost,
+        [
+          { transform: "none", opacity: 1 },
+          { transform: "scale(0.86)", opacity: 1, offset: 0.45 },
+          { transform: "scale(1.04)", opacity: 0 },
+        ],
+        { duration: 280, easing: "ease-out" },
+      ],
+    ],
+  };
+}
+
 export function openMorph(app: string, win: HTMLElement, icon: IconSnap, full: boolean, at = 0): Promise<void> {
+  const mode = at ? (opening.get(app)?.level ?? motionMode()) : motionMode();
+  if (mode === "off") return Promise.resolve();
+  const level = mode;
   const g = geometryOf(win, full);
   if (!g.view.w || !g.view.h) return Promise.resolve();
-  const ps = OPEN_CURVE;
   const root = document.documentElement;
-  const run = play(
-    [
-      [win, windowFrames(g, icon, ps)],
-      full ? [desktopEl(), ps.map((p) => ({ transform: `scale(${1 + 0.08 * Math.min(p, 1)})`, opacity: 1 - Math.min(p, 1) }))] : [null, []],
-    ],
-    OPEN_MS,
-    at
-  );
+  const unframe = frameWindow(level, g, win, icon, full);
+  const run = play(openParts(level, g, win, icon, full), at);
+  let extra: Run | null = null;
+  let ghost: HTMLElement | null = null;
   if (!at) {
-    opening.set(app, { icon, start: performance.now(), full });
-    const { ghost, glyph } = ghostOf(icon);
-    const fade = (p: number) => 1 - ramp(p, 0.08, 0.42);
-    const extra = play([[ghost, iconFrames(g, icon, ps, fade)], [glyph, glyphFrames(g, icon, ps)]], OPEN_MS);
+    opening.set(app, { icon, start: performance.now(), full, level });
+    const x = openExtras(level, g, icon, full);
+    ghost = x.ghost;
+    extra = play(x.parts);
     icon.holder.style.visibility = "hidden";
     if (full) root.classList.add("app-morphing");
-    extra.done.finally(() => ghost.remove());
-    run.done = Promise.all([run.done, extra.done]).then(() => {});
   }
-  return run.done.finally(() => {
+  return Promise.all([run.done, extra?.done]).then(() => {
+    release(run);
+    unframe();
     if (at) return;
+    if (extra) release(extra);
+    ghost?.remove();
     icon.holder.style.removeProperty("visibility");
     root.classList.remove("app-morphing");
     opening.delete(app);
@@ -214,32 +358,96 @@ export function resumeOpen(app: string, win: HTMLElement) {
   const o = opening.get(app);
   if (!o) return;
   const elapsed = performance.now() - o.start;
-  if (elapsed < OPEN_MS) openMorph(app, win, o.icon, o.full, elapsed);
+  const ms = o.level === "fluid" ? OPEN_MS : o.level === "balanced" ? BALANCED_OPEN_MS : BASIC_OPEN_MS;
+  if (elapsed < ms) openMorph(app, win, o.icon, o.full, elapsed);
 }
 
+/* ── Close and minimize ── */
 
-export function closeMorph(win: HTMLElement, icon: IconSnap, full: boolean): Promise<void> {
-  const g = geometryOf(win, full);
-  if (!g.view.w || !g.view.h) return Promise.resolve();
+const HOLD_SEEN = { visibility: "visible" } as const;
+
+function closeFluid(g: Geometry, win: HTMLElement, icon: IconSnap, desktop: HTMLElement | null): { parts: Part[]; ghost: HTMLElement } {
   const ps = CLOSE_CURVE.map((p) => 1 - p);
-  const { ghost, glyph } = ghostOf(icon);
+  const boxes = ps.map((p) => lerpBox(icon.box, g.view, p));
+  const { ghost, glyph } = ghostOf(icon, "0 0");
   const winFrames = windowFrames(g, icon, ps).map((f, k) => ({
     ...f,
-    visibility: "visible",
-    opacity: 1 - ramp(1 - ps[k], 0.7, 0.95),
+    ...HOLD_SEEN,
+    opacity: ramp(iconsAcross(boxes[k], icon), 1.25, 2.6),
   }));
-  const run = play(
-    [
-      [win, winFrames],
-      [ghost, iconFrames(g, icon, ps, (p) => ramp(1 - p, 0.5, 0.85))],
-      [glyph, glyphFrames(g, icon, ps)],
-      full ? [desktopEl(), ps.map((p) => ({ transform: `scale(${1 + 0.08 * p})`, opacity: 1 - 0.85 * p }))] : [null, []],
+  const t = { duration: CLOSE_MS, ...LINEAR };
+  return {
+    ghost,
+    parts: [
+      [win, spread(winFrames), t],
+      [ghost, spread(ghostFrames(g, icon, ps, (r) => 1 - ramp(iconsAcross(r, icon), 1.7, 3.4))), t],
+      [glyph, spread(glyphFrames(g, icon, ps)), t],
+      [desktop, spread(ps.map((p) => ({ transform: `scale(${1 + 0.08 * p})`, opacity: 1 - 0.85 * p }))), t],
     ],
-    CLOSE_MS
-  );
-  icon.holder.style.visibility = "hidden";
-  return run.done.finally(() => {
-    ghost.remove();
-    icon.holder.style.removeProperty("visibility");
+  };
+}
+
+function closeBalanced(g: Geometry, win: HTMLElement, icon: IconSnap, desktop: HTMLElement | null): { parts: Part[]; ghost: HTMLElement } {
+  const c = centres(g, icon);
+  const { ghost } = ghostOf(icon, "50% 50%");
+  const t = { duration: BALANCED_CLOSE_MS, easing: BALANCED_CLOSE };
+  return {
+    ghost,
+    parts: [
+      [win, [{ transform: "none" }, { transform: c.small }], t],
+      [win, [{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0, offset: 0.92 }, { opacity: 0 }], t],
+      [win, [HOLD_SEEN, HOLD_SEEN], t],
+      [ghost, [{ transform: c.big }, { transform: "none" }], t],
+      [ghost, [{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1, offset: 0.86 }, { opacity: 1 }], t],
+      [desktop, [{ opacity: 0.2 }, { opacity: 1 }], t],
+    ],
+  };
+}
+
+function closeBasic(win: HTMLElement, icon: IconSnap | null, desktop: HTMLElement | null, full: boolean): Part[] {
+  const t = { duration: BASIC_CLOSE_MS, easing: BASIC_EASE };
+  return [
+    [win, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `scale(${full ? 0.92 : 0.95})` }], t],
+    [win, [HOLD_SEEN, HOLD_SEEN], t],
+    [desktop, [{ opacity: 0.3 }, { opacity: 1 }], t],
+    [
+      icon?.el,
+      [
+        { transform: "scale(0.82)", opacity: 0.2 },
+        { transform: "scale(1.06)", opacity: 1, offset: 0.6 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 320, delay: 90, easing: "ease-out", fill: "backwards" },
+    ],
+  ];
+}
+
+export function closeMorph(win: HTMLElement, icon: IconSnap | null, full: boolean, onLand?: () => void): Promise<void> {
+  const mode = motionMode();
+  const g = geometryOf(win, full);
+  if (mode === "off" || !g.view.w || !g.view.h) {
+    onLand?.();
+    return Promise.resolve();
+  }
+  const desktop = full ? desktopEl() : null;
+  const level: MotionLevel = icon ? mode : "basic";
+  const unframe = frameWindow(level, g, win, icon, full);
+  let ghost: HTMLElement | null = null;
+  let parts: Part[];
+  if (level === "fluid" && icon) ({ parts, ghost } = closeFluid(g, win, icon, desktop));
+  else if (level === "balanced" && icon) ({ parts, ghost } = closeBalanced(g, win, icon, desktop));
+  else parts = closeBasic(win, icon, desktop, full);
+  const hides = !!ghost && !!icon;
+  if (hides) icon!.holder.style.visibility = "hidden";
+  const run = play(parts);
+  return run.done.then(() => {
+    try {
+      onLand?.();
+    } finally {
+      release(run);
+      unframe();
+      ghost?.remove();
+      if (hides) icon!.holder.style.removeProperty("visibility");
+    }
   });
 }

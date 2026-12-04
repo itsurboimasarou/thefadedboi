@@ -1,0 +1,58 @@
+import { useSyncExternalStore } from "react";
+import { createSetting } from "./setting";
+import { readGpu, type GpuInfo } from "./gpu";
+
+export type MotionLevel = "fluid" | "balanced" | "basic";
+export type MotionMode = MotionLevel | "off";
+
+export const MOTION_LEVELS: readonly MotionLevel[] = ["fluid", "balanced", "basic"];
+export const MOTION_KEY = "motion-level";
+
+const isLevel = (v: unknown): v is MotionLevel => MOTION_LEVELS.includes(v as MotionLevel);
+
+const chosen = createSetting<MotionLevel | null>({
+  key: MOTION_KEY,
+  event: "motion-level-change",
+  fallback: null,
+  parse: (raw) => (isLevel(raw) ? raw : null),
+  serialize: (v) => v,
+});
+export const setMotionLevel = chosen.set;
+
+type DeviceNavigator = Navigator & { deviceMemory?: number };
+
+export function suggestMotion(gpu: GpuInfo): MotionLevel {
+  const nav = navigator as DeviceNavigator;
+  const memory = nav.deviceMemory ?? 8;
+  const cores = nav.hardwareConcurrency || 8;
+  if (gpu.unmeasured === "software" || memory <= 2 || cores <= 2) return "basic";
+  if (!gpu.tiered && !gpu.unmeasured) return "fluid";
+  const desk = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const level: MotionLevel =
+    gpu.tier === "high" ? "fluid" : gpu.tier === "mid" ? (desk ? "fluid" : "balanced") : desk ? "balanced" : "basic";
+  return level === "fluid" && (memory <= 4 || cores <= 4) ? "balanced" : level;
+}
+
+let suggested: MotionLevel | null = null;
+export const suggestedMotion = (): MotionLevel => (suggested ??= suggestMotion(readGpu()));
+
+export function motionMode(): MotionMode {
+  if (typeof window === "undefined") return "off";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "off";
+  if (document.documentElement.classList.contains("lite-mode")) return "basic";
+  return chosen.get() ?? suggestedMotion();
+}
+
+const noop = () => () => {};
+
+export function useMotionLevel(): { level: MotionLevel; suggested: MotionLevel; stored: MotionLevel | null } {
+  const stored = chosen.use();
+  const guess = useSyncExternalStore(noop, suggestedMotion, () => "fluid" as MotionLevel);
+  return { level: stored ?? guess, suggested: guess, stored };
+}
+
+if (typeof window !== "undefined" && chosen.get() === null) {
+  const warm = () => void suggestedMotion();
+  if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 4000 });
+  else setTimeout(warm, 2000);
+}

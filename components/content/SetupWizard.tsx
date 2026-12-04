@@ -4,12 +4,13 @@ import SysWindow from "../layout/SysWindow";
 import { EntranceMark } from "../layout/EntranceLoader";
 import LangSwitch from "../controls/LangSwitch";
 import ThemeToggle from "../controls/ThemeToggle";
+import { MotionLevelChoice } from "../controls/MotionLevel";
 import { setLiteMode, useLiteMode } from "../controls/LiteMode";
 import { site as siteConfig, siteName } from "@/lib/configs/site.config";
 import { homeEyebrow } from "@/lib/configs/home.config";
 import { useGpu, type GpuTier } from "@/lib/perf";
 import { useLocalized } from "@/lib/i18n";
-import { homePageUi, noticeUi, setupUi as ui } from "@/lib/ui-strings";
+import { homePageUi, motionLevelUi, noticeUi, setupUi as ui } from "@/lib/ui-strings";
 import { SETUP_KEY, closeSys, openSys, useSysOpen } from "@/lib/sysWindows";
 import { afterEntrance } from "@/lib/functions/afterEntrance";
 import { useWindowed } from "@/lib/functions/useWindowed";
@@ -136,6 +137,7 @@ function StepHead({ icon, title, body }: { icon: string; title: string; body?: s
 
 function Prefs() {
   const t = useLocalized(ui);
+  const m = useLocalized(motionLevelUi);
   return (
     <>
       <StepHead icon="paintbrush" title={t.prefsTitle} body={t.prefsBody} />
@@ -156,6 +158,15 @@ function Prefs() {
           </dt>
           <dd>
             <ThemeToggle />
+          </dd>
+        </div>
+        <div className="setup-prefs-motion">
+          <dt>
+            <Icon name="playDotted" size={16} />
+            {m.title}
+          </dt>
+          <dd>
+            <MotionLevelChoice />
           </dd>
         </div>
       </dl>

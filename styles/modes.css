@@ -80,6 +80,7 @@ html:where(.compact) {
    the HuBar rows for no reason. Everything else stays at the default 0. */
 :where(html.compact) .glance-row--lang { order: 1; }
 :where(html.compact) .glance-row--dock { order: 3; }
+:where(html.compact) .glance-row--motion { order: 4; }
 
 /* Shorter panel on mobile, so the logo list gives up a row before it
    starts scrolling. */

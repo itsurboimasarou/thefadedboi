@@ -141,7 +141,7 @@ export const setupUi: Localized<{
     finish: "Start exploring",
     step: (n, of) => `Step ${n} of ${of}`,
     prefsTitle: "Make it yours",
-    prefsBody: "Pick a language and how bright you like it. Both can change later.",
+    prefsBody: "Pick a language, how bright you like it and how apps move. All of it can change later.",
     language: "Language",
     appearance: "Appearance",
     prefsMore: "Themes, colours, backdrops and logos are all in Customize, on the desktop or in the Menu.",
@@ -167,7 +167,7 @@ export const setupUi: Localized<{
     finish: "Khám phá thôi",
     step: (n, of) => `Bước ${n}/${of}`,
     prefsTitle: "Theo ý bạn",
-    prefsBody: "Chọn ngôn ngữ và độ sáng bạn thích. Đổi lại lúc nào cũng được.",
+    prefsBody: "Chọn ngôn ngữ, độ sáng bạn thích và cách ứng dụng chuyển động. Đổi lại lúc nào cũng được.",
     language: "Ngôn ngữ",
     appearance: "Giao diện",
     prefsMore: "Chủ đề, màu sắc, hình nền và logo đều nằm trong Tùy biến, trên màn hình chính hoặc trong Menu.",
@@ -305,6 +305,48 @@ export const tabletUi: Localized<{ title: string; windows: string; fullScreen: s
     fullScreen: "Toàn màn hình",
     about: "Về ứng dụng trên tablet",
     tip: "Trên tablet, ứng dụng có thể mở dạng cửa sổ để di chuyển, đổi kích thước và xếp chồng, hoặc toàn màn hình từng cái một như trên điện thoại.",
+  },
+};
+
+/* components/controls/MotionLevel.tsx */
+export const motionLevelUi: Localized<{
+  title: string;
+  fluid: string;
+  balanced: string;
+  basic: string;
+  fluidNote: string;
+  balancedNote: string;
+  basicNote: string;
+  recommended: string;
+  liteOn: string;
+  about: string;
+  tip: string;
+}> = {
+  en: {
+    title: "Animations",
+    fluid: "Fluid",
+    balanced: "Balanced",
+    basic: "Basic",
+    fluidNote: "Icons grow into apps and shrink back.",
+    balancedNote: "A lighter morph for mid-range phones.",
+    basicNote: "A quick fade and pulse for older devices.",
+    recommended: "Suggested",
+    liteOn: "Lite mode is on, so apps use Basic until it is off.",
+    about: "About animations",
+    tip: "How apps open, minimize and close. The site suggests one for this device, and it can change any time.",
+  },
+  vi: {
+    title: "Hiệu ứng",
+    fluid: "Mượt mà",
+    balanced: "Cân bằng",
+    basic: "Cơ bản",
+    fluidNote: "Biểu tượng nở thành ứng dụng rồi thu về.",
+    balancedNote: "Biến hình nhẹ hơn cho máy tầm trung.",
+    basicNote: "Mờ dần và nhấp nhẹ cho máy đời cũ.",
+    recommended: "Đề xuất",
+    liteOn: "Chế độ Lite đang bật nên ứng dụng dùng Cơ bản cho đến khi tắt.",
+    about: "Về hiệu ứng",
+    tip: "Cách ứng dụng mở, thu nhỏ và đóng. Trang gợi ý sẵn một mức cho thiết bị này, đổi lúc nào cũng được.",
   },
 };
 

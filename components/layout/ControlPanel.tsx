@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../ui/Icons";
-import LiteModeToggle from "../controls/LiteMode";
+import LiteModeToggle, { useLiteMode } from "../controls/LiteMode";
+import MotionLevelControl from "../controls/MotionLevel";
 import AutoHideToggle from "../controls/HuBarPinned";
 import DockControl from "../controls/HuBarDock";
 import BarModeControl, { useBarMode } from "../controls/BarMode";
@@ -18,6 +19,7 @@ import { FLOW_KEYS } from "../themes/elegant/flow";
 import { XMAS_KEYS } from "../themes/snowy/xmas";
 import { SEASON_OFF_KEY } from "../controls/SeasonBulletin";
 import { PERF_MEASURE_KEY } from "@/lib/perf";
+import { MOTION_KEY } from "@/lib/motion";
 import { accentSets } from "@/lib/configs/accents.config";
 import { siteVersion } from "@/lib/configs/site.config";
 import { isCompact, useCompact } from "@/lib/functions/useHuBarFit";
@@ -32,7 +34,7 @@ import { BOX_TONE_KEY } from "../controls/BoxTone";
 import { themes } from "@/lib/configs/themes.config";
 import { useLocalized } from "@/lib/i18n";
 import { CUSTOM_EVT, LAUNCHER_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
-import { controlPanelUi as ui, barModeUi, clockUi, navAlignUi, tabletUi, aboutUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, barModeUi, clockUi, motionLevelUi, navAlignUi, tabletUi, aboutUi } from "@/lib/ui-strings";
 
 const SWIPE_IGNORE = 'input[type="range"], [role="slider"], .player-progress';
 const CLOSE_FULL = 130;
@@ -45,7 +47,7 @@ function resetAllToDefault() {
     "accent-bg", "accent-bg-mix", "accent-bg-motion", "bg-backdrop", "bg-media",
     "accent-bg-style", "accent-bg-dir", "accent-bg-angle", "accent-bg-speed",
     "accent-bg-grain", "glass-tint", "bar-mode", "stars", "stars-rate",
-    "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", "entrance-loader", LOOK_KEY, ...PRSM_KEYS, ...FLOW_KEYS, ...XMAS_KEYS, SEASON_OFF_KEY, PERF_MEASURE_KEY,
+    "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", "entrance-loader", LOOK_KEY, ...PRSM_KEYS, ...FLOW_KEYS, ...XMAS_KEYS, SEASON_OFF_KEY, PERF_MEASURE_KEY, MOTION_KEY,
     TABLET_WINDOWS_KEY, SETUP_KEY, ...expandableApps.map(appMaxKey),
     ...accentSets.map((s) => `accent-element-${s.key}`),
     ...themes.map((t) => lookColorsKey(t.id)),
@@ -63,6 +65,8 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const alignT = useLocalized(navAlignUi);
   const tabT = useLocalized(tabletUi);
   const aboutT = useLocalized(aboutUi);
+  const motionT = useLocalized(motionLevelUi);
+  const lite = useLiteMode();
   const tablet = useIsTablet();
   const [visiblePanel, setVisiblePanel] = useState<PanelView>("none");
   const open = visiblePanel === "controls";
@@ -307,6 +311,24 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
               <dd className="dd-row">
                 <LiteModeToggle />
                 <span className="info-tip" tabIndex={0} aria-label={t.aboutLite} data-tip={t.liteTip}>
+                  <Icon name="infoFilled" size={17} />
+                </span>
+              </dd>
+            </div>
+
+            <div className="glance-row--motion">
+              <dt>
+                <Icon name="playDotted" size={15} />
+                {motionT.title}
+              </dt>
+              <dd className="dd-row">
+                <MotionLevelControl />
+                <span
+                  className="info-tip"
+                  tabIndex={0}
+                  aria-label={motionT.about}
+                  data-tip={lite ? motionT.liteOn : motionT.tip}
+                >
                   <Icon name="infoFilled" size={17} />
                 </span>
               </dd>
