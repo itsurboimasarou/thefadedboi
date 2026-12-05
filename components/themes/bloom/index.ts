@@ -10,8 +10,8 @@ const bloom: ThemeDef = {
   id: "bloom",
   name: "Bloom",
   description: {
-    en: "Cherry blossoms on warm washi paper by day, quiet yozakura by night — Allo paired with Noto Serif.",
-    vi: "Hoa anh đào trên giấy washi ấm áp ban ngày, yozakura êm dịu ban đêm — Allo kết hợp Noto Serif.",
+    en: "Sakura on warm washi paper by day, quiet yozakura by night.",
+    vi: "Hoa anh đào trên giấy washi ban ngày, yozakura êm dịu ban đêm.",
   },
   preview: { dark: previewDark, light: previewLight },
   backdrop: true,

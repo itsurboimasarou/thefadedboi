@@ -183,6 +183,7 @@ export interface ThemeSky {
 export interface ThemePalette {
   key: string;
   name: Localized<string>;
+  description?: Localized<string>;
   scheme?: "dark" | "light";
   accent: { dark: AccentVariant; light?: AccentVariant };
   preview?: { dark: StaticImageData; light?: StaticImageData };

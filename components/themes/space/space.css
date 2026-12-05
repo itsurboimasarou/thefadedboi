@@ -22,12 +22,20 @@
   --space-indigo: #2b8fb3;
   --space-deep: #11173a;
   --space-size: clamp(170px, 28vmin, 340px);
-  /* The moon's centre, from the left and from the bottom: off the bottom-left
-     corner unless a palette moves it into the open. */
-  --space-moon-x: calc(var(--space-size) * 0.3);
-  --space-moon-y: calc(var(--space-size) * 0.28);
+  /* The planet/moon's centre from the bottom-left corner unless a palette moves
+     it into the open. Default Saturn sits slightly further in so its full rings
+     and Cassini Division sweep across the corner cleanly. */
+  --space-moon-x: calc(var(--space-size) * 0.42);
+  --space-moon-y: calc(var(--space-size) * 0.38);
   --space-x: 6%;
   --space-y: 94%;
+
+  --saturn-hi: color-mix(in srgb, var(--accent-soft) 64%, #ffffff);
+  --saturn-mid: color-mix(in srgb, var(--accent) 44%, var(--space-deep));
+  --saturn-shadow: rgb(6 8 22);
+  --saturn-ring-lit: color-mix(in srgb, var(--accent-soft) 58%, #ffffff);
+  --saturn-ring-mid: color-mix(in srgb, var(--accent) 68%, #d8e2ff);
+  --saturn-ring-dim: color-mix(in srgb, var(--accent) 32%, var(--space-deep));
 }
 
 :root[data-look="space"][data-theme="light"] {
@@ -43,6 +51,10 @@
   --space-bar: #ffffff;
   --space-item: color-mix(in srgb, var(--ink) 5%, #ffffff);
   --space-item-hover: color-mix(in srgb, var(--ink) 9%, #ffffff);
+  --saturn-shadow: rgb(22 28 58);
+  --saturn-ring-lit: color-mix(in srgb, var(--accent-soft) 52%, #ffffff);
+  --saturn-ring-mid: color-mix(in srgb, var(--accent) 56%, #d5def2);
+  --saturn-ring-dim: color-mix(in srgb, var(--accent) 36%, #50608a);
 }
 
 /* Palettes, while Theme colors is on. Each sets the night sky, the two
@@ -52,6 +64,8 @@
   --space-nebula: #aa4d76;
   --space-indigo: #3b5bd9;
   --space-deep: #1a1735;
+  --space-moon-x: calc(var(--space-size) * 0.3);
+  --space-moon-y: calc(var(--space-size) * 0.28);
 }
 :root[data-look="space"][data-look-colors="theme"][data-look-palette="selenia"][data-theme="light"] { --bg: #e8eefa; }
 :root[data-look="space"][data-look-colors="theme"][data-look-palette="moonlit-spark"] {
@@ -369,9 +383,26 @@
   overflow: visible;
 }
 
+:root[data-look="space"]:not(.has-bg-video):is([data-look-palette="default"], [data-look-colors="page"]) .orb-field::before {
+  display: none;
+}
+
+:root[data-look="space"]:not(.has-bg-video):is([data-look-palette="default"], [data-look-colors="page"]) .space-saturn,
 :root[data-look="space"][data-look-colors="theme"][data-look-palette="moonlit-spark"]:not(.has-bg-video) :is(.space-clouds, .space-vale),
 :root[data-look="space"][data-look-colors="theme"][data-look-palette="crimson"]:not(.has-bg-video) .space-water {
   display: block;
+}
+
+/* Default Space: Saturn-inspired ringed planet centred on (--space-moon-x, --space-moon-y).
+   ViewBox is -250..250 with planet rx=100, so box = 2.5 × --space-size makes the
+   planet diameter exactly --space-size, matching the .orb-field halo gradients. */
+.space-saturn {
+  position: absolute;
+  --saturn-box: calc(var(--space-size) * 2.5);
+  left: calc(var(--space-moon-x) - var(--saturn-box) / 2);
+  bottom: calc(var(--space-moon-y) - var(--saturn-box) / 2);
+  width: var(--saturn-box);
+  aspect-ratio: 1;
 }
 
 /* Moonlit Spark: clouds in a box centred on the moon. */

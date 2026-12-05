@@ -52,7 +52,8 @@ export const setCyberSoundScheme = soundSchemeSetting.set;
 export const useCyberSoundScheme = soundSchemeSetting.use;
 
 function cyberSoundUrl(kind: CyberSoundKind, scheme: CyberSoundScheme = getCyberSoundScheme()): string {
-  return `/themes/cyber/sounds/${scheme}/${kind}.mp3`;
+  const folder = kind === "shutdown" ? "default" : scheme;
+  return `/themes/cyber/sounds/${folder}/${kind}.mp3`;
 }
 
 let activePreview: HTMLAudioElement | null = null;

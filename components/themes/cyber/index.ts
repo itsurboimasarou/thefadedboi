@@ -8,8 +8,8 @@ const cyber: ThemeDef = {
   id: "cyber",
   name: "Cyber",
   description: {
-    en: "Windows 7: Aero glass, the blue wallpaper, the Start orb and its icons. Windows zoom and tilt in and out the Aero way; with Animations at Basic the glass turns solid and nothing moves, like Windows 7 Basic.",
-    vi: "Windows 7: kính Aero, hình nền xanh, nút Start tròn và bộ biểu tượng của nó. Cửa sổ phóng to và nghiêng kiểu Aero; khi Hiệu ứng ở mức Cơ bản, kính hoá đặc và mọi thứ đứng yên như Windows 7 Basic.",
+    en: "Windows 7–inspired Aero glass, sounds, and motion; turns solid in Basic mode.",
+    vi: "Lấy cảm hứng từ Windows 7 với kính Aero, âm thanh và hiệu ứng; hoá đặc ở chế độ Cơ bản.",
   },
   preview: { dark: previewDark, light: previewLight },
   backdrop: true,
