@@ -97,7 +97,7 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const compact = useCompact();
 
   useInert(panelRef, !open);
-  usePanelFit(panelRef, scrollRef, Infinity, displayZoom);
+  usePanelFit(panelRef, scrollRef, Infinity, displayZoom, open);
 
   useEffect(() => {
     const toggle = (view: Exclude<PanelView, "none">) =>

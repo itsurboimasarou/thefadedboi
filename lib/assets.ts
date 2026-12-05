@@ -211,10 +211,6 @@ const albumVideos = async (folder: string): Promise<any[]> => {
   return videos.filter((v) => v && typeof v.file === "string").sort(byFile);
 };
 
-export async function getVideoInfo(folder: string): Promise<Map<string, VideoInfo>> {
-  return new Map((await albumVideos(folder)).map((v) => [v.file as string, videoInfo(v)]));
-}
-
 export async function listVideos(folder: string): Promise<GalleryVideo[]> {
   const rel = folder.replace(new RegExp(`^${VIDEO_ROOT}/`), "");
   return (await albumVideos(folder)).map((v) => {

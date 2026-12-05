@@ -1229,30 +1229,6 @@ export const lookUi: Localized<{
   },
 };
 
-/* components/controls/CyberSoundControl.tsx */
-export const cyberSoundUi: Localized<{
-  title: string;
-  about: string;
-  tip: string;
-  toggle: string;
-  variant: string;
-}> = {
-  en: {
-    title: "Sound scheme",
-    about: "About Windows 7 sounds",
-    tip: "Play classic Windows 7 system sounds for logon, alerts, completed tasks, and shut down. Turn the switch off to mute all system sounds.",
-    toggle: "System sounds",
-    variant: "Sound variant",
-  },
-  vi: {
-    title: "Bộ âm thanh",
-    about: "Về âm thanh Windows 7",
-    tip: "Phát các âm thanh hệ thống Windows 7 cổ điển khi đăng nhập, thông báo, hoàn tất tác vụ và tắt máy. Tắt công tắc để tắt toàn bộ âm thanh hệ thống.",
-    toggle: "Âm thanh hệ thống",
-    variant: "Biến thể âm thanh",
-  },
-};
-
 /* components/layout/VideoBackground.tsx */
 export const backdropToolsUi: Localized<{ pause: string; play: string; toPhoto: string; toVideo: string }> = {
   en: {

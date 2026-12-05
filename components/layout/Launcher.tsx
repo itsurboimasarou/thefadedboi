@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 import Icon from "../ui/Icons";
 import { useWindows } from "./WindowManager";
 import { setLiteMode, useLiteMode } from "../controls/LiteMode";
-import { setThemeMode, THEME_EVT } from "../controls/ThemeToggle";
-import { useLookTheme } from "@/lib/look";
+import { setThemeMode, useResolvedTheme } from "../controls/ThemeToggle";
+import { useForcedScheme } from "@/lib/look";
 import { useLocalized } from "@/lib/i18n";
 import { desktopUi, launcherUi as ui } from "@/lib/ui-strings";
 import { openSys } from "@/lib/sysWindows";
@@ -22,17 +22,6 @@ interface ActionEntry {
   run: () => void;
 }
 
-function useIsLight(): boolean {
-  const [light, setLight] = useState(false);
-  useEffect(() => {
-    const read = () => setLight(document.documentElement.dataset.theme === "light");
-    read();
-    window.addEventListener(THEME_EVT, read);
-    return () => window.removeEventListener(THEME_EVT, read);
-  }, []);
-  return light;
-}
-
 export default function Launcher({
   open,
   onClose,
@@ -46,9 +35,9 @@ export default function Launcher({
   const d = useLocalized(desktopUi);
   const wm = useWindows();
   const compact = useCompact();
-  const light = useIsLight();
+  const light = useResolvedTheme() === "light";
   const lite = useLiteMode();
-  const schemeLocked = !!useLookTheme().scheme;
+  const schemeLocked = !!useForcedScheme();
   const panelRef = useRef<HTMLDivElement>(null);
   useInert(panelRef, !open);
   const [shutdownPhase, setShutdownPhase] = useState<"idle" | "closing" | "off">("idle");

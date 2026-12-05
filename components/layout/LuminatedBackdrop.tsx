@@ -115,6 +115,10 @@ interface Cell {
 
 export default function LuminatedBackdrop() {
   const active = useBackdropChoice() === "luminated";
+  return active ? <LuminatedBackdropInner /> : null;
+}
+
+function LuminatedBackdropInner() {
   const style = usePrsmStyle();
   const shape = usePrsmShape();
   const wave = usePrsmWave();
@@ -139,18 +143,17 @@ export default function LuminatedBackdrop() {
   const rootRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
-    if (!active) return;
     const track = (e: PointerEvent) => {
       if (e.pointerType !== "touch") pointer.current = { x: e.clientX, y: e.clientY };
     };
     window.addEventListener("pointermove", track, { passive: true });
     return () => window.removeEventListener("pointermove", track);
-  }, [active]);
+  }, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tile = useMemo(() => buildTile(shape), [shape]);
 
-  const followCursor = active && style === "cursor" && !lite;
-  const followMusic = active && musicOn && playing && !lite;
+  const followCursor = style === "cursor" && !lite;
+  const followMusic = musicOn && playing && !lite;
 
   useEffect(() => {
     if (!followCursor && !followMusic) return;
@@ -216,7 +219,7 @@ export default function LuminatedBackdrop() {
       const current = set.colors.find((c) => c.key === key) ?? set.colors[0];
       const own = getThemeAccent();
       accent = own
-        ? own[html.dataset.theme === "light" ? "light" : "dark"].accent
+        ? (own[html.dataset.theme === "light" ? "light" : "dark"] ?? own.dark).accent
         : current ? current.light.accent : getComputedStyle(canvas).color;
       palette = set.colors.map((c) => c.light.accent);
     };
@@ -371,8 +374,6 @@ export default function LuminatedBackdrop() {
       ctx?.clearRect(0, 0, width, height);
     };
   }, [followCursor, followMusic, follow, shape]);
-
-  if (!active) return null;
 
   return (
     <div className="prsm" ref={rootRef} style={{ "--prsm-tile": tile, "--prsm-dim": dim / 100, "--prsm-light": light / 100, "--prsm-pulse": pulse / 100, "--prsm-size": size / 100 } as CSSProperties}>

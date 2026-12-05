@@ -55,10 +55,26 @@ html.lite-mode {
   --app-shadow-back: none;
 }
 
-html:not(.compact):has(.hubar--top) { --app-dock-top: calc(16px + var(--hubar-h, 68px) + 12px); }
+html:not(.compact) {
+  --chrome-top: env(safe-area-inset-top, 0px);
+  --chrome-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  --chrome-left: 0px;
+  --chrome-right: 0px;
+}
+html:not(.compact):has(.hubar--top) {
+  --app-dock-top: calc(16px + var(--hubar-h, 68px) + 12px);
+  --chrome-top: calc(16px + var(--hubar-h, 68px) + 10px);
+}
+html:not(.compact):has(.hubar--bottom) { --chrome-bottom: calc(16px + var(--hubar-h, 68px) + 18px); }
 html:not(.compact):has(.hubar--bottom.hubar--pinned) { --app-dock-bottom: calc(16px + var(--hubar-h, 68px) + 12px); }
-html:not(.compact):has(.hubar--left.hubar--pinned) { --app-dock-left: calc(16px + var(--hubar-w, 62px) + 12px); }
-html:not(.compact):has(.hubar--right.hubar--pinned) { --app-dock-right: calc(16px + var(--hubar-w, 62px) + 12px); }
+html:not(.compact):has(.hubar--left.hubar--pinned) {
+  --app-dock-left: calc(16px + var(--hubar-w, 62px) + 12px);
+  --chrome-left: calc(16px + var(--hubar-w, 62px) + 12px);
+}
+html:not(.compact):has(.hubar--right.hubar--pinned) {
+  --app-dock-right: calc(16px + var(--hubar-w, 62px) + 12px);
+  --chrome-right: calc(16px + var(--hubar-w, 62px) + 12px);
+}
 
 /* Compact: what is docked on each edge (status bar, HuBar), for the
    desktop and the apps to keep clear of. */
@@ -70,17 +86,6 @@ html.compact:has(.statusbar--top) { --chrome-top: calc(var(--statusbar-h) + env(
 html.compact:has(.hubar--top) { --chrome-top: calc(16px + var(--hubar-h, 58px) + 10px); }
 html.compact:has(.statusbar--bottom) { --chrome-bottom: calc(var(--statusbar-h) + env(safe-area-inset-bottom, 0px) + 18px); }
 html.compact:has(.hubar--bottom) { --chrome-bottom: calc(16px + var(--hubar-h, 58px) + 18px); }
-
-html:not(.compact) {
-  --chrome-top: env(safe-area-inset-top, 0px);
-  --chrome-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  --chrome-left: 0px;
-  --chrome-right: 0px;
-}
-html:not(.compact):has(.hubar--top) { --chrome-top: calc(16px + var(--hubar-h, 68px) + 10px); }
-html:not(.compact):has(.hubar--bottom) { --chrome-bottom: calc(16px + var(--hubar-h, 68px) + 18px); }
-html:not(.compact):has(.hubar--left.hubar--pinned) { --chrome-left: calc(16px + var(--hubar-w, 62px) + 12px); }
-html:not(.compact):has(.hubar--right.hubar--pinned) { --chrome-right: calc(16px + var(--hubar-w, 62px) + 12px); }
 
 /* Windows on a tablet keep clear of the compact chrome the same way. */
 html.windowed.compact {
@@ -382,9 +387,6 @@ html:not(.windowed) .app-loading {
   animation: none;
   background: color-mix(in srgb, var(--app-close) 16%, var(--app-solid));
   color: var(--app-close);
-}
-.app-loading-mark .entrance-mark {
-  width: min(28vmin, 120px);
 }
 @keyframes app-loading-pulse {
   50% { opacity: 0.55; transform: scale(0.96); }
@@ -1088,7 +1090,9 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   display: grid;
   place-items: center;
   flex: none;
-  border-radius: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--accent) 15%, transparent);
   color: var(--accent);
 }
@@ -1351,7 +1355,6 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   gap: 12px;
   align-items: flex-start;
 }
-.setup-tip-icon { width: 34px; height: 34px; border-radius: 10px; }
 .setup-tips strong { display: block; line-height: 1.3; }
 .setup-tips p { font-size: 0.9rem; }
 

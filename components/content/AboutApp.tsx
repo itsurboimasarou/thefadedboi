@@ -5,7 +5,7 @@ import SiteFooter from "../layout/SiteFooter";
 import { useWindows } from "../layout/WindowManager";
 import { useLogo } from "../controls/LogoSwitch";
 import { useAccent, useAccentSet } from "../controls/AccentSwitch";
-import { THEME_EVT, type Theme } from "../controls/ThemeToggle";
+import { useResolvedTheme } from "../controls/ThemeToggle";
 import { siteHandle, siteName, siteVersion } from "@/lib/configs/site.config";
 import { useLookTheme, usePalette, useThemeAccent } from "@/lib/look";
 import { useLang } from "../controls/LangSwitch";
@@ -47,17 +47,6 @@ const OS_ICON: Record<OsFamily, string> = {
   chrome: "osChrome",
   other: "display",
 };
-
-function useTheme(): Theme {
-  const [theme, setTheme] = useState<Theme>("dark");
-  useEffect(() => {
-    const read = () => setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-    read();
-    window.addEventListener(THEME_EVT, read);
-    return () => window.removeEventListener(THEME_EVT, read);
-  }, []);
-  return theme;
-}
 
 function useUptime(): number {
   const [s, setS] = useState(0);
@@ -114,7 +103,7 @@ export default function AboutApp() {
 function AboutWindow() {
   const t = useLocalized(ui);
   const close = useCallback(() => closeSys("about"), []);
-  const theme = useTheme();
+  const theme = useResolvedTheme();
   const logo = useLogo();
   const logoSrc = logo ? `/logos/${logo}` : theme === "dark" ? "/logo-light.png" : "/logo-dark.png";
   const info = useSystemInfo();
@@ -298,9 +287,12 @@ function AboutWindow() {
 
           <p className="ff-palette" aria-hidden="true">
             {themeAccent
-              ? [themeAccent[theme].accent, themeAccent[theme].soft, themeAccent[theme].contrast, "var(--ink)", "var(--ink-dim)"].map((c) => (
-                  <span key={c} style={{ background: c }} />
-                ))
+              ? (() => {
+                  const tone = themeAccent[theme] ?? themeAccent.dark;
+                  return [tone.accent, tone.soft, tone.contrast, "var(--ink)", "var(--ink-dim)"].map((c) => (
+                    <span key={c} style={{ background: c }} />
+                  ));
+                })()
               : set.colors.slice(0, 8).map((c) => <span key={c.key} style={{ background: c[theme].accent }} />)}
           </p>
         </div>

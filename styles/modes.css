@@ -25,6 +25,7 @@ html:where(.compact) {
   width: fit-content;
   max-width: calc(100vw - 24px);
   max-height: 52px;
+  justify-content: center;
 }
 
 :where(html.compact) .hubar--top {
@@ -65,10 +66,6 @@ html:where(.compact) {
 }
 
 :where(html.compact) .hubar-group--end { display: none; }
-:where(html.compact) .hubar--top,
-:where(html.compact) .hubar--bottom {
-  justify-content: center;
-}
 :where(html.compact) .glance-row--mobile-only { display: block; }
 
 /* Language moves up beside Lite mode and the two HuBar rows pair off on the
@@ -133,11 +130,10 @@ html:where(.compact) {
 }
 :where(html.compact) .panel-head .panel-title > .icn { flex-shrink: 0; }
 :where(html.compact) .panel-head .panel-title-text { white-space: nowrap; }
-:where(html.compact) .panel-head .glance-row--mobile-only { flex-shrink: 0; }
 
 /* The auto margin takes the head's free space, parking the clock against the
    actions rather than floating midway between them and the title. */
-:where(html.compact) .panel-head .glance-row--mobile-only { display: flex; align-items: center; gap: 12px; margin-left: auto; margin-right: 0; }
+:where(html.compact) .panel-head .glance-row--mobile-only { display: flex; flex-shrink: 0; align-items: center; gap: 12px; margin-left: auto; margin-right: 0; }
 /* The clock's own side padding is for the HuBar; here it only widens the gap. */
 :where(html.compact) .panel-head .status-clock { padding-inline: 0; }
 

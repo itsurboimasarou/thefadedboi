@@ -354,6 +354,8 @@ html.has-bg-video :is(.hubar, .statusbar) {
   --glass-strong: color-mix(in srgb, #eaf4fb 9%, #000000);
   --glass-border: rgba(180, 220, 240, 0.18);
   --shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  --chrome-bg: color-mix(in srgb, #000000 40%, transparent);
+  --hubar-solid: #0a0a0a;
 }
 
 html.has-bg-video[data-tint-low] .control-panel {
@@ -372,11 +374,6 @@ html.has-bg-video[data-tint-low] .control-panel :is(
   --ink: var(--ink-solid);
   --ink-dim: var(--ink-dim-solid);
   color: var(--ink);
-}
-
-html.has-bg-video :is(.hubar, .statusbar) {
-  --chrome-bg: color-mix(in srgb, #000000 40%, transparent);
-  --hubar-solid: #0a0a0a;
 }
 
 html.has-bg-video.lite-mode :is(.hubar, .statusbar) {

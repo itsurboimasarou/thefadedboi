@@ -101,7 +101,10 @@ export function ThemeVariantSelect({ themeId }: { themeId: string }) {
       onPick={(key) => {
         setPalette(key, theme);
         setPageColors(false, theme.id);
-        if (theme.id === getLook()) reapplyAccentForTheme();
+        if (theme.id === getLook()) {
+          reapplyThemeMode();
+          reapplyAccentForTheme();
+        }
       }}
       label={t.variant}
     />
@@ -123,10 +126,10 @@ export function ThemePreview({ draft }: { draft: string }) {
   const t = useLocalized(ui);
   const theme = findTheme(draft);
   const wanted = useWantedScheme();
-  const scheme = theme.scheme ?? wanted;
   const variantKey = usePalette(theme);
   const variant = theme.palettes?.find((p) => p.key === variantKey);
-  const shot = variant?.preview?.[scheme] ?? theme.preview?.[scheme];
+  const scheme = variant?.scheme ?? theme.scheme ?? wanted;
+  const shot = variant?.preview?.[scheme] ?? variant?.preview?.dark ?? theme.preview?.[scheme] ?? theme.preview?.dark;
 
   return (
     <div className="theme-preview">

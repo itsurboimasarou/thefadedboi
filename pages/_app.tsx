@@ -16,7 +16,6 @@ import type { AppProps } from "next/app";
 import { useEffect, useState } from "react";
 import { Work_Sans, IBM_Plex_Sans, Momo_Signature, Space_Grotesk, Google_Sans_Code } from "next/font/google";
 import HuBar from "@/components/layout/HuBar";
-import DualBar from "@/components/layout/DualBar";
 import StatusBar from "@/components/layout/StatusBar";
 import { useBarMode } from "@/components/controls/BarMode";
 import { siteName, siteUrl, siteBanner, siteDescription } from "@/lib/configs/site.config";
@@ -39,7 +38,7 @@ import { SETUP_KEY, useSysOpen } from "@/lib/sysWindows";
 import WindowManager, { WindowLayer } from "@/components/layout/WindowManager";
 import { epilogue, spaceMono } from "@/components/themes/elegant/font";
 import { notoSerif, notoSerifJP } from "@/components/themes/bloom/font";
-import { themes } from "@/lib/configs/themes.config";
+import { useLookTheme } from "@/lib/look";
 import { handjet } from "@/components/themes/mono/font";
 
 const display = Work_Sans({ subsets: ["latin"], weight: ["500", "600", "700"], display: "swap", variable: "--font-display" });
@@ -47,6 +46,11 @@ const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], 
 const script = Momo_Signature({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-script" });
 const mono = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], display: "swap", variable: "--font-lang" });
 const boxTitle = Google_Sans_Code({ subsets: ["latin", "latin-ext", "vietnamese"], weight: "300", display: "swap", variable: "--font-box-title" });
+
+function ActiveScene() {
+  const { scene: Scene } = useLookTheme();
+  return Scene ? <Scene /> : null;
+}
 
 export default function App(props: AppProps) {
   return (
@@ -104,7 +108,7 @@ function AppShell({ pageProps }: AppProps) {
       <EntranceLoader />
       <div id="orb-field" className="orb-field" aria-hidden="true">
         <div className="wash" />
-        {themes.map(({ id, scene: Scene }) => Scene && <Scene key={id} />)}
+        <ActiveScene />
         <LuminatedBackdrop />
         <ShootingStars />
       </div>
@@ -114,7 +118,7 @@ function AppShell({ pageProps }: AppProps) {
         </main>
         <Desktop />
       </div>
-      {barMode === "split" ? <DualBar /> : <HuBar />}
+      <HuBar split={barMode === "split"} />
       <StatusBar />
       <ControlPanel changelog={changelog} />
       <AppSwitcher />

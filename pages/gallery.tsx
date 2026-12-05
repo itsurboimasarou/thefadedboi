@@ -347,8 +347,6 @@ export default function GalleryIndex({
     [activeAlbum, visible]
   );
 
-  const shown = view === "motion" ? shownVideos : shownImages;
-
   const gridTitle = activeGroup
     ? groupLabel(activeGroup)
     : activeAlbum

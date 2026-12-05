@@ -183,26 +183,28 @@ export interface ThemeSky {
 export interface ThemePalette {
   key: string;
   name: Localized<string>;
-  accent: { dark: AccentVariant; light: AccentVariant };
-  preview?: { dark: StaticImageData; light: StaticImageData };
+  scheme?: "dark" | "light";
+  accent: { dark: AccentVariant; light?: AccentVariant };
+  preview?: { dark: StaticImageData; light?: StaticImageData };
 }
 
 export interface ThemeDef {
   id: string;
   name: string;
   description: Localized<string>;
-  preview?: { dark: StaticImageData; light: StaticImageData };
+  preview?: { dark: StaticImageData; light?: StaticImageData };
   backdrop?: boolean;
   season?: { from: [number, number]; to: [number, number] };
   sky?: ThemeSky;
   stars?: boolean;
   scheme?: "dark" | "light";
   shape?: "rounded" | "pill";
-  accent?: { dark: AccentVariant; light: AccentVariant };
+  accent?: { dark: AccentVariant; light?: AccentVariant };
   palettes?: ThemePalette[];
   windowMotion?: "aero";
   icons?: ThemeIcons;
   scene?: ComponentType;
+  lookControls?: ComponentType;
   themeControls?: ComponentType;
   backdropControls?: ComponentType;
   backdropPreview?: ComponentType;

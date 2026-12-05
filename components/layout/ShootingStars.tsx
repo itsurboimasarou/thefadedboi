@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { skyAllowed, useStars, useStarRate, DEFAULT_STAR_RATE } from "../controls/StarMode";
 import { useLiteMode } from "../controls/LiteMode";
 import { useLookTheme } from "@/lib/look";
+import type { ThemeSky } from "@/lib/types";
 
 interface BurstRate {
   kind: "burst";
@@ -75,10 +76,14 @@ function useMediaBackdrop(): boolean {
 export default function ShootingStars() {
   const on = useStars();
   const lite = useLiteMode();
+  const theme = useLookTheme();
+  if (!skyAllowed(theme) || !on || lite) return null;
+  return <ShootingStarsInner sky={theme.sky} />;
+}
+
+function ShootingStarsInner({ sky }: { sky?: ThemeSky }) {
   const media = useMediaBackdrop();
   const rateIndex = useStarRate();
-  const theme = useLookTheme();
-  const sky = theme.sky;
   const rate: Rate = useMemo(
     () =>
       sky
@@ -86,7 +91,7 @@ export default function ShootingStars() {
         : RATES[rateIndex] ?? RATES[DEFAULT_STAR_RATE],
     [sky, rateIndex]
   );
-  const active = skyAllowed(theme) && on && !lite && !media;
+  const active = !media;
   const [stars, setStars] = useState<Star[]>([]);
   const seq = useRef(0);
 
