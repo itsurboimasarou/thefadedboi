@@ -19,6 +19,7 @@ import {
 } from "@/lib/musicState";
 import { useCoverTone } from "@/lib/functions/useCoverTone";
 import { useAccentVariant } from "../controls/AccentSwitch";
+import { useLookTheme } from "@/lib/look";
 import { useLocalized } from "@/lib/i18n";
 import { musicPlayerUi as ui } from "@/lib/ui-strings";
 import { folder, matcher } from "@/lib/search";
@@ -59,14 +60,17 @@ function randomIndex(exclude: number, len: number): number {
 
 export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
   const t = useLocalized(ui);
+  const isCyber = useLookTheme().id === "cyber";
   const [playlists, setPlaylists] = useState<ScannedPlaylist[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  const [volOpen, setVolOpen] = useState(false);
   const [sliding, setSliding] = useState(false);
   const [albumMenuOpen, setAlbumMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const volWrapRef = useRef<HTMLDivElement>(null);
   const [queueMode, setQueueMode] = useState<QueueMode>(null);
   const [now, setNow] = useState<PlayRef | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -152,9 +156,33 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
   const currentPlaylist = current ? playlists?.[current.playlistIdx] : undefined;
   const cover = current?.cover ?? currentPlaylist?.cover;
   const quality = current ? trackQuality(current) : null;
-  const ambientCover = useCoverTone(cover, ambient);
-  const ambientOn = ambient && !!cover && !!ambientCover.src;
+  const ambientCover = useCoverTone(cover, !isCyber && ambient);
+  const ambientOn = !isCyber && ambient && !!cover && !!ambientCover.src;
   const ambientAccent = useAccentVariant(ambientOn ? ambientCover.tone : null);
+  const volPct = Math.round((muted ? 0 : volume) * 100);
+
+  useEffect(() => {
+    if (!open || listOpen || !isCyber) setVolOpen(false);
+  }, [open, listOpen, isCyber]);
+
+  useEffect(() => {
+    if (!volOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!volWrapRef.current?.contains(e.target as Node)) setVolOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setVolOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [volOpen]);
 
   useEffect(() => {
     if (!albumMenuOpen) return;
@@ -459,6 +487,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
           <span className="panel-title-text">{t.music}</span>
         </h2>
         <div className="panel-head-actions">
+          {!isCyber && (
           <div className="player-header-volume">
             <button
               type="button"
@@ -472,18 +501,18 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
             </button>
             <div
               className="player-volume-track"
-              style={{ "--vol": Math.round((muted ? 0 : volume) * 100) } as CSSProperties}
+              style={{ "--vol": volPct } as CSSProperties}
             >
               <span className="player-volume-value" aria-hidden="true">
-                {Math.round((muted ? 0 : volume) * 100)}%
+                {volPct}%
               </span>
               <input
                 type="range"
                 className="player-header-volume-slider"
-                style={{ "--fill": `${Math.round((muted ? 0 : volume) * 100)}%` } as CSSProperties}
+                style={{ "--fill": `${volPct}%` } as CSSProperties}
                 min={0}
                 max={100}
-                value={Math.round((muted ? 0 : volume) * 100)}
+                value={volPct}
                 onChange={(e) => {
                   const v = Number(e.target.value) / 100;
                   setVolume(v);
@@ -491,10 +520,11 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
                 }}
                 onMouseDown={(e) => e.stopPropagation()}
                 aria-label={t.volume}
-                aria-valuetext={`${Math.round((muted ? 0 : volume) * 100)}%`}
+                aria-valuetext={`${volPct}%`}
               />
             </div>
           </div>
+          )}
           {listOpen ? (
             <button
               type="button"
@@ -596,6 +626,19 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
               </div>
 
               <div className="player-controls">
+                {isCyber && (
+                  <button
+                    type="button"
+                    className={`panel-icon-btn player-ctrl-single${single ? " panel-icon-btn--active" : ""}`}
+                    onClick={() => setSingle((v) => !v)}
+                    aria-pressed={single}
+                    aria-label={single ? t.singleOn : t.singleOff}
+                    data-tip={single ? t.singleOn : t.singleOff}
+                    data-tip-pos="up"
+                  >
+                    <Icon name="playOnce" size={16} />
+                  </button>
+                )}
                 <button
                   type="button"
                   className={`panel-icon-btn${shuffle ? " panel-icon-btn--active" : ""}`}
@@ -634,6 +677,62 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
                 >
                   <Icon name={repeat === "one" ? "repeatOne" : "repeat"} size={18} />
                 </button>
+                {isCyber && (
+                  <div className="player-vol-wrap" ref={volWrapRef}>
+                    <button
+                      type="button"
+                      className={`panel-icon-btn player-vol-btn${volOpen ? " panel-icon-btn--active" : ""}`}
+                      onClick={() => setVolOpen((v) => !v)}
+                      aria-expanded={volOpen}
+                      aria-haspopup="dialog"
+                      aria-label={t.volume}
+                      data-tip={volOpen ? undefined : `${t.volume}: ${volPct}%`}
+                      data-tip-pos="up"
+                    >
+                      <Icon name={muted || volume === 0 ? "volumeMute" : "volumeHigh"} size={16} />
+                    </button>
+                    {volOpen && (
+                      <div
+                        className="player-vol-pop"
+                        role="dialog"
+                        aria-label={t.volume}
+                        onMouseDown={(e) => e.stopPropagation()}
+                      >
+                        <div className="player-vol-pop-inner">
+                          <span className="player-vol-pct" aria-hidden="true">{volPct}</span>
+                          <div className="player-vol-rail">
+                            <span className="player-vol-ticks" aria-hidden="true" />
+                            <input
+                              type="range"
+                              className="player-vol-vslider"
+                              style={{ "--fill": `${volPct}%` } as CSSProperties}
+                              min={0}
+                              max={100}
+                              value={volPct}
+                              onChange={(e) => {
+                                const v = Number(e.target.value) / 100;
+                                setVolume(v);
+                                if (muted && v > 0) setMuted(false);
+                              }}
+                              aria-label={t.volume}
+                              aria-valuetext={`${volPct}%`}
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            className={`panel-icon-btn player-vol-mute${muted || volume === 0 ? " panel-icon-btn--active" : ""}`}
+                            onClick={() => setMuted(!muted)}
+                            aria-pressed={muted || volume === 0}
+                            aria-label={muted || volume === 0 ? t.unmute : t.mute}
+                            data-tip={muted || volume === 0 ? t.unmute : t.mute}
+                          >
+                            <Icon name={muted || volume === 0 ? "volumeMute" : "volumeHigh"} size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
         </div>
 
@@ -764,7 +863,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
         )}
       </div>
 
-      {current && !listOpen && (
+      {!isCyber && current && !listOpen && (
         <button
           type="button"
           className={`panel-icon-btn player-single-btn${single ? " panel-icon-btn--active" : ""}`}
@@ -778,7 +877,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
         </button>
       )}
 
-      {current && !listOpen && (
+      {!isCyber && current && !listOpen && (
         <button
           type="button"
           className={`panel-icon-btn player-ambient-btn${ambient ? " panel-icon-btn--active" : ""}`}

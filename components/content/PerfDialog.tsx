@@ -7,6 +7,7 @@ import { useLocalized } from "@/lib/i18n";
 import { perfUi as ui } from "@/lib/ui-strings";
 import { useLang } from "../controls/LangSwitch";
 import { useLookTheme } from "@/lib/look";
+import { playCyberSound } from "../themes/cyber/sound";
 
 const EVT = "perf-dialog-open";
 const TIERS: GpuTier[] = ["high", "mid", "low"];
@@ -32,6 +33,7 @@ export default function PerfDialog() {
 
   useEffect(() => {
     if (!open) return;
+    playCyberSound("ding");
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";

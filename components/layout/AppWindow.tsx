@@ -12,11 +12,8 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import Icon from "../ui/Icons";
-import { EntranceMark } from "./EntranceLoader";
 import { useWindows, useWindowSlot, type Rect } from "./WindowManager";
 import { useLang } from "../controls/LangSwitch";
-import { useEntranceLoader } from "../controls/EntranceStyle";
-import { useLiteMode } from "../controls/LiteMode";
 import { findApp } from "@/lib/configs/nav.config";
 import { useLocalized } from "@/lib/i18n";
 import { appWindowUi as ui } from "@/lib/ui-strings";
@@ -148,11 +145,13 @@ export default function AppWindow({
   const barRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
+  const interactiveDown = useRef(false);
   const titleId = useId();
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [motion, setMotion] = useState<Motion>("open");
   const launchRef = useRef<ReturnType<typeof takeLaunch>>(null);
+  const launchKindRef = useRef<"open" | "restore">("open");
   const [launchTick, setLaunchTick] = useState(0);
   const [handling, setHandling] = useState<null | "move" | "resize">(null);
   const barHidden = useHideOnScrollDown(full && focused, winRef);
@@ -166,6 +165,7 @@ export default function AppWindow({
       const from = takeLaunch(app);
       if (from && !calmMotion()) {
         launchRef.current = from;
+        launchKindRef.current = "open";
         setMotion("launch");
         setLaunchTick((n) => n + 1);
       }
@@ -179,7 +179,7 @@ export default function AppWindow({
     const from = launchRef.current;
     if (!launchTick || !win || !from) return;
     launchRef.current = null;
-    openMorph(app, win, from, isFullScreen());
+    openMorph(app, win, from, isFullScreen(), 0, launchKindRef.current);
   }, [launchTick]);
 
   const wasAway = useRef(minimized);
@@ -190,14 +190,15 @@ export default function AppWindow({
       if (wasAway.current) return;
       wasAway.current = true;
       if (calmMotion() || isFullScreen()) return;
-      closeMorph(win, homeIcon(app), false);
+      closeMorph(win, homeIcon(app), false, undefined, closing ? "close" : "minimize");
       return;
     }
     if (!wasAway.current) return;
     wasAway.current = false;
-    const from = takeLaunch(app);
+    const from = takeLaunch(app) ?? homeIcon(app);
     if (from && !calmMotion()) {
       launchRef.current = from;
+      launchKindRef.current = "restore";
       setMotion("launch");
       setLaunchTick((n) => n + 1);
     } else setMotion("open");
@@ -244,6 +245,10 @@ export default function AppWindow({
     const body = bodyRef.current;
     const win = winRef.current;
     if (!body || !win || full || !focused) return;
+    if (interactiveDown.current) {
+      interactiveDown.current = false;
+      return;
+    }
     if (!win.contains(document.activeElement)) body.focus({ preventScroll: true });
   }, [full, focused]);
 
@@ -301,7 +306,8 @@ export default function AppWindow({
       flushSync(() => setting.set(next));
     };
     const doc = document as ViewTransitionDoc;
-    if (!win || calm() || !doc.startViewTransition) return update();
+    const isAero = document.documentElement.dataset.windowMotion === "aero";
+    if (!win || calm() || isAero || !doc.startViewTransition) return update();
     win.style.viewTransitionName = "app-window";
     doc.startViewTransition(update)?.finished.finally(() => (win.style.viewTransitionName = ""));
   };
@@ -320,7 +326,15 @@ export default function AppWindow({
     from: Rect;
     to: Rect;
     active: boolean;
+    raf: number;
   } | null>(null);
+
+  useEffect(
+    () => () => {
+      if (gesture.current?.raf) cancelAnimationFrame(gesture.current.raf);
+    },
+    []
+  );
 
   const activate = (g: NonNullable<typeof gesture.current>) => {
     g.active = true;
@@ -334,9 +348,18 @@ export default function AppWindow({
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const from = rectOf(win);
-    const g = { id: e.pointerId, kind, sx: e.clientX, sy: e.clientY, from, to: from, active: false };
+    const g = { id: e.pointerId, kind, sx: e.clientX, sy: e.clientY, from, to: from, active: false, raf: 0 };
     gesture.current = g;
     if (kind !== "move") activate(g);
+  };
+
+  const flushGesture = (win: HTMLElement, g: NonNullable<typeof gesture.current>) => {
+    g.raf = 0;
+    if (g.kind === "move") {
+      win.style.transform = `translate3d(${g.to.x - g.from.x}px, ${g.to.y - g.from.y}px, 0)`;
+    } else {
+      paintRect(win, g.to);
+    }
   };
 
   const onGestureMove = (e: PointerEvent<HTMLElement>) => {
@@ -369,15 +392,21 @@ export default function AppWindow({
       }
     }
     g.to = fitRect({ x, y, w, h });
-    paintRect(win, g.to);
+    if (!g.raf) g.raf = requestAnimationFrame(() => flushGesture(win, g));
   };
 
   const onGestureEnd = (e: PointerEvent<HTMLElement>) => {
     const g = gesture.current;
+    const win = winRef.current;
     if (!g || e.pointerId !== g.id) return;
+    if (g.raf) cancelAnimationFrame(g.raf);
     gesture.current = null;
     if (e.currentTarget.hasPointerCapture(g.id)) e.currentTarget.releasePointerCapture(g.id);
     if (!g.active) return;
+    if (win) {
+      win.style.removeProperty("transform");
+      paintRect(win, g.to);
+    }
     setHandling(null);
     wm.place(app, g.to);
   };
@@ -423,15 +452,18 @@ export default function AppWindow({
       inert={minimized || closing || (full && !focused) ? true : undefined}
       style={
         {
-          zIndex: 10 + (slot?.z ?? 0),
+          ...(windowed ? { zIndex: 10 + (slot?.z ?? 0) } : {}),
           ...(goingHome || leaving ? { "--leave-top": `${-savedY.current}px` } : {}),
           ...(rect
             ? { "--win-left": `${rect.x}px`, "--win-top": `${rect.y}px`, "--win-w": `${rect.w}px`, "--win-h": `${rect.h}px` }
             : { "--win-x": `${offset.x}px`, "--win-y": `${offset.y}px` }),
         } as React.CSSProperties
       }
-      onPointerDownCapture={() => {
-        if (slot && !focused && !closing) wm.focus(app);
+      onPointerDownCapture={(e) => {
+        if (slot && !focused && !closing) {
+          if ((e.target as Element).closest(`${INTERACTIVE}, summary, [tabindex]`)) interactiveDown.current = true;
+          wm.focus(app);
+        }
       }}
     >
       <div
@@ -533,8 +565,6 @@ export default function AppWindow({
 
 function WindowLoader({ icon, failed, onRetry }: { icon?: string; failed: boolean; onRetry: () => void }) {
   const t = useLocalized(ui);
-  const logo = useEntranceLoader();
-  const lite = useLiteMode();
 
   if (failed) {
     return (
@@ -557,15 +587,9 @@ function WindowLoader({ icon, failed, onRetry }: { icon?: string; failed: boolea
         <span className="page-progress-bar page-progress-bar--primary" />
         <span className="page-progress-bar page-progress-bar--secondary" />
       </div>
-      {logo && !lite ? (
-        <div className="app-loading-mark" aria-hidden="true">
-          <EntranceMark />
-        </div>
-      ) : (
-        <span className="app-loading-icon" aria-hidden="true">
-          {icon && <Icon name={icon} size={34} weight="Filled" />}
-        </span>
-      )}
+      <span className="app-loading-icon" aria-hidden="true">
+        {icon && <Icon name={icon} size={34} weight="Filled" />}
+      </span>
       <span className="sr-only">{t.loading}</span>
     </div>
   );

@@ -13,7 +13,7 @@
 
 /* ── Geometry ─────────────────────────────────────────
    --app-dock-*: room kept for the HuBar on the edge it is docked to (left
-   and right only while pinned, the way .main kept room before). A window
+   and right only while pinned). A window
    keeps that room in both states; full screen only drops the gap. */
 :root {
   --app-gap: 22px;
@@ -127,8 +127,9 @@ html.windowed .app-window {
   border-radius: var(--app-radius);
   box-shadow: var(--app-shadow);
   overflow: hidden;
+  contain: layout style;
   animation: app-open 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.04s backwards;
-  transition: border-radius 0.3s ease, border-color 0.3s ease, box-shadow 0.25s ease;
+  transition: border-radius 0.24s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 html.windowed .app-window--wide { --app-w: 1480px; }
 
@@ -136,15 +137,16 @@ html.windowed .app-window--wide { --app-w: 1480px; }
 html.windowed .app-window:not(.app-window--focused) { box-shadow: var(--app-shadow-back); }
 html.windowed .app-window:not(.app-window--focused) .app-bar-row > :is(.app-bar-id, .app-bar-menu) { opacity: 0.6; }
 
-/* Full screen fills what the HuBar leaves, and is not draggable. The boot
-   rule covers the first paint, before the stored state is read (the init
-   script in _document has set data-app-max for the app being loaded). */
+/* Full screen fills the viewport edge-to-edge the same way as tablet
+   full-screen mode, clearing docked chrome via --app-bar-clear /
+   --app-bottom-clear and --chrome-left/right. The boot rule covers the first
+   paint, before the stored state is read. */
 html.windowed .app-window.app-window--max,
 html[data-app-max].windowed .app-window--boot.app-window--expandable {
-  top: var(--app-dock-top);
-  bottom: var(--app-dock-bottom);
-  left: var(--app-dock-left);
-  right: var(--app-dock-right);
+  top: 0;
+  bottom: 0;
+  left: var(--chrome-left, 0px);
+  right: var(--chrome-right, 0px);
   width: auto;
   height: auto;
   margin: 0;
@@ -152,10 +154,13 @@ html[data-app-max].windowed .app-window--boot.app-window--expandable {
   border-radius: 0;
   border-color: transparent;
   box-shadow: none;
+  --app-bar-clear: var(--chrome-top);
+  --app-bottom-clear: var(--chrome-bottom);
 }
-/* A docked HuBar still has its strip; the window meets it with a rule. */
-html.windowed:has(.hubar--top) .app-window--max { border-top-color: var(--app-line); }
-html.windowed:has(.hubar--bottom.hubar--pinned) .app-window--max { border-bottom-color: var(--app-line); }
+html.windowed .app-window--max .app-inner {
+  padding-bottom: var(--app-bottom-clear);
+}
+/* A pinned left/right HuBar still has its strip; the window meets it with a rule. */
 html.windowed:has(.hubar--left.hubar--pinned) .app-window--max { border-left-color: var(--app-line); }
 html.windowed:has(.hubar--right.hubar--pinned) .app-window--max { border-right-color: var(--app-line); }
 
@@ -189,6 +194,9 @@ html.windowed .app-window:not(.app-window--max) > .app-bar { touch-action: none;
   transition: none;
   user-select: none;
   -webkit-user-select: none;
+}
+.app-window--dragging {
+  will-change: transform;
 }
 .app-window--dragging > .app-bar { cursor: grabbing; }
 :is(.app-window--dragging, .app-window--resizing) .app-body { pointer-events: none; }
@@ -366,13 +374,13 @@ html:not(.windowed) .app-loading {
   width: 84px;
   height: 84px;
   border-radius: 24px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--app-solid));
   color: var(--accent);
   animation: app-loading-pulse 1.4s ease-in-out infinite;
 }
 .app-loading--failed .app-loading-icon {
   animation: none;
-  background: color-mix(in srgb, var(--app-close) 14%, transparent);
+  background: color-mix(in srgb, var(--app-close) 16%, var(--app-solid));
   color: var(--app-close);
 }
 .app-loading-mark .entrance-mark {
@@ -428,7 +436,7 @@ html.lite-mode .app-loading-icon { animation: none; }
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--app-solid));
   color: var(--accent);
 }
 
@@ -520,6 +528,7 @@ html.windowed .app-body {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  contain: layout style;
 }
 .app-body:hover {
   scrollbar-color: var(--sb-thumb-live) transparent;
@@ -703,8 +712,8 @@ html.windowed .app-body {
 /* ── Desktop ────────────────────────────────────────────
    Fixed under every app window (z 1 against the window's 10). Wide: the
    icons run down the left in columns, wrapping the way desktop icons do.
-   Compact: a home screen, the icons in a grid up top. (The greeting is the
-   Setup guide's welcome now.) */
+   Compact: a home screen, the icons in a grid up top. The greeting is in
+   the Setup guide's welcome. */
 .desktop {
   position: fixed;
   inset: 0;
@@ -764,10 +773,8 @@ html.windowed .app-body {
   height: 56px;
   flex: none;
   border-radius: 17px;
-  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--glass-border));
-  background: color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--bg) 72%, transparent));
-  -webkit-backdrop-filter: var(--chrome-blur);
-  backdrop-filter: var(--chrome-blur);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--glass-border));
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg));
   box-shadow: var(--shadow);
   color: var(--accent);
   transition: scale 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
@@ -775,7 +782,7 @@ html.windowed .app-body {
 .desktop-icon:hover .desktop-icon-tile { scale: 1.06; border-color: var(--accent); }
 .desktop-icon:active .desktop-icon-tile { scale: 0.94; }
 .desktop-icon--system .desktop-icon-tile {
-  background: color-mix(in srgb, var(--ink) 8%, color-mix(in srgb, var(--bg) 72%, transparent));
+  background: color-mix(in srgb, var(--ink) 10%, var(--bg));
   border-color: var(--glass-border);
   color: var(--ink);
 }
@@ -789,12 +796,20 @@ html.windowed .app-body {
   bottom: -7px;
   width: 5px;
   height: 5px;
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--accent);
   translate: -50% 0;
-  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    width 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.desktop-icon[aria-current] .desktop-icon-tile::after { width: 14px; }
+/* The app in front: a thin pill, centred where the dot sits. */
+.desktop-icon[aria-current] .desktop-icon-tile::after {
+  bottom: -6px;
+  width: 16px;
+  height: 3px;
+}
 
 /* The HuBar is the taskbar: a dot under every app with a window open; the
    one in front already has the dash. */
@@ -852,12 +867,6 @@ html.compact .desktop-icon-tile {
   height: 58px;
 }
 
-html.lite-mode .desktop-icon-tile {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: var(--glass);
-}
-
 /* ── Panels are windows too ─────────────────────────────
    Controls, Customize and Music share the app title bar's language: the
    icon in its tile, and a close that turns red. The tile is the icon's own
@@ -905,7 +914,7 @@ html.lite-mode .desktop-icon-tile {
   animation: sys-open 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .sys-window:focus { outline: none; }
-.sys-window--dragging { user-select: none; -webkit-user-select: none; }
+.sys-window--dragging { user-select: none; -webkit-user-select: none; will-change: translate; }
 html .sys-window > .app-bar {
   position: relative;
   top: auto;
@@ -925,6 +934,57 @@ html.windowed .sys-window:not(.sys-window--fixed) > .app-bar { touch-action: non
   flex: none;
   border-top: 1px solid var(--app-line);
   background: var(--app-bar-bg);
+}
+.sys-more-wrap {
+  position: relative;
+  display: flex;
+}
+.sys-more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 240px;
+  padding: 5px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--app-solid, var(--bg));
+  box-shadow: var(--shadow);
+  animation: menu-in 0.16s ease both;
+  --menu-from: 0 -8px;
+}
+.sys-more-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.sys-more-item:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.sys-more-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.sys-more-check {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--accent);
 }
 @keyframes sys-open {
   from { opacity: 0; transform: translateY(12px) scale(0.97); }
@@ -981,6 +1041,28 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   margin-top: 4px;
   animation-delay: 0.9s !important;
 }
+.setup-welcome-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 8px 10px 8px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass);
+  animation-delay: 1.05s !important;
+}
+.setup-welcome-lang-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.setup-welcome-lang-label .icn {
+  color: var(--accent);
+}
 
 .setup-head { margin-bottom: 20px; }
 .setup-kicker {
@@ -1013,11 +1095,8 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
 
 .setup-prefs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-}
-@media (max-width: 520px) {
-  .setup-prefs { grid-template-columns: minmax(0, 1fr); }
 }
 .setup-prefs > div {
   display: flex;
@@ -1502,7 +1581,8 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   cursor: pointer;
   transition: background 0.2s;
 }
-.launcher-app:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.launcher-app:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.launcher-app:disabled { opacity: 0.42; cursor: default; }
 .launcher-app:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .launcher-app .desktop-icon-tile.desktop-icon-tile {
   width: 50px;
@@ -1510,11 +1590,17 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   border-radius: 15px;
   box-shadow: none;
 }
-.launcher-app:hover .desktop-icon-tile { scale: 1.05; border-color: var(--accent); }
+.launcher-app:hover:not(:disabled) .desktop-icon-tile { scale: 1.05; border-color: var(--accent); }
 .launcher-tile--system.launcher-tile--system {
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  background: color-mix(in srgb, var(--ink) 10%, var(--bg));
   border-color: var(--glass-border);
   color: var(--ink);
+}
+/* Active quick-action toggle (e.g. Lite mode on): solid filled accent tile across Space-based themes. */
+:root:not([data-look="cyber"]) .launcher-app[aria-pressed="true"] .desktop-icon-tile.desktop-icon-tile {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-contrast);
 }
 .launcher-app[data-running] .desktop-icon-tile::after {
   content: "";
@@ -1535,6 +1621,65 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   line-height: 1.2;
   text-align: center;
   overflow-wrap: anywhere;
+}
+.shutdown-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: grid;
+  place-items: center;
+  background: #000000;
+  color: #f4f4f6;
+  animation: page-in 0.35s ease both;
+}
+.shutdown-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.shutdown-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.shutdown-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.22);
+  border-top-color: #ffffff;
+  animation: shutdown-spin 0.85s linear infinite;
+}
+@keyframes shutdown-spin {
+  to { transform: rotate(360deg); }
+}
+.shutdown-msg {
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+.shutdown-wake {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  color: #f4f4f6;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.shutdown-wake:is(:hover, :focus-visible) {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.32);
 }
 
 .launcher-foot {
@@ -1565,6 +1710,26 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
 }
 .launcher-desktop:hover { border-color: var(--accent); color: var(--accent); }
 .launcher-desktop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.launcher-shutdown {
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.launcher-shutdown:is(:hover, :focus-visible) {
+  border-color: #ef4444;
+  background: color-mix(in srgb, #ef4444 16%, transparent);
+  color: #ff6b6b;
+  box-shadow: 0 0 14px rgb(239 68 68 / 0.45), inset 0 0 8px rgb(239 68 68 / 0.18);
+}
+html[data-theme="light"] .launcher-shutdown:is(:hover, :focus-visible) {
+  border-color: #dc2626;
+  background: color-mix(in srgb, #ef4444 12%, transparent);
+  color: #dc2626;
+  box-shadow: 0 0 12px rgb(220 38 38 / 0.34), inset 0 0 6px rgb(239 68 68 / 0.12);
+}
+.launcher-shutdown:active {
+  border-color: #dc2626;
+  background: color-mix(in srgb, #ef4444 24%, transparent);
+  box-shadow: 0 0 8px rgb(239 68 68 / 0.35);
+}
 .launcher-count {
   min-width: 18px;
   padding: 2px 5px;
@@ -1821,6 +1986,9 @@ html.compact .hubar {
    On wide screens the overlay is the window's box, and the docked bars are
    outside it: the pill bar just sits at the window's foot. */
 html.windowed .app-overlay > .gallery-pillbar { bottom: 16px; }
+html.windowed:has(.hubar--bottom) .app-window--max .app-overlay > .gallery-pillbar {
+  bottom: var(--chrome-bottom);
+}
 html.windowed .app-body .album-section { scroll-margin-top: 20px; }
 
 /* ── Without windows: every app is full screen ──────────────────

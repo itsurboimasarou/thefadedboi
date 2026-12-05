@@ -51,15 +51,6 @@ const endingSetting = createSetting<EntranceEnding>({
   apply: (v) => showEnding(v),
 });
 
-const loaderSetting = createSetting<boolean>({
-  key: "entrance-loader",
-  event: "entrance-loader-change",
-  fallback: false,
-  parse: (raw) => raw === "1",
-  serialize: (v) => (v ? "1" : "0"),
-});
-
-export const useEntranceLoader = loaderSetting.use;
 export const useEntranceStyle = styleSetting.use;
 export const useEntranceEnding = endingSetting.use;
 
@@ -86,12 +77,12 @@ export function EntranceShuffleToggle({ disabled }: { disabled?: boolean }) {
 
 const icons: Record<EntranceStyle, string> = { solid: "cloverFilled", outline: "clover" };
 
-export default function EntranceStyleControl({ disabled }: { disabled?: boolean }) {
+export default function EntranceStyleControl({ disabled, locked }: { disabled?: boolean; locked?: boolean }) {
   const t = useLocalized(ui);
   const style = useEntranceStyle();
   const shuffle = useEntranceShuffle();
   const ending = useEntranceEnding();
-  const loader = useEntranceLoader();
+  const choicesLocked = !!locked || shuffle;
   const endingLabels: Record<EntranceEnding, string> = { blow: t.endBlow, fade: t.endFade };
   const endingOptions: SelectOption<EntranceEnding>[] = ENDINGS.map((k) => ({
     key: k,
@@ -105,7 +96,7 @@ export default function EntranceStyleControl({ disabled }: { disabled?: boolean 
   }));
 
   const preview = () => {
-    if (shuffle) {
+    if (shuffle && !locked) {
       show(pickRandom(STYLES));
       showEnding(pickRandom(ENDINGS));
     }
@@ -114,31 +105,16 @@ export default function EntranceStyleControl({ disabled }: { disabled?: boolean 
 
   return (
     <>
-      <div className={shuffle ? "cz-locked" : undefined} aria-disabled={shuffle || undefined}>
+      <div className={choicesLocked ? "cz-locked" : undefined} aria-disabled={choicesLocked || undefined}>
         <SetSelect value={style} options={options} onPick={styleSetting.set} label={t.title} />
       </div>
-      <div className={`cz-sub${shuffle ? " cz-locked" : ""}`} aria-disabled={shuffle || undefined}>
+      <div className={`cz-sub${choicesLocked ? " cz-locked" : ""}`} aria-disabled={choicesLocked || undefined}>
         <span className="cz-pair-name">{t.ending}</span>
         <SetSelect value={ending} options={endingOptions} onPick={endingSetting.set} label={t.ending} />
       </div>
       <div className="cz-row">
-        <span className="cz-pair-name">{t.loader}</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={disabled ? false : loader}
-          aria-label={t.loader}
-          data-tip={t.loaderTip}
-          className="theme-switch lite-switch"
-          disabled={disabled}
-          onClick={() => loaderSetting.set(!loader)}
-        >
-          <span className="knob" aria-hidden="true" />
-        </button>
-      </div>
-      <div className="cz-row">
         <span className="cz-note cz-note--inline">
-          {disabled ? t.offNote : shuffle ? t.shuffleNote : t.note}
+          {disabled ? t.offNote : locked ? t.themeLockedNote : shuffle ? t.shuffleNote : t.note}
         </span>
         <button type="button" className="text-btn" disabled={disabled} onClick={preview}>
           <Icon name="play" size={14} />

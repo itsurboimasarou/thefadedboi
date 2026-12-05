@@ -23,6 +23,7 @@ type Page = ComponentType<any>;
 
 export interface AppWin {
   href: string;
+  z: number;
   Component?: Page;
   pageProps?: Record<string, unknown>;
   minimized: boolean;
@@ -35,7 +36,6 @@ export interface AppWin {
 }
 
 export interface WindowSlot extends AppWin {
-  z: number;
   focused: boolean;
 }
 
@@ -52,6 +52,7 @@ interface WindowsApi {
   focus: (href: string | null) => void;
   minimize: (href: string) => void;
   close: (href: string) => void;
+  closeAll: () => void;
   place: (href: string, rect: Rect) => void;
   showDesktop: (toggle?: boolean) => void;
   desktopShown: boolean;
@@ -63,6 +64,33 @@ export const HOME = "/";
 export const CLOSE_MS = 600;
 const CASCADE = { x: 30, y: 26, steps: 6 };
 
+export const appRectKey = (href: string) => `app-rect:${href}`;
+
+function readRect(href: string): Rect | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(appRectKey(href));
+    if (!raw) return null;
+    const p = JSON.parse(raw) as Partial<Rect>;
+    if (
+      typeof p.x === "number" && Number.isFinite(p.x) &&
+      typeof p.y === "number" && Number.isFinite(p.y) &&
+      typeof p.w === "number" && Number.isFinite(p.w) && p.w > 0 &&
+      typeof p.h === "number" && Number.isFinite(p.h) && p.h > 0
+    ) {
+      return { x: Math.round(p.x), y: Math.round(p.y), w: Math.round(p.w), h: Math.round(p.h) };
+    }
+  } catch {}
+  return null;
+}
+
+function saveRect(href: string, rect: Rect) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(appRectKey(href), JSON.stringify(rect));
+  } catch {}
+}
+
 export const isApp = (path: string) => path !== HOME && !!findApp(path);
 
 const centre = (el?: Element | null): Point | null => {
@@ -73,8 +101,9 @@ const centre = (el?: Element | null): Point | null => {
 
 const isFullScreen = () => !isWindowed();
 
-const blank = (href: string, extra: Partial<AppWin> = {}): AppWin => ({
+const blank = (href: string, z: number, extra: Partial<AppWin> = {}): AppWin => ({
   href,
+  z,
   minimized: false,
   closing: false,
   failed: false,
@@ -84,6 +113,23 @@ const blank = (href: string, extra: Partial<AppWin> = {}): AppWin => ({
   shown: false,
   ...extra,
 });
+
+function normalizeZ(ws: AppWin[]): AppWin[] {
+  const order = [...ws].sort((a, b) => a.z - b.z);
+  const rank = new Map(order.map((w, i) => [w.href, i + 1]));
+  return ws.map((w) => {
+    const r = rank.get(w.href) ?? 1;
+    return w.z === r ? w : { ...w, z: r };
+  });
+}
+
+function syncUrl(href: string) {
+  if (typeof window === "undefined") return;
+  if (window.location.pathname === href && !window.location.search) return;
+  try {
+    window.history.replaceState(window.history.state, "", href);
+  } catch {}
+}
 
 const WindowsCtx = createContext<WindowsApi | null>(null);
 const SlotCtx = createContext<WindowSlot | null>(null);
@@ -115,6 +161,8 @@ export default function WindowManager({
   const router = useRouter();
   const current = router.pathname;
   useWindowedClass();
+  const zCounter = useRef(1);
+  const nextZ = () => ++zCounter.current;
   const [wins, setWins] = useState<AppWin[]>([]);
   const [focused, setFocused] = useState<string | null>(isApp(current) ? current : null);
 
@@ -136,7 +184,10 @@ export default function WindowManager({
   const go = useCallback(
     (href: string, push = false) => {
       if (inFlight.current === href) return;
-      if (!inFlight.current && currentRef.current === href) return;
+      if (!inFlight.current && currentRef.current === href) {
+        syncUrl(href);
+        return;
+      }
       const nav = push ? router.push : router.replace;
       nav(href, undefined, { scroll: false }).catch(() => {});
     },
@@ -171,31 +222,52 @@ export default function WindowManager({
     if (closed.current.has(current)) return;
     setWins((ws) => {
       const at = ws.findIndex((w) => w.href === current);
-      const win = at < 0 ? blank(current) : ws[at];
-      const next = { ...win, Component, pageProps, minimized: false, closing: false, failed: false };
-      return [...ws.filter((w) => w.href !== current), next];
+      if (at < 0) return normalizeZ([...ws, blank(current, nextZ(), { Component, pageProps, rect: readRect(current) })]);
+      const win = ws[at];
+      const next = { ...win, Component, pageProps, failed: false, closing: false };
+      return ws.map((w, i) => (i === at ? next : w));
     });
-    if (!inFlight.current || inFlight.current === current) setFocused(current);
+    if (!inFlight.current || inFlight.current === current) {
+      const existing = winsRef.current.find((w) => w.href === current);
+      if (!existing || !existing.minimized) setFocused(current);
+    }
   }, [current, Component, pageProps]);
 
   const raise = (href: string, patch: Partial<AppWin> = {}) =>
     setWins((ws) => {
-      const win = ws.find((w) => w.href === href);
-      if (!win) return ws;
-      return [...ws.filter((w) => w.href !== href), { ...win, ...patch }];
+      const at = ws.findIndex((w) => w.href === href);
+      if (at < 0) return ws;
+      const z = nextZ();
+      return normalizeZ(ws.map((w, i) => (i === at ? { ...w, ...patch, z } : w)));
     });
 
   const nextFocus = (leaving: string): string | null => {
     if (isFullScreen()) return null;
-    const rest = winsRef.current.filter((w) => w.href !== leaving && !w.minimized && !w.closing);
-    return rest.length ? rest[rest.length - 1].href : null;
+    let top: AppWin | null = null;
+    for (const w of winsRef.current) {
+      if (w.href !== leaving && !w.minimized && !w.closing && (!top || w.z > top.z)) top = w;
+    }
+    return top ? top.href : null;
   };
+
+  const syncOrLoad = useCallback(
+    (href: string | null) => {
+      if (!href || href === HOME) {
+        syncUrl(HOME);
+        return;
+      }
+      const win = winsRef.current.find((w) => w.href === href);
+      if (win?.Component) syncUrl(href);
+      else go(href, true);
+    },
+    [go]
+  );
 
   const focus = useCallback(
     (href: string | null) => {
       if (href === null) {
         setFocused(null);
-        go(HOME);
+        syncUrl(HOME);
         return;
       }
       const win = winsRef.current.find((w) => w.href === href);
@@ -203,10 +275,9 @@ export default function WindowManager({
       if (win.minimized) dropStash();
       if (focusedRef.current !== href || win.minimized) raise(href, { minimized: false });
       setFocused(href);
-      if (!win.Component) go(href, true);
-      else go(href);
+      syncOrLoad(href);
     },
-    [go]
+    [syncOrLoad]
   );
 
   const minimize = useCallback(
@@ -215,9 +286,9 @@ export default function WindowManager({
       if (focusedRef.current !== href) return;
       const next = nextFocus(href);
       setFocused(next);
-      go(next ?? HOME);
+      syncOrLoad(next);
     },
-    [go]
+    [syncOrLoad]
   );
 
   const close = useCallback(
@@ -227,13 +298,24 @@ export default function WindowManager({
       if (focusedRef.current === href) {
         const next = nextFocus(href);
         setFocused(next);
-        go(next ?? HOME);
+        syncOrLoad(next);
       }
       closed.current.add(href);
       setTimeout(() => setWins((ws) => ws.filter((w) => w.href !== href)), CLOSE_MS);
     },
-    [go]
+    [syncOrLoad]
   );
+
+  const closeAll = useCallback(() => {
+    const alive = winsRef.current.filter((w) => !w.closing).map((w) => w.href);
+    if (!alive.length) return;
+    dropStash();
+    setWins((ws) => ws.map((w) => ({ ...w, closing: true })));
+    setFocused(null);
+    syncUrl(HOME);
+    for (const href of alive) closed.current.add(href);
+    setTimeout(() => setWins((ws) => ws.filter((w) => !alive.includes(w.href))), CLOSE_MS);
+  }, []);
 
   const launch = useCallback(
     (href: string, opts: LaunchOptions = {}) => {
@@ -249,10 +331,17 @@ export default function WindowManager({
         closed.current.delete(href);
         const open = winsRef.current.filter((w) => !w.minimized && !w.closing).length;
         const step = Math.min(open, CASCADE.steps);
-        setWins((ws) => [
-          ...ws.filter((w) => w.href !== href),
-          blank(href, { launchFrom: from, offset: { x: step * CASCADE.x, y: step * CASCADE.y } }),
-        ]);
+        const z = nextZ();
+        setWins((ws) =>
+          normalizeZ([
+            ...ws.filter((w) => w.href !== href),
+            blank(href, z, {
+              launchFrom: from,
+              rect: readRect(href),
+              offset: { x: step * CASCADE.x, y: step * CASCADE.y },
+            }),
+          ])
+        );
         setFocused(href);
         go(href, true);
         return;
@@ -263,9 +352,9 @@ export default function WindowManager({
       }
       raise(href, { minimized: false, launchFrom: win.minimized ? from : null });
       setFocused(href);
-      go(href, !win.Component);
+      syncOrLoad(href);
     },
-    [go, minimize]
+    [go, minimize, syncOrLoad]
   );
 
   const showDesktop = useCallback(
@@ -276,29 +365,30 @@ export default function WindowManager({
         setStashed(true);
         setWins((ws) => ws.map((w) => (w.closing ? w : { ...w, minimized: true })));
         setFocused(null);
-        go(HOME);
+        syncUrl(HOME);
         return;
       }
       const s = stash.current;
       dropStash();
       if (!toggle || !s) {
         setFocused(null);
-        go(HOME);
+        syncUrl(HOME);
         return;
       }
       const back = s.hrefs.filter((h) => winsRef.current.some((w) => w.href === h && !w.closing));
       if (!back.length) return;
       for (const href of back) prepareLaunch(href, document.querySelector(`.desktop-icon[data-app="${href}"]`));
       const next = s.focused && back.includes(s.focused) ? s.focused : back[back.length - 1];
-      setWins((ws) => {
-        const restored = ws.map((w) => (back.includes(w.href) ? { ...w, minimized: false } : w));
-        const top = restored.find((w) => w.href === next);
-        return top ? [...restored.filter((w) => w.href !== next), top] : restored;
-      });
+      const topZ = nextZ();
+      setWins((ws) =>
+        ws.map((w) =>
+          back.includes(w.href) ? { ...w, minimized: false, z: w.href === next ? topZ : w.z } : w
+        )
+      );
       setFocused(next);
-      go(next);
+      syncOrLoad(next);
     },
-    [go]
+    [syncOrLoad]
   );
   const showDesktopRef = useRef(showDesktop);
   showDesktopRef.current = showDesktop;
@@ -315,6 +405,7 @@ export default function WindowManager({
   }, []);
 
   const place = useCallback((href: string, rect: Rect) => {
+    saveRect(href, rect);
     setWins((ws) => ws.map((w) => (w.href === href ? { ...w, rect } : w)));
   }, []);
 
@@ -333,7 +424,7 @@ export default function WindowManager({
   const list = useMemo(() => {
     const routed = isApp(current) && !closed.current.has(current);
     let ws = wins.map((w) => (routed && w.href === current ? { ...w, Component, pageProps } : w));
-    if (routed && !ws.some((w) => w.href === current)) ws = [...ws, blank(current, { Component, pageProps })];
+    if (routed && !ws.some((w) => w.href === current)) ws = [...ws, blank(current, 1, { Component, pageProps })];
     return ws;
   }, [wins, current, Component, pageProps]);
 
@@ -348,13 +439,14 @@ export default function WindowManager({
       focus,
       minimize,
       close,
+      closeAll,
       place,
       markShown,
       retry,
       showDesktop,
       desktopShown: stashed && !list.some((w) => !w.minimized && !w.closing),
     }),
-    [list, focused, isOpen, launch, focus, minimize, close, place, markShown, retry, showDesktop, stashed]
+    [list, focused, isOpen, launch, focus, minimize, close, closeAll, place, markShown, retry, showDesktop, stashed]
   );
 
   const layer = useMemo(() => ({ list, current, Component, pageProps }), [list, current, Component, pageProps]);
@@ -375,8 +467,8 @@ export function WindowLayer() {
   return (
     <>
       {!isApp(current) && <Component {...pageProps} />}
-      {list.map((w, i) => (
-        <SlotCtx.Provider key={w.href} value={{ ...w, z: i, focused: focused === w.href }}>
+      {list.map((w) => (
+        <SlotCtx.Provider key={w.href} value={{ ...w, focused: focused === w.href }}>
           {w.Component ? <PageHost Component={w.Component} pageProps={w.pageProps} /> : <AppWindow app={w.href} pending />}
         </SlotCtx.Provider>
       ))}

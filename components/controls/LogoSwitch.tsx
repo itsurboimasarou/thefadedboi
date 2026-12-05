@@ -13,9 +13,14 @@ const logoSetting = createSetting<string | null>({
   parse: (raw) => raw,
   serialize: (file) => file,
   apply: (file) => {
-    const s = document.documentElement.style;
-    if (file) s.setProperty("--logo-custom", `url(/logos/${file})`);
-    else s.removeProperty("--logo-custom");
+    const root = document.documentElement;
+    if (file) {
+      root.style.setProperty("--logo-custom", `url(/logos/${file})`);
+      root.dataset.customLogo = "1";
+    } else {
+      root.style.removeProperty("--logo-custom");
+      delete root.dataset.customLogo;
+    }
   },
 });
 

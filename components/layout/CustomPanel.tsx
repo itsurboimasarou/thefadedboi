@@ -3,7 +3,7 @@ import Icon from "../ui/Icons";
 import Card from "./PanelCard";
 import ThemeToggle, { AutoThemeToggle } from "../controls/ThemeToggle";
 import { useLiteMode } from "../controls/LiteMode";
-import StarToggle, { StarRateControl, useSkyUi, useStars } from "../controls/StarMode";
+import StarToggle, { StarRateControl, useSkyAllowed, useSkyUi, useStars } from "../controls/StarMode";
 import GlassToggle, { GlassTintControl, useGlass } from "../controls/GlassMode";
 import { useBarMode } from "../controls/BarMode";
 import ShapeControl from "../controls/HuBarShape";
@@ -55,13 +55,16 @@ import AccentSwitch from "../controls/AccentSwitch";
 import AccentSetSwitch from "../controls/AccentSetSwitch";
 import LogoSwitch from "../controls/LogoSwitch";
 import EntranceStyleControl, { EntranceShuffleToggle } from "../controls/EntranceStyle";
-import { ThemeColorsToggle, ThemeLooks, ThemePreview, useThemeDraft } from "../controls/ThemeSwitch";
+import { ThemeLooks, ThemePreview, ThemeVariantSelect, useThemeDraft } from "../controls/ThemeSwitch";
+import { CyberSoundToggle, CyberSoundVariantSelect } from "../controls/CyberSoundControl";
+import { useCyberSoundOn } from "../themes/cyber/sound";
 import { useLookTheme, useThemeAccent } from "@/lib/look";
+import { findTheme } from "@/lib/configs/themes.config";
 import PerfIndicator from "../widgets/PerfIndicator";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { useLocalized } from "@/lib/i18n";
-import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, prsmUi, entranceUi, lookUi, boxToneUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, customPanelUi, cyberSoundUi, accentBgUi, barModeUi, prsmUi, entranceUi, glassUi, lookUi, boxToneUi } from "@/lib/ui-strings";
 
 const BACKDROPS: BackdropChoice[] = ["none", "gradient", "luminated"];
 
@@ -93,19 +96,26 @@ export default function CustomPanel({
   const t = useLocalized(ui);
   const ct = useLocalized(customPanelUi);
   const et = useLocalized(entranceUi);
+  const gt = useLocalized(glassUi);
   const bgT = useLocalized(accentBgUi);
   const barT = useLocalized(barModeUi);
   const { t: starT, icon: skyIcon } = useSkyUi();
   const lookT = useLocalized(lookUi);
   const boxToneT = useLocalized(boxToneUi);
-  const themeHasColors = !!useLookTheme().accent;
+  const themeHasPalettes = !!useLookTheme().palettes?.length;
   const forcedScheme = !!useLookTheme().scheme;
   const forcedShape = !!useLookTheme().shape;
+  const entranceLocked = useLookTheme().id === "cyber";
+  const glassLocked = useLookTheme().id === "cyber";
   const ThemeBackdropControls = useLookTheme().backdropControls;
   const ThemeControls = useLookTheme().themeControls;
   const ownAccent = !!useThemeAccent();
   const [tab, setTab] = useState<Tab>("look");
   const themeDraft = useThemeDraft(open && tab === "look");
+  const draftHasVariants = !!findTheme(themeDraft.draft).palettes?.length;
+  const draftIsCyber = themeDraft.draft === "cyber";
+  const cyberSoundOn = useCyberSoundOn();
+  const soundT = useLocalized(cyberSoundUi);
 
   const liteOn = useLiteMode();
   const gradient = useGradientChoice();
@@ -135,6 +145,7 @@ export default function CustomPanel({
   const split = useBarMode() === "split";
   const glassOn = useGlass() !== "off";
   const starsOn = useStars();
+  const skyOn = useSkyAllowed();
 
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -229,6 +240,23 @@ export default function CustomPanel({
               <Card icon="colorFilter" title={lookT.looks} tip={lookT.tip} tipLabel={lookT.about}>
                 <ThemeLooks {...themeDraft} />
               </Card>
+              {draftHasVariants && (
+                <Card icon="spark" title={lookT.variants} tip={lookT.variantsTip} tipLabel={lookT.variants}>
+                  <ThemeVariantSelect themeId={themeDraft.draft} />
+                </Card>
+              )}
+              {draftIsCyber && (
+                <Card
+                  icon="volumeHigh"
+                  title={soundT.title}
+                  tip={soundT.tip}
+                  tipLabel={soundT.about}
+                  control={<CyberSoundToggle />}
+                  off={!cyberSoundOn}
+                >
+                  <CyberSoundVariantSelect />
+                </Card>
+              )}
               <Card icon="display" title={lookT.preview}>
                 <ThemePreview draft={themeDraft.draft} />
               </Card>
@@ -246,27 +274,18 @@ export default function CustomPanel({
               >
                 {forcedScheme && <p className="cz-note cz-note--flush">{lookT.schemeNote}</p>}
               </Card>
-              {themeHasColors && (
-                <Card
-                  icon="colorFilter"
-                  title={lookT.themeColors}
-                  tip={lookT.themeColorsTip}
-                  tipLabel={lookT.themeColors}
-                  control={<ThemeColorsToggle />}
-                />
-              )}
               {ThemeControls && <ThemeControls />}
               <Card icon="colorSwatch" title={t.colorSets}>
-                <div className={ownAccent ? "cz-locked" : undefined} aria-disabled={ownAccent || undefined}>
-                  <AccentSetSwitch />
-                </div>
+                <AccentSetSwitch />
+                {ownAccent && (
+                  <p className="cz-note cz-note--foot">{themeHasPalettes ? lookT.byThemeVariantsNote : lookT.byThemeNote}</p>
+                )}
               </Card>
-              <Card icon="paintbrush" title={t.accentColor}>
-                <div className={ownAccent ? "cz-locked" : undefined} aria-disabled={ownAccent || undefined}>
+              {!ownAccent && (
+                <Card icon="paintbrush" title={t.accentColor}>
                   <AccentSwitch />
-                </div>
-              </Card>
-              {ownAccent && <p className="cz-note">{lookT.ownAccentNote}</p>}
+                </Card>
+              )}
             </>
           )}
 
@@ -395,12 +414,16 @@ export default function CustomPanel({
                 title={t.glassBlur}
                 tip={t.glassTip}
                 tipLabel={t.aboutGlass}
-                control={<GlassToggle />}
-                off={liteOn}
+                control={<GlassToggle disabled={glassLocked} />}
+                off={liteOn || glassLocked}
               >
-                {glassOn && <GlassTintControl disabled={liteOn} />}
+                {glassLocked ? (
+                  <p className="cz-note cz-note--flush">{gt.themeLockedNote}</p>
+                ) : (
+                  glassOn && <GlassTintControl disabled={liteOn} />
+                )}
               </Card>
-              <Card
+              {skyOn && <Card
                 icon={skyIcon}
                 title={starT.stars}
                 tip={starT.starsTip}
@@ -409,13 +432,13 @@ export default function CustomPanel({
                 off={liteOn}
               >
                 {starsOn && <StarRateControl disabled={liteOn} />}
-              </Card>
+              </Card>}
               <Card
                 icon="playDotted"
                 title={et.title}
-                control={<><Icon name="shuffle" size={16} className="cz-card-control-icon" /><EntranceShuffleToggle disabled={liteOn} /></>}
+                control={<><Icon name="shuffle" size={16} className="cz-card-control-icon" /><EntranceShuffleToggle disabled={liteOn || entranceLocked} /></>}
               >
-                <EntranceStyleControl disabled={liteOn} />
+                <EntranceStyleControl disabled={liteOn} locked={entranceLocked} />
               </Card>
               {liteOn && <p className="cz-note">{ct.liteNote}</p>}
             </>

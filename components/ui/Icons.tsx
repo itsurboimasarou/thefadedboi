@@ -1,8 +1,10 @@
-import type { CSSProperties, ReactElement } from "react";
-import { useLookIcons } from "@/lib/look-icons";
-import HoverIcon from "./HoverIcon";
+import { createElement, type CSSProperties, type ReactElement } from "react";
+import { useLookTheme } from "@/lib/look";
+import { useHoverMotion } from "@/lib/functions/useHoverMotion";
+import type { ThemeIconGlyph } from "@/lib/types";
 import {
   AlbumFilled, AlbumRegular, BorderAllFilled, BorderAllRegular, BorderTopBottomFilled, BorderTopBottomRegular,
+  ArrowRepeat1Filled, ArrowRepeat1Regular, ArrowRepeatAllFilled, ArrowRepeatAllRegular, ArrowShuffleFilled, ArrowShuffleRegular,
   ArrowCounterclockwiseFilled, ArrowCounterclockwiseRegular, ArrowDownLeftFilled,
   ArrowDownLeftRegular, ArrowDownRightFilled, ArrowDownRightRegular, ArrowDownloadFilled,
   ArrowDownloadRegular, ArrowMaximizeFilled, ArrowMaximizeRegular, ArrowMinimizeFilled,
@@ -25,9 +27,9 @@ import {
   LightbulbFilled, LightbulbRegular, LocationFilled, LocationRegular, MailFilled, MailRegular,
   MicFilled, MicRegular, MoviesAndTvFilled, MoviesAndTvRegular, MusicNote2Filled, MusicNote2Regular,
   NextFilled, NextFrameFilled, NextFrameRegular, NextRegular, NotebookFilled, NotebookRegular, PaintBrushFilled, PaintBrushRegular,
-  PaintBrushSparkleFilled, PaintBucketBrushFilled, PaintBucketBrushRegular, PanelBottomFilled, PanelBottomRegular, PanelLeftFilled, PanelLeftRegular,
+  PaintBrushSparkleFilled, PaintBrushSparkleRegular, PaintBucketBrushFilled, PaintBucketBrushRegular, PanelBottomFilled, PanelBottomRegular, PanelLeftFilled, PanelLeftRegular,
   PanelRightFilled, PanelRightRegular, PauseFilled, PauseRegular, PenFilled, PenRegular, PersonFilled,
-  PersonRegular, PhoneDesktopFilled, PhoneDesktopRegular, PhoneFilled, PhoneLaptopFilled,
+  PersonRegular, PhoneDesktopFilled, PhoneDesktopRegular, PhoneFilled, PhoneLaptopFilled, PhoneLaptopRegular,
   PhoneRegular, PhotoFilterFilled, PhotoFilterRegular, PinFilled, PinRegular, PlayCircleHintFilled,
   PlayCircleHintRegular, PlayFilled, PlayRegular, PreviousFilled, PreviousRegular, ProhibitedFilled,
   ProhibitedRegular, PuzzlePieceFilled, PuzzlePieceRegular, RamFilled, RamRegular, ScalesFilled,
@@ -94,7 +96,7 @@ const fluent: Record<string, FluentIcon | [FluentIcon, FluentIcon]> = {
   contacts: [MailRegular, MailFilled],
   portfolio: [BriefcaseRegular, BriefcaseFilled],
   devices: [PhoneDesktopRegular, PhoneDesktopFilled],
-  devices3: PhoneLaptopFilled,
+  devices3: [PhoneLaptopRegular, PhoneLaptopFilled],
   colorSwatch: [ColorRegular, ColorFilled],
   shapes: [ShapesRegular, ShapesFilled],
   bars: [WebAssetRegular, WebAssetFilled],
@@ -103,7 +105,7 @@ const fluent: Record<string, FluentIcon | [FluentIcon, FluentIcon]> = {
   bubble: [BubbleMultipleRegular, BubbleMultipleFilled],
   playDotted: [PlayCircleHintRegular, PlayCircleHintFilled],
   colorFilter: [PhotoFilterRegular, PhotoFilterFilled],
-  component: PuzzlePieceFilled,
+  component: [PuzzlePieceRegular, PuzzlePieceFilled],
   clover: CloverRegular,
   cloverFilled: CloverFilled,
   componentFilled: PuzzlePieceFilled,
@@ -130,7 +132,7 @@ const fluent: Record<string, FluentIcon | [FluentIcon, FluentIcon]> = {
   arrowDownLeft: [ArrowDownLeftRegular, ArrowDownLeftFilled],
   theme: [PaintBucketBrushRegular, PaintBucketBrushFilled],
   paintbrush: [PaintBrushRegular, PaintBrushFilled],
-  wallBrush: PaintBrushSparkleFilled,
+  wallBrush: [PaintBrushSparkleRegular, PaintBrushSparkleFilled],
   chevronDown: [ChevronDownRegular, ChevronDownFilled],
   chevronLeft: [ChevronLeftRegular, ChevronLeftFilled],
   chevronRight: [ChevronRightRegular, ChevronRightFilled],
@@ -148,6 +150,9 @@ const fluent: Record<string, FluentIcon | [FluentIcon, FluentIcon]> = {
   pause: [PauseRegular, PauseFilled],
   skipBack: [PreviousRegular, PreviousFilled],
   skipForward: [NextRegular, NextFilled],
+  repeat: [ArrowRepeatAllRegular, ArrowRepeatAllFilled],
+  repeatOne: [ArrowRepeat1Regular, ArrowRepeat1Filled],
+  shuffle: [ArrowShuffleRegular, ArrowShuffleFilled],
   list: [TextBulletListRegular, TextBulletListFilled],
   sort: [ArrowSortRegular, ArrowSortFilled],
   search: SearchRegular,
@@ -177,9 +182,7 @@ const p = {
 } as const;
 
 const custom: Record<string, ReactElement> = {
-  repeat: <svg {...p}><path d="m17 1 4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="m7 23-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>,
-  repeatOne: <svg {...p}><path d="m17 1 4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="m7 23-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /><text x="12" y="16.5" fontSize="12" fontWeight="700" fill="currentColor" stroke="none" textAnchor="middle" style={{ fontFamily: "var(--font-lang), sans-serif" }}>1</text></svg>,
-  shuffle: <svg {...p} viewBox="0.5 0 24 24"><path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="m15 15 6 6" /><path d="m4 4 5 5" /></svg>,
+  ghost: <svg {...p} stroke="none" fill="currentColor" fillRule="evenodd"><path d="M3.6 10.4a8.4 8.4 0 0 1 16.8 0v9.5a2.1 2.1 0 0 1-4.2 0 2.1 2.1 0 0 1-4.2 0 2.1 2.1 0 0 1-4.2 0 2.1 2.1 0 0 1-4.2 0ZM8.3 10a1.35 1.8 0 1 0 2.7 0 1.35 1.8 0 1 0-2.7 0ZM13 10a1.35 1.8 0 1 0 2.7 0 1.35 1.8 0 1 0-2.7 0ZM11 14a1 1.4 0 1 0 2 0 1 1.4 0 1 0-2 0Z" /></svg>,
   dot: <svg {...p} fill="currentColor"><circle cx="12" cy="12" r="3.5" /></svg>,
   shapeRounded: <svg {...p} fill="currentColor"><rect x="2.5" y="7" width="19" height="10" rx="3" /></svg>,
   shapePill: <svg {...p} fill="currentColor"><rect x="2.5" y="7" width="19" height="10" rx="5" /></svg>,
@@ -190,6 +193,7 @@ const custom: Record<string, ReactElement> = {
   luminated: <svg {...p} fill="currentColor" strokeWidth={1.6}><path d="M12 2 13.53 8.3 17.8 6.2 15.7 10.47 22 12 15.7 13.53 17.8 17.8 13.53 15.7 12 22 10.47 15.7 6.2 17.8 8.3 13.53 2 12 8.3 10.47 6.2 6.2 10.47 8.3Z" /></svg>,
   rainbow: <svg {...p} viewBox="0 -2 24 24"><path d="M3 17a9 9 0 0 1 18 0" /><path d="M6.5 17a5.5 5.5 0 0 1 11 0" /><path d="M10 17a2 2 0 0 1 4 0" /></svg>,
   dualBlock: <svg {...p} fill="currentColor"><rect x="2.5" y="7" width="6.5" height="10" rx="3" /><rect x="12" y="7" width="9.5" height="10" rx="3" /></svg>,
+  power: <svg {...p} strokeWidth={2}><path d="M12 3v8" /><path d="M6.6 6.6a8 8 0 1 0 10.8 0" /></svg>,
 };
 
 const brand = { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": true } as const;
@@ -272,31 +276,54 @@ export function specIconFor(label: string, value?: string): string {
   return name === "os" && value ? osIconFor(value) : name;
 }
 
+function renderGlyph(def: ThemeIconGlyph): ReactElement {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox={def.viewBox} fill="currentColor" aria-hidden="true">
+      {def.elements.map((el, i) => {
+        const props: Record<string, string | number> = {};
+        for (const [k, v] of Object.entries(el.attributes)) {
+          const rk = k === "fill-rule" ? "fillRule" : k === "clip-rule" ? "clipRule" : k === "stroke-width" ? "strokeWidth" : k === "stroke-linecap" ? "strokeLinecap" : k === "stroke-linejoin" ? "strokeLinejoin" : k;
+          props[rk] = v;
+        }
+        return createElement(el.tag, { key: i, ...props });
+      })}
+    </svg>
+  );
+}
+
 interface IconProps {
   name: string;
   size?: number | string;
   className?: string;
   weight?: IconWeight;
+  plain?: boolean;
 }
-export default function Icon({ name, size = 20, className = "", weight }: IconProps) {
-  const themed = useLookIcons()?.[name];
-  if (themed) {
-    return (
-      <span className={`icn ${className}`} data-icon={name} data-themed="" style={{ width: size, height: size, "--icn-size": typeof size === "number" ? `${size}px` : size } as CSSProperties}>
-        <HoverIcon icon={themed} size={size} />
-      </span>
-    );
-  }
-  const entry = fluent[name];
+export default function Icon({ name, size = 20, className = "", weight, plain }: IconProps) {
+  const themed = useLookTheme().icons;
+  const fallbackName = name === "about" ? "info" : name;
+  const motion = themed?.motion?.[name] ?? themed?.motion?.[fallbackName];
+  const ref = useHoverMotion<HTMLSpanElement>(motion);
+  const glyph = themed?.swap?.[name] ?? themed?.swap?.[fallbackName] ?? fallbackName;
+  const entry = fluent[glyph];
+  const themedGlyph = themed?.glyphs?.[glyph];
+  const art = plain ? undefined : themed?.images?.[name];
   let svg: ReactElement;
-  if (entry) {
-    const Glyph = Array.isArray(entry) ? entry[weight === "Regular" ? 0 : 1] : entry;
+  if (art) {
+    const small = typeof size === "number" && size <= 18;
+    svg = <img src={small ? art.small : art.large} alt="" aria-hidden="true" draggable={false} decoding="async" />;
+  } else if (themedGlyph) {
+    const def = Array.isArray(themedGlyph)
+      ? themedGlyph[(weight ?? themed?.weight) === "Filled" ? 1 : 0]
+      : (themedGlyph as ThemeIconGlyph);
+    svg = renderGlyph(def);
+  } else if (entry) {
+    const Glyph = Array.isArray(entry) ? entry[(themed?.weight ?? weight) === "Regular" ? 0 : 1] : entry;
     svg = <Glyph aria-hidden="true" />;
   } else {
-    svg = custom[name] ?? osMarks[name] ?? custom.dot;
+    svg = custom[glyph] ?? osMarks[glyph] ?? custom.dot;
   }
   return (
-    <span className={`icn ${className}`} data-icon={name} style={{ width: size, height: size, "--icn-size": typeof size === "number" ? `${size}px` : size } as CSSProperties}>
+    <span ref={ref} className={`icn ${className}`} data-icon={name} data-motion={motion} style={{ width: size, height: size, "--icn-size": typeof size === "number" ? `${size}px` : size } as CSSProperties}>
       {svg}
     </span>
   );

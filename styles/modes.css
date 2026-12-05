@@ -2,7 +2,6 @@
    Mode overrides: mobile, desktop, reduced motion, lite mode.
    Load LAST — these must win the cascade by order. */
 
-/* ── Mobile ─────────────────────────────────────────── */
 /* ── Compact ────────────────────────────────────────────*/
 html:where(.compact) {
   font-size: 15px;
@@ -20,22 +19,20 @@ html:where(.compact) {
   font-size: 0.72rem;
 }
 
+/* Compact: the bar hugs its icons instead of spanning a fixed width. */
 :where(html.compact) .hubar--top,
 :where(html.compact) .hubar--bottom {
-  width: min(385px, calc(100vw - 32px));
-  min-width: 301px;
-  min-height: 51px;
-  max-width: 385px;
-  max-height: 62px;
-  container-type: inline-size;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  max-height: 52px;
 }
 
 :where(html.compact) .hubar--top {
-  top: 16px;
+  top: 12px;
   left: 0;
   right: 0;
   margin-inline: auto;
-  padding: 8px 10px;
+  padding: 5px 8px;
 }
 :where(html.compact) .hubar--top.hubar--hidden {
   translate: 0 calc(-100% - 7px);
@@ -47,7 +44,7 @@ html:where(.compact) {
   left: 0;
   right: 0;
   margin-inline: auto;
-  padding: 8px 10px;
+  padding: 5px 8px;
 }
 :where(html.compact) .hubar--bottom.hubar--hidden {
   translate: 0 calc(100% + 6px);
@@ -59,12 +56,12 @@ html:where(.compact) {
 :where(html.compact) .hubar-item:active,
 :where(html.compact) .hubar-item,
 :where(html.compact) .hubar-trigger {
-  width: min(44px, calc((100cqw - 71px) / 7));
-  height: min(44px, calc((100cqw - 71px) / 7));
+  width: 38px;
+  height: 38px;
 }
 :where(html.compact) .hubar-item .icn {
-  width: min(22px, calc((100cqw - 71px) / 14));
-  height: min(22px, calc((100cqw - 71px) / 14));
+  width: 20px;
+  height: 20px;
 }
 
 :where(html.compact) .hubar-group--end { display: none; }
@@ -316,7 +313,7 @@ body:has(.statusbar--bottom) .backdrop-tools {
   .album-grid { --row-h: 230px; }
 }
 
-/* ── Narrow only, height irrelevant (was max-width: 798px) ─────── */
+/* ── Narrow only, height irrelevant ────────────────────────────── */
 :where(html.compact) .glance-row--autohide { display: none; }
 
 :where(html.narrow) .app-root:has(.hubar--bottom) .control-panel.control-panel {
@@ -383,7 +380,7 @@ body:has(.statusbar--bottom) .backdrop-tools {
   html.lite-mode .main { transition: none; }
 }
 
-/* ── Not compact (was min-width: 799px and min-height: 601px) ──── */
+/* ── Not compact ───────────────────────────────────────────────── */
 :where(html:not(.compact)) .hubar--top,
 :where(html:not(.compact)) .hubar--bottom {
   gap: clamp(32px, 7vw, 140px);
@@ -521,7 +518,7 @@ body:has(.statusbar--bottom) .backdrop-tools {
 
 /* Left/Right: the 62px vertical capsule has no room for a marquee title
    row, so now-playing collapses to an icon-only circle (matching the
-   other 44px hubar-item cells) and the volume slider turns vertical. */
+   other 44px hubar-item cells). */
 :where(html:not(.compact)) .hubar--left .hubar-nowplaying-group,
 :where(html:not(.compact)) .hubar--right .hubar-nowplaying-group {
   flex-direction: column;
@@ -542,7 +539,7 @@ body:has(.statusbar--bottom) .backdrop-tools {
 }
 
 
-/* ── Not narrow (was min-width: 799px) ─────────────────────────── */
+/* ── Not narrow ────────────────────────────────────────────────── */
 :where(html:not(.narrow)) .control-panel {
   width: min(500px, calc(100vw - 32px));
   --panel-pad-x: 20px;
@@ -604,10 +601,9 @@ html.lite-mode *::after {
   transition-duration: 0.01ms !important;
 }
 
-/* Lite mode: no blur, no translucency — solid surfaces.
-   No !important here: it silently defeated the glass toggle, leaving the
-   surface translucent but unblurred (the worst of both). The background is
-   restored alongside so lite mode always lands on genuinely opaque chrome. */
+/* Lite mode: solid surfaces, no blur. No !important here: with it, the glass
+   toggle left surfaces translucent but unblurred. The background is reset
+   alongside so lite chrome is always opaque. */
 html.lite-mode .glass,
 html.lite-mode .theme-switch,
 html.lite-mode .like-bubble,
@@ -657,7 +653,8 @@ html.lite-mode .page-progress-bar--secondary { display: none; }
 
 html.lite-mode .thumb-loader::after { animation: none; }
 
-/* Lite mode: stop the only permanently-running animation on the page. */
+/* Lite mode: stop the status dot, which otherwise pulses for as long as the
+   page is open. */
 html.lite-mode .status-dot,
 html.lite-mode .status-dot::after { animation: none; }
 html.lite-mode .status-dot::after { opacity: 0; }

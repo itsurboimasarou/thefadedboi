@@ -4,6 +4,7 @@ import { useLiteMode } from "./LiteMode";
 import { useLocalized } from "@/lib/i18n";
 import { glassUi as ui } from "@/lib/ui-strings";
 import { createSetting } from "@/lib/setting";
+import { getLook } from "@/lib/look";
 
 export type GlassLevel = "off" | "hubar" | "all";
 
@@ -23,8 +24,9 @@ const glassSetting = createSetting<GlassLevel>({
   serialize: (v) => (v === "all" ? "2" : v === "hubar" ? "1" : "0"),
   apply: (v) => {
     const c = document.documentElement.classList;
-    c.toggle("glass-fx", v !== "off");
-    c.toggle("glass-fx--all", v === "all");
+    const locked = getLook() === "cyber";
+    c.toggle("glass-fx", !locked && v !== "off");
+    c.toggle("glass-fx--all", !locked && v === "all");
   },
 });
 
@@ -74,10 +76,19 @@ export const getGlass = glassSetting.get;
 export const setGlass = glassSetting.set;
 export const useGlass = glassSetting.use;
 
-export default function GlassToggle() {
+export function reapplyGlassForTheme() {
+  const v = getGlass();
+  const c = document.documentElement.classList;
+  const locked = getLook() === "cyber";
+  c.toggle("glass-fx", !locked && v !== "off");
+  c.toggle("glass-fx--all", !locked && v === "all");
+}
+
+export default function GlassToggle({ disabled = false }: { disabled?: boolean }) {
   const t = useLocalized(ui);
   const level = useGlass();
-  const locked = useLiteMode();
+  const locked = useLiteMode() || disabled;
+  const shownLevel: GlassLevel = disabled ? "off" : level;
   const labels: Record<GlassLevel, string> = { off: t.off, hubar: t.hubar, all: t.all };
 
   return (
@@ -85,7 +96,7 @@ export default function GlassToggle() {
       className="tri-switch"
       role="radiogroup"
       aria-label={t.glass}
-      data-pos={LEVELS.indexOf(level)}
+      data-pos={LEVELS.indexOf(shownLevel)}
       aria-disabled={locked || undefined}
     >
       <span className="knob" aria-hidden="true" />
@@ -94,7 +105,7 @@ export default function GlassToggle() {
           key={l}
           type="button"
           role="radio"
-          aria-checked={level === l}
+          aria-checked={shownLevel === l}
           aria-label={labels[l]}
           data-tip={labels[l]}
           className="tri-switch-slot"

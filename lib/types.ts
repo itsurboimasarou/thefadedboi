@@ -1,4 +1,4 @@
-import type { ComponentType, CSSProperties, ReactNode, RefAttributes } from "react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 import type { StaticImageData } from "next/image";
 import type { Localized } from "./i18n";
 import type { AccentVariant } from "./configs/accents.config";
@@ -143,13 +143,24 @@ export interface DeviceSection {
 
 export interface WithChildren { children?: ReactNode }
 
-export interface ThemeIconHandle {
-  startAnimation: () => void;
-  stopAnimation: () => void;
+export type IconMotion =
+  | "wiggle" | "bounce" | "spin" | "swing" | "pulse" | "pop"
+  | "nudge" | "shake" | "tada" | "rubber" | "heartbeat" | "flip";
+
+export interface ThemeIconArt { small: string; large: string }
+
+export interface ThemeIconGlyph {
+  viewBox: string;
+  elements: ReadonlyArray<{ tag: string; attributes: Record<string, string | number> }>;
 }
-export type ThemeIcon = ComponentType<
-  { size?: number | string; className?: string } & RefAttributes<ThemeIconHandle>
->;
+
+export interface ThemeIcons {
+  images?: Record<string, ThemeIconArt>;
+  glyphs?: Record<string, ThemeIconGlyph | readonly [ThemeIconGlyph, ThemeIconGlyph]>;
+  weight?: "Regular" | "Filled";
+  swap?: Record<string, string>;
+  motion?: Record<string, IconMotion>;
+}
 
 export interface SkyRate { gapMin: number; gapMax: number; maxLive: number }
 export interface ThemeSky {
@@ -169,6 +180,13 @@ export interface ThemeSky {
   }>;
 }
 
+export interface ThemePalette {
+  key: string;
+  name: Localized<string>;
+  accent: { dark: AccentVariant; light: AccentVariant };
+  preview?: { dark: StaticImageData; light: StaticImageData };
+}
+
 export interface ThemeDef {
   id: string;
   name: string;
@@ -177,10 +195,13 @@ export interface ThemeDef {
   backdrop?: boolean;
   season?: { from: [number, number]; to: [number, number] };
   sky?: ThemeSky;
+  stars?: boolean;
   scheme?: "dark" | "light";
   shape?: "rounded" | "pill";
   accent?: { dark: AccentVariant; light: AccentVariant };
-  icons?: () => Promise<Record<string, ThemeIcon>>;
+  palettes?: ThemePalette[];
+  windowMotion?: "aero";
+  icons?: ThemeIcons;
   scene?: ComponentType;
   themeControls?: ComponentType;
   backdropControls?: ComponentType;

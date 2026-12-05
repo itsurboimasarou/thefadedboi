@@ -3,11 +3,13 @@ import Image from "next/image";
 import Icon from "../ui/Icons";
 import SetSelect from "./SetSelect";
 import { reapplyAccentForTheme } from "./AccentSwitch";
+import { reapplyGlassForTheme } from "./GlassMode";
 import { THEME_EVT, getThemeMode, reapplyThemeMode, resolveTheme } from "./ThemeToggle";
 import { useLocalized } from "@/lib/i18n";
 import { lookUi as ui } from "@/lib/ui-strings";
 import { findTheme, themes } from "@/lib/configs/themes.config";
-import { inSeason, setLook, setPageColors, useLook, useThemeAccent } from "@/lib/look";
+import { getLook, inSeason, setLook, setPageColors, setPalette, useLook, usePalette } from "@/lib/look";
+import { playCyberSound } from "../themes/cyber/sound";
 import { useLang, type Lang } from "./LangSwitch";
 import type { ThemeDef } from "@/lib/types";
 
@@ -20,9 +22,12 @@ export interface ThemeDraft {
 }
 
 export function applyLook(id: string) {
+  const prev = getLook();
   setLook(id);
   reapplyThemeMode();
   reapplyAccentForTheme();
+  reapplyGlassForTheme();
+  if (id === "cyber" && prev !== "cyber") playCyberSound("logon");
 }
 
 export function useThemeDraft(keep: boolean): ThemeDraft {
@@ -82,24 +87,24 @@ export function ThemeLooks({ active, draft, pick, apply }: ThemeDraft) {
   );
 }
 
-export function ThemeColorsToggle() {
+export function ThemeVariantSelect({ themeId }: { themeId: string }) {
   const t = useLocalized(ui);
-  const on = !!useThemeAccent();
+  const lang = useLang();
+  const theme = findTheme(themeId);
+  const current = usePalette(theme);
+  if (!theme.palettes?.length) return null;
+  const options = theme.palettes.map((p) => ({ key: p.key, label: p.name[lang] }));
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={t.themeColors}
-      data-tip={t.themeColors}
-      className="theme-switch lite-switch"
-      onClick={() => {
-        setPageColors(on);
-        reapplyAccentForTheme();
+    <SetSelect
+      value={current ?? theme.palettes[0].key}
+      options={options}
+      onPick={(key) => {
+        setPalette(key, theme);
+        setPageColors(false, theme.id);
+        if (theme.id === getLook()) reapplyAccentForTheme();
       }}
-    >
-      <span className="knob" aria-hidden="true" />
-    </button>
+      label={t.variant}
+    />
   );
 }
 
@@ -119,13 +124,15 @@ export function ThemePreview({ draft }: { draft: string }) {
   const theme = findTheme(draft);
   const wanted = useWantedScheme();
   const scheme = theme.scheme ?? wanted;
-  const shot = theme.preview?.[scheme];
+  const variantKey = usePalette(theme);
+  const variant = theme.palettes?.find((p) => p.key === variantKey);
+  const shot = variant?.preview?.[scheme] ?? theme.preview?.[scheme];
 
   return (
     <div className="theme-preview">
       {shot ? (
         <Image
-          key={`${theme.id}-${scheme}`}
+          key={`${theme.id}-${variantKey ?? ""}-${scheme}`}
           className="theme-preview-img"
           src={shot}
           alt={`${t.preview}: ${theme.name}`}

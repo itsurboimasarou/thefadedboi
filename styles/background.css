@@ -1,7 +1,6 @@
 /* ═══ background.css ═══
-   Background layers: video backdrop, shooting stars. */
-
-/* html, body {background: var(--bg);} */
+   Background layers: accent wash, grain, gradient tones, drift, Luminated,
+   video backdrop, shooting stars. */
 
 .orb-field {
   position: fixed;
@@ -327,6 +326,7 @@ html.has-bg-video[data-theme="light"] .logo-mark {
 }
 
 html.has-bg-video .desktop-icons {
+  --bg: #000000;
   --ink: #eaf4fb;
   --ink-dim: #8fa6bf;
   --accent: var(--accent-dark-custom, var(--accent-custom, #6fd6b4));

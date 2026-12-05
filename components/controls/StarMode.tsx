@@ -4,6 +4,10 @@ import { createSetting } from "@/lib/setting";
 import { useLocalized } from "@/lib/i18n";
 import { starsUi } from "@/lib/ui-strings";
 import { useLookTheme } from "@/lib/look";
+import type { ThemeDef } from "@/lib/types";
+
+export const skyAllowed = (theme: ThemeDef): boolean => !!theme.sky || !!theme.stars;
+export const useSkyAllowed = (): boolean => skyAllowed(useLookTheme());
 
 export function useSkyUi() {
   const sky = useLookTheme().sky;

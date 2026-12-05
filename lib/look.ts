@@ -1,13 +1,15 @@
 import { useSyncExternalStore } from "react";
 import { createSetting } from "@/lib/setting";
-import { DEFAULT_THEME, findTheme, themes } from "./configs/themes.config";
-import type { ThemeDef } from "./types";
+import { DEFAULT_THEME, RENAMED_THEMES, findTheme, themes } from "./configs/themes.config";
+import type { ThemeDef, ThemePalette } from "./types";
 import { homeStatus } from "./configs/home.config";
 
 export const LOOK_KEY = "look";
 export const LOOK_EVT = "look-change";
 export const LOOK_COLORS_EVT = "look-colors-change";
+export const LOOK_PALETTE_EVT = "look-palette-change";
 export const lookColorsKey = (id: string) => `look-colors-${id}`;
+export const lookPaletteKey = (id: string) => `look-palette-${id}`;
 
 const lookSetting = createSetting<string>({
   key: LOOK_KEY,
@@ -19,10 +21,46 @@ const lookSetting = createSetting<string>({
   },
   apply: (id) => {
     const root = document.documentElement;
-    root.dataset.look = findTheme(id).id;
+    const theme = findTheme(id);
+    root.dataset.look = theme.id;
     root.dataset.lookColors = usesPageColors(id) ? "page" : "theme";
+    const palette = getPalette(theme);
+    if (palette) root.dataset.lookPalette = palette.key;
+    else delete root.dataset.lookPalette;
+    if (theme.windowMotion) root.dataset.windowMotion = theme.windowMotion;
+    else delete root.dataset.windowMotion;
   },
 });
+
+export function getPalette(theme: ThemeDef = getLookTheme()): ThemePalette | undefined {
+  if (!theme.palettes?.length) return undefined;
+  let key: string | null = null;
+  try {
+    key = localStorage.getItem(lookPaletteKey(theme.id));
+  } catch {}
+  return theme.palettes.find((p) => p.key === key) ?? theme.palettes[0];
+}
+
+export function setPalette(key: string, theme: ThemeDef = getLookTheme()) {
+  if (!theme.palettes?.some((p) => p.key === key)) return;
+  try {
+    localStorage.setItem(lookPaletteKey(theme.id), key);
+  } catch {}
+  if (theme.id === getLook()) document.documentElement.dataset.lookPalette = key;
+  window.dispatchEvent(new CustomEvent(LOOK_PALETTE_EVT, { detail: key }));
+}
+
+const subscribePalette = (onChange: () => void) => {
+  window.addEventListener(LOOK_EVT, onChange);
+  window.addEventListener(LOOK_PALETTE_EVT, onChange);
+  return () => {
+    window.removeEventListener(LOOK_EVT, onChange);
+    window.removeEventListener(LOOK_PALETTE_EVT, onChange);
+  };
+};
+
+export const usePalette = (theme?: ThemeDef): string | null =>
+  useSyncExternalStore(subscribePalette, () => getPalette(theme)?.key ?? null, () => null);
 
 export const getLook = lookSetting.get;
 export const setLook = lookSetting.set;
@@ -40,27 +78,29 @@ export function usesPageColors(id: string = getLook()): boolean {
   }
 }
 
-export function setPageColors(on: boolean) {
-  const id = getLook();
+export function setPageColors(on: boolean, id: string = getLook()) {
   try {
     if (on) localStorage.setItem(lookColorsKey(id), "page");
     else localStorage.removeItem(lookColorsKey(id));
   } catch {}
-  document.documentElement.dataset.lookColors = on ? "page" : "theme";
+  if (id === getLook()) document.documentElement.dataset.lookColors = on ? "page" : "theme";
   window.dispatchEvent(new CustomEvent(LOOK_COLORS_EVT, { detail: on }));
 }
 
 export function getThemeAccent(): ThemeDef["accent"] {
   const theme = getLookTheme();
-  return theme.accent && !usesPageColors(theme.id) ? theme.accent : undefined;
+  if (!theme.accent || usesPageColors(theme.id)) return undefined;
+  return getPalette(theme)?.accent ?? theme.accent;
 }
 
 const subscribeColors = (onChange: () => void) => {
   window.addEventListener(LOOK_EVT, onChange);
   window.addEventListener(LOOK_COLORS_EVT, onChange);
+  window.addEventListener(LOOK_PALETTE_EVT, onChange);
   return () => {
     window.removeEventListener(LOOK_EVT, onChange);
     window.removeEventListener(LOOK_COLORS_EVT, onChange);
+    window.removeEventListener(LOOK_PALETTE_EVT, onChange);
   };
 };
 
@@ -110,22 +150,22 @@ export const lookSchemeInit = (() => {
   const seasons = JSON.stringify(Object.fromEntries(themes.filter((t) => t.season).map((t) => [t.id, [dateKey(...t.season!.from), dateKey(...t.season!.to)]])));
   const schemes = JSON.stringify(Object.fromEntries(themes.filter((t) => t.scheme).map((t) => [t.id, t.scheme])));
   const fallback = JSON.stringify(DEFAULT_THEME);
-  return `var lk=${fallback};try{lk=localStorage.getItem(${JSON.stringify(LOOK_KEY)});if(${ids}.indexOf(lk)<0)lk=${fallback};var se=(${seasons})[lk];if(se){var pp=new Intl.DateTimeFormat("en-US",{timeZone:${JSON.stringify(SEASON_ZONE)},month:"numeric",day:"numeric"}).formatToParts(new Date()),mm=0,dd=0;for(var pi=0;pi<pp.length;pi++){if(pp[pi].type==="month")mm=+pp[pi].value;if(pp[pi].type==="day")dd=+pp[pi].value;}var md=mm*100+dd;if(!(se[0]<=se[1]?md>=se[0]&&md<=se[1]:md>=se[0]||md<=se[1]))lk=${fallback};}var sc=(${schemes})[lk];if(sc){t=sc;document.documentElement.dataset.theme=t;}}catch(e){lk=${fallback};}`;
+  const renamed = JSON.stringify(RENAMED_THEMES);
+  return `var lk=${fallback};try{lk=localStorage.getItem(${JSON.stringify(LOOK_KEY)});var rn=(${renamed})[lk];if(rn){var oc=localStorage.getItem("look-colors-"+lk);localStorage.setItem(${JSON.stringify(LOOK_KEY)},rn);if(oc!==null){localStorage.setItem("look-colors-"+rn,oc);localStorage.removeItem("look-colors-"+lk);}lk=rn;}if(${ids}.indexOf(lk)<0)lk=${fallback};var se=(${seasons})[lk];if(se){var pp=new Intl.DateTimeFormat("en-US",{timeZone:${JSON.stringify(SEASON_ZONE)},month:"numeric",day:"numeric"}).formatToParts(new Date()),mm=0,dd=0;for(var pi=0;pi<pp.length;pi++){if(pp[pi].type==="month")mm=+pp[pi].value;if(pp[pi].type==="day")dd=+pp[pi].value;}var md=mm*100+dd;if(!(se[0]<=se[1]?md>=se[0]&&md<=se[1]:md>=se[0]||md<=se[1]))lk=${fallback};}var sc=(${schemes})[lk];if(sc){t=sc;document.documentElement.dataset.theme=t;}}catch(e){lk=${fallback};}`;
 })();
 
 export const lookInit = (() => {
   const ids = JSON.stringify(themes.map((t) => t.id));
-  const accents = JSON.stringify(
+  const tones = (a: NonNullable<ThemeDef["accent"]>) =>
+    Object.fromEntries((["dark", "light"] as const).map((tone) => [tone, [a[tone].accent, a[tone].soft, a[tone].contrast]]));
+  const accents = JSON.stringify(Object.fromEntries(themes.filter((t) => t.accent).map((t) => [t.id, tones(t.accent!)])));
+  const palettes = JSON.stringify(
     Object.fromEntries(
       themes
-        .filter((t) => t.accent)
-        .map((t) => [t.id, Object.fromEntries(
-          (["dark", "light"] as const).map((tone) => {
-            const v = t.accent![tone];
-            return [tone, [v.accent, v.soft, v.contrast]];
-          })
-        )])
+        .filter((t) => t.palettes?.length)
+        .map((t) => [t.id, { first: t.palettes![0].key, all: Object.fromEntries(t.palettes!.map((p) => [p.key, tones(p.accent)])) }])
     )
   );
-  return `try{if(${ids}.indexOf(lk)<0)lk=${JSON.stringify(DEFAULT_THEME)};document.documentElement.dataset.look=lk;var pc=localStorage.getItem("look-colors-"+lk)==="page";document.documentElement.dataset.lookColors=pc?"page":"theme";var la=pc?null:(${accents})[lk];if(la){var ld=la.dark;la=la[t==="light"?"light":"dark"];var ls=document.documentElement.style;ls.setProperty("--accent-custom",la[0]);ls.setProperty("--accent-soft-custom",la[1]);ls.setProperty("--accent-contrast-custom",la[2]);ls.setProperty("--accent-dark-custom",ld[0]);ls.setProperty("--accent-soft-dark-custom",ld[1]);ls.setProperty("--accent-contrast-dark-custom",ld[2]);}}catch(e){}`;
+  const motions = JSON.stringify(Object.fromEntries(themes.filter((t) => t.windowMotion).map((t) => [t.id, t.windowMotion])));
+  return `try{if(${ids}.indexOf(lk)<0)lk=${JSON.stringify(DEFAULT_THEME)};var de=document.documentElement;de.dataset.look=lk;var wm=(${motions})[lk];if(wm)de.dataset.windowMotion=wm;var pc=localStorage.getItem("look-colors-"+lk)==="page";de.dataset.lookColors=pc?"page":"theme";var la=(${accents})[lk];var pl=(${palettes})[lk];if(pl){var pk=localStorage.getItem("look-palette-"+lk);if(!pl.all[pk])pk=pl.first;de.dataset.lookPalette=pk;la=pl.all[pk];}if(pc)la=null;if(la){var ld=la.dark;la=la[t==="light"?"light":"dark"];var ls=document.documentElement.style;ls.setProperty("--accent-custom",la[0]);ls.setProperty("--accent-soft-custom",la[1]);ls.setProperty("--accent-contrast-custom",la[2]);ls.setProperty("--accent-dark-custom",ld[0]);ls.setProperty("--accent-soft-dark-custom",ld[1]);ls.setProperty("--accent-contrast-dark-custom",ld[2]);}}catch(e){}`;
 })();

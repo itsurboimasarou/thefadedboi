@@ -1,0 +1,3801 @@
+html[data-look="cyber"] {
+  --radius: 6px;
+  --app-radius: 8px;
+  --bg: #0f1620;
+  --bg-plain: #0f1620;
+  --ink: #eef4fb;
+  --ink-dim: #9ab0c8;
+  --ink-solid: #eef4fb;
+  --ink-dim-solid: #9ab0c8;
+  --app-solid: #131b26;
+  --glass: #182230;
+  --glass-strong: #1f2c3e;
+  --glass-border: rgb(156 196 240 / 0.2);
+  --hubar-solid: #162333;
+
+  --aero-base: #223447;
+  --aero-glass: color-mix(in srgb, #bfe4ff 24%, var(--aero-base));
+  --aero-glass-inactive: color-mix(in srgb, #bfe4ff 12%, #1f2b38);
+  --aero-alpha: 36%;
+  --aero-blur: blur(13px) saturate(1.45) brightness(1.03);
+  --aero-edge: rgb(0 0 0 / 0.58);
+  --aero-rim: rgb(255 255 255 / 0.2);
+  --aero-title: #ffffff;
+  --aero-title-glow: 0 0 8px rgb(0 0 0 / 0.8), 0 0 2px rgb(0 0 0 / 0.65);
+  --aero-sheen:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1) 0px, rgb(255 255 255 / 0) 26px);
+  /* Gloss for glass surfaces and for buttons painted in a solid colour. */
+  --aero-gloss: linear-gradient(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.07));
+  --aero-shine: linear-gradient(rgb(255 255 255 / 0.36), rgb(255 255 255 / 0.14) 50%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.1));
+  --aero-press: linear-gradient(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.06) 50%, rgb(0 0 0 / 0) 50%, rgb(255 255 255 / 0.08));
+  --aero-hot: radial-gradient(120% 85% at 50% 100%, color-mix(in srgb, var(--accent) 58%, transparent), transparent 72%);
+  --aero-hover-glow: 0 0 8px color-mix(in srgb, var(--accent) 44%, transparent);
+  --aero-head: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0));
+  --aero-close: #c4402a;
+  --aero-close-hot: #e8532f;
+  --aero-close-down: #9b2c1a;
+
+  /* Explorer's hover and selection, the push button, the heading blue, and framed panels. */
+  --w7-hover-bg:
+    radial-gradient(110% 90% at 50% 100%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%),
+    linear-gradient(rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.04));
+  --w7-hover-line: color-mix(in srgb, var(--accent) 58%, rgb(160 205 250 / 0.55));
+  --w7-sel-bg: linear-gradient(color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent) 16%, transparent));
+  --w7-sel-line: color-mix(in srgb, var(--accent) 78%, #ffffff);
+  --w7-btn: linear-gradient(#4a4f57, #3d424a 45%, #32363d 45%, #2a2e34);
+  --w7-btn-line: #15181c;
+  --w7-btn-hot:
+    radial-gradient(115% 85% at 50% 100%, color-mix(in srgb, var(--accent) 46%, transparent), transparent 72%),
+    linear-gradient(#4e6a88, #3f5a78 45%, #2f4b6a 45%, #2a4563);
+  --w7-btn-hot-line: color-mix(in srgb, var(--accent) 76%, #7ab8ff);
+  --w7-btn-down: linear-gradient(#2a4563, #2f4b6a 45%, #3f5a78 45%, #4e6a88);
+  --w7-btn-ink: #f2f4f7;
+  --w7-heading: #88bdff;
+  --w7-link: #70b7ff;
+  --w7-link-hot: #a3d2ff;
+  --w7-rule: rgb(156 196 240 / 0.2);
+  --w7-frame-bg: #17202c;
+  --w7-frame-line: #2c3b4f;
+  --w7-frame-head: linear-gradient(180deg, #223043 0%, #192433 100%);
+  --w7-sidebar-bg: #141d29;
+  --w7-cmdbar: linear-gradient(180deg, #223044 0%, #1a2636 49%, #15202e 50%, #1c2a3c 100%);
+  --w7-cmdbar-line: rgb(156 196 240 / 0.22);
+  /* Windows Media Player 12 / unified Windows 7 dialog foreground, dock & footer */
+  --w7-wmp-fg:
+    radial-gradient(ellipse 95% 42% at 50% 100%, color-mix(in srgb, var(--accent) 18%, rgb(26 105 205 / 0.22)), transparent 74%),
+    linear-gradient(180deg, #161f2c 0%, #111823 64%, #0d141e 100%);
+  --w7-wmp-dock:
+    linear-gradient(180deg, rgb(255 255 255 / 0.13) 0%, rgb(255 255 255 / 0.04) 48%, rgb(0 0 0 / 0.2) 50%, rgb(255 255 255 / 0.06) 100%),
+    #141e2c;
+  --w7-dialog-foot: #151e2b;
+  --w7-client-rim: rgb(255 255 255 / 0.12);
+  /* Text boxes, drop-down lists, check boxes, scroll tracks. */
+  --w7-field: #141922;
+  --w7-field-line: #3b4352;
+  --w7-field-hot: #5a8fd0;
+  --w7-menu-bg: #1b2430;
+  --w7-menu-line: #3c4d63;
+  --w7-menu-rim: rgb(255 255 255 / 0.1);
+  --w7-menu-gutter: linear-gradient(90deg, rgb(0 0 0 / 0.44) 0 1px, rgb(255 255 255 / 0.1) 1px 2px);
+  --w7-menu-hover-rim: rgb(255 255 255 / 0.16);
+  --w7-box: linear-gradient(135deg, #1b222d, #293342);
+  --w7-box-hot: linear-gradient(135deg, #1c2c42, #2e4c6e);
+  --w7-box-line: #5d6a7d;
+  --w7-check: #8ecaff;
+  --w7-track: linear-gradient(90deg, #161a21, #1f242d);
+  --w7-progress: linear-gradient(#8de38d, #39c039 45%, #16a316 55%, #2fbb2f);
+
+  --app-line: var(--aero-edge);
+  --app-shadow: inset 0 0 0 1px var(--aero-rim), 0 22px 56px rgb(0 0 0 / 0.5);
+  --app-shadow-back: inset 0 0 0 1px var(--aero-rim), 0 10px 28px rgb(0 0 0 / 0.34);
+
+  /* Wallpaper gradient shared between .orb-field and Customize's .grad-preview. */
+  --cy-wall:
+    radial-gradient(115% 68% at 62% 112%, rgb(110 198 255 / 0.42), transparent 56%),
+    radial-gradient(52% 40% at 58% 54%, rgb(195 234 255 / 0.24), transparent 68%),
+    radial-gradient(18% 18% at 24% 30%, rgb(135 210 255 / 0.14), transparent 70%),
+    radial-gradient(14% 14% at 82% 24%, rgb(170 226 255 / 0.12), transparent 70%),
+    repeating-conic-gradient(from 190deg at 58% 60%, rgb(255 255 255 / 0) 0deg 9deg, rgb(255 255 255 / 0.038) 11deg, rgb(255 255 255 / 0) 13deg 17deg),
+    linear-gradient(158deg, color-mix(in srgb, var(--accent) 18%, #072d5e) 0%, color-mix(in srgb, var(--accent) 22%, #11559c) 46%, color-mix(in srgb, var(--accent) 14%, #083973) 72%, #041b3d 100%);
+}
+
+html[data-look="cyber"][data-theme="light"] {
+  --bg: #eef3f9;
+  --bg-plain: #eef3f9;
+  --ink: #101820;
+  --ink-dim: #4c5d72;
+  --ink-solid: #101820;
+  --ink-dim-solid: #4c5d72;
+  --app-solid: #ffffff;
+  --glass: #f6f9fd;
+  --glass-strong: #eaf2fb;
+  --glass-border: #c5d4e6;
+  --hubar-solid: #cde0f2;
+
+  /* Windows 7 Frost Aero Glass in light mode (crystal ice-frost tint) */
+  --aero-base: #d4e8fa;
+  --aero-glass: color-mix(in srgb, #e6f4ff 52%, var(--aero-base));
+  --aero-glass-inactive: color-mix(in srgb, #d7e4f2 72%, #bfcddb);
+  --aero-alpha: 34%;
+  --aero-blur: blur(13px) saturate(1.48) brightness(1.05);
+  --aero-edge: rgb(0 0 0 / 0.38);
+  --aero-rim: rgb(255 255 255 / 0.62);
+  --aero-title: #000000;
+  --aero-title-glow: 0 0 10px #ffffff, 0 0 6px #ffffff, 0 0 3px #ffffff;
+  --aero-sheen:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22) 0px, rgb(255 255 255 / 0) 26px);
+  --aero-gloss: linear-gradient(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.36) 50%, rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0.32));
+  --aero-shine: linear-gradient(rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.18) 50%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.14));
+  --aero-head: linear-gradient(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0));
+  --aero-hover-glow: 0 0 7px color-mix(in srgb, var(--accent) 36%, transparent);
+  --w7-hover-bg:
+    radial-gradient(110% 90% at 50% 100%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 72%),
+    linear-gradient(#fafbfd, #ebf3fd);
+  --w7-hover-line: color-mix(in srgb, var(--accent) 52%, #b8d6fb);
+  --w7-sel-bg: linear-gradient(color-mix(in srgb, var(--accent) 12%, #f4f9ff), color-mix(in srgb, var(--accent) 24%, #ddecfc));
+  --w7-sel-line: color-mix(in srgb, var(--accent) 68%, #84acdd);
+  --w7-btn: linear-gradient(#f2f2f2, #ebebeb 45%, #dddddd 45%, #cfcfcf);
+  --w7-btn-line: #707070;
+  --w7-btn-hot:
+    radial-gradient(115% 85% at 50% 100%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 74%),
+    linear-gradient(#eaf6fd, #d9f0fc 45%, #bee6fd 45%, #a7d9f5);
+  --w7-btn-hot-line: color-mix(in srgb, var(--accent) 72%, #3c7fb1);
+  --w7-btn-down: linear-gradient(#e5f4fc, #c4e5f6 45%, #98d1ef 45%, #68b3db);
+  --w7-btn-ink: #000000;
+  --w7-heading: #003399;
+  --w7-link: #0066cc;
+  --w7-link-hot: #3399ff;
+  --w7-rule: #d5dfe5;
+  --w7-frame-bg: #fafcff;
+  --w7-frame-line: #cfd9e3;
+  --w7-frame-head: linear-gradient(180deg, #ffffff 0%, #eef4fa 100%);
+  --w7-sidebar-bg: #f1f5fb;
+  --w7-cmdbar: linear-gradient(180deg, #f5f9fd 0%, #e4effb 49%, #d2e4f8 50%, #e8f1fb 100%);
+  --w7-cmdbar-line: #b9cce0;
+  --w7-wmp-fg:
+    radial-gradient(ellipse 95% 42% at 50% 100%, color-mix(in srgb, var(--accent) 16%, rgb(156 205 248 / 0.34)), transparent 74%),
+    linear-gradient(180deg, #ffffff 0%, #f5f9fe 64%, #e8f1fb 100%);
+  --w7-wmp-dock:
+    linear-gradient(180deg, rgb(255 255 255 / 0.9) 0%, rgb(234 244 253 / 0.78) 48%, rgb(206 225 245 / 0.84) 50%, rgb(228 240 252 / 0.92) 100%),
+    #ddeaf7;
+  --w7-dialog-foot: #f0f0f0;
+  --w7-client-rim: rgb(255 255 255 / 0.92);
+  --w7-field: #ffffff;
+  --w7-field-line: #abadb3;
+  --w7-field-hot: #3d7bad;
+  --w7-menu-bg: #f0f0f0;
+  --w7-menu-line: #979797;
+  --w7-menu-rim: rgb(255 255 255 / 0.9);
+  --w7-menu-gutter: linear-gradient(90deg, #e2e3e3 0 1px, #ffffff 1px 2px);
+  --w7-menu-hover-rim: rgb(255 255 255 / 0.65);
+  --w7-box: linear-gradient(135deg, #d7d7d7 0%, #eaeaea 48%, #f8f8f8 100%);
+  --w7-box-hot: linear-gradient(135deg, #b8e1fb 0%, #dcf0fd 48%, #f4fbff 100%);
+  --w7-box-line: #8e8f8f;
+  --w7-check: #2d5596;
+  --w7-track: linear-gradient(90deg, #e3e3e3, #f6f6f6);
+  --app-shadow: inset 0 0 0 1px var(--aero-rim), 0 18px 46px rgb(20 50 90 / 0.28);
+  --app-shadow-back: inset 0 0 0 1px var(--aero-rim), 0 8px 22px rgb(20 50 90 / 0.18);
+  --cy-wall:
+    radial-gradient(120% 70% at 62% 112%, rgb(165 228 255 / 0.56), transparent 55%),
+    radial-gradient(56% 42% at 58% 55%, rgb(255 255 255 / 0.34), transparent 68%),
+    radial-gradient(18% 18% at 24% 30%, rgb(210 242 255 / 0.2), transparent 70%),
+    radial-gradient(14% 14% at 82% 24%, rgb(255 255 255 / 0.16), transparent 70%),
+    repeating-conic-gradient(from 190deg at 58% 60%, rgb(255 255 255 / 0) 0deg 9deg, rgb(255 255 255 / 0.05) 11deg, rgb(255 255 255 / 0) 13deg 17deg),
+    linear-gradient(158deg, color-mix(in srgb, var(--accent) 20%, #0d54a8) 0%, color-mix(in srgb, var(--accent) 24%, #2185db) 46%, color-mix(in srgb, var(--accent) 16%, #0c5fb5) 70%, #06316e 100%);
+}
+
+html[data-look="cyber"] ::selection {
+  background: color-mix(in srgb, var(--accent) 80%, #2a7fe0);
+  color: #ffffff;
+}
+
+/* Over the video the taskbar and the desktop icons sit on a dark picture in
+   either scheme, so they keep the dark glass. */
+html[data-look="cyber"].has-bg-video :is(.hubar, .desktop-icons) {
+  --aero-base: #17212d;
+  --aero-glass: color-mix(in srgb, var(--accent) 26%, var(--aero-base));
+  --aero-edge: rgb(0 0 0 / 0.62);
+  --aero-rim: rgb(255 255 255 / 0.2);
+  --aero-title: #ffffff;
+  --aero-title-glow: 0 0 10px rgb(0 0 0 / 0.75), 0 0 2px rgb(0 0 0 / 0.6);
+  --aero-sheen:
+    linear-gradient(180deg, rgb(255 255 255 / 0.08) 0px, rgb(255 255 255 / 0) 24px);
+  --aero-gloss: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07) 50%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.06));
+}
+
+/* When using other Color sets ("Page colors"), tint Aero Glass dynamically
+   from --accent (like Windows 7 Window Color and Appearance). */
+html[data-look="cyber"][data-look-colors="page"] {
+  --aero-glass: color-mix(in srgb, var(--accent) 46%, #111822);
+  --aero-glass-inactive: color-mix(in srgb, var(--accent) 22%, #1d2633);
+}
+html[data-look="cyber"][data-look-colors="page"][data-theme="light"] {
+  --aero-glass: color-mix(in srgb, var(--accent) 50%, #e8f1fa);
+  --aero-glass-inactive: color-mix(in srgb, var(--accent) 22%, #e4ebf2);
+}
+
+/* Cyber uses its own Aero Glass translucency; Lite mode / reduced-motion
+   gracefully falls back to Windows 7 Basic. */
+html.lite-mode[data-look="cyber"] {
+  --aero-alpha: 100%;
+  --aero-blur: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-look="cyber"] {
+    --aero-alpha: 100%;
+    --aero-blur: none;
+  }
+}
+
+/* Real Windows 7 Aero cursors (copied from w7-cursor into public/cursors/w7). */
+html[data-look="cyber"] {
+  --w7-cur-arrow: url("/cursors/w7/normal.cur"), default;
+  --w7-cur-hand: url("/cursors/w7/link.cur"), pointer;
+  --w7-cur-move: url("/cursors/w7/move.cur"), move;
+  --w7-cur-ew: url("/cursors/w7/ew.cur"), ew-resize;
+  --w7-cur-ns: url("/cursors/w7/ns.cur"), ns-resize;
+  --w7-cur-nwse: url("/cursors/w7/nwse.cur"), nwse-resize;
+  --w7-cur-nesw: url("/cursors/w7/nesw.cur"), nesw-resize;
+  --w7-cur-no: url("/cursors/w7/unavailable.cur"), not-allowed;
+  --w7-cur-help: url("/cursors/w7/help.cur"), help;
+  cursor: var(--w7-cur-arrow);
+}
+html[data-look="cyber"] :is(
+  a, button, summary, label[for],
+  [role="button"], [role="switch"], [role="tab"], [role="option"], [role="slider"],
+  .desktop-icon, .hubar-item, .hubar-trigger, .hubar-desktop, .launcher-app,
+  .app-bar-btn, .box-toggle, .box-menu-item, .set-select-btn, .set-option,
+  .panel-icon-btn, .panel-back-btn, .shape-toggle, .logo-option, .accent-swatch,
+  .gear-card, .social-link, .album-thumb, .player-progress, .vplayer-btn,
+  .vplayer-nav, .vplayer-seek, .lightbox-nav, .lightbox-close, .lightbox-download,
+  input[type="range"]
+) {
+  cursor: var(--w7-cur-hand);
+}
+html[data-look="cyber"] :is(button:disabled, [aria-disabled="true"]) {
+  cursor: var(--w7-cur-no);
+}
+html[data-look="cyber"] :is(.cz-tip, .panel-card-tip, [data-tip].perf--pill) {
+  cursor: var(--w7-cur-help);
+}
+html[data-look="cyber"] :is(.app-window--dragging, .sys-window--dragging, .app-window--dragging *, .sys-window--dragging *) {
+  cursor: var(--w7-cur-move) !important;
+}
+html[data-look="cyber"] :is(.app-resize--n, .app-resize--s) { cursor: var(--w7-cur-ns); }
+html[data-look="cyber"] :is(.app-resize--e, .app-resize--w) { cursor: var(--w7-cur-ew); }
+html[data-look="cyber"] :is(.app-resize--nw, .app-resize--se) { cursor: var(--w7-cur-nwse); }
+html[data-look="cyber"] :is(.app-resize--ne, .app-resize--sw) { cursor: var(--w7-cur-nesw); }
+
+/* Declared on each frame so it picks up that frame's own glass and alpha. */
+html[data-look="cyber"] :is(.app-window, .sys-window, .control-panel, .notice-backdrop > .glass, .hubar, .hubar-block) {
+  --aero-frame: var(--aero-sheen), color-mix(in srgb, var(--aero-glass) var(--aero-alpha), transparent);
+}
+
+/* ── Type ───────────────────────────────────────────── */
+html[data-look="cyber"] :is(body, .app-root) {
+  --font-display: "Segoe UI", "Segoe UI Variable Display", system-ui, sans-serif;
+  --font-body: "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
+  --font-lang: "Segoe UI", system-ui, sans-serif;
+  --font-box-title: "Segoe UI", system-ui, sans-serif;
+}
+
+html[data-look="cyber"] :is(
+  .box > .box-head > .box-title,
+  .box-heading > .box-title,
+  .launcher-label,
+  .setup-kicker,
+  .eyebrow,
+  .fact-grid dt,
+  .notice-section-heading,
+  .grad-slider-label,
+  .cz-pair-name,
+  .vis-tag,
+  .timeline .tl-period,
+  .year-menu-head,
+  .spec-item summary .spec-tag,
+  .spec-list dt,
+  .collection-meta .spec-tag
+) {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+}
+/* Classic Windows 7 Control Panel / Wizard Main Instruction Blue headings.
+   Keep h1/h2/h3 at low specificity so Aero Glass window/panel/dialog titlebars
+   always render white in dark mode and black-with-halo in light mode. */
+html[data-look="cyber"] :is(h1, h2, h3) {
+  color: var(--w7-heading);
+  font-weight: 400;
+}
+html[data-look="cyber"] :is(
+  .box > .box-head > .box-title,
+  .box-heading > .box-title,
+  .cz-card-title,
+  .notice-section-heading
+) {
+  color: var(--w7-heading);
+  font-weight: 400;
+}
+html[data-look="cyber"] :is(.box > .box-head > .box-title, .box-heading > .box-title) {
+  font-size: 1.05em;
+}
+html[data-look="cyber"] .app-body a:not(.btn):not(.social-link):not(.box-menu-item):not(.gear-card):not(.album-thumb) {
+  color: var(--w7-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+html[data-look="cyber"] .app-body a:not(.btn):not(.social-link):not(.box-menu-item):not(.gear-card):not(.album-thumb):hover {
+  color: var(--w7-link-hot);
+}
+
+/* ── Unified Windows 7 Aero Glass Shell (Apps, System Windows, Panels & Dialogs) ── */
+html.windowed[data-look="cyber"] .app-window {
+  transition: none;
+}
+html.windowed[data-look="cyber"] .app-window,
+html[data-look="cyber"] :is(.sys-window, .control-panel, .notice-backdrop > .glass) {
+  border: 1px solid var(--aero-edge);
+  border-radius: 8px;
+  background: var(--aero-frame);
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+  box-shadow: var(--app-shadow);
+  backface-visibility: hidden;
+}
+/* Unified recessed Windows 7 client foreground pane set inside every Aero Glass frame. */
+html[data-look="cyber"] :is(
+  .sys-window > .sys-body,
+  .launcher-scroll,
+  #control-panel > .panel-scroll,
+  #music-player > .panel-views,
+  #custom-panel > .cz-body,
+  .notice-backdrop > .glass > .dialog-scroll,
+  .changelog-body
+) {
+  border: 1px solid var(--aero-edge);
+  border-radius: 3px;
+  background: var(--w7-wmp-fg);
+  box-shadow: 0 0 0 1px var(--aero-rim), inset 0 1px 0 var(--w7-client-rim);
+}
+html[data-look="cyber"] .hubar:not(.hubar--dual),
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar--dual .hubar-block::before {
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+}
+/* Full-screen mode (phones and non-windowed tablets): the window itself is the
+   client area, so keep it opaque instead of letting --app-surface bleed over
+   the wallpaper when Glass blur is on. */
+html:not(.windowed)[data-look="cyber"] .app-window {
+  background: var(--app-solid);
+}
+/* Background Aero windows soften into a paler, quieter glass frame. */
+html.windowed[data-look="cyber"] .app-window:not(.app-window--focused) {
+  --aero-glass: var(--aero-glass-inactive);
+  --aero-alpha: 34%;
+}
+html.windowed[data-look="cyber"] .app-window:not(.app-window--focused) .app-bar-btn {
+  opacity: 0.92;
+}
+html.windowed[data-look="cyber"] .app-window:not(.app-window--focused) .app-bar-btn:hover {
+  opacity: 1;
+}
+/* App loader inside a window: steady Win7 icon above the sunken green progress bar. */
+html[data-look="cyber"] .app-loading-icon {
+  order: 1;
+  border-radius: 0;
+  background: none;
+  animation: none;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.35));
+}
+
+html.windowed[data-look="cyber"] .app-window > .app-bar,
+html[data-look="cyber"] .sys-window > .app-bar {
+  background: none;
+  border-bottom-color: transparent;
+}
+/* A title bar of Windows 7 height, the caption buttons hanging from the top
+   edge of the frame. */
+html.windowed[data-look="cyber"] .app-window > .app-bar > .app-bar-row,
+html[data-look="cyber"] .sys-window > .app-bar > .app-bar-row {
+  min-height: 33px;
+  padding: 4px 7px 4px 10px;
+}
+html.windowed[data-look="cyber"] .app-window > .app-bar .app-bar-actions,
+html[data-look="cyber"] .sys-window > .app-bar .app-bar-actions {
+  align-self: start;
+  margin-top: -4px;
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.42), -1px 0 0 rgb(255 255 255 / 0.32), 1px 0 0 rgb(255 255 255 / 0.32);
+}
+
+/* The client area: an opaque pane set into the frame. */
+html.windowed[data-look="cyber"] .app-window > .app-body {
+  margin: 0 7px 7px;
+  border: 1px solid var(--aero-edge);
+  border-radius: 2px;
+  background: var(--app-solid);
+  box-shadow: 0 0 0 1px var(--aero-rim);
+}
+html[data-look="cyber"] .sys-window > .sys-body {
+  margin: 0 7px 7px;
+}
+html[data-look="cyber"] .sys-window > .sys-body:has(+ .sys-foot) {
+  margin-bottom: 0;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+html[data-look="cyber"] .sys-window > .sys-foot {
+  margin: 0 7px 7px;
+  border: 1px solid var(--aero-edge);
+  border-top-color: var(--w7-frame-line);
+  border-radius: 0 0 3px 3px;
+  background: var(--w7-dialog-foot);
+  box-shadow: 0 0 0 1px var(--aero-rim);
+}
+/* Maximized: the frame keeps only its title strip and deepens glass slightly like Win7 DWM. */
+html.windowed[data-look="cyber"] .app-window--max {
+  --aero-alpha: 56%;
+}
+html.windowed[data-look="cyber"] .app-window--max > .app-body {
+  margin: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-look="cyber"] .app-bar-icon {
+  width: 18px;
+  height: 18px;
+  background: none;
+  color: var(--aero-title);
+}
+html[data-look="cyber"] .app-bar-name {
+  color: var(--aero-title);
+  font-weight: 400;
+  font-size: 0.88rem;
+  text-shadow: var(--aero-title-glow);
+}
+/* Authentic Windows 7 Aero titlebar white glow cloud behind dark title text in light mode. */
+:is(html.windowed[data-look="cyber"][data-theme="light"] .app-window, html[data-look="cyber"][data-theme="light"] .sys-window) > .app-bar .app-bar-names {
+  padding: 2px 10px;
+  margin: -2px -10px;
+  background: url("/themes/cyber/frame-glow.png") center / 118% 145% no-repeat;
+}
+html[data-look="cyber"] .app-bar-sub {
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"] .app-window--collapsed .app-bar-sub {
+  opacity: 0.82;
+}
+
+/* Caption buttons: exact Windows 7 Aero SMOD translucent glass chrome + @2x
+   white-outlined glyphs joined into one strip hanging flush inside the top
+   glass rim, blooming into cyan / red Aero glow on hover & press. */
+html[data-look="cyber"] .app-bar-actions {
+  gap: 0;
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn {
+  width: 29px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #ffffff;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  transition: filter 0.16s ease, opacity 0.16s ease;
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) :is(.app-bar-btn--min, .app-bar-btn--max, .app-bar-btn--close) > :is(svg, .icn) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Minimize */
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--min {
+  width: 29px;
+  background:
+    url("/themes/cyber/glyph-min.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-min-unfocused.png") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--min:hover {
+  background:
+    url("/themes/cyber/glyph-min.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-min-hover.png") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 6px rgb(70 195 255 / 0.72));
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--min:active {
+  background:
+    url("/themes/cyber/glyph-min.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-min-active.png") 0 0 / 100% 100% no-repeat;
+  filter: none;
+}
+
+/* Maximize / Restore */
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--max {
+  width: 27px;
+  background:
+    url("/themes/cyber/glyph-max.png") center 5px / 13px 10px no-repeat,
+    url("/themes/cyber/btn-max-unfocused.png") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--max[aria-pressed="true"] {
+  background:
+    url("/themes/cyber/glyph-restore.png") center 4px / 13px 11px no-repeat,
+    url("/themes/cyber/btn-max-unfocused.png") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--max:hover {
+  background:
+    url("/themes/cyber/glyph-max.png") center 5px / 13px 10px no-repeat,
+    url("/themes/cyber/btn-max-hover.png") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 6px rgb(70 195 255 / 0.72));
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--max[aria-pressed="true"]:hover {
+  background:
+    url("/themes/cyber/glyph-restore.png") center 4px / 13px 11px no-repeat,
+    url("/themes/cyber/btn-max-hover.png") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 6px rgb(70 195 255 / 0.72));
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--max:active {
+  background:
+    url("/themes/cyber/glyph-max.png") center 5px / 13px 10px no-repeat,
+    url("/themes/cyber/btn-max-active.png") 0 0 / 100% 100% no-repeat;
+  filter: none;
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--max[aria-pressed="true"]:active {
+  background:
+    url("/themes/cyber/glyph-restore.png") center 4px / 13px 11px no-repeat,
+    url("/themes/cyber/btn-max-active.png") 0 0 / 100% 100% no-repeat;
+  filter: none;
+}
+
+/* Close (multi-button strip: translucent glass at rest, glowing red on hover/press) */
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--close {
+  width: 49px;
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-unfocused.png") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--close:hover {
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-hover.png") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 8px rgb(255 95 45 / 0.85));
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--close:active {
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-active.png") 0 0 / 100% 100% no-repeat;
+  filter: none;
+}
+
+/* Close (single-button dialog: both bottom corners rounded, translucent glass at rest) */
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--close:only-child {
+  border-radius: 0 0 5px 5px;
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-single-unfocused.png") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--close:only-child:hover {
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-single-hover.png") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 8px rgb(255 95 45 / 0.85));
+}
+:is(html.windowed[data-look="cyber"] .app-window, html[data-look="cyber"] .sys-window) .app-bar-btn--close:only-child:active {
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-single-active.png") 0 0 / 100% 100% no-repeat;
+  filter: none;
+}
+
+/* About dialog 3-dots caption button sits cleanly inside SMOD's left glass chrome */
+html[data-look="cyber"] .sys-window .sys-more-wrap > .sys-more-btn {
+  width: 29px;
+  color: #ffffff;
+  background:
+    url("/themes/cyber/btn-min-unfocused.png") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+}
+html[data-look="cyber"] .sys-window .sys-more-wrap > .sys-more-btn > svg {
+  scale: 0.84;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.85));
+}
+html[data-look="cyber"] .sys-window .sys-more-wrap > .sys-more-btn:is(:hover, [aria-expanded="true"]) {
+  background: url("/themes/cyber/btn-min-hover.png") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 6px rgb(70 195 255 / 0.72));
+}
+html[data-look="cyber"] .sys-window .sys-more-wrap > .sys-more-btn:active {
+  background: url("/themes/cyber/btn-min-active.png") 0 0 / 100% 100% no-repeat;
+  filter: none;
+}
+
+/* Non-windowed full-screen bar (tablets with windows off, and base for mobile):
+   symmetric joined buttons centered in the title row, plus an Aero header bar. */
+html:not(.windowed):not(.compact)[data-look="cyber"] .app-window > .app-bar {
+  border-bottom-color: var(--aero-edge);
+  background: var(--aero-sheen), var(--aero-glass);
+  box-shadow: inset 0 -1px 0 var(--aero-rim);
+}
+html:not(.windowed)[data-look="cyber"] .app-window > .app-bar .app-bar-btn {
+  width: 34px;
+  height: 28px;
+  border: 1px solid var(--aero-edge);
+  border-radius: 0;
+  color: var(--aero-title);
+  background: var(--aero-gloss), color-mix(in srgb, var(--aero-glass) 65%, transparent);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+}
+html:not(.windowed)[data-look="cyber"] .app-window > .app-bar .app-bar-btn + .app-bar-btn { border-left: 0; }
+html:not(.windowed)[data-look="cyber"] .app-window > .app-bar .app-bar-btn:first-child { border-radius: 4px 0 0 4px; }
+html:not(.windowed)[data-look="cyber"] .app-window > .app-bar .app-bar-btn:last-child { border-radius: 0 4px 4px 0; }
+html:not(.windowed)[data-look="cyber"] .app-window > .app-bar .app-bar-btn:only-child { border-radius: 4px; }
+html:not(.windowed)[data-look="cyber"] .app-window > .app-bar .app-bar-btn--close {
+  width: 40px;
+  color: #ffffff;
+  background: var(--aero-shine), var(--aero-close);
+}
+html:not(.windowed)[data-look="cyber"] .app-window > .app-bar .app-bar-btn--close:is(:hover, :active) {
+  color: #ffffff;
+  background: var(--aero-shine), var(--aero-close-hot);
+}
+html:not(.windowed)[data-look="cyber"] .box--menu {
+  padding: 8px var(--app-pad);
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--aero-head), color-mix(in srgb, var(--ink) 3%, var(--app-solid));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ── Unified Panels (Controls, Customization, Music, Start Menu) ── */
+/* Match SysWindow / AppWindow Aero Dialog geometry: 7px glass frame, 33px
+   titlebar, and 49x20 SMOD red Close button hanging flush from the top edge. */
+html[data-look="cyber"] :is(#control-panel, #music-player, #custom-panel) {
+  --panel-pad-x: 7px;
+  padding: 0 7px 7px;
+  gap: 0;
+}
+html[data-look="cyber"] :is(#control-panel, #music-player, #custom-panel) > .panel-head {
+  min-height: 33px;
+  margin: 0;
+  padding: 4px 0 4px 4px;
+  align-items: center;
+}
+html[data-look="cyber"] :is(#control-panel, #music-player, #custom-panel) > .panel-head > .panel-head-actions {
+  align-self: flex-start;
+  align-items: stretch;
+  gap: 0;
+  margin-top: -4px;
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.42), -1px 0 0 rgb(255 255 255 / 0.32), 1px 0 0 rgb(255 255 255 / 0.32);
+}
+html[data-look="cyber"] .control-panel > .panel-head > .panel-title {
+  color: var(--aero-title);
+  font-weight: 400;
+  font-size: 0.9rem;
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"][data-theme="light"] .control-panel .panel-title-text {
+  padding: 2px 8px;
+  margin: -2px -8px;
+  background: url("/themes/cyber/frame-glow.png") center / 118% 145% no-repeat;
+}
+html[data-look="cyber"] .control-panel .panel-title > .icn {
+  background: none;
+  box-shadow: none;
+  color: var(--aero-title);
+}
+/* Controls panel recessed client foreground matching AppWindow / SysWindow / WMP. */
+html[data-look="cyber"] #control-panel > .panel-scroll {
+  margin: 0;
+  padding: 12px 14px;
+}
+html[data-look="cyber"] #control-panel > .panel-version {
+  margin: 6px 0 1px;
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+  opacity: 0.85;
+}
+html[data-look="cyber"] #control-panel .fact-grid > div {
+  border-bottom: 1px solid var(--w7-rule);
+  padding-bottom: 10px;
+}
+html[data-look="cyber"] #control-panel .fact-grid > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+/* Customization panel: recessed WMP / Personalization foreground pane set inside the Aero Glass frame. */
+html[data-look="cyber"] .custom-panel .cz-body {
+  margin: 0;
+  padding: 12px 12px 14px;
+  -webkit-mask: none;
+  mask: none;
+}
+html[data-look="cyber"] .cz-card {
+  border-radius: 3px;
+  border: 1px solid var(--w7-frame-line);
+  background: var(--w7-frame-bg);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+html[data-look="cyber"][data-theme="light"] .cz-card {
+  background: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.92), 0 1px 2px rgb(20 50 90 / 0.06);
+}
+html[data-look="cyber"] .cz-card-icon {
+  border-radius: 3px;
+  background: none;
+}
+
+html[data-look="cyber"] .panel-icon-btn {
+  border-radius: 3px;
+  border-color: var(--w7-btn-line);
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  color: var(--w7-btn-ink);
+}
+html[data-look="cyber"] .panel-icon-btn:is(:hover, :focus-visible) {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+  color: var(--w7-btn-ink);
+}
+/* Merged Windows 7 Aero caption button strip across Controls (Reset | Close),
+   Music Player (Track list / Back | Close), and Customization (Performance | Close). */
+html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn) {
+  width: 29px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #ffffff;
+  background:
+    url("/themes/cyber/btn-min-unfocused.png") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+  transition: filter 0.16s ease;
+}
+html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn) > :is(svg, .icn) {
+  scale: 0.82;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.85));
+}
+html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):is(:hover, :focus-visible) {
+  border: 0;
+  color: #ffffff;
+  background: url("/themes/cyber/btn-min-hover.png") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 6px rgb(70 195 255 / 0.72));
+}
+html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):active {
+  border: 0;
+  color: #ffffff;
+  background: url("/themes/cyber/btn-min-active.png") 0 0 / 100% 100% no-repeat;
+  filter: none;
+}
+
+/* Variable-width joined left Aero caption buttons: Customization Performance pill
+   & Music Player Back button, sharing exact Win7 glass bevel & cyan hover. */
+html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill,
+html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn {
+  height: 21px;
+  padding: 0 9px 0 8px;
+  gap: 5px;
+  border: 1px solid rgb(0 0 0 / 0.56);
+  border-top: 0;
+  border-right: 0;
+  border-radius: 0 0 0 5px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.34), inset 0 -1px 0 rgb(255 255 255 / 0.34);
+  font-size: 0.74rem;
+  font-weight: 400;
+  line-height: 1;
+  transition: background 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn {
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.8);
+}
+html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill .perf-label {
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.8);
+}
+html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill > .icn {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.72));
+}
+html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:is(:hover, :focus-visible),
+html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:is(:hover, :focus-visible) {
+  border-color: rgb(0 0 0 / 0.65);
+  background:
+    radial-gradient(95% 65% at 50% 100%, rgb(75 235 255 / 0.8), transparent 72%),
+    linear-gradient(180deg, rgb(186 220 245 / 0.92) 0%, rgb(134 188 232 / 0.88) 48%, rgb(38 118 182 / 0.92) 50%, rgb(54 166 216 / 0.92) 100%);
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.58), inset 0 -1px 0 rgb(255 255 255 / 0.58);
+  filter: drop-shadow(0 0 6px rgb(70 195 255 / 0.72));
+  outline: none;
+}
+html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:is(:hover, :focus-visible) {
+  color: #ffffff;
+}
+html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:active,
+html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:active {
+  background:
+    linear-gradient(180deg, rgb(86 146 196 / 0.92) 0%, rgb(46 106 162 / 0.92) 48%, rgb(20 76 132 / 0.95) 50%, rgb(36 124 176 / 0.94) 100%);
+  box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.35);
+  filter: none;
+}
+
+/* Joined right-edge SMOD Close button (49x21) matching AppWindow / About dialog strip. */
+html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn) {
+  width: 49px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-unfocused.png") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+  transition: filter 0.16s ease;
+}
+html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn) > :is(svg, .icn) {
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):is(:hover, :focus-visible) {
+  border: 0;
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-hover.png") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 8px rgb(255 95 45 / 0.85));
+}
+html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):active {
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-active.png") 0 0 / 100% 100% no-repeat;
+  filter: none;
+}
+html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):only-child {
+  border-radius: 0 0 5px 5px;
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-single-unfocused.png") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.05) 100%);
+}
+html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):only-child:is(:hover, :focus-visible) {
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-single-hover.png") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 8px rgb(255 95 45 / 0.85));
+}
+html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):only-child:active {
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    url("/themes/cyber/btn-close-single-active.png") 0 0 / 100% 100% no-repeat;
+  filter: none;
+}
+html[data-look="cyber"] .panel-icon-btn--active,
+html[data-look="cyber"] .panel-icon-btn--active:is(:hover, :focus-visible) {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-down);
+  color: var(--w7-btn-ink);
+}
+
+/* ── Taskbar ────────────────────────────────────────── */
+/* Keep z-index steady across the whole block (including the 6px gaps between
+   icons) and separate the outer drop shadow onto its own non-blurred pseudo
+   layer so Chromium never flickers the shadow while gliding across icons. */
+html[data-look="cyber"] .hubar:has(.hubar-block:hover),
+html[data-look="cyber"] .hubar:not(.hubar--dual):hover {
+  z-index: 70;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar:not(.hubar--dual) {
+  border-color: var(--aero-edge);
+  background: var(--aero-frame);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed):not(.lite-mode) .hubar:not(.hubar--dual)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+html[data-look="cyber"] .hubar:not(.hubar--pill) { border-radius: 8px; }
+
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar--dual .hubar-block {
+  transform: translateZ(0);
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar--dual .hubar-block::before {
+  border-radius: 8px;
+  border-color: var(--aero-edge);
+  background: var(--aero-frame);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed):not(.lite-mode) .hubar--dual .hubar-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+  transition: inset 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed):not(.lite-mode) .hubar--dual .hubar-block--start::after {
+  inset: 0 var(--dual-clip) 0 0;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed):not(.lite-mode) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-block--start::after {
+  inset: 0 0 var(--dual-clip) 0;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar--dual.hubar--pill .hubar-block::before,
+html[data-look="cyber"]:is(:not(.compact), .windowed):not(.lite-mode) .hubar--dual.hubar--pill .hubar-block::after {
+  border-radius: 999px;
+}
+
+/* Superbar: Aero glass button bevel lives on ::before and fades by opacity, so
+   hovering between icons does pure GPU compositing with zero outer-shadow repaint. */
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-indicator { display: none; }
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item {
+  isolation: isolate;
+  border-radius: 4px;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid rgb(0 0 0 / 0.52);
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.44) 0%, rgb(255 255 255 / 0.14) 48%, rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.16) 100%),
+    var(--aero-hot);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item[data-running] {
+  color: var(--aero-title);
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item[data-running]::before {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.34) 0%, rgb(255 255 255 / 0.1) 48%, rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.12) 100%),
+    rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.34);
+  opacity: 0.85;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item[data-running]:not([aria-current])::after {
+  display: none;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item:hover {
+  color: var(--aero-title);
+  background: none;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item:hover::before {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.56) 0%, rgb(255 255 255 / 0.2) 48%, rgb(255 255 255 / 0.04) 50%, rgb(255 255 255 / 0.24) 100%),
+    var(--aero-hot);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.62);
+  opacity: 1;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item[aria-current="page"] {
+  color: var(--aero-title);
+  background: none;
+}
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item[aria-current="page"]::before {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.62) 0%, rgb(255 255 255 / 0.24) 48%, rgb(255 255 255 / 0.06) 50%, rgb(255 255 255 / 0.26) 100%),
+    radial-gradient(110% 80% at 50% 100%, color-mix(in srgb, var(--accent) 52%, rgb(160 225 255 / 0.55)), transparent 75%),
+    color-mix(in srgb, var(--accent) 28%, rgb(255 255 255 / 0.14));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.68);
+  opacity: 1;
+}
+html[data-look="cyber"] .hubar-divider {
+  background: var(--aero-edge);
+  box-shadow: 1px 0 0 var(--aero-rim);
+}
+html[data-look="cyber"] :is(.hubar--left, .hubar--right) .hubar-divider {
+  box-shadow: 0 1px 0 var(--aero-rim);
+}
+/* Status block items (Status badge, Performance, Music now-playing, Clock/Controls):
+   unified Windows 7 Aero taskbar tray hover & active glass bevel. */
+html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive),
+html[data-look="cyber"] .hubar button.perf--icon,
+html[data-look="cyber"] .hubar .hubar-status:not(.hubar-status--expanded),
+html[data-look="cyber"] .hubar-nowplaying {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--aero-title);
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+html[data-look="cyber"] .hubar .status-clock {
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"] .hubar .status-clock-time,
+html[data-look="cyber"] .hubar .status-clock--open .status-clock-time,
+html[data-look="cyber"] .hubar .hubar-status-label {
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"] .hubar-nowplaying-title {
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive):is(:hover, :focus-visible, .status-clock--open),
+html[data-look="cyber"] .hubar button.perf--icon:is(:hover, :focus-visible),
+html[data-look="cyber"] .hubar .hubar-status:not(.hubar-status--expanded):is(:hover, :focus-visible),
+html[data-look="cyber"] .hubar-nowplaying:is(:hover, :focus-visible) {
+  border-color: var(--aero-edge);
+  color: var(--aero-title);
+  background: var(--aero-gloss), var(--aero-hot);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), var(--aero-hover-glow);
+  outline: none;
+}
+html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive):active,
+html[data-look="cyber"] .hubar button.perf--icon:active,
+html[data-look="cyber"] .hubar-nowplaying:active {
+  border-color: var(--aero-edge);
+  background: var(--aero-press), var(--aero-hot);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+}
+
+/* Show desktop: authentic Windows 7 Aero Peek sliver textures (AeroThemePlasma). */
+html[data-look="cyber"] .hubar-desktop {
+  width: 15px;
+  height: 38px;
+}
+html[data-look="cyber"] :is(.hubar--left, .hubar--right) .hubar-desktop {
+  width: 38px;
+  height: 14px;
+}
+html[data-look="cyber"] .hubar-desktop::before {
+  inset: 0;
+  border: 0;
+  border-radius: 2px;
+  background: url("/themes/cyber/showdesktop-normal.png") 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+}
+html[data-look="cyber"] .hubar-desktop:is(:hover, :focus-visible)::before {
+  inset: 0;
+  background: url("/themes/cyber/showdesktop-hover.png") 0 0 / 100% 100% no-repeat;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+html[data-look="cyber"] .hubar-desktop:is(:active, [aria-pressed="true"])::before {
+  inset: 0;
+  background: url("/themes/cyber/showdesktop-pressed.png") 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+}
+html[data-look="cyber"] :is(.hubar--left, .hubar--right) .hubar-desktop::before {
+  border: 1px solid var(--aero-edge);
+  border-radius: 3px;
+  background: var(--aero-gloss), rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+}
+html[data-look="cyber"] :is(.hubar--left, .hubar--right) .hubar-desktop:is(:hover, :focus-visible, [aria-pressed="true"])::before {
+  background: var(--aero-gloss), var(--aero-hot), rgb(255 255 255 / 0.28);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Windows 7 Start Orb: uses the authentic 3-state AeroThemePlasma Start Orb
+   sprite by default, and switches to a glass Aero orb bezel whenever the user
+   picks a custom logo in Shape & logo. */
+html[data-look="cyber"]:not([data-custom-logo]) .hubar-trigger {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: url("/themes/cyber/orb.png") 0 0 / 46px 138px no-repeat;
+  box-shadow: none;
+  transform: translateZ(0);
+  transition: filter 0.18s ease;
+}
+html[data-look="cyber"]:not([data-custom-logo]) .hubar-trigger:is(:hover, :focus-visible, .hubar-trigger--open) {
+  background-position: 0 -46px;
+  filter: drop-shadow(0 0 6px rgb(90 215 255 / 0.45));
+}
+html[data-look="cyber"]:not([data-custom-logo]) .hubar-trigger:active {
+  background-position: 0 -92px;
+  filter: none;
+}
+html[data-look="cyber"]:not([data-custom-logo]) .hubar-trigger .logo-mark {
+  opacity: 0;
+}
+html[data-look="cyber"][data-custom-logo] .hubar-trigger {
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 72% 44% at 50% 24%, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 72%),
+    radial-gradient(circle at 50% 84%, color-mix(in srgb, var(--accent) 55%, #9ff0ff), transparent 52%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 70%, #1260b0) 0, color-mix(in srgb, var(--accent) 30%, #083a72) 64%, #04203f 100%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 9px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: translateZ(0);
+  transition: box-shadow 0.25s, filter 0.25s;
+}
+html[data-look="cyber"][data-custom-logo] .hubar-trigger:hover {
+  filter: brightness(1.15) saturate(1.1);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.45), 0 0 16px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+html[data-look="cyber"][data-custom-logo] .hubar-trigger:active {
+  filter: brightness(0.96);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.65), inset 0 2px 5px rgb(0 0 0 / 0.45);
+}
+html[data-look="cyber"][data-custom-logo] .hubar-trigger .logo-mark {
+  background-image: var(--logo-custom, url("../../../public/logo-light.png"));
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5));
+}
+
+/* ── Start Menu (Launcher) ──────────────────────────── */
+/* Apps sit inside a crisp opaque pane set into the Aero Start frame, while
+   the footer button sits on the glass below — like Windows 7's Start Menu. */
+html[data-look="cyber"] .launcher-scroll {
+  padding: 10px 8px;
+}
+html[data-look="cyber"] .launcher-app {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  transition: background 0.15s, border-color 0.15s;
+}
+html[data-look="cyber"] .launcher-app:hover:not(:disabled) {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42), var(--aero-hover-glow);
+}
+html[data-look="cyber"] .launcher-app .desktop-icon-tile.desktop-icon-tile {
+  border-radius: 0;
+}
+html[data-look="cyber"] .launcher-app .desktop-icon-tile > .icn {
+  width: 38px !important;
+  height: 38px !important;
+}
+/* Give unmapped monochrome utility SVGs in Menu a glossy Aero badge so they
+   sit harmoniously beside full-colour 3D Windows 7 icons. */
+html[data-look="cyber"] .launcher-app .desktop-icon-tile::before {
+  display: none;
+}
+html[data-look="cyber"] .launcher-app .desktop-icon-tile:not(:has(img)) {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--aero-edge);
+  border-radius: 6px;
+  background: var(--aero-gloss), color-mix(in srgb, var(--accent) 26%, var(--aero-base));
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 2px 5px rgb(0 0 0 / 0.35);
+  color: #ffffff;
+}
+html[data-look="cyber"][data-theme="light"] .launcher-app .desktop-icon-tile:not(:has(img)) {
+  color: #162438;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.72), 0 1px 4px rgb(0 0 0 / 0.16);
+}
+html[data-look="cyber"] .launcher-app .desktop-icon-tile:not(:has(img)) > .icn {
+  width: 20px !important;
+  height: 20px !important;
+}
+html[data-look="cyber"] .launcher-app:hover .desktop-icon-tile { scale: 1; }
+html[data-look="cyber"] .launcher-foot {
+  border-top-color: var(--aero-edge);
+  box-shadow: inset 0 1px 0 var(--aero-rim);
+}
+html[data-look="cyber"] .launcher-desktop {
+  border-radius: 3px;
+  border-color: var(--w7-btn-line);
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  color: var(--w7-btn-ink);
+  font-weight: 400;
+}
+html[data-look="cyber"] .launcher-desktop:hover {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+  color: var(--w7-btn-ink);
+}
+html[data-look="cyber"] .launcher-desktop:active {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-down);
+}
+/* Start Menu Shut down button styled like Windows 7 SevenStart translucent glass power button */
+html[data-look="cyber"] .launcher-shutdown {
+  border-color: var(--aero-edge);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0.1) 48%, rgb(0 0 0 / 0.14) 50%, rgb(255 255 255 / 0.08) 100%),
+    color-mix(in srgb, var(--aero-glass) 58%, transparent);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 1px 2px rgb(0 0 0 / 0.25);
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"] .launcher-shutdown:is(:hover, :focus-visible) {
+  border-color: #8f1d14;
+  background:
+    var(--aero-shine),
+    radial-gradient(120% 90% at 50% 100%, rgb(255 170 120 / 0.65), transparent 72%),
+    var(--aero-close-hot);
+  box-shadow: inset 0 0 0 1px rgb(255 215 200 / 0.65), 0 0 14px rgb(232 68 42 / 0.72);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.65);
+}
+html[data-look="cyber"] .launcher-shutdown:active {
+  border-color: #6d160e;
+  background: var(--aero-press), var(--aero-close-down);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.45), 0 0 8px rgb(232 68 42 / 0.45);
+  color: #ffffff;
+}
+html[data-look="cyber"] .launcher-count {
+  border-radius: 3px;
+  background: var(--aero-shine), var(--accent);
+}
+html[data-look="cyber"] .launcher-keys,
+html[data-look="cyber"] .control-panel .panel-foot {
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+  opacity: 0.85;
+}
+html[data-look="cyber"] .panel-about-btn {
+  border-radius: 3px;
+}
+html[data-look="cyber"] .panel-about-btn:hover {
+  background: var(--aero-gloss), var(--aero-hot);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 0 0 1px var(--aero-edge);
+  color: var(--aero-title);
+}
+
+/* ── Desktop ────────────────────────────────────────── */
+html[data-look="cyber"] .desktop-icon {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  transition: background 0.15s, border-color 0.15s;
+}
+/* The selection rectangle Explorer draws around a hovered icon. */
+html[data-look="cyber"] .desktop-icon:hover {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), var(--aero-hover-glow);
+}
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icon:hover {
+  border-color: transparent;
+  background: none;
+}
+/* Windows 7 leaves a desktop icon where it is while its program runs. */
+html[data-look="cyber"] .desktop-icon--out { visibility: visible; }
+/* High-contrast luminous Aero dash/dot under running desktop icons (clearly visible
+   over the blue Windows 7 wallpaper in both Light and Dark mode). */
+html[data-look="cyber"] .desktop-icon:is([data-running], [aria-pressed="true"]) .desktop-icon-tile::after {
+  background: linear-gradient(180deg, #ffffff 0%, #ccf0ff 100%);
+  box-shadow: 0 0 0 1px rgb(0 24 58 / 0.58), 0 0 7px rgb(140 225 255 / 0.85), 0 1px 3px rgb(0 0 0 / 0.55);
+}
+
+/* Windows 7 draws desktop icons bare, so the tile drops its chrome and the
+   picture fills it. */
+html[data-look="cyber"] .desktop-icon-tile,
+html[data-look="cyber"] :is(.desktop-icon--system .desktop-icon-tile, .launcher-tile--system) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-look="cyber"] .desktop-icon-tile > .icn {
+  width: 48px !important;
+  height: 48px !important;
+}
+html[data-look="cyber"] .desktop-icon-tile .icn > img {
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));
+}
+html[data-look="cyber"] .desktop-icon:hover .desktop-icon-tile { scale: 1; }
+html[data-look="cyber"] .desktop-icon-label {
+  font-weight: 400;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 8px rgb(0 0 0 / 0.5);
+}
+
+/* ── Classic Windows 7 page content (Explorer / Control Panel / Wizard) ── */
+html[data-look="cyber"] .app-inner {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+/* Compact Windows 7 Wizard / Control Panel hero header with #003399 main instruction */
+html[data-look="cyber"] .app-hero {
+  padding: 20px 0 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--w7-rule);
+  gap: 18px 24px;
+}
+html[data-look="cyber"] .app-hero h1 {
+  font-size: clamp(1.38rem, 2.2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--w7-heading);
+  letter-spacing: 0;
+}
+html[data-look="cyber"] .app-desc {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  color: var(--ink);
+  opacity: 0.88;
+}
+
+/* Explorer Command Bar on narrow viewports; authentic Windows 7 Explorer
+   Navigation Pane sidebar when docked on the left (>= 880px). */
+html[data-look="cyber"] .box--menu {
+  border-bottom: 1px solid var(--w7-cmdbar-line);
+  background: var(--w7-cmdbar);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+html[data-look="cyber"]:not([data-theme="light"]) .box--menu {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
+@container app (width >= 880px) {
+  html[data-look="cyber"] .app-content > .box--menu {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  html[data-look="cyber"] .box--menu > .box-menu-inner {
+    border: 1px solid var(--w7-frame-line);
+    border-radius: 3px;
+    background: var(--w7-sidebar-bg);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65);
+    overflow: hidden;
+    padding-bottom: 6px;
+  }
+  html[data-look="cyber"]:not([data-theme="light"]) .box--menu > .box-menu-inner {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+  html[data-look="cyber"] .box--menu > .box-menu-inner > .box-heading {
+    margin: 0 0 6px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--w7-frame-line);
+    background: var(--w7-frame-head);
+    font-size: 0.88rem;
+  }
+  html[data-look="cyber"] .box--menu > .box-menu-inner > .box-menu-items {
+    padding: 0 6px;
+    gap: 2px;
+  }
+  html[data-look="cyber"] .box--menu .box-menu-item {
+    padding: 7px 10px;
+    border-radius: 2px;
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+  html[data-look="cyber"] .box--menu .box-menu-count {
+    font-size: 0.78rem;
+    color: var(--ink-dim);
+  }
+}
+
+/* Framed Windows 7 GroupBox / Control Panel panels for every page section & box. */
+html[data-look="cyber"] .glass { border-radius: 3px; }
+html[data-look="cyber"] .app-body :is(.box--window, .box--section) {
+  border: 1px solid var(--w7-frame-line);
+  border-radius: 3px;
+  background: var(--w7-frame-bg);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 3px rgb(0 0 0 / 0.06);
+}
+html[data-look="cyber"]:not([data-theme="light"]) .app-body :is(.box--window, .box--section) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 6px rgb(0 0 0 / 0.24);
+}
+html[data-look="cyber"] .app-body .box--window > .box-head,
+html[data-look="cyber"] .app-body .box--section > .box-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 2px 2px 0 0;
+  border-bottom: 1px solid var(--w7-frame-line);
+  background: var(--w7-frame-head);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75);
+}
+html[data-look="cyber"]:not([data-theme="light"]) .app-body .box--window > .box-head,
+html[data-look="cyber"]:not([data-theme="light"]) .app-body .box--section > .box-heading {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+html[data-look="cyber"] .app-body .box--section > .box-heading > .box-title {
+  flex: 1 1 auto;
+  margin: 0;
+}
+html[data-look="cyber"] .app-body .box--section > .box-heading > .box-rule {
+  display: none;
+}
+html[data-look="cyber"] .app-body :is(.box--window, .box--section) > .box-body {
+  padding: 14px;
+}
+html[data-look="cyber"] .app-body .box--section {
+  padding: 0;
+}
+html[data-look="cyber"] .box-rule {
+  background: var(--w7-rule);
+}
+html[data-look="cyber"] .box-head {
+  border-radius: 3px 3px 0 0;
+  background: var(--aero-head), var(--box-tone);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+html[data-look="cyber"][data-theme="light"] .box-head {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75);
+}
+html[data-look="cyber"] .box-toggle {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+html[data-look="cyber"] .box-toggle:hover {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), var(--aero-hover-glow);
+}
+
+/* Windows 7 User Account Picture glass frame on Details. */
+/* Authentic Windows 7 Aero User Picture glossy glass frame (AeroThemePlasma). */
+html[data-look="cyber"] .avatar {
+  padding: 0;
+  border: 7px solid transparent;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+  border-image: url("/themes/cyber/pfp-normal.png") 18 / 18px / 11px stretch;
+  transition: filter 0.16s ease;
+}
+html[data-look="cyber"] .avatar:hover {
+  border-image: url("/themes/cyber/pfp-hover.png") 18 / 18px / 11px stretch;
+}
+
+/* Social media grid & brand tiles (Explorer ListView / Tile view with Aero hover). */
+html[data-look="cyber"] .social-link {
+  border-radius: 3px;
+  border-color: var(--w7-rule);
+  background: var(--app-solid);
+  transform: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+html[data-look="cyber"][data-theme] .social-link:is(:hover, :focus-visible) {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), var(--aero-hover-glow);
+  transform: none;
+}
+html[data-look="cyber"] .social-bar .contact-icon,
+html[data-look="cyber"] .contact-icon {
+  border-radius: 3px;
+}
+html[data-look="cyber"] .social-support {
+  border-radius: 3px;
+}
+
+/* Explorer-style device cards, specs, photo frames, and Setup Wizard with Aero hover. */
+html[data-look="cyber"] :is(.gear-card, .spec-item summary, .motion-box, .season-bulletin) {
+  border-radius: 3px;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+html[data-look="cyber"] .gear-card {
+  border-color: var(--w7-rule);
+  background: var(--app-solid);
+}
+html[data-look="cyber"] .spec-item summary {
+  border-color: var(--w7-frame-line);
+  background: var(--w7-frame-head);
+}
+html[data-look="cyber"][data-theme] :is(.gear-card, .spec-item summary):hover {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), var(--aero-hover-glow);
+}
+html[data-look="cyber"][data-theme] .spec-item[open] summary {
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+}
+html[data-look="cyber"] :is(.collection-card, .cert-card) {
+  border-radius: 3px;
+  border: 1px solid var(--w7-rule);
+  background: var(--app-solid);
+  padding: 8px;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+html[data-look="cyber"] :is(.collection-card, .cert-card):hover {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), var(--aero-hover-glow);
+}
+html[data-look="cyber"] :is(.album-thumb, .album-thumb img, .cert-grid-scroll, .album-empty, .collection-photo) {
+  border-radius: 2px;
+}
+html[data-look="cyber"] .album-thumb img,
+html[data-look="cyber"] .collection-photo {
+  border: 1px solid var(--w7-rule);
+}
+html[data-look="cyber"] .album-thumb-caption {
+  border-radius: 0 0 2px 2px;
+}
+html[data-look="cyber"] .album-thumb:is(:hover, :focus-visible) img {
+  border-color: var(--w7-sel-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+html[data-look="cyber"] .timeline::before {
+  background: var(--w7-rule);
+}
+html[data-look="cyber"] .timeline li::before {
+  background: var(--aero-shine), var(--accent);
+  border-width: 1px;
+  border-color: var(--w7-btn-hot-line);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), 0 1px 3px rgb(0 0 0 / 0.35);
+}
+
+html[data-look="cyber"] :is(.setup-prefs > div, .setup-welcome-lang) {
+  border-radius: 3px;
+}
+html[data-look="cyber"] :is(.setup-option, .motion-option) {
+  border-radius: 3px;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+html[data-look="cyber"] :is(.setup-option, .motion-option):hover {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+}
+html[data-look="cyber"] :is(.setup-option, .motion-option)[aria-checked="true"] {
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+  color: var(--ink);
+}
+html[data-look="cyber"] .setup-tip-icon {
+  border-radius: 3px;
+  background: none;
+}
+html[data-look="cyber"] .motion-demo {
+  border-radius: 3px;
+}
+html[data-look="cyber"] .motion-option-tag,
+html[data-look="cyber"] .setup-dot {
+  border-radius: 2px;
+}
+
+html[data-look="cyber"] :is(.box-menu-item, .set-option) {
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+html[data-look="cyber"] :is(.box-menu-item, .set-option):hover {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  color: var(--ink);
+}
+html[data-look="cyber"] :is(.box-menu-item[aria-current], .set-option--on) {
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+  color: var(--ink);
+}
+
+/* Windows 7 Aero tooltips: white fading to pale lavender in light, slate glass in dark. */
+html[data-look="cyber"] .site-tip {
+  border: 1px solid #3c4d63;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #253142 0%, #17202c 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 2px 3px 6px rgb(0 0 0 / 0.45);
+  color: #eef4fb;
+}
+html[data-look="cyber"][data-theme="light"] .site-tip {
+  border-color: #767676;
+  background: linear-gradient(180deg, #ffffff 0%, #e4e5f0 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 2px 2px 4px rgb(0 0 0 / 0.26);
+  color: #4c4c4c;
+}
+
+/* ── Buttons, chips, switches ───────────────────────── */
+html[data-look="cyber"] :is(.btn, .btn--ghost) {
+  border-radius: 3px;
+  border-color: var(--w7-btn-line);
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  color: var(--w7-btn-ink);
+}
+/* The default button carries the blue ring. */
+html[data-look="cyber"] .btn:not(.btn--ghost) {
+  border-color: var(--w7-btn-hot-line);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, #ffffff);
+}
+html[data-look="cyber"] :is(.btn, .btn--ghost):hover {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), var(--aero-hover-glow);
+}
+html[data-look="cyber"] :is(.btn, .btn--ghost):active {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-down);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+}
+html[data-look="cyber"] .btn:disabled {
+  border-color: color-mix(in srgb, var(--w7-btn-line) 50%, transparent);
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+html[data-look="cyber"] :is(.chip, .like-bubble, .vis-tag, .btn--pill, .perf--pill, .panel-back-btn, .search-pill, .year-select-btn, .gallery-pill, .player-search, .player-album-trigger) {
+  border-radius: 3px;
+}
+html[data-look="cyber"] :is(.chip, .like-bubble, .panel-back-btn, .year-select-btn) {
+  border-color: var(--w7-btn-line);
+  background: var(--w7-btn);
+  color: var(--w7-btn-ink);
+}
+html[data-look="cyber"] :is(.like-bubble, .panel-back-btn, .year-select-btn):is(:hover, :active) {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+}
+html[data-look="cyber"] .like-bubble[aria-pressed="true"] {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-down);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+  color: var(--w7-btn-ink);
+}
+
+html[data-look="cyber"] .shape-toggle {
+  border-radius: 3px;
+  border-color: var(--w7-btn-line);
+  background: var(--w7-btn);
+  color: var(--w7-btn-ink);
+}
+html[data-look="cyber"] .shape-toggle:hover {
+  color: var(--w7-btn-ink);
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+}
+html[data-look="cyber"] .shape-toggle--on,
+html[data-look="cyber"] .shape-toggle--on:hover {
+  color: var(--w7-btn-ink);
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-down);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+html[data-look="cyber"] :is(.theme-switch, .tri-switch, .lang-switch) { border-radius: 4px; }
+html[data-look="cyber"] :is(.theme-switch .knob, .tri-switch .knob, .lang-switch .knob) {
+  border-radius: 3px;
+  background: var(--aero-shine), var(--accent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 0 1px color-mix(in srgb, var(--accent) 55%, #000000);
+}
+
+html[data-look="cyber"] .box-switch { border-radius: 4px; }
+html[data-look="cyber"] .box-switch-tab { border-radius: 3px; }
+html[data-look="cyber"] .box-switch::before {
+  border-radius: 3px;
+  background: var(--aero-shine), var(--accent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 0 0 1px color-mix(in srgb, var(--accent) 55%, #000000);
+}
+
+html[data-look="cyber"] .custom-panel .cz-tabs {
+  margin: 7px 0 0;
+  border-radius: 4px;
+  border: 1px solid var(--aero-edge);
+  background: var(--w7-wmp-dock);
+  box-shadow: 0 0 0 1px var(--aero-rim), inset 0 1px 0 rgb(255 255 255 / 0.24);
+}
+html[data-look="cyber"] .cz-tab {
+  border-radius: 3px;
+  color: var(--ink);
+  font-weight: 400;
+}
+html[data-look="cyber"] .cz-tab--on,
+html[data-look="cyber"] .cz-tab--on:hover,
+html[data-look="cyber"] .cz-tab--on .icn {
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.55);
+}
+html[data-look="cyber"] .cz-tabs::before {
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.28) 0%, rgb(255 255 255 / 0.1) 48%, rgb(0 0 0 / 0.16) 50%, rgb(255 255 255 / 0.08) 100%),
+    color-mix(in srgb, var(--accent) 52%, #184b8a);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.34), 0 0 0 1px color-mix(in srgb, var(--accent) 55%, #071930);
+}
+html[data-look="cyber"][data-theme="light"] .cz-tabs::before {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.32) 0%, rgb(255 255 255 / 0.12) 48%, rgb(0 0 0 / 0.12) 50%, rgb(255 255 255 / 0.08) 100%),
+    color-mix(in srgb, var(--accent) 68%, #165196);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42), 0 0 0 1px color-mix(in srgb, var(--accent) 65%, #0a2a54);
+}
+
+/* ── Windows 7 controls ─────────────────────────────── */
+/* Authentic Windows 7 Aero check boxes using the exact checkmark silhouette from
+   AeroThemePlasma (Windows7Aero.svg) with beveled inner well and Aero hover tint. */
+html[data-look="cyber"] .lite-switch,
+html[data-look="cyber"] .lite-switch[aria-checked="true"] {
+  --pad: 0px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--w7-box-line);
+  border-radius: 1px;
+  background: var(--w7-box);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 1px 1px 2px rgb(0 0 0 / 0.28);
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+html[data-look="cyber"][data-theme="light"] .lite-switch,
+html[data-look="cyber"][data-theme="light"] .lite-switch[aria-checked="true"] {
+  box-shadow: inset 0 0 0 1px #ffffff, inset 1px 1px 2px rgb(0 0 0 / 0.14);
+}
+html[data-look="cyber"] .lite-switch:hover:not(:disabled) {
+  border-color: var(--w7-field-hot);
+  background: var(--w7-box-hot);
+  box-shadow: inset 0 0 0 1px rgb(194 228 246 / 0.45), inset 1px 1px 2px rgb(0 0 0 / 0.25);
+}
+html[data-look="cyber"][data-theme="light"] .lite-switch:hover:not(:disabled) {
+  border-color: #3c7fb1;
+  box-shadow: inset 0 0 0 1px #ffffff, inset 1px 1px 2px rgb(60 127 177 / 0.24);
+}
+html[data-look="cyber"] .lite-switch:active:not(:disabled) {
+  border-color: #2c628b;
+  box-shadow: inset 0 0 0 1px rgb(194 228 246 / 0.65), inset 1px 1px 2px rgb(0 0 0 / 0.3);
+}
+html[data-look="cyber"] .lite-switch .knob,
+html[data-look="cyber"] .lite-switch[aria-checked="true"] .knob {
+  inset: 1px;
+  left: 1px;
+  width: auto;
+  aspect-ratio: auto;
+  translate: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--w7-check);
+  box-shadow: none;
+  -webkit-mask: url("/themes/cyber/w7-tick.svg") center / 12px 12px no-repeat;
+  mask: url("/themes/cyber/w7-tick.svg") center / 12px 12px no-repeat;
+  opacity: 0;
+  transition: none;
+}
+html[data-look="cyber"][data-theme="light"] .lite-switch[aria-checked="true"] .knob {
+  filter: drop-shadow(0 0.5px 0 rgb(255 255 255 / 0.85));
+}
+html[data-look="cyber"] .lite-switch[aria-checked="true"] .knob { opacity: 1; }
+
+/* Drop-down lists look like push buttons; the list drops as a square,
+   shadowed box. */
+html[data-look="cyber"] .set-select-btn {
+  padding: 5px 10px;
+  border-radius: 3px;
+  border-color: var(--w7-btn-line);
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  color: var(--w7-btn-ink);
+  font-weight: 400;
+}
+html[data-look="cyber"] .set-select-btn:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+}
+html[data-look="cyber"] .set-select-btn > .icn svg { color: var(--w7-btn-ink); }
+html[data-look="cyber"] .set-menu {
+  padding: 2px;
+  border-radius: 0;
+  border-color: var(--w7-menu-line);
+  background: var(--w7-field);
+  box-shadow: inset 0 0 0 1px var(--w7-menu-rim), 2px 3px 6px rgb(0 0 0 / 0.35);
+}
+/* Windows 7 Aero context menu (About 3-dots menu): crisp outer border + inner
+   rim, vertical check-column gutter groove, compact rows, and Aero check badge. */
+html[data-look="cyber"] .sys-more-menu {
+  top: calc(100% + 2px);
+  min-width: 224px;
+  padding: 3px;
+  border: 1px solid var(--w7-menu-line);
+  border-radius: 0;
+  background: var(--w7-menu-bg);
+  box-shadow: inset 0 0 0 1px var(--w7-menu-rim), 2px 3px 6px rgb(0 0 0 / 0.38);
+}
+html[data-look="cyber"] .sys-more-menu::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 29px;
+  width: 2px;
+  background: var(--w7-menu-gutter);
+  pointer-events: none;
+}
+html[data-look="cyber"] .sys-more-item {
+  position: relative;
+  z-index: 1;
+  gap: 11px;
+  min-height: 24px;
+  padding: 2px 18px 2px 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.25;
+  transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+html[data-look="cyber"] .sys-more-item:hover,
+html[data-look="cyber"] .sys-more-item:focus-visible {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  box-shadow: inset 0 0 0 1px var(--w7-menu-hover-rim), var(--aero-hover-glow);
+  outline: none;
+}
+html[data-look="cyber"] .sys-more-item:active {
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+}
+html[data-look="cyber"] .sys-more-check {
+  width: 20px;
+  height: 20px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--w7-check);
+}
+html[data-look="cyber"] .sys-more-item[aria-checked="true"] .sys-more-check {
+  position: relative;
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+  box-shadow: inset 0 0 0 1px var(--w7-menu-hover-rim);
+}
+html[data-look="cyber"] .sys-more-item[aria-checked="true"] .sys-more-check .icn {
+  opacity: 0;
+}
+html[data-look="cyber"] .sys-more-item[aria-checked="true"] .sys-more-check::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: var(--w7-check);
+  -webkit-mask: url("/themes/cyber/w7-tick.svg") center / 13px 13px no-repeat;
+  mask: url("/themes/cyber/w7-tick.svg") center / 13px 13px no-repeat;
+}
+
+/* Text boxes: a sunken white field, blue on focus. */
+html[data-look="cyber"] :is(.search-pill, .player-search) {
+  border-radius: 2px;
+  border-color: var(--w7-field-line);
+  background: var(--w7-field);
+  box-shadow: inset 1px 1px 1px rgb(0 0 0 / 0.12);
+  color: var(--ink-dim);
+}
+html[data-look="cyber"] :is(.search-pill, .player-search):is(:hover, :focus-within) {
+  border-color: var(--w7-field-hot);
+}
+html[data-look="cyber"] .search-pill-btn { border-radius: 0; }
+html[data-look="cyber"] .search-pill-clear { border-radius: 2px; background: none; }
+html[data-look="cyber"] .search-pill-input { font-family: var(--font-body); }
+html[data-look="cyber"] :is(.search-pill-input, .player-search input)::placeholder { font-style: italic; }
+
+/* Sliders are trackbars: a thin sunken groove and an upright glossy thumb. */
+html[data-look="cyber"] :is(.grad-slider-input, .player-header-volume-slider, .vplayer-volume-slider)::-webkit-slider-runnable-track {
+  border: 1px solid var(--w7-field-line);
+  border-radius: 1px;
+  background: linear-gradient(var(--range-dir, to right), var(--accent) var(--fill, 0%), var(--w7-field) var(--fill, 0%));
+}
+html[data-look="cyber"] :is(.grad-slider-input, .player-header-volume-slider, .vplayer-volume-slider)::-moz-range-track {
+  border: 1px solid var(--w7-field-line);
+  border-radius: 1px;
+  background: linear-gradient(var(--range-dir, to right), var(--accent) var(--fill, 0%), var(--w7-field) var(--fill, 0%));
+}
+html[data-look="cyber"] :is(.grad-slider-input, .player-header-volume-slider, .vplayer-volume-slider)::-webkit-slider-thumb {
+  inline-size: 11px;
+  block-size: 19px;
+  margin-block-start: calc((var(--range-rail-size) - 19px) / 2 - 1px);
+  border: 1px solid var(--w7-btn-line);
+  border-radius: 3px;
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+html[data-look="cyber"] :is(.grad-slider-input, .player-header-volume-slider, .vplayer-volume-slider)::-moz-range-thumb {
+  inline-size: 11px;
+  block-size: 19px;
+  border: 1px solid var(--w7-btn-line);
+  border-radius: 3px;
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+html[data-look="cyber"] :is(.grad-slider-input, .player-header-volume-slider, .vplayer-volume-slider):is(:hover, :active)::-webkit-slider-thumb {
+  scale: 1;
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+}
+html[data-look="cyber"] :is(.grad-slider-input, .player-header-volume-slider, .vplayer-volume-slider):is(:hover, :active)::-moz-range-thumb {
+  scale: 1;
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+}
+
+/* ── Windows Media Player 12 (Music Player panel) ───── */
+/* Keep the outer Aero Glass frame even when ambient cover tint is active, and
+   inset the Now Playing / Library content into a recessed WMP 12 foreground. */
+html[data-look="cyber"] #music-player.player-panel,
+html[data-look="cyber"] #music-player.player-panel[data-ambient] {
+  background: var(--aero-frame);
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+}
+html[data-look="cyber"] #music-player.player-panel[data-ambient] .player-bg-clip {
+  inset: 33px 7px 7px;
+  border-radius: 3px;
+  background: transparent;
+  opacity: 0.42;
+}
+html[data-look="cyber"] #music-player .panel-views {
+  padding: 0;
+  border: 1px solid var(--aero-edge);
+  border-radius: 3px;
+  background: var(--w7-wmp-fg);
+  box-shadow: 0 0 0 1px var(--aero-rim), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  overflow: hidden;
+}
+html[data-look="cyber"] #music-player .panel-views[data-capped] {
+  margin: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+html[data-look="cyber"] #music-player .panel-view-slide,
+html[data-look="cyber"] #music-player .panel-views[data-capped] .panel-view-slide {
+  padding: 14px 14px 12px;
+  box-sizing: border-box;
+}
+html[data-look="cyber"] #music-player .panel-views:not(.panel-views--sliding) :is(.panel-view-slide--behind, .panel-view-slide--theme:not(.panel-view-slide--front)) {
+  padding-block: 0;
+}
+html[data-look="cyber"][data-theme="light"] #music-player .panel-views {
+  box-shadow: 0 0 0 1px var(--aero-rim), inset 0 1px 0 rgb(255 255 255 / 0.92);
+}
+html[data-look="cyber"] #music-player[data-ambient] .panel-views {
+  background: color-mix(in srgb, var(--app-solid) 78%, transparent);
+}
+html[data-look="cyber"] #music-player .player-now-playing {
+  margin: 4px 0 14px;
+}
+html[data-look="cyber"] #music-player .player-cover {
+  border-radius: 3px;
+  border: 1px solid var(--w7-frame-line);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.34), inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+html[data-look="cyber"] #music-player .player-track-title {
+  color: var(--ink);
+  font-weight: 600;
+}
+html[data-look="cyber"] #music-player .player-controls {
+  position: relative;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--w7-frame-line);
+  border-radius: 999px;
+  background: var(--w7-wmp-dock);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 6px rgb(0 0 0 / 0.16);
+}
+@container player (max-width: 380px) {
+  html[data-look="cyber"] #music-player .player-controls {
+    gap: 4px;
+    padding: 6px 8px;
+    margin-bottom: 30px;
+  }
+  html[data-look="cyber"] #music-player .player-quality {
+    left: 16px;
+    right: 16px;
+    bottom: 8px;
+    height: 24px;
+  }
+}
+html[data-look="cyber"] #music-player .player-controls .panel-icon-btn:not(.player-play-btn):not(.player-vol-mute) {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+html[data-look="cyber"] #music-player .player-vol-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+/* Windows 7 Taskbar-style Aero Glass vertical volume flyout */
+html[data-look="cyber"] #music-player .player-vol-pop {
+  --aero-frame: var(--aero-sheen), color-mix(in srgb, var(--aero-glass) var(--aero-alpha), transparent);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: -6px;
+  z-index: 25;
+  padding: 6px;
+  border: 1px solid var(--aero-edge);
+  border-radius: 6px;
+  background: var(--aero-frame);
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 10px 26px rgb(0 0 0 / 0.42);
+  animation: cy-aero-fade 0.15s linear both;
+}
+html[data-look="cyber"] #music-player .player-vol-pop-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 56px;
+  padding: 8px 6px 6px;
+  border: 1px solid var(--aero-edge);
+  border-radius: 2px;
+  background: var(--w7-wmp-fg);
+  box-shadow: 0 0 0 1px var(--aero-rim), inset 0 1px 0 var(--w7-client-rim);
+}
+html[data-look="cyber"] #music-player .player-vol-pct {
+  font-size: 0.76rem;
+  line-height: 1;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+html[data-look="cyber"] #music-player .player-vol-rail {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 108px;
+}
+html[data-look="cyber"] #music-player .player-vol-ticks {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 3px;
+  right: 3px;
+  background:
+    repeating-linear-gradient(180deg, var(--w7-rule) 0 1px, transparent 1px 10px) left center / 5px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--w7-rule) 0 1px, transparent 1px 10px) right center / 5px 100% no-repeat;
+  pointer-events: none;
+}
+html[data-look="cyber"] #music-player .player-vol-vslider {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 104px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: var(--w7-cur-hand);
+}
+html[data-look="cyber"] #music-player .player-vol-vslider::-webkit-slider-runnable-track {
+  width: 5px;
+  height: 100%;
+  border: 1px solid var(--w7-field-line);
+  border-radius: 2px;
+  background: linear-gradient(to top, var(--accent) var(--fill, 0%), var(--w7-field) var(--fill, 0%));
+  box-shadow: inset 1px 1px 1px rgb(0 0 0 / 0.2);
+}
+html[data-look="cyber"] #music-player .player-vol-vslider::-moz-range-track {
+  width: 5px;
+  height: 100%;
+  border: 1px solid var(--w7-field-line);
+  border-radius: 2px;
+  background: linear-gradient(to top, var(--accent) var(--fill, 0%), var(--w7-field) var(--fill, 0%));
+  box-shadow: inset 1px 1px 1px rgb(0 0 0 / 0.2);
+}
+html[data-look="cyber"] #music-player .player-vol-vslider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 19px;
+  height: 10px;
+  margin-left: -8px;
+  border: 1px solid var(--w7-btn-line);
+  border-radius: 2px;
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 1px 2px rgb(0 0 0 / 0.25);
+}
+html[data-look="cyber"] #music-player .player-vol-vslider::-moz-range-thumb {
+  width: 19px;
+  height: 10px;
+  border: 1px solid var(--w7-btn-line);
+  border-radius: 2px;
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 1px 2px rgb(0 0 0 / 0.25);
+}
+html[data-look="cyber"] #music-player .player-vol-vslider:is(:hover, :active)::-webkit-slider-thumb {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+}
+html[data-look="cyber"] #music-player .player-vol-vslider:is(:hover, :active)::-moz-range-thumb {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+}
+html[data-look="cyber"] #music-player .player-vol-mute {
+  width: 30px;
+  height: 26px;
+  border-radius: 3px;
+}
+html[data-look="cyber"] #music-player .player-track {
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+html[data-look="cyber"] #music-player .player-track:hover {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+}
+html[data-look="cyber"] #music-player .player-track--active {
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+  color: var(--ink);
+}
+html[data-look="cyber"] #music-player .player-album-trigger {
+  border-color: var(--w7-btn-line);
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  color: var(--w7-btn-ink);
+  font-weight: 400;
+}
+html[data-look="cyber"] #music-player .player-album-trigger:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+  color: var(--w7-btn-ink);
+}
+html[data-look="cyber"] #music-player .player-album-menu {
+  padding: 2px;
+  border-radius: 0;
+  border-color: var(--w7-menu-line);
+  background: var(--w7-menu-bg);
+  box-shadow: inset 0 0 0 1px var(--w7-menu-rim), 2px 3px 6px rgb(0 0 0 / 0.35);
+}
+html[data-look="cyber"] #music-player .player-album-option {
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-weight: 400;
+}
+html[data-look="cyber"] #music-player .player-album-option:hover {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+}
+html[data-look="cyber"] #music-player .player-album-option--active {
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+  color: var(--ink);
+}
+html[data-look="cyber"] .player-controls .player-play-btn,
+html[data-look="cyber"] .player-controls .player-play-btn:is(:hover, :focus-visible, .panel-icon-btn--active) {
+  border: 1px solid #0b2a4a;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 70% 44% at 50% 22%, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0) 72%),
+    radial-gradient(circle at 50% 88%, color-mix(in srgb, var(--accent) 55%, #9ff0ff), transparent 55%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 60%, #1563b5), #0a2f5c);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25), 0 2px 6px rgb(0 0 0 / 0.4);
+  color: #ffffff;
+}
+html[data-look="cyber"] .player-controls .player-play-btn:is(:hover, :focus-visible) {
+  filter: brightness(1.15);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+html[data-look="cyber"] .player-progress {
+  border-radius: 3px;
+  border-color: var(--w7-field-line);
+  background: var(--w7-field);
+  box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.25);
+}
+html[data-look="cyber"] .player-progress-fill {
+  border-radius: 2px;
+  background: var(--aero-shine), var(--accent);
+}
+html[data-look="cyber"] .player-progress-knob {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #0b2a4a;
+  background:
+    radial-gradient(ellipse 70% 44% at 50% 24%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 72%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 60%, #1563b5), #0a2f5c);
+}
+
+/* Gallery's bars are Explorer's command bar: buttons with no chrome until
+   hovered, the current one held down in blue. */
+html[data-look="cyber"] .gallery-pillbar {
+  border-radius: 6px;
+  border-color: var(--aero-edge);
+  background: var(--aero-sheen), color-mix(in srgb, var(--aero-glass) 94%, transparent);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 8px 24px rgb(0 0 0 / 0.35);
+}
+html[data-look="cyber"] .gallery-pillbar-scroll { border-radius: 6px 0 0 6px; }
+html[data-look="cyber"] :is(.gallery-pill, .mode-switch-side) {
+  border-color: transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--aero-title);
+  font-family: var(--font-body);
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"] .gallery-pill:hover:not(.gallery-pill--on) {
+  border-color: var(--aero-edge);
+  background: var(--aero-gloss), var(--aero-hot);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+}
+html[data-look="cyber"] .gallery-pill--on {
+  border-color: var(--aero-edge);
+  background: var(--aero-gloss), color-mix(in srgb, var(--accent) 34%, transparent);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+  color: var(--aero-title);
+}
+html[data-look="cyber"] .mode-switch {
+  padding: 2px;
+  border-radius: 3px;
+  border-color: var(--aero-edge);
+  background: color-mix(in srgb, var(--aero-glass) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+}
+html[data-look="cyber"] .mode-switch-knob {
+  inset: 2px auto 2px 2px;
+  width: calc(50% - 2px);
+  border-radius: 2px;
+  background: var(--aero-gloss), color-mix(in srgb, var(--accent) 34%, transparent);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 0 0 1px var(--aero-edge);
+}
+html[data-look="cyber"] .mode-switch-side { padding: 3px 16px; }
+html[data-look="cyber"] .gallery-filter-btn {
+  border: 1px solid var(--w7-btn-line);
+  border-radius: 3px;
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  color: var(--w7-btn-ink);
+}
+html[data-look="cyber"] .gallery-filter-btn:is(:hover, :focus-visible) {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), var(--aero-hover-glow);
+  color: var(--w7-btn-ink);
+}
+html[data-look="cyber"] .gallery-filter-btn[aria-expanded="true"] {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-down);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.24);
+  color: var(--w7-btn-ink);
+}
+/* Unified Windows 7 Aero menu styling for all Gallery menus (Still & Motions:
+   Filter menu, List by, Sort by, Year selector, and Year submenu). */
+html[data-look="cyber"] .year-menu {
+  padding: 3px;
+  border-radius: 0;
+  border: 1px solid var(--w7-menu-line);
+  background: var(--w7-menu-bg);
+  box-shadow: inset 0 0 0 1px var(--w7-menu-rim), 2px 3px 8px rgb(0 0 0 / 0.4);
+}
+html[data-look="cyber"] .year-menu-head {
+  padding: 5px 10px 4px;
+  color: var(--w7-heading);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-look="cyber"] .year-menu-head:not(:first-child) {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--w7-rule);
+}
+html[data-look="cyber"] .year-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+html[data-look="cyber"] .gallery-filter-year {
+  justify-content: flex-start;
+  gap: 4px;
+}
+html[data-look="cyber"] .year-option:hover,
+html[data-look="cyber"] .gallery-filter-year[aria-expanded="true"] {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  box-shadow: inset 0 0 0 1px var(--w7-menu-hover-rim);
+  color: var(--ink);
+}
+html[data-look="cyber"] .year-option--on,
+html[data-look="cyber"] .year-option--on:hover {
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+  box-shadow: inset 0 0 0 1px var(--w7-menu-hover-rim);
+  color: var(--ink);
+  font-weight: 600;
+}
+html[data-look="cyber"] .year-option--on::after {
+  content: "";
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: var(--w7-check);
+  -webkit-mask: url("/themes/cyber/w7-tick.svg") center / 13px 13px no-repeat;
+  mask: url("/themes/cyber/w7-tick.svg") center / 13px 13px no-repeat;
+}
+
+/* The logo picker selects like Explorer's large icons. */
+html[data-look="cyber"] .logo-option {
+  border-color: transparent;
+  border-radius: 3px;
+  background: none;
+}
+html[data-look="cyber"] .logo-option:hover {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+}
+html[data-look="cyber"] .logo-option--on,
+html[data-look="cyber"] .logo-option--on:hover {
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+}
+
+/* ── Unified Modal Dialogs (Performance, Changelog, Confirm, & any .notice-backdrop dialog) ── */
+:root[data-look="cyber"][data-theme] .notice-backdrop {
+  background: rgb(0 0 0 / 0.44);
+}
+:root[data-look="cyber"][data-theme] .notice-backdrop > .glass {
+  --aero-alpha: 56%;
+  padding: 10px;
+}
+:root[data-look="cyber"][data-theme] .notice-backdrop > .glass:has(> .dialog-scroll) {
+  padding: 7px;
+}
+html[data-look="cyber"] .notice-backdrop > .glass > :is(h1, h2) {
+  margin: 0 0 8px;
+  padding: 0 4px;
+  color: var(--aero-title);
+  font-weight: 400;
+  font-size: 0.94rem;
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"][data-theme="light"] .notice-backdrop > .glass > :is(h1, h2) {
+  display: inline-block;
+  padding: 2px 10px 4px;
+  margin: -2px -6px 6px;
+  background: url("/themes/cyber/frame-glow.png") center / 118% 145% no-repeat;
+}
+
+/* Dialogs with .dialog-scroll (Performance & scrollable notices): recessed Win7 client pane + Task Dialog footer. */
+html[data-look="cyber"] .notice-backdrop > .glass > .dialog-scroll {
+  padding: 16px 18px 0;
+  color: var(--ink);
+}
+html[data-look="cyber"] .perf-dialog-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--w7-rule);
+}
+html[data-look="cyber"] .perf-dialog-head h2 {
+  font-size: 1.18rem;
+  font-weight: 400;
+  color: var(--w7-heading);
+}
+html[data-look="cyber"] .perf-toggle {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--w7-frame-line);
+  border-radius: 3px;
+  background: var(--w7-frame-bg);
+}
+html[data-look="cyber"] .perf-info {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--w7-frame-line);
+  border-radius: 3px;
+  background: var(--w7-frame-bg);
+}
+html[data-look="cyber"] .perf-facts dd {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+html[data-look="cyber"] .perf-meter {
+  height: 11px;
+  border: 1px solid var(--w7-field-line);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.28);
+}
+html[data-look="cyber"] .perf-meter-mark {
+  border-radius: 3px;
+  width: 12px;
+  height: 18px;
+  margin: -9px 0 0 -6px;
+  border-width: 2px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+html[data-look="cyber"] .perf-item {
+  border-radius: 3px;
+  border-color: var(--w7-frame-line);
+  background: var(--w7-frame-bg);
+}
+html[data-look="cyber"] .perf-item--suggested {
+  border-color: var(--w7-sel-line);
+  background: var(--w7-sel-bg);
+}
+html[data-look="cyber"] .notice-section + .notice-section,
+html[data-look="cyber"] .perf-dialog .notice-section {
+  border-top-color: var(--w7-rule);
+}
+html[data-look="cyber"] .perf-dialog .perf-actions,
+html[data-look="cyber"] .notice-backdrop > .glass > .dialog-scroll > .notice-actions {
+  margin: 16px -18px 0;
+  padding: 10px 18px;
+  border-top: 1px solid var(--w7-frame-line);
+  background: var(--w7-dialog-foot);
+}
+
+/* Changelog dialog: Aero Glass titlebar + glossy WMP tab strip + recessed client pane + Win7 Close button. */
+html[data-look="cyber"] .changelog-dialog > p {
+  margin: 2px 0 0;
+  padding-inline: 4px;
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+  opacity: 0.9;
+}
+html[data-look="cyber"] .changelog-dialog .cl-tabs {
+  margin: 10px 0 0;
+  border: 1px solid var(--aero-edge);
+  border-radius: 4px;
+  background: var(--w7-wmp-dock);
+  box-shadow: 0 0 0 1px var(--aero-rim), inset 0 1px 0 rgb(255 255 255 / 0.24);
+}
+html[data-look="cyber"] .changelog-body {
+  padding: 12px 14px;
+  margin: 10px 0 12px;
+}
+html[data-look="cyber"] .changelog-body .cl-release {
+  color: var(--w7-heading);
+  font-weight: 400;
+}
+html[data-look="cyber"] .changelog-dialog:not(.confirm-dialog):not(.perf-dialog) > .btn {
+  display: block;
+  margin-left: auto;
+  min-width: 82px;
+}
+
+/* Confirm / Alert dialogs: Windows 7 Task Dialog recessed message pane + bottom grey/slate action bar. */
+html[data-look="cyber"] .confirm-dialog > .confirm-message {
+  margin: 0;
+  padding: 16px 16px 18px;
+  border: 1px solid var(--aero-edge);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--w7-wmp-fg);
+  box-shadow: 0 0 0 1px var(--aero-rim), inset 0 1px 0 var(--w7-client-rim);
+  color: var(--ink);
+}
+html[data-look="cyber"] .confirm-dialog > .notice-actions {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--aero-edge);
+  border-top-color: var(--w7-frame-line);
+  border-radius: 0 0 3px 3px;
+  background: var(--w7-dialog-foot);
+  box-shadow: 0 0 0 1px var(--aero-rim);
+}
+html[data-look="cyber"] .shutdown-veil--closing {
+  background:
+    radial-gradient(ellipse 78% 60% at 50% 42%, #2484cc 0%, #105593 52%, #06254a 100%);
+  color: #ffffff;
+}
+html[data-look="cyber"] .shutdown-veil--closing .shutdown-spinner {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: url("/themes/cyber/spinner.png") 0 0 / 540px 30px no-repeat;
+  filter: drop-shadow(0 0 8px rgb(110 225 255 / 0.55));
+  animation: cy-w7-spinner-30 1.08s steps(18) infinite;
+}
+html[data-look="cyber"] .shutdown-veil--closing .shutdown-msg {
+  font-family: var(--font-body);
+  font-size: 1.2rem;
+  font-weight: 400;
+  opacity: 0.96;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+}
+html[data-look="cyber"] .shutdown-wake {
+  border-radius: 3px;
+  border-color: var(--w7-btn-line);
+  background: var(--w7-btn);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  color: var(--w7-btn-ink);
+}
+html[data-look="cyber"] .shutdown-wake:is(:hover, :focus-visible) {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--w7-btn-hot);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), var(--aero-hover-glow);
+}
+
+/* Scroll bars with the glossy Windows 7 thumb; the page loader is its green
+   progress bar. Chromium/WebKit uses ::-webkit-scrollbar; Firefox uses the
+   matching 15px glossy beveled .w7-sb overlay (useCyberScrollbars) since
+   Firefox cannot style beveled thumbs/tracks via CSS alone. */
+html[data-look="cyber"],
+html[data-look="cyber"] :is(*, :hover) {
+  scrollbar-color: auto;
+}
+html[data-look="cyber"],
+html[data-look="cyber"] :is(.panel-scroll, .panel-views[data-capped], .cz-body) {
+  scrollbar-width: auto;
+}
+html.cy-custom-sb[data-look="cyber"] :is(
+  .app-body,
+  .sys-body,
+  .launcher-scroll,
+  .dialog-scroll,
+  .changelog-body,
+  .player-album-menu,
+  .player-track-list,
+  .panel-scroll,
+  .panel-views[data-capped],
+  .logo-grid,
+  .cz-body,
+  .main,
+  .cert-grid-scroll,
+  .gallery-timeline-rail,
+  .gallery-filter-submenu,
+  .motion-box--browse .motion-strip
+) {
+  scrollbar-width: none !important;
+}
+html.cy-custom-sb[data-look="cyber"] .w7-sb-host {
+  position: relative;
+}
+html.cy-custom-sb[data-look="cyber"] .w7-sb {
+  position: absolute;
+  z-index: 30;
+  width: 15px;
+  background: var(--w7-track);
+  border-left: 1px solid var(--w7-frame-line);
+  box-sizing: border-box;
+  user-select: none;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: var(--w7-cur-arrow);
+}
+html.cy-custom-sb[data-look="cyber"] .w7-sb[hidden] {
+  display: none;
+}
+html.cy-custom-sb[data-look="cyber"] .w7-sb--idle .w7-sb-thumb {
+  display: none;
+}
+html.cy-custom-sb[data-look="cyber"] .w7-sb-thumb {
+  position: absolute;
+  top: 0;
+  left: 1px;
+  right: 1px;
+  border: 1px solid var(--w7-btn-line);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #4b525c 0%, #3d434d 48%, #30353e 50%, #2a2f37 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  box-sizing: border-box;
+  will-change: transform;
+}
+html.cy-custom-sb[data-look="cyber"][data-theme="light"] .w7-sb-thumb {
+  background: linear-gradient(90deg, #f3f3f3 0%, #e7e7e7 48%, #dadada 50%, #d0d0d0 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.72);
+}
+html.cy-custom-sb[data-look="cyber"] .w7-sb-thumb:hover,
+html.cy-custom-sb[data-look="cyber"] .w7-sb--drag .w7-sb-thumb {
+  border-color: var(--w7-btn-hot-line);
+  background: linear-gradient(90deg, #4f6d8c 0%, #3e5b7a 48%, #2e4a6a 50%, #294462 100%);
+}
+html.cy-custom-sb[data-look="cyber"][data-theme="light"] .w7-sb-thumb:hover,
+html.cy-custom-sb[data-look="cyber"][data-theme="light"] .w7-sb--drag .w7-sb-thumb {
+  border-color: var(--w7-btn-hot-line);
+  background: linear-gradient(90deg, #eaf6fd 0%, #d9f0fc 48%, #bee6fd 50%, #a7d9f5 100%);
+}
+/* Fallback for unmanaged Firefox popovers (e.g. .set-menu) & root scroller */
+@supports not selector(::-webkit-scrollbar) {
+  html[data-look="cyber"],
+  html[data-look="cyber"] .set-menu {
+    scrollbar-width: auto;
+    scrollbar-color: #3d434d #181d25;
+  }
+  html[data-look="cyber"][data-theme="light"],
+  html[data-look="cyber"][data-theme="light"] .set-menu {
+    scrollbar-color: #d2d2d2 #ededed;
+  }
+}
+html[data-look="cyber"] ::-webkit-scrollbar { width: 15px; height: 15px; }
+html[data-look="cyber"] ::-webkit-scrollbar-track {
+  background: var(--w7-track);
+  border-left: 1px solid var(--w7-frame-line);
+}
+html[data-look="cyber"] :is(*, :hover)::-webkit-scrollbar-thumb {
+  border: 1px solid var(--w7-btn-line);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #4b525c 0%, #3d434d 48%, #30353e 50%, #2a2f37 100%);
+  background-clip: border-box;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+html[data-look="cyber"][data-theme="light"] :is(*, :hover)::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #f3f3f3 0%, #e7e7e7 48%, #dadada 50%, #d0d0d0 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.72);
+}
+html[data-look="cyber"] ::-webkit-scrollbar-thumb:hover {
+  border-color: var(--w7-btn-hot-line);
+  background: linear-gradient(90deg, #4f6d8c 0%, #3e5b7a 48%, #2e4a6a 50%, #294462 100%);
+}
+html[data-look="cyber"][data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #eaf6fd 0%, #d9f0fc 48%, #bee6fd 50%, #a7d9f5 100%);
+}
+html[data-look="cyber"] .page-progress-bar { background: var(--w7-progress); }
+
+/* ── Wallpaper ──────────────────────────────────────── */
+/* With the video off: a blue Aero sky with a lit centre, faint rays, soft
+   light motes and glowing ribbons, after Windows 7's Harmony wallpaper.
+   Scoped to [data-backdrop="gradient"] so Luminated and None stay clean. */
+html[data-look="cyber"][data-backdrop="gradient"]:not(.has-bg-video):not(.accent-bg) .orb-field,
+html[data-look="cyber"]:not(.accent-bg) .grad-preview {
+  background: var(--cy-wall);
+}
+html[data-look="cyber"][data-backdrop="gradient"]:not(.has-bg-video):not(.accent-bg) .orb-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+  background:
+    radial-gradient(ellipse 70% 26% at 62% 64%, transparent 64%, rgb(190 240 255 / 0.34) 66.5%, transparent 69%),
+    radial-gradient(ellipse 60% 20% at 56% 70%, transparent 60%, rgb(140 220 255 / 0.3) 63%, transparent 67%),
+    radial-gradient(ellipse 85% 34% at 66% 58%, transparent 66%, rgb(255 255 255 / 0.18) 67.5%, transparent 70%),
+    radial-gradient(circle 120px at 74% 38%, rgb(210 245 255 / 0.12), transparent 72%),
+    radial-gradient(circle 80px at 36% 72%, rgb(150 225 255 / 0.1), transparent 70%);
+}
+
+/* ── Aero motion: pure Aero Fade for menus/flyouts & Aero Glide for windows ── */
+@keyframes cy-aero-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes cy-aero-glide-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes cy-aero-glide-flat {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Windows & Aero dialogs use smooth Aero Glide (no spring bounce or steep 3D tilt). */
+html.windowed[data-look="cyber"] .app-window:not(.app-window--launch, .app-window--settled, .app-window--minimized, .app-window--closing),
+html[data-look="cyber"] .sys-window,
+html[data-look="cyber"] .notice-backdrop > .glass {
+  animation: cy-aero-glide-in 0.23s cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
+}
+html.windowed[data-look="cyber"][data-motion-level="balanced"] .app-window:not(.app-window--launch, .app-window--settled, .app-window--minimized, .app-window--closing),
+html[data-look="cyber"][data-motion-level="balanced"] :is(.sys-window, .notice-backdrop > .glass) {
+  animation-name: cy-aero-glide-flat;
+}
+
+/* Menus, Start Menu, panels, dropdowns & overlays use AeroThemePlasma's exact
+   fadingpopupsaero timing: 150ms linear fade-in, OutQuart fade-out. */
+html[data-look="cyber"] .control-panel,
+html[data-look="cyber"] .control-panel.control-panel--open,
+html.compact[data-look="cyber"] .app-root:has(.statusbar) :is(#control-panel, #music-player),
+html.compact[data-look="cyber"] .app-root:has(.statusbar) :is(#control-panel, #music-player).control-panel--open {
+  transform: none;
+  transition: opacity 0.26s cubic-bezier(0.165, 0.84, 0.44, 1), visibility 0s linear 0.26s;
+}
+html[data-look="cyber"] .control-panel.control-panel--open,
+html.compact[data-look="cyber"] .app-root:has(.statusbar) :is(#control-panel, #music-player).control-panel--open {
+  transition: opacity 0.15s linear, visibility 0s;
+}
+html[data-look="cyber"] :is(
+  .set-menu,
+  .sys-more-menu,
+  .year-menu,
+  .vplayer-info-panel,
+  .lightbox,
+  .lightbox-toast,
+  .like-detail,
+  .motion-results,
+  .main
+) {
+  animation: cy-aero-fade 0.15s linear both;
+}
+/* Use fill-mode: backwards (not both/forwards) on modal backdrops so Chromium
+   releases the opacity backdrop-root the instant the fade completes, allowing
+   Changelog / Performance / Confirm / About glass frames to blur behind them. */
+html[data-look="cyber"] :is(.sys-backdrop, .notice-backdrop) {
+  animation: cy-aero-fade 0.15s linear backwards;
+}
+
+/* ── Tablets (windowed default): Desktop Windows 7 Aero Statusbar ── */
+/* Tablets in default windowed mode keep the full Windows 7 Aero desktop look
+   (Aero taskbar, Superbar items, Explorer desktop icons, Aero windows) and get
+   a matching Aero Glass top/bottom status bar. */
+html.compact.windowed[data-look="cyber"] .statusbar {
+  --aero-frame: var(--aero-sheen), color-mix(in srgb, var(--aero-glass) var(--aero-alpha), transparent);
+  background: var(--aero-frame);
+  border-color: var(--aero-edge);
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+}
+html.compact.windowed[data-look="cyber"] .statusbar--top {
+  box-shadow: inset 0 -1px 0 var(--aero-rim), 0 4px 14px rgb(0 0 0 / 0.22);
+}
+html.compact.windowed[data-look="cyber"] .statusbar--bottom {
+  box-shadow: inset 0 1px 0 var(--aero-rim), 0 -4px 14px rgb(0 0 0 / 0.22);
+}
+html.compact.windowed[data-look="cyber"] .statusbar :is(.statusbar-track, .statusbar-rest) {
+  height: calc(100% - 4px);
+  margin-block: 2px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--aero-title);
+}
+html.compact.windowed[data-look="cyber"] .statusbar .status-clock {
+  padding: 0 2px 0 6px;
+}
+html.compact.windowed[data-look="cyber"] .statusbar :is(.statusbar-track, .statusbar-rest):is(:hover, :focus-visible, .statusbar-track--open, .statusbar-rest--open) {
+  border-color: var(--aero-edge);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.36) 0%, rgb(255 255 255 / 0.1) 48%, rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.16) 100%),
+    var(--aero-hot);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.44);
+  color: var(--aero-title);
+}
+html.compact.windowed[data-look="cyber"] .statusbar .statusbar-rest--open .status-clock-time,
+html.compact.windowed[data-look="cyber"] .statusbar .statusbar-track--open {
+  color: var(--aero-title);
+}
+
+/* ── Phones & Tablet Full-Screen: Windows Mobile 6.5 ── */
+/* Applied only on phones (default) or tablets switched to full-screen mode
+   (compact without .windowed): glossy black strips flush to screen edges,
+   honeycomb Start screen, and black WM 6.5 app title bars. */
+html.compact:not(.windowed)[data-look="cyber"] {
+  --wm-bar: linear-gradient(#5a5d63, #2b2d31 48%, #0b0c0e 52%, #16171a);
+  --wm-bar-line: #000000;
+  --wm-hex: polygon(25% 3%, 75% 3%, 99% 50%, 75% 97%, 25% 97%, 1% 50%);
+}
+/* Flush WM 6.5 top and bottom bars trim --chrome-top/--chrome-bottom to their true height. */
+html.compact:not(.windowed)[data-look="cyber"]:has(.statusbar--top) {
+  --chrome-top: calc(var(--statusbar-h) + env(safe-area-inset-top, 0px) + 1px);
+}
+html.compact:not(.windowed)[data-look="cyber"]:has(.hubar--top) {
+  --chrome-top: calc(var(--hubar-h, 54px) + 1px);
+}
+html.compact:not(.windowed)[data-look="cyber"]:has(.statusbar--bottom) {
+  --chrome-bottom: calc(var(--statusbar-h) + env(safe-area-inset-bottom, 0px) + 16px);
+}
+html.compact:not(.windowed)[data-look="cyber"]:has(.hubar--bottom) {
+  --chrome-bottom: calc(var(--hubar-h, 54px) + 16px);
+}
+html.compact:not(.windowed)[data-look="cyber"] :is(.hubar--top, .hubar--bottom) {
+  left: 0;
+  right: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  background: var(--wm-bar);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 0 var(--wm-bar-line);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.compact:not(.windowed)[data-look="cyber"] .hubar--top { top: 0; padding-top: max(6px, env(safe-area-inset-top)); }
+html.compact:not(.windowed)[data-look="cyber"] .hubar--bottom { bottom: 0; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+html.compact:not(.windowed)[data-look="cyber"] :is(.hubar-item, .hubar-item[aria-current="page"], .hubar-item:hover) {
+  border-radius: 3px;
+  color: #ffffff;
+  background: none;
+  box-shadow: none;
+}
+html.compact:not(.windowed)[data-look="cyber"] .hubar-item[aria-current="page"] {
+  background: linear-gradient(rgb(120 180 255 / 0.55), rgb(40 110 210 / 0.55) 50%, rgb(20 80 180 / 0.65) 51%, rgb(60 140 240 / 0.55));
+  box-shadow: inset 0 0 0 1px rgb(170 210 255 / 0.5);
+}
+html.compact:not(.windowed)[data-look="cyber"] .hubar-indicator { display: none; }
+
+html.compact:not(.windowed)[data-look="cyber"] :is(.statusbar, .hubar--top, .hubar--bottom) {
+  --ink: #ffffff;
+  --ink-dim: #c9d3e0;
+  --ink-solid: #ffffff;
+  --ink-dim-solid: #c9d3e0;
+}
+html.compact:not(.windowed)[data-look="cyber"] .statusbar {
+  background: var(--wm-bar);
+  border-color: var(--wm-bar-line);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  color: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The honeycomb: three icons a row, every other row shifted half an icon. */
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  max-width: 380px;
+}
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > * { grid-column-end: span 2; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 1) { grid-column-start: 1; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 2) { grid-column-start: 3; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 3) { grid-column-start: 5; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 4) { grid-column-start: 2; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 5) { grid-column-start: 4; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n) { grid-column-start: 6; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(n + 4) { margin-top: -12px; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon { gap: 4px; padding: 10px 0 4px; border: 0; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-tile {
+  width: 76px;
+  height: 66px;
+}
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--wm-hex);
+  background: rgb(255 255 255 / 0.07);
+  transition: background 0.15s;
+}
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon:is(:hover, :active, :focus-visible) .desktop-icon-tile::before {
+  background:
+    linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.05) 50%, transparent 51%),
+    radial-gradient(circle at 50% 70%, #5fb6ff, #1a62c8 70%, #0d3f8f);
+}
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-tile > .icn {
+  width: 44px !important;
+  height: 44px !important;
+}
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-label { font-size: 0.74rem; }
+
+/* Mobile / tablet full-screen window area: solid WM 6.5 title row (with the bevel
+   sized to the row itself rather than stretched over --app-bar-clear), symmetric
+   caption buttons, and tighter mobile hero/content spacing inside the opaque client pane. */
+html.compact[data-look="cyber"]:not(.windowed) .app-bar {
+  --aero-title: #ffffff;
+  --aero-title-glow: 0 1px 2px rgb(0 0 0 / 0.85);
+  border-bottom: 1px solid var(--wm-bar-line);
+  background: #0b0c0e;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.28);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar > .app-bar-row {
+  min-height: 44px;
+  padding: 6px 10px 6px 12px;
+  background: var(--wm-bar);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-window--has-menu .app-bar-row {
+  padding-bottom: 9px;
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar .app-bar-icon {
+  width: 20px;
+  height: 20px;
+  color: #ffffff;
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar :is(.app-bar-name, .app-bar-sub) {
+  color: #ffffff;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.85);
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar .app-bar-sub {
+  font-weight: 400;
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar .app-bar-btn {
+  width: 34px;
+  height: 28px;
+  border: 1px solid #000000;
+  background: linear-gradient(#5a5e66, #2f3238 50%, #141619 51%, #202227);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  color: #ffffff;
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar .app-bar-btn + .app-bar-btn {
+  border-left: 0;
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar .app-bar-btn:is(:hover, :active) {
+  border-color: var(--w7-btn-hot-line);
+  background: linear-gradient(#4e6a88, #354e6b 50%, #1c314a 51%, #26415f);
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar .app-bar-btn--close {
+  width: 38px;
+  background: var(--aero-shine), var(--aero-close);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24);
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar .app-bar-btn--close:is(:hover, :active) {
+  border-color: #6d1f12;
+  background: var(--aero-shine), var(--aero-close-hot);
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar .mode-switch {
+  border-color: #000000;
+  background: rgb(0 0 0 / 0.45);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.55), 0 1px 0 rgb(255 255 255 / 0.12);
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-bar .mode-switch-knob {
+  border-color: #000000;
+  background: linear-gradient(rgb(120 180 255 / 0.6), rgb(40 110 210 / 0.6) 50%, rgb(20 80 180 / 0.72) 51%, rgb(60 140 240 / 0.6));
+  box-shadow: inset 0 0 0 1px rgb(170 215 255 / 0.55);
+}
+html.compact[data-look="cyber"]:not(.windowed) .app-hero {
+  gap: 16px;
+  padding: 20px 0 16px;
+}
+html.compact[data-look="cyber"]:not(.windowed) .avatar {
+  padding: 0;
+  border-width: 5px;
+  border-image-width: 14px;
+  border-image-outset: 8px;
+}
+html.compact[data-look="cyber"]:not(.windowed) .box--menu {
+  padding: 6px var(--app-pad);
+}
+html.compact[data-look="cyber"]:not(.windowed) .box-menu-item {
+  padding: 6px 11px;
+  font-size: 0.86rem;
+}
+html.compact:not(.windowed)[data-look="cyber"] body:has(.hubar--bottom:not(.hubar--hidden)) .gallery-pillbar {
+  bottom: calc(var(--hubar-h, 54px) + 12px);
+}
+html.compact:not(.windowed)[data-look="cyber"] body:has(.hubar--bottom:not(.hubar--hidden)) .backdrop-tools {
+  bottom: calc(var(--hubar-h, 54px) + 14px);
+}
+/* Windows Mobile 6.5 task switcher cards & glossy black-chrome actions. */
+html.compact:not(.windowed)[data-look="cyber"] .switcher-shot {
+  border-radius: 4px;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+html.compact:not(.windowed)[data-look="cyber"] :is(.switcher-card-close, .switcher-clear) {
+  border: 1px solid #000000;
+  background: var(--wm-bar);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 2px 6px rgb(0 0 0 / 0.45);
+  color: #ffffff;
+}
+
+/* ── Windows 7 Basic (non-glass opaque UI) ──────────── */
+/* Animations at Basic / Off, or Lite mode: exact Windows 7 Basic visual style —
+   opaque pale sky-blue (light) or dark slate-steel (dark) window chrome with
+   smooth rounded top corners & sharp crisp bottom corners, solid opaque taskbar,
+   3D beveled opaque caption buttons with an always-red Close button, zero glass
+   blur, zero Aero glow clouds/halos, and no window transitions/animations. */
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) {
+  --aero-alpha: 100%;
+  --aero-blur: none;
+  --aero-hover-glow: none;
+  --aero-edge: #101822;
+  --aero-rim: #546a85;
+  --aero-title: #eef4fb;
+  --aero-title-glow: none;
+  --w7-basic-frame: linear-gradient(180deg, #43576f 0%, #32445a 14px, #263547 30px, #263547 100%);
+  --w7-basic-frame-inactive: linear-gradient(180deg, #343f4c 0%, #28323e 14px, #212a34 30px, #212a34 100%);
+  --w7-basic-edge-inactive: #131a23;
+  --w7-basic-rim-inactive: #435060;
+  --w7-basic-title-inactive: #9fb0c4;
+  --w7-basic-taskbar: linear-gradient(180deg, #35475c 0%, #263649 48%, #1c2a3a 50%, #243549 100%);
+  --w7-basic-btn: linear-gradient(180deg, #52667e 0%, #3d4f65 48%, #2d3d50 50%, #374a60 100%);
+  --w7-basic-btn-hot: linear-gradient(180deg, #5882ab 0%, #3e6c98 48%, #265684 50%, #3470a4 100%);
+  --w7-basic-btn-down: linear-gradient(180deg, #35587c 0%, #244668 48%, #183656 50%, #224a72 100%);
+  --w7-basic-btn-line: #141e2a;
+  --w7-basic-btn-hot-line: #66b2ea;
+  --w7-basic-btn-rim: rgb(255 255 255 / 0.2);
+  --w7-basic-btn-ink: #ffffff;
+  --w7-basic-close: linear-gradient(180deg, #d88376 0%, #c15142 48%, #a62b1c 50%, #bc4434 100%);
+  --w7-basic-close-hot: linear-gradient(180deg, #ee9c8c 0%, #df5d47 48%, #c6230d 50%, #dc4a30 100%);
+  --w7-basic-close-down: linear-gradient(180deg, #a85449 0%, #92372a 48%, #77190c 50%, #8f2d1f 100%);
+  --w7-basic-close-line: #5c1910;
+  --w7-basic-client-line: #101822;
+  --app-shadow: inset 0 0 0 1px var(--aero-rim), 0 6px 18px rgb(0 0 0 / 0.36);
+  --app-shadow-back: inset 0 0 0 1px var(--w7-basic-rim-inactive), 0 3px 10px rgb(0 0 0 / 0.24);
+}
+html[data-look="cyber"][data-theme="light"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) {
+  --aero-edge: #5a7290;
+  --aero-rim: #f2f7fd;
+  --aero-title: #000000;
+  --aero-title-glow: none;
+  --w7-basic-frame: linear-gradient(180deg, #e7f1fb 0%, #cfe1f4 14px, #b9d1ea 30px, #b9d1ea 100%);
+  --w7-basic-frame-inactive: linear-gradient(180deg, #e9eff6 0%, #d7e4f2 14px, #cbd6e2 30px, #cbd6e2 100%);
+  --w7-basic-edge-inactive: #8898aa;
+  --w7-basic-rim-inactive: #f6f9fd;
+  --w7-basic-title-inactive: #434e54;
+  --w7-basic-taskbar: linear-gradient(180deg, #deeaf6 0%, #c4dbf0 48%, #a6c4e2 50%, #bdd5ec 100%);
+  --w7-basic-btn: linear-gradient(180deg, #f3f7fc 0%, #dce7f4 48%, #bdd1e8 50%, #cee0f3 100%);
+  --w7-basic-btn-hot: linear-gradient(180deg, #e8f6ff 0%, #bbe5ff 48%, #77c6fb 50%, #a5e2ff 100%);
+  --w7-basic-btn-down: linear-gradient(180deg, #b8daf0 0%, #8bc0e4 48%, #5aa3d5 50%, #7bc0eb 100%);
+  --w7-basic-btn-line: #6a809a;
+  --w7-basic-btn-hot-line: #3c7fb1;
+  --w7-basic-btn-rim: rgb(255 255 255 / 0.72);
+  --w7-basic-btn-ink: #122336;
+  --w7-basic-close: linear-gradient(180deg, #ec9f92 0%, #dc6f60 48%, #c23d2d 50%, #d45b4a 100%);
+  --w7-basic-close-hot: linear-gradient(180deg, #f7b3a4 0%, #ec6e57 48%, #d42d14 50%, #e8553a 100%);
+  --w7-basic-close-down: linear-gradient(180deg, #c9776b 0%, #b44a3c 48%, #932214 50%, #ad3928 100%);
+  --w7-basic-close-line: #7a261b;
+  --w7-basic-client-line: #7e94ad;
+  --app-shadow: inset 0 0 0 1px var(--aero-rim), 0 5px 16px rgb(20 45 75 / 0.22);
+  --app-shadow-back: inset 0 0 0 1px var(--w7-basic-rim-inactive), 0 3px 10px rgb(20 45 75 / 0.14);
+}
+/* In Basic Light mode, keep the taskbar & windowed tablet statusbar pale sky-blue
+   with dark text even when a background video is running. */
+html[data-look="cyber"][data-theme="light"].has-bg-video:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(.hubar, .statusbar) {
+  --aero-edge: #5a7290;
+  --aero-rim: #f2f7fd;
+  --aero-title: #000000;
+  --aero-title-glow: none;
+  --ink: #0f1c2b;
+  --ink-dim: #364b63;
+  --ink-solid: #0f1c2b;
+  --ink-dim-solid: #364b63;
+}
+
+/* Opaque Windows 7 Basic window, dialog, panel & player shells: smooth rounded
+   top corners + sharp crisp bottom corners, zero backdrop blur. */
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
+  .sys-window,
+  .control-panel,
+  #music-player.player-panel,
+  #music-player.player-panel[data-ambient],
+  .notice-backdrop > .glass,
+  .vplayer,
+  #music-player .player-vol-pop
+) {
+  border-color: var(--aero-edge);
+  border-radius: 6px 6px 0 0;
+  background: var(--w7-basic-frame);
+  box-shadow: var(--app-shadow);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window--max {
+  border-radius: 0;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window:not(.app-window--focused) {
+  border-color: var(--w7-basic-edge-inactive);
+  background: var(--w7-basic-frame-inactive);
+  box-shadow: var(--app-shadow-back);
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window:not(.app-window--focused) :is(.app-bar-name, .app-bar-sub, .app-bar-icon) {
+  color: var(--w7-basic-title-inactive);
+}
+/* Crisp sharp-cornered recessed client area inside every Basic window/panel/dialog. */
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window > .app-body,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
+  .sys-window > .sys-body,
+  .sys-window > .sys-foot,
+  .launcher-scroll,
+  #control-panel > .panel-scroll,
+  #music-player > .panel-views,
+  #custom-panel > .cz-body,
+  .notice-backdrop > .glass > .dialog-scroll,
+  .changelog-body,
+  .confirm-dialog > .notice-actions,
+  .vplayer-stage,
+  #music-player .player-vol-pop-inner
+) {
+  border-color: var(--w7-basic-client-line);
+  border-radius: 0;
+  box-shadow: 0 0 0 1px var(--aero-rim);
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #music-player.player-panel[data-ambient] .player-bg-clip {
+  display: none;
+}
+/* Remove Aero white titlebar glow cloud in Basic Light mode. */
+html.windowed[data-look="cyber"][data-theme="light"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window > .app-bar .app-bar-names,
+html[data-look="cyber"][data-theme="light"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window > .app-bar .app-bar-names,
+html[data-look="cyber"][data-theme="light"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel .panel-title-text {
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Windows 7 Basic opaque 3D beveled caption buttons (always-red Close, no glows). */
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window > .app-bar .app-bar-actions,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window > .app-bar .app-bar-actions,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(#control-panel, #music-player, #custom-panel) > .panel-head > .panel-head-actions {
+  border-radius: 0 0 4px 4px;
+  box-shadow: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--min,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--min {
+  border: 1px solid var(--w7-basic-btn-line);
+  border-top: 0;
+  border-radius: 0 0 0 4px;
+  box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+  background:
+    url("/themes/cyber/glyph-min.png") center 5px / 12px 10px no-repeat,
+    var(--w7-basic-btn);
+  filter: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--min:hover,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--min:hover {
+  border-color: var(--w7-basic-btn-hot-line);
+  background:
+    url("/themes/cyber/glyph-min.png") center 5px / 12px 10px no-repeat,
+    var(--w7-basic-btn-hot);
+  filter: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--min:active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--min:active {
+  border-color: var(--w7-basic-btn-hot-line);
+  background:
+    url("/themes/cyber/glyph-min.png") center 5px / 12px 10px no-repeat,
+    var(--w7-basic-btn-down);
+  filter: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--max,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--max {
+  border: 1px solid var(--w7-basic-btn-line);
+  border-top: 0;
+  border-left: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+  background:
+    url("/themes/cyber/glyph-max.png") center 5px / 13px 10px no-repeat,
+    var(--w7-basic-btn);
+  filter: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--max[aria-pressed="true"],
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--max[aria-pressed="true"] {
+  background:
+    url("/themes/cyber/glyph-restore.png") center 4px / 13px 11px no-repeat,
+    var(--w7-basic-btn);
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--max:hover,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--max:hover {
+  border-color: var(--w7-basic-btn-hot-line);
+  background:
+    url("/themes/cyber/glyph-max.png") center 5px / 13px 10px no-repeat,
+    var(--w7-basic-btn-hot);
+  filter: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--max[aria-pressed="true"]:hover,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--max[aria-pressed="true"]:hover {
+  background:
+    url("/themes/cyber/glyph-restore.png") center 4px / 13px 11px no-repeat,
+    var(--w7-basic-btn-hot);
+  filter: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--max:active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--max:active {
+  border-color: var(--w7-basic-btn-hot-line);
+  background:
+    url("/themes/cyber/glyph-max.png") center 5px / 13px 10px no-repeat,
+    var(--w7-basic-btn-down);
+  filter: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--max[aria-pressed="true"]:active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--max[aria-pressed="true"]:active {
+  background:
+    url("/themes/cyber/glyph-restore.png") center 4px / 13px 11px no-repeat,
+    var(--w7-basic-btn-down);
+  filter: none;
+}
+
+/* Merged left caption buttons (About ..., Controls Reset, Music Track list / Back,
+   Customization Performance) in Windows 7 Basic opaque bevel. */
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .sys-more-wrap > .sys-more-btn,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn),
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #custom-panel > .panel-head > .panel-head-actions > .perf--pill,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #music-player > .panel-head > .panel-head-actions > .panel-back-btn {
+  border: 1px solid var(--w7-basic-btn-line);
+  border-top: 0;
+  border-right: 0;
+  border-radius: 0 0 0 4px;
+  background: var(--w7-basic-btn);
+  box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+  color: var(--w7-basic-btn-ink);
+  text-shadow: none;
+  filter: none;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #custom-panel > .panel-head > .panel-head-actions > .perf--pill .perf-label {
+  color: var(--w7-basic-btn-ink);
+  text-shadow: none;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
+  .sys-window .sys-more-wrap > .sys-more-btn > svg,
+  #control-panel > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn) > :is(svg, .icn),
+  #music-player > .panel-head > .panel-head-actions > .panel-icon-btn:not(.player-close-btn) > :is(svg, .icn),
+  #custom-panel > .panel-head > .panel-head-actions > .perf--pill > .icn
+) {
+  filter: none;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .sys-more-wrap > .sys-more-btn:is(:hover, [aria-expanded="true"]),
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):is(:hover, :focus-visible),
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #custom-panel > .panel-head > .panel-head-actions > .perf--pill:is(:hover, :focus-visible),
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #music-player > .panel-head > .panel-head-actions > .panel-back-btn:is(:hover, :focus-visible) {
+  border: 1px solid var(--w7-basic-btn-hot-line);
+  border-top: 0;
+  border-right: 0;
+  background: var(--w7-basic-btn-hot);
+  box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+  color: var(--w7-basic-btn-ink);
+  filter: none;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .sys-more-wrap > .sys-more-btn:active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #custom-panel > .panel-head > .panel-head-actions > .perf--pill:active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #music-player > .panel-head > .panel-head-actions > .panel-back-btn:active {
+  border: 1px solid var(--w7-basic-btn-hot-line);
+  border-top: 0;
+  border-right: 0;
+  background: var(--w7-basic-btn-down);
+  box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.25);
+  color: var(--w7-basic-btn-ink);
+  filter: none;
+}
+
+/* Windows 7 Basic Close button: ALWAYS opaque coral-red at rest, brighter red on hover. */
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn) {
+  border: 1px solid var(--w7-basic-close-line);
+  border-top: 0;
+  border-radius: 0 0 4px 0;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42);
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    var(--w7-basic-close);
+  filter: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:only-child,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:only-child,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):only-child {
+  border-radius: 0 0 4px 4px;
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    var(--w7-basic-close);
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:hover,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:hover,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):is(:hover, :focus-visible),
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:only-child:hover,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:only-child:hover,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):only-child:is(:hover, :focus-visible) {
+  border: 1px solid var(--w7-basic-close-line);
+  border-top: 0;
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    var(--w7-basic-close-hot);
+  filter: none;
+}
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):active,
+html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:only-child:active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:only-child:active,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):only-child:active {
+  border: 1px solid var(--w7-basic-close-line);
+  border-top: 0;
+  background:
+    url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+    var(--w7-basic-close-down);
+  filter: none;
+}
+
+/* Windows 7 Basic solid non-glass Taskbar, Dual Blocks, Superbar & Tablet Statusbar. */
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode):is(:not(.compact), .windowed) .hubar:not(.hubar--dual),
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode):is(:not(.compact), .windowed) .hubar--dual .hubar-block::before,
+html.compact.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .statusbar {
+  border-color: var(--aero-edge);
+  background: var(--w7-basic-taskbar);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+  color: var(--aero-title);
+  text-shadow: none;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode):is(:not(.compact), .windowed) .hubar-item[data-running]::before {
+  border-color: var(--w7-basic-btn-line);
+  background: var(--w7-basic-btn);
+  box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+  opacity: 1;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode):is(:not(.compact), .windowed) .hubar-item:hover::before {
+  border-color: var(--w7-basic-btn-hot-line);
+  background: var(--w7-basic-btn-hot);
+  box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+  opacity: 1;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode):is(:not(.compact), .windowed) .hubar-item[aria-current="page"]::before {
+  border-color: var(--w7-basic-btn-hot-line);
+  background: var(--w7-basic-btn-down);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+  opacity: 1;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
+  .hubar .status-clock:not(.status-clock--passive),
+  .hubar button.perf--icon,
+  .hubar .hubar-status,
+  .hubar-nowplaying,
+  .statusbar .statusbar-track,
+  .statusbar .statusbar-rest
+):is(:hover, :focus-visible, .status-clock--open, .hubar-nowplaying--open, .statusbar-track--open, .statusbar-rest--open) {
+  border-color: var(--w7-basic-btn-hot-line);
+  background: var(--w7-basic-btn-hot);
+  box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .hubar-trigger {
+  filter: none !important;
+}
+/* Non-glass opaque chrome on Photo Viewer, Video Player bar & Gallery pillbar. */
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
+  .lightbox-title,
+  .lightbox-nav,
+  .lightbox-download,
+  .lightbox-count,
+  .vplayer-bar,
+  .gallery-pillbar
+) {
+  background: var(--w7-basic-taskbar);
+  border-color: var(--aero-edge);
+  box-shadow: inset 0 0 0 1px var(--aero-rim);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(.lightbox-nav, .lightbox-download):hover {
+  border-color: var(--w7-basic-btn-hot-line);
+  background: var(--w7-basic-btn-hot);
+  box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+}
+/* Cut all window/panel/menu animations & hover transitions in Basic mode. */
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
+  .app-window,
+  .sys-window,
+  .notice-backdrop > .glass,
+  #music-player .player-vol-pop,
+  .set-menu,
+  .sys-more-menu,
+  .year-menu,
+  .vplayer-info-panel,
+  .lightbox,
+  .lightbox-toast,
+  .sys-backdrop,
+  .notice-backdrop,
+  .like-detail,
+  .motion-results,
+  .main
+) {
+  animation: none !important;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
+  .control-panel,
+  .hubar-item,
+  .hubar--dual .hubar-block,
+  .hubar--dual .hubar-reveal,
+  .hubar--dual .hubar-reveal > :is(.hubar-item, .hubar-divider),
+  .hubar--dual .hubar-block--start .hubar-indicator,
+  .hubar-status,
+  .hubar-status-reveal,
+  .hubar-status-label,
+  .hubar-nowplaying,
+  .hubar .status-clock,
+  .hubar button.perf--icon,
+  .hubar-trigger,
+  .hubar-desktop,
+  .desktop-icon,
+  .launcher-app,
+  .app-bar-btn,
+  .panel-icon-btn,
+  .panel-back-btn,
+  .perf--pill
+),
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .hubar-item::before,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .hubar--dual .hubar-block::before,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .hubar--dual .hubar-block::after {
+  transition: none !important;
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
+  .hubar--dual .hubar-reveal > :is(.hubar-item, .hubar-divider),
+  .hubar-status-label
+) {
+  translate: none !important;
+}
+
+/* Windows 7 Basic closes and minimizes at once. The rule above also cancels
+   the short fade a closing window gets, so hide it outright instead of
+   leaving it drawn until it is removed. */
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window:is(.app-window--closing, .app-window--minimized) {
+  visibility: hidden !important;
+  transition: none !important;
+}
+
+/* ── Windows 7 green marquee progress bar & real 18-frame AuthUI busy ring ── */
+@keyframes win7-marquee {
+  0%   { transform: translateX(-115%); }
+  100% { transform: translateX(350%); }
+}
+@keyframes cy-w7-spinner-30 {
+  from { background-position: 0 0; }
+  to   { background-position: -540px 0; }
+}
+@keyframes cy-w7-spinner-24 {
+  from { background-position: 0 0; }
+  to   { background-position: -432px 0; }
+}
+
+/* Replace the top-edge Material/Android bar inside app loaders with a centered,
+   recessed Windows 7 sunken progress bar underneath the bare app icon. */
+html[data-look="cyber"] .app-loading {
+  gap: 18px;
+}
+html[data-look="cyber"] .app-loading > .page-progress {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  order: 2;
+  width: min(240px, 76%);
+  height: 15px;
+  border: 1px solid #3c4858;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #1b222c 0%, #26303d 48%, #1a212b 50%, #222b36 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 3px rgb(0 0 0 / 0.45);
+}
+html[data-look="cyber"][data-theme="light"] .app-loading > .page-progress {
+  border-color: #b2b2b2;
+  background: linear-gradient(180deg, #f3f3f3 0%, #fcfcfc 48%, #e5e5e5 50%, #dfdfdf 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), inset 0 1px 2px rgb(0 0 0 / 0.14);
+}
+/* Any standalone top-of-screen progress bar also uses the classic Win7 sunken green track. */
+html[data-look="cyber"] .page-progress:not(.app-loading-bar) {
+  height: 11px;
+  border-bottom: 1px solid #3c4858;
+  background: linear-gradient(180deg, #1b222c 0%, #26303d 48%, #1a212b 50%, #222b36 100%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
+}
+html[data-look="cyber"][data-theme="light"] .page-progress:not(.app-loading-bar) {
+  border-bottom-color: #b2b2b2;
+  background: linear-gradient(180deg, #f3f3f3 0%, #fcfcfc 48%, #e5e5e5 50%, #dfdfdf 100%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.14);
+}
+html[data-look="cyber"] .page-progress-bar--primary {
+  left: 0;
+  right: auto;
+  width: 34%;
+  border-radius: 2px;
+  background:
+    radial-gradient(ellipse 65% 110% at 50% 50%, rgb(255 255 255 / 0.65) 0%, transparent 72%),
+    linear-gradient(180deg, #a8f8b2 0%, #44dd5f 45%, #06b025 48%, #22da46 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    0 0 8px rgb(6 176 37 / 0.55);
+  will-change: transform;
+  animation: win7-marquee 1.55s linear infinite;
+}
+html[data-look="cyber"] .page-progress-bar--secondary {
+  display: none;
+}
+
+/* Real Windows 7 18-frame Aero spinning ring (AeroThemePlasma AuthUI Bitmap5004)
+   for thumbnail loaders. */
+html[data-look="cyber"] .thumb-loader::after {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: url("/themes/cyber/spinner.png") 0 0 / 432px 24px no-repeat;
+  -webkit-mask: none;
+  mask: none;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.35));
+  animation: cy-w7-spinner-24 1.08s steps(18) infinite;
+}
+
+/* ── Windows 7 login intro (real AuthUI Welcome spinner → fade to black → fade to desktop) ── */
+@keyframes win7-to-black {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes win7-to-desktop {
+  0%, 48% { opacity: 1; }
+  100%    { opacity: 0; visibility: hidden; }
+}
+html[data-look="cyber"] .entrance {
+  background:
+    radial-gradient(ellipse 72% 48% at 62% 74%, rgb(130 220 255 / 0.24), transparent 62%),
+    radial-gradient(ellipse 78% 60% at 50% 42%, #2484cc 0%, #105593 52%, #06254a 100%);
+  color: #ffffff;
+}
+html[data-look="cyber"] .entrance:is(.entrance--logon, .entrance--welcome) {
+  animation: none;
+}
+html[data-look="cyber"]:has(:is(.entrance--logon, .entrance--welcome)) :is(.app-window, h1) {
+  animation-play-state: paused;
+}
+html[data-look="cyber"] .entrance .entrance-mark {
+  visibility: hidden;
+}
+/* Real 18-frame Windows 7 Welcome / Logon cyan-turquoise spinning ring (Bitmap5004)
+   shown during initial pre-hydration paint; hidden once .w7-logon takes over. */
+html[data-look="cyber"] .entrance::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  background: url("/themes/cyber/spinner.png") 0 0 / 540px 30px no-repeat;
+  filter: drop-shadow(0 0 8px rgb(110 225 255 / 0.55));
+  animation: cy-w7-spinner-30 1.08s steps(18) infinite;
+  pointer-events: none;
+}
+html[data-look="cyber"] .entrance:has(.w7-logon)::before {
+  display: none;
+}
+html[data-look="cyber"] .entrance::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Windows 7 AuthUI Logon screen (Cyber theme only): centered blue Aero
+   "Click to Logon" button over the Harmony screen → Welcome spinner. */
+html[data-look="cyber"] .w7-logon {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-body);
+}
+html[data-look="cyber"] .w7-logon-btn {
+  padding: 12px 30px;
+  border: 1px solid rgb(0 28 62 / 0.78);
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.44) 0%, rgb(165 218 255 / 0.24) 48%, rgb(16 86 164 / 0.52) 50%, rgb(46 142 222 / 0.48) 100%),
+    linear-gradient(180deg, #3c93e0 0%, #1665b5 50%, #0f4e93 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.46),
+    inset 0 1px 0 rgb(255 255 255 / 0.72),
+    0 6px 20px rgb(0 16 38 / 0.45);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 3px rgb(0 16 38 / 0.65);
+  cursor: var(--w7-cur-hand);
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+html[data-look="cyber"] .w7-logon-btn:is(:hover, :focus-visible) {
+  outline: none;
+  border-color: #7cd4ff;
+  background:
+    radial-gradient(110% 80% at 50% 100%, rgb(125 235 255 / 0.65), transparent 72%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.56) 0%, rgb(185 232 255 / 0.34) 48%, rgb(24 114 202 / 0.62) 50%, rgb(60 176 244 / 0.58) 100%),
+    linear-gradient(180deg, #4ea9f2 0%, #1d7bd4 50%, #1562b2 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.68),
+    0 0 16px rgb(90 210 255 / 0.62),
+    0 6px 22px rgb(0 16 38 / 0.48);
+}
+html[data-look="cyber"] .w7-logon-btn:active {
+  border-color: #4ea8e8;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.16) 0%, rgb(14 64 122 / 0.55) 48%, rgb(10 48 96 / 0.72) 50%, rgb(26 96 164 / 0.6) 100%),
+    #114b88;
+  box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.28);
+}
+html[data-look="cyber"] .w7-logon-welcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  animation: cy-aero-fade 0.18s ease both;
+}
+html[data-look="cyber"] .w7-logon-spinner {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  background: url("/themes/cyber/spinner.png") 0 0 / 540px 30px no-repeat;
+  filter: drop-shadow(0 0 8px rgb(110 225 255 / 0.55));
+  animation: cy-w7-spinner-30 1.08s steps(18) infinite;
+}
+html[data-look="cyber"] .w7-logon-welcome-text {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.55);
+}
+html[data-look="cyber"] .entrance--out,
+html[data-look="cyber"][data-entrance="outline"] .entrance--out,
+html[data-look="cyber"][data-entrance-end="fade"] .entrance--out,
+html[data-look="cyber"][data-entrance="outline"][data-entrance-end="fade"] .entrance--out {
+  -webkit-mask: none;
+  mask: none;
+  animation: win7-to-desktop 1.15s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+}
+html[data-look="cyber"] .entrance--out::after {
+  animation: win7-to-black 0.36s ease-in forwards;
+}
+html[data-look="cyber"] .entrance--out .entrance-slot,
+html[data-look="cyber"] .entrance--out .entrance-bar {
+  animation: none;
+}
+
+/* ── Aero hover bloom on secondary Win7 controls ────── */
+html[data-look="cyber"] :is(.box-menu-item, .set-option, .setup-option, .motion-option, .like-bubble, .panel-back-btn, .year-select-btn, .shape-toggle, .set-select-btn, .launcher-desktop) {
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+html[data-look="cyber"] :is(.box-menu-item, .set-option, .setup-option, .motion-option):hover {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), var(--aero-hover-glow);
+}
+html[data-look="cyber"] :is(.like-bubble, .panel-back-btn, .year-select-btn, .shape-toggle, .set-select-btn, .launcher-desktop:not(.launcher-shutdown)):hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), var(--aero-hover-glow);
+}
+
+/* ── Windows 7 Media Player 12 (Video playback) ─────── */
+html[data-look="cyber"] .vplayer {
+  border-radius: 6px;
+  border: 1px solid var(--aero-edge);
+  background: var(--aero-frame);
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 12px 32px rgb(0 0 0 / 0.36);
+  overflow: hidden;
+}
+html[data-look="cyber"] .vplayer-head {
+  height: 40px;
+  padding: 0 8px 0 12px;
+  background: none;
+}
+html[data-look="cyber"] .vplayer-name {
+  color: var(--aero-title);
+  font-weight: 400;
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"] .vplayer-name-sep,
+html[data-look="cyber"] .vplayer-brief {
+  color: var(--aero-title);
+  opacity: 0.78;
+}
+html[data-look="cyber"] .vplayer-stage {
+  margin: 0 5px 5px;
+  border: 1px solid var(--aero-edge);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--aero-rim);
+  overflow: hidden;
+}
+html[data-look="cyber"] .vplayer-video {
+  border-radius: 0;
+}
+/* WMP 12 glossy floating glass transport bar */
+html[data-look="cyber"] .vplayer-bar {
+  padding: 8px 12px;
+  border-radius: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.34);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.28) 0%, rgb(18 42 74 / 0.72) 48%, rgb(8 20 38 / 0.86) 50%, rgb(20 52 92 / 0.82) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+html[data-look="cyber"] .vplayer-btn,
+html[data-look="cyber"] .vplayer-nav {
+  border: 1px solid rgb(10 34 62 / 0.8);
+  background:
+    radial-gradient(ellipse 72% 46% at 50% 20%, rgb(255 255 255 / 0.65), transparent 72%),
+    linear-gradient(180deg, rgb(92 146 206 / 0.55) 0%, rgb(28 68 118 / 0.75) 50%, rgb(16 44 82 / 0.85) 51%, rgb(40 100 166 / 0.72) 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32), 0 2px 6px rgb(0 0 0 / 0.45);
+  color: #ffffff;
+  transition: filter 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.22s ease;
+}
+html[data-look="cyber"] .vplayer-btn:first-child {
+  width: 38px;
+  height: 38px;
+  background:
+    radial-gradient(ellipse 70% 44% at 50% 22%, rgb(255 255 255 / 0.78), transparent 72%),
+    radial-gradient(circle at 50% 88%, color-mix(in srgb, var(--accent) 60%, #9ff0ff), transparent 55%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 62%, #1563b5), #0a2f5c);
+}
+html[data-look="cyber"] :is(.vplayer-btn, .vplayer-nav):hover {
+  border-color: #66c2ff;
+  filter: brightness(1.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 0 12px color-mix(in srgb, var(--accent) 72%, #55c4ff);
+}
+html[data-look="cyber"] .vplayer-seek-wrap {
+  height: 7px;
+  border-radius: 3px;
+  border: 1px solid rgb(0 0 0 / 0.55);
+  background: linear-gradient(180deg, #0d1622 0%, #1a283a 100%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.2);
+}
+html[data-look="cyber"] .vplayer-seek-buffer {
+  border-radius: 2px;
+  background: rgb(150 205 255 / 0.28);
+}
+html[data-look="cyber"] .vplayer-seek-fill {
+  border-radius: 2px;
+  background: var(--aero-shine), color-mix(in srgb, var(--accent) 75%, #2490ff);
+}
+html[data-look="cyber"] .vplayer-seek::-webkit-slider-thumb {
+  width: 15px;
+  height: 15px;
+  border: 1px solid #0b2a4a;
+  background:
+    radial-gradient(ellipse 70% 44% at 50% 24%, rgb(255 255 255 / 0.85), transparent 72%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 65%, #1c78d4), #0a2f5c);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+html[data-look="cyber"] .vplayer-seek::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 1px solid #0b2a4a;
+  background:
+    radial-gradient(ellipse 70% 44% at 50% 24%, rgb(255 255 255 / 0.85), transparent 72%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 65%, #1c78d4), #0a2f5c);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+html[data-look="cyber"] .vplayer-info-panel {
+  border-radius: 3px;
+  border: 1px solid var(--w7-menu-line);
+  background: var(--w7-field);
+  box-shadow: 2px 3px 8px rgb(0 0 0 / 0.32);
+}
+
+/* ── Windows 7 Photo Viewer (Lightbox) ──────────────── */
+html[data-look="cyber"] .lightbox {
+  background: #101824;
+  cursor: var(--w7-cur-arrow);
+}
+html[data-look="cyber"][data-theme="light"] .lightbox {
+  background: #eef3fa;
+}
+html[data-look="cyber"] .lightbox-full,
+html[data-look="cyber"] .lightbox-frame img {
+  border-radius: 0;
+  filter: drop-shadow(0 8px 26px rgb(0 0 0 / 0.28));
+}
+html[data-look="cyber"] .lightbox-title {
+  border-radius: 4px;
+  border: 1px solid var(--aero-edge);
+  background: var(--aero-frame);
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 4px 14px rgb(0 0 0 / 0.24);
+  color: var(--aero-title);
+  font-family: var(--font-body);
+  text-shadow: var(--aero-title-glow);
+}
+html[data-look="cyber"] .lightbox-title-device {
+  color: var(--aero-title);
+  opacity: 0.78;
+  text-transform: none;
+  letter-spacing: 0;
+}
+html[data-look="cyber"] :is(.lightbox-nav, .lightbox-download) {
+  border-radius: 50%;
+  border: 1px solid var(--aero-edge);
+  background: var(--aero-gloss), color-mix(in srgb, var(--aero-glass) 78%, transparent);
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 3px 10px rgb(0 0 0 / 0.22);
+  color: var(--aero-title);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+html[data-look="cyber"] :is(.lightbox-nav, .lightbox-download):hover {
+  border-color: var(--w7-btn-hot-line);
+  background: var(--aero-gloss), var(--aero-hot), color-mix(in srgb, var(--aero-glass) 82%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.72), 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+html[data-look="cyber"] .lightbox-close {
+  border-radius: 4px;
+  width: 48px;
+  height: 32px;
+  border: 1px solid var(--aero-edge);
+  background: var(--aero-shine), var(--aero-close);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 3px 10px rgb(0 0 0 / 0.26);
+  color: #ffffff;
+}
+html[data-look="cyber"] .lightbox-close:hover {
+  background: var(--aero-shine), radial-gradient(120% 90% at 50% 100%, rgb(255 190 140 / 0.7), transparent 70%), var(--aero-close-hot);
+  box-shadow: inset 0 0 0 1px rgb(255 220 200 / 0.65), 0 0 12px rgb(232 83 47 / 0.65);
+}
+html[data-look="cyber"] .lightbox-count {
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--aero-edge);
+  background: var(--aero-gloss), color-mix(in srgb, var(--aero-glass) 78%, transparent);
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 3px 10px rgb(0 0 0 / 0.2);
+  color: var(--aero-title);
+  text-shadow: var(--aero-title-glow);
+}

@@ -16,6 +16,7 @@ export default function SysWindow({
   modal,
   fixed,
   className,
+  actions,
   footer,
   children,
 }: {
@@ -25,6 +26,7 @@ export default function SysWindow({
   modal?: boolean;
   fixed?: boolean;
   className?: string;
+  actions?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
 }) {
@@ -34,7 +36,18 @@ export default function SysWindow({
   const titleId = useId();
   const [shift, setShift] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
-  const drag = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number; box: DOMRect; active: boolean } | null>(null);
+  const drag = useRef<{
+    id: number;
+    sx: number;
+    sy: number;
+    ox: number;
+    oy: number;
+    nx: number;
+    ny: number;
+    box: DOMRect;
+    active: boolean;
+    raf: number;
+  } | null>(null);
 
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -44,7 +57,10 @@ export default function SysWindow({
       if (e.key === "Escape") closeRef.current();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (drag.current?.raf) cancelAnimationFrame(drag.current.raf);
+    };
   }, []);
 
   useEffect(() => {
@@ -56,7 +72,18 @@ export default function SysWindow({
     if (!win || !windowed || fixed || e.button !== 0 || (e.target as Element).closest(INTERACTIVE)) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: shift.x, oy: shift.y, box: win.getBoundingClientRect(), active: false };
+    drag.current = {
+      id: e.pointerId,
+      sx: e.clientX,
+      sy: e.clientY,
+      ox: shift.x,
+      oy: shift.y,
+      nx: shift.x,
+      ny: shift.y,
+      box: win.getBoundingClientRect(),
+      active: false,
+      raf: 0,
+    };
   };
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -72,22 +99,29 @@ export default function SysWindow({
     }
     const mx = Math.min(Math.max(dx, KEEP_X - d.box.right), window.innerWidth - KEEP_X - d.box.left);
     const my = Math.min(Math.max(dy, -d.box.top), window.innerHeight - KEEP_Y - d.box.top);
-    win.style.setProperty("--sys-x", `${Math.round(d.ox + mx)}px`);
-    win.style.setProperty("--sys-y", `${Math.round(d.oy + my)}px`);
+    d.nx = Math.round(d.ox + mx);
+    d.ny = Math.round(d.oy + my);
+    if (!d.raf) {
+      d.raf = requestAnimationFrame(() => {
+        d.raf = 0;
+        win.style.setProperty("--sys-x", `${d.nx}px`);
+        win.style.setProperty("--sys-y", `${d.ny}px`);
+      });
+    }
   };
 
   const onUp = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     const win = winRef.current;
     if (!d || e.pointerId !== d.id) return;
+    if (d.raf) cancelAnimationFrame(d.raf);
     drag.current = null;
     if (e.currentTarget.hasPointerCapture(d.id)) e.currentTarget.releasePointerCapture(d.id);
     if (!d.active || !win) return;
+    win.style.setProperty("--sys-x", `${d.nx}px`);
+    win.style.setProperty("--sys-y", `${d.ny}px`);
     setDragging(false);
-    setShift({
-      x: parseFloat(win.style.getPropertyValue("--sys-x")) || 0,
-      y: parseFloat(win.style.getPropertyValue("--sys-y")) || 0,
-    });
+    setShift({ x: d.nx, y: d.ny });
   };
 
   return (
@@ -121,6 +155,7 @@ export default function SysWindow({
               </span>
             </div>
             <div className="app-bar-actions">
+              {actions}
               <button
                 type="button"
                 className="app-bar-btn app-bar-btn--close"

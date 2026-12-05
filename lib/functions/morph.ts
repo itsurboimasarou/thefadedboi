@@ -238,6 +238,79 @@ const BASIC_OPEN_MS = 220;
 const BASIC_CLOSE_MS = 200;
 const BASIC_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
+/* ── Aero Glide (Windows 7) ──
+   A theme with windowMotion "aero" skips the icon morph. Windows smoothly glide
+   in and out with a subtle vertical lift + scale, and minimize by gliding down
+   into their taskbar or desktop icon. At "basic" nothing animates (Windows 7 Basic). */
+
+const aero = () => document.documentElement.dataset.windowMotion === "aero";
+const AERO_OPEN_MS = 230;
+const AERO_CLOSE_MS = 180;
+const AERO_MIN_MS = 260;
+const AERO_OUT = "cubic-bezier(0.165, 0.84, 0.44, 1)";
+const AERO_IN = "cubic-bezier(0.32, 0, 0.85, 0.55)";
+
+function aeroCentre(win: HTMLElement, g: Geometry) {
+  win.style.transformOrigin = `${g.view.x + g.view.w / 2 - g.el.x}px ${g.view.y + g.view.h / 2 - g.el.y}px`;
+}
+
+function aeroIconTransform(g: Geometry, icon: IconSnap | null): string {
+  const cx = g.view.x + g.view.w / 2;
+  const cy = g.view.y + g.view.h / 2;
+  const tx = icon ? icon.box.x + icon.box.w / 2 - cx : 0;
+  const ty = icon ? icon.box.y + icon.box.h / 2 - cy : window.innerHeight - cy;
+  const s = icon ? Math.max(0.08, icon.box.w / g.view.w) : 0.22;
+  return `translate(${tx}px, ${ty}px) scale(${s})`;
+}
+
+function aeroOpen(level: MotionLevel, win: HTMLElement, g: Geometry, icon: IconSnap | null, kind: "open" | "restore"): Promise<void> {
+  if (level === "basic") return Promise.resolve();
+  aeroCentre(win, g);
+  const run =
+    kind === "restore"
+      ? play([
+          [win, [{ transform: aeroIconTransform(g, icon) }, { transform: "none" }], { duration: AERO_MIN_MS, easing: AERO_OUT }],
+          [win, [{ opacity: 0 }, { opacity: 0.88, offset: 0.35 }, { opacity: 1 }], { duration: AERO_MIN_MS, easing: AERO_OUT }],
+        ])
+      : play([
+          [
+            win,
+            [{ opacity: 0, transform: `translateY(${level === "fluid" ? 14 : 8}px) scale(${level === "fluid" ? 0.96 : 0.98})` }, { opacity: 1, transform: "none" }],
+            { duration: AERO_OPEN_MS, easing: AERO_OUT },
+          ],
+        ]);
+  return run.done.then(() => {
+    release(run);
+    win.style.removeProperty("transform-origin");
+  });
+}
+
+function aeroAway(level: MotionLevel, win: HTMLElement, g: Geometry, icon: IconSnap | null, kind: "close" | "minimize", onLand?: () => void): Promise<void> {
+  if (level === "basic") {
+    onLand?.();
+    return Promise.resolve();
+  }
+  aeroCentre(win, g);
+  const to =
+    kind === "minimize"
+      ? aeroIconTransform(g, icon)
+      : `translateY(${level === "fluid" ? 10 : 6}px) scale(${level === "fluid" ? 0.96 : 0.98})`;
+  const t = { duration: kind === "minimize" ? AERO_MIN_MS : AERO_CLOSE_MS, easing: AERO_IN };
+  const run = play([
+    [win, [{ transform: "none" }, { transform: to }], t],
+    [win, [{ opacity: 1 }, { opacity: kind === "minimize" ? 0.88 : 0.9, offset: 0.35 }, { opacity: 0 }], t],
+    [win, [HOLD_SEEN, HOLD_SEEN], t],
+  ]);
+  return run.done.then(() => {
+    try {
+      onLand?.();
+    } finally {
+      release(run);
+      win.style.removeProperty("transform-origin");
+    }
+  });
+}
+
 /* ── Open ── */
 
 function openParts(level: MotionLevel, g: Geometry, win: HTMLElement, icon: IconSnap, full: boolean): Part[] {
@@ -323,12 +396,20 @@ function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boole
   };
 }
 
-export function openMorph(app: string, win: HTMLElement, icon: IconSnap, full: boolean, at = 0): Promise<void> {
+export function openMorph(
+  app: string,
+  win: HTMLElement,
+  icon: IconSnap,
+  full: boolean,
+  at = 0,
+  kind: "open" | "restore" = "open",
+): Promise<void> {
   const mode = at ? (opening.get(app)?.level ?? motionMode()) : motionMode();
   if (mode === "off") return Promise.resolve();
   const level = mode;
   const g = geometryOf(win, full);
   if (!g.view.w || !g.view.h) return Promise.resolve();
+  if (aero()) return at ? Promise.resolve() : aeroOpen(level, win, g, icon, kind);
   const root = document.documentElement;
   const unframe = frameWindow(level, g, win, icon, full);
   const run = play(openParts(level, g, win, icon, full), at);
@@ -422,13 +503,20 @@ function closeBasic(win: HTMLElement, icon: IconSnap | null, desktop: HTMLElemen
   ];
 }
 
-export function closeMorph(win: HTMLElement, icon: IconSnap | null, full: boolean, onLand?: () => void): Promise<void> {
+export function closeMorph(
+  win: HTMLElement,
+  icon: IconSnap | null,
+  full: boolean,
+  onLand?: () => void,
+  kind: "close" | "minimize" = "minimize",
+): Promise<void> {
   const mode = motionMode();
   const g = geometryOf(win, full);
   if (mode === "off" || !g.view.w || !g.view.h) {
     onLand?.();
     return Promise.resolve();
   }
+  if (aero()) return aeroAway(mode, win, g, icon, kind, onLand);
   const desktop = full ? desktopEl() : null;
   const level: MotionLevel = icon ? mode : "basic";
   const unframe = frameWindow(level, g, win, icon, full);
