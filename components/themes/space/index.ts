@@ -12,6 +12,10 @@ const palettes: ThemePalette[] = [
   {
     key: "default",
     name: { en: "Default", vi: "Mặc định" },
+    description: {
+      en: "Deep blue starfield with a faint nebula and a Saturn-inspired planet in orbit.",
+      vi: "Bầu trời sao xanh thẫm với tinh vân mờ và hành tinh lấy cảm hứng từ Sao Thổ.",
+    },
     accent: {
       dark: { accent: "#8aa8ff", soft: "#c2d1ff", contrast: "#0a1236" },
       light: { accent: "#3150c4", soft: "#405fd2", contrast: "#ffffff" },
@@ -20,6 +24,10 @@ const palettes: ThemePalette[] = [
   {
     key: "selenia",
     name: { en: "Selenia", vi: "Selenia" },
+    description: {
+      en: "Rose and indigo twilight with a glowing white moon.",
+      vi: "Hoàng hôn hồng chàm với vầng trăng trắng sáng.",
+    },
     accent: {
       dark: { accent: "#ec66a4", soft: "#f5a3c7", contrast: "#24060f" },
       light: { accent: "#b3195f", soft: "#d82b7b", contrast: "#ffffff" },
@@ -29,6 +37,10 @@ const palettes: ThemePalette[] = [
   {
     key: "moonlit-spark",
     name: { en: "Moonlit Spark", vi: "Ánh trăng lung linh" },
+    description: {
+      en: "Golden moonrise over ink-wash peaks, drifting clouds, and a quiet lake.",
+      vi: "Trăng vàng trên núi thuỷ mặc, mây trôi và mặt hồ tĩnh lặng.",
+    },
     accent: {
       dark: { accent: "#f2c65c", soft: "#f8dc9a", contrast: "#2a1c00" },
       light: { accent: "#8a6200", soft: "#986d12", contrast: "#ffffff" },
@@ -38,6 +50,10 @@ const palettes: ThemePalette[] = [
   {
     key: "crimson",
     name: { en: "Crimson", vi: "Đỏ thẫm" },
+    description: {
+      en: "Pale moon in a crimson aura over dark shimmering water. Dark only.",
+      vi: "Vầng trăng nhạt giữa hào quang đỏ thẫm trên mặt nước tối lấp lánh. Chỉ có giao diện tối.",
+    },
     scheme: "dark",
     accent: {
       dark: { accent: "#ef4f5f", soft: "#f79aa4", contrast: "#2a0408" },
@@ -50,8 +66,8 @@ const space: ThemeDef = {
   id: "space",
   name: "Space",
   description: {
-    en: "The default look: deep space with a starfield, a faint nebula and a planet in the accent color. Its variants are Default, Selenia, Moonlit Spark and Crimson.",
-    vi: "Kiểu mặc định: không gian sâu với trường sao, tinh vân mờ và một hành tinh mang màu nhấn. Các biến thể: Mặc định, Selenia, Ánh trăng lung linh và Đỏ thẫm.",
+    en: "Default look: starfield, faint nebula, and celestial variants.",
+    vi: "Kiểu mặc định: trường sao, tinh vân mờ và các biến thể bầu trời.",
   },
   preview: { dark: previewDark, light: previewLight },
   backdrop: true,

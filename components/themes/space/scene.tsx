@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { useLook, usePalette } from "@/lib/look";
+import { useLook, usePalette, useThemeAccent } from "@/lib/look";
 
 const H = 4.6;
 const OUTLINE = 0.45;
@@ -742,19 +742,173 @@ const Water = memo(function Water() {
   );
 });
 
+/* ── Saturn ──
+   Default Space planet: an oblate ringed gas giant (Saturn-inspired) in the
+   bottom-left corner. Full 360° ring annuli sit behind the planet body (with
+   Cassini & Encke divisions and planet umbra on the back-left ansa); the
+   planet body overlays them with equatorial bands, ring shadow, and terminator;
+   then the same rings re-paint clipped strictly to the planet's lower front
+   hemisphere so there is zero equatorial seam and zero double alpha-blending. */
+
+const SATURN_RX = 100;
+const SATURN_RY = 91;
+const RING_TILT = 0.3;
+
+function annulus(rIn: number, rOut: number): string {
+  const oy = (rOut * RING_TILT).toFixed(2);
+  const iy = (rIn * RING_TILT).toFixed(2);
+  return (
+    `M${-rOut} 0A${rOut} ${oy} 0 1 0 ${rOut} 0A${rOut} ${oy} 0 1 0 ${-rOut} 0Z` +
+    `M${-rIn} 0A${rIn} ${iy} 0 1 1 ${rIn} 0A${rIn} ${iy} 0 1 1 ${-rIn} 0Z`
+  );
+}
+
+const SATURN_RINGS = [
+  { d: annulus(120, 146), opacity: 0.16 }, // C ring (crepe)
+  { d: annulus(148, 166), opacity: 0.42 }, // B ring inner
+  { d: annulus(166, 186), opacity: 0.62 }, // B ring outer
+  // Cassini Division gap: 186..196
+  { d: annulus(196, 215), opacity: 0.40 }, // A ring inner
+  // Encke Gap: 215..217.5
+  { d: annulus(217.5, 228), opacity: 0.28 }, // A ring outer
+] as const;
+
+const SATURN_RINGLETS = [156, 174, 204] as const;
+
+function SaturnRingSet() {
+  return (
+    <>
+      {SATURN_RINGS.map((r, i) => (
+        <path key={i} d={r.d} fill="url(#saturn-ring)" fillRule="evenodd" opacity={r.opacity} />
+      ))}
+      {SATURN_RINGLETS.map((rx) => (
+        <ellipse
+          key={rx}
+          cx={0}
+          cy={0}
+          rx={rx}
+          ry={Number((rx * RING_TILT).toFixed(2))}
+          fill="none"
+          stroke="url(#saturn-ring-hi)"
+          strokeWidth={0.9}
+          opacity={0.34}
+        />
+      ))}
+    </>
+  );
+}
+
+const Saturn = memo(function Saturn() {
+  return (
+    <div className="space-saturn">
+      <svg viewBox="-250 -250 500 500" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="saturn-sphere" cx="68%" cy="24%" r="78%" fx="68%" fy="24%">
+            <stop offset="0%" style={{ stopColor: "var(--saturn-hi)" }} />
+            <stop offset="32%" style={{ stopColor: "var(--accent)" }} />
+            <stop offset="68%" style={{ stopColor: "var(--saturn-mid)" }} />
+            <stop offset="100%" style={{ stopColor: "var(--space-deep)" }} />
+          </radialGradient>
+          <radialGradient id="saturn-shade" cx="22%" cy="82%" r="72%">
+            <stop offset="0%" style={{ stopColor: "var(--saturn-shadow)", stopOpacity: 0.72 }} />
+            <stop offset="52%" style={{ stopColor: "var(--saturn-shadow)", stopOpacity: 0.24 }} />
+            <stop offset="100%" style={{ stopColor: "var(--saturn-shadow)", stopOpacity: 0 }} />
+          </radialGradient>
+          <linearGradient id="saturn-ring" x1="86%" y1="14%" x2="14%" y2="86%">
+            <stop offset="0%" style={{ stopColor: "var(--saturn-ring-lit)" }} />
+            <stop offset="52%" style={{ stopColor: "var(--saturn-ring-mid)" }} />
+            <stop offset="100%" style={{ stopColor: "var(--saturn-ring-dim)" }} />
+          </linearGradient>
+          <linearGradient id="saturn-ring-hi" x1="86%" y1="14%" x2="14%" y2="86%">
+            <stop offset="0%" style={{ stopColor: "#ffffff", stopOpacity: 0.9 }} />
+            <stop offset="60%" style={{ stopColor: "var(--saturn-ring-lit)", stopOpacity: 0.5 }} />
+            <stop offset="100%" style={{ stopColor: "var(--saturn-ring-dim)", stopOpacity: 0.15 }} />
+          </linearGradient>
+          <linearGradient id="saturn-umbra" x1="100%" y1="50%" x2="0%" y2="50%">
+            <stop offset="0%" style={{ stopColor: "var(--saturn-shadow)", stopOpacity: 0.78 }} />
+            <stop offset="65%" style={{ stopColor: "var(--saturn-shadow)", stopOpacity: 0.42 }} />
+            <stop offset="100%" style={{ stopColor: "var(--saturn-shadow)", stopOpacity: 0 }} />
+          </linearGradient>
+          <clipPath id="saturn-body-clip">
+            <ellipse cx={0} cy={0} rx={SATURN_RX} ry={SATURN_RY} />
+          </clipPath>
+          <clipPath id="saturn-front-clip">
+            <path d={`M${-(SATURN_RX + 0.5)} 0A${SATURN_RX + 0.5} ${SATURN_RY + 0.5} 0 0 0 ${SATURN_RX + 0.5} 0Z`} />
+          </clipPath>
+          <clipPath id="saturn-back-ring-clip">
+            <path d="M-235 0H0V-80H-235Z" />
+          </clipPath>
+        </defs>
+
+        <g transform="rotate(-21)">
+          {/* 1. Full 360° rings behind the planet (seamless across the equator) */}
+          <SaturnRingSet />
+
+          {/* Planet umbra cast onto the upper-left back ring */}
+          <g clipPath="url(#saturn-back-ring-clip)">
+            <path d={annulus(120, 228)} fill="url(#saturn-umbra)" fillRule="evenodd" />
+          </g>
+
+          {/* 2. Oblate planet body */}
+          <g clipPath="url(#saturn-body-clip)">
+            <ellipse cx={0} cy={0} rx={SATURN_RX} ry={SATURN_RY} fill="url(#saturn-sphere)" />
+
+            {/* Subtle Saturn atmospheric bands parallel to the ring plane */}
+            <rect x={-105} y={-92} width={210} height={26} fill="var(--saturn-shadow)" opacity={0.18} />
+            <rect x={-105} y={-52} width={210} height={13} fill="var(--saturn-shadow)" opacity={0.11} />
+            <rect x={-105} y={-20} width={210} height={26} fill="#ffffff" opacity={0.09} />
+            <rect x={-105} y={14} width={210} height={15} fill="var(--saturn-shadow)" opacity={0.13} />
+            <rect x={-105} y={44} width={210} height={12} fill="var(--saturn-shadow)" opacity={0.11} />
+            <rect x={-105} y={66} width={210} height={28} fill="var(--saturn-shadow)" opacity={0.22} />
+
+            {/* Soft ring shadow cast just below the front ring arc */}
+            <path
+              d="M-104 48A176 52.8 0 0 0 104 48L104 65A176 52.8 0 0 1 -104 65Z"
+              fill="var(--saturn-shadow)"
+              opacity={0.26}
+            />
+
+            {/* Volumetric night-side terminator + sunlit rim */}
+            <ellipse cx={0} cy={0} rx={SATURN_RX} ry={SATURN_RY} fill="url(#saturn-shade)" />
+            <ellipse
+              cx={0}
+              cy={0}
+              rx={SATURN_RX - 1}
+              ry={SATURN_RY - 1}
+              fill="none"
+              stroke="url(#saturn-ring-hi)"
+              strokeWidth={1.6}
+              opacity={0.35}
+            />
+          </g>
+
+          {/* 3. Front ring arc painted strictly over the planet's lower front hemisphere */}
+          <g clipPath="url(#saturn-front-clip)">
+            <SaturnRingSet />
+          </g>
+        </g>
+      </svg>
+    </div>
+  );
+});
+
 export default function SpaceScene() {
   const look = useLook();
   const palette = usePalette();
-  if (look !== "space" || (palette !== "moonlit-spark" && palette !== "crimson")) return null;
+  const themeAccent = useThemeAccent();
+  if (look !== "space") return null;
+  const isDefault = palette === "default" || !themeAccent;
+  if (!isDefault && palette !== "moonlit-spark" && palette !== "crimson") return null;
   return (
     <div className="space-scene" aria-hidden="true">
-      {palette === "moonlit-spark" && (
+      {isDefault && <Saturn />}
+      {!isDefault && palette === "moonlit-spark" && (
         <>
           <Clouds />
           <Vale />
         </>
       )}
-      {palette === "crimson" && <Water />}
+      {!isDefault && palette === "crimson" && <Water />}
     </div>
   );
 }

@@ -93,21 +93,26 @@ export function ThemeVariantSelect({ themeId }: { themeId: string }) {
   const theme = findTheme(themeId);
   const current = usePalette(theme);
   if (!theme.palettes?.length) return null;
+  const activeKey = current ?? theme.palettes[0].key;
+  const active = theme.palettes.find((p) => p.key === activeKey) ?? theme.palettes[0];
   const options = theme.palettes.map((p) => ({ key: p.key, label: p.name[lang] }));
   return (
-    <SetSelect
-      value={current ?? theme.palettes[0].key}
-      options={options}
-      onPick={(key) => {
-        setPalette(key, theme);
-        setPageColors(false, theme.id);
-        if (theme.id === getLook()) {
-          reapplyThemeMode();
-          reapplyAccentForTheme();
-        }
-      }}
-      label={t.variant}
-    />
+    <>
+      <SetSelect
+        value={activeKey}
+        options={options}
+        onPick={(key) => {
+          setPalette(key, theme);
+          setPageColors(false, theme.id);
+          if (theme.id === getLook()) {
+            reapplyThemeMode();
+            reapplyAccentForTheme();
+          }
+        }}
+        label={t.variant}
+      />
+      {active.description && <p className="cz-note cz-note--foot">{active.description[lang]}</p>}
+    </>
   );
 }
 
