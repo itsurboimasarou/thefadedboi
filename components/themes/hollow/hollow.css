@@ -7,10 +7,11 @@
   --ink-solid: #f6ebdd;
   --ink-dim-solid: #c3b2c4;
   --hubar-solid: #20142a;
-  --glass: color-mix(in srgb, #3a2148 32%, #120c18);
-  --glass-strong: color-mix(in srgb, #3a2148 48%, #120c18);
-  --glass-border: rgb(255 140 50 / 0.18);
-  --shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+  --glass: color-mix(in srgb, #3a2148 34%, #120c18);
+  --glass-strong: color-mix(in srgb, #3a2148 52%, #120c18);
+  --glass-border: transparent;
+  --hollow-line: rgb(236 210 255 / 0.12);
+  --shadow: 0 10px 28px rgb(0 0 0 / 0.42);
 
   --hollow-purple: #7b3fa0;
   --hollow-thread: rgb(236 226 255 / 0.17);
@@ -196,28 +197,68 @@
   &[data-backdrop="none"] .shell::after { animation: none; }
   &[data-backdrop="none"] .app-root::after { display: none; }
 
-  h1 { text-shadow: 0 0 22px rgb(255 122 26 / 0.3); }
+  --app-line: var(--hollow-line);
 
-  :is(.glass--hover, .gear-card):hover {
-    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 28px rgb(255 122 26 / 0.22);
+  .hubar,
+  &:not(.compact) .hubar--dual .hubar-block::before {
+    border-color: transparent;
+  }
+  .box-head { border-bottom-color: var(--hollow-line); }
+  .box-rule,
+  .hubar-divider,
+  .timeline::before { background: var(--hollow-line); }
+  .social-link { border-color: transparent; }
+  .collection-photo--placeholder {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    border-color: var(--hollow-line);
   }
 
-  .hubar-indicator { box-shadow: 0 0 10px var(--accent); }
+  :is(.glass--hover, .gear-card, .spec-item summary):hover {
+    border-color: transparent;
+    background-color: var(--glass-strong);
+  }
+
+  :is(.theme-switch, .tri-switch):not(.lite-switch[aria-checked="true"]) {
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  :is(
+    .shape-toggle:not(.shape-toggle--on),
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .panel-back-btn,
+    .player-album-trigger,
+    .player-search
+  ) {
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+    color: var(--ink);
+  }
+  :is(
+    .shape-toggle:not(.shape-toggle--on),
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .panel-back-btn,
+    .player-album-trigger
+  ):is(:hover, :focus-visible) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+    color: var(--ink);
+  }
+  .player-controls .player-play-btn {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .player-controls .player-play-btn:is(:hover, :focus-visible) {
+    background: var(--accent-soft);
+    color: var(--accent-contrast);
+  }
 
   .btn {
     border-color: transparent;
-    background: linear-gradient(135deg, var(--accent), var(--accent-soft)) border-box;
-    box-shadow: 0 4px 18px rgb(255 122 26 / 0.3);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    box-shadow: none;
   }
   .btn:hover { animation: hollow-wobble 0.5s ease-in-out; }
   .hubar-item:hover .icn {
     animation: hollow-wobble 0.5s ease-in-out;
-  }
-
-  .control-panel .knob,
-  .tri-switch .knob {
-    box-shadow: 0 0 10px rgb(255 122 26 / 0.45);
   }
 
   .stack-veil {
@@ -280,4 +321,10 @@
   .page-progress-bar { display: none; }
 }
 
-:root[data-look="hollow"] .btn--ghost { color: var(--accent-contrast); }
+:root[data-look="hollow"] .btn--ghost {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+}
+:root[data-look="hollow"] .btn--ghost:hover {
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}

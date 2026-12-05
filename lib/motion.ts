@@ -51,8 +51,21 @@ export function useMotionLevel(): { level: MotionLevel; suggested: MotionLevel; 
   return { level: stored ?? guess, suggested: guess, stored };
 }
 
-if (typeof window !== "undefined" && chosen.get() === null) {
-  const warm = () => void suggestedMotion();
-  if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 4000 });
-  else setTimeout(warm, 2000);
+function reflectMotion() {
+  document.documentElement.dataset.motionLevel = motionMode();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("motion-level-change", reflectMotion);
+  window.addEventListener("lite-mode-change", reflectMotion);
+  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", reflectMotion);
+  if (chosen.get() !== null) reflectMotion();
+  else {
+    const warm = () => {
+      void suggestedMotion();
+      reflectMotion();
+    };
+    if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 4000 });
+    else setTimeout(warm, 2000);
+  }
 }

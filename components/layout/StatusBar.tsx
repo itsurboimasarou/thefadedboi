@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/router";
+import { useActiveApp } from "./WindowManager";
 import Icon from "../ui/Icons";
 import Marquee from "../ui/Marquee";
 import StatusBadge from "../widgets/StatusBadge";
@@ -28,10 +28,13 @@ export default function StatusBar() {
   const playerOpen = view === "player";
   const controlsOpen = view === "controls";
   const edge = dock === "bottom" ? "top" : "bottom";
-  const { pathname } = useRouter();
+  const pathname = useActiveApp();
   const [solid, setSolid] = useState(false);
   useEffect(() => {
-    if (!compact) return;
+    if (!compact || pathname === "/") {
+      setSolid(false);
+      return;
+    }
     let queued = 0;
     const read = () => {
       queued = 0;

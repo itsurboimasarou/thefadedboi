@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { useStars, useStarRate, DEFAULT_STAR_RATE } from "../controls/StarMode";
+import { skyAllowed, useStars, useStarRate, DEFAULT_STAR_RATE } from "../controls/StarMode";
 import { useLiteMode } from "../controls/LiteMode";
 import { useLookTheme } from "@/lib/look";
 
@@ -77,7 +77,8 @@ export default function ShootingStars() {
   const lite = useLiteMode();
   const media = useMediaBackdrop();
   const rateIndex = useStarRate();
-  const sky = useLookTheme().sky;
+  const theme = useLookTheme();
+  const sky = theme.sky;
   const rate: Rate = useMemo(
     () =>
       sky
@@ -85,7 +86,7 @@ export default function ShootingStars() {
         : RATES[rateIndex] ?? RATES[DEFAULT_STAR_RATE],
     [sky, rateIndex]
   );
-  const active = on && !lite && !media;
+  const active = skyAllowed(theme) && on && !lite && !media;
   const [stars, setStars] = useState<Star[]>([]);
   const seq = useRef(0);
 

@@ -306,13 +306,12 @@
   .box-head { border-bottom: 2px solid var(--ink); }
   .box-title { font-family: var(--font-display); }
   .box-toggle svg { stroke-width: 2; stroke-linecap: square; }
-  .social-bar { border: 2px solid var(--ink); }
+  .social-link { border: 2px solid var(--ink); border-radius: 0; }
   .social-bar .social-link:is(:hover, :focus-visible) .contact-icon {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--bg);
   }
-  &.narrow .social-bar .contact-icon::before { display: none; }
 
   :is(.gear-card, .spec-item summary, .cz-card, .set-select-btn, .chip, .contact-icon, .mode-switch, .gallery-pillbar, .theme-preview, .cz-tabs, .box-switch) {
     border: 2px solid var(--ink);

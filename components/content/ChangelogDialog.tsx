@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { playCyberSound } from "../themes/cyber/sound";
 
 interface Platform { name: string; lines: string[] }
 
@@ -46,6 +47,7 @@ export default function ChangelogDialog({ open, onClose, changelog }: ChangelogD
 
   useEffect(() => {
     if (!open) return;
+    playCyberSound("ding");
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";

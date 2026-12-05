@@ -1,0 +1,566 @@
+/* Space: deep space, kept plain. Borderless surfaces with soft neutral fills,
+   and behind them a starfield, a faint nebula and a planet on its orbit in the
+   bottom-left corner (whenever the video backdrop is off). The planet is drawn
+   from the accent, so it follows the palette, or the accent picked by hand
+   when Theme colors is off. */
+
+:root[data-look="space"] {
+  --bg: #090b16;
+  --bg-tint: 4%;
+  --bg-plain: color-mix(in srgb, var(--accent) var(--bg-tint), var(--bg));
+  --ink: #ebeff5;
+  --ink-dim: #b4bdce;
+  --ink-solid: #ebeff5;
+  --ink-dim-solid: #b4bdce;
+  --glass: color-mix(in srgb, var(--ink) 7%, var(--bg));
+  --glass-strong: color-mix(in srgb, var(--ink) 11%, var(--bg));
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+
+  --glass-border: transparent;
+  --space-line: color-mix(in srgb, var(--ink) 12%, transparent);
+  --space-nebula: #6b52d6;
+  --space-indigo: #2b8fb3;
+  --space-deep: #11173a;
+  --space-size: clamp(170px, 28vmin, 340px);
+  /* The moon's centre, from the left and from the bottom: off the bottom-left
+     corner unless a palette moves it into the open. */
+  --space-moon-x: calc(var(--space-size) * 0.3);
+  --space-moon-y: calc(var(--space-size) * 0.28);
+  --space-x: 6%;
+  --space-y: 94%;
+}
+
+:root[data-look="space"][data-theme="light"] {
+  --bg: #ebeff5;
+  --bg-tint: 4%;
+  --ink: #1f2132;
+  --ink-dim: #5a6377;
+  --ink-solid: #1f2132;
+  --ink-dim-solid: #5a6377;
+  --glass: #ffffff;
+  --glass-strong: #ffffff;
+  --shadow: 0 8px 26px rgb(30 40 80 / 0.1);
+  --space-bar: #ffffff;
+  --space-item: color-mix(in srgb, var(--ink) 5%, #ffffff);
+  --space-item-hover: color-mix(in srgb, var(--ink) 9%, #ffffff);
+}
+
+/* Palettes, while Theme colors is on. Each sets the night sky, the two
+   nebula tones and the planet's night side; light mode only needs the sky. */
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="selenia"] {
+  --bg: #080d1f;
+  --space-nebula: #aa4d76;
+  --space-indigo: #3b5bd9;
+  --space-deep: #1a1735;
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="selenia"][data-theme="light"] { --bg: #e8eefa; }
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="moonlit-spark"] {
+  --bg: #07080f;
+  --space-nebula: #c48a2a;
+  --space-indigo: #2d2f7a;
+  --space-deep: #191326;
+  /* The vale (scene.tsx) is a 16:9 box covering the screen from the bottom;
+     the moon is large and high at (50%, 26%) of it, and the far ranges
+     rise over its lower edge. */
+  --ms-w: max(100vw, 177.78vh);
+  --space-size: calc(var(--ms-w) * 0.2);
+  --space-moon-x: 50vw;
+  --space-moon-y: calc(var(--ms-w) * 0.5625 * 0.74);
+  --space-cloud-box: calc(var(--space-size) * 2.6);
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="moonlit-spark"][data-theme="light"] { --bg: #f2efe6; }
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="crimson"] {
+  --bg: #0c0507;
+  --space-nebula: #8f1d2c;
+  --space-indigo: #2b1430;
+  --space-deep: #1c0a10;
+  --space-shore: 30vh;
+  --space-moon-x: 50vw;
+  /* Raised above the horizon so 3/4 of the moon is visible over the water. */
+  --space-size: clamp(210px, 34vmin, 420px);
+  --space-moon-y: calc(var(--space-shore) + var(--space-size) * 0.25);
+}
+
+:root[data-look="space"][data-theme="light"] {
+  :is(.gear-card, .spec-item summary, .social-link) {
+    background: var(--space-item);
+  }
+  :is(.gear-card, .spec-item summary, .social-link):hover {
+    background: var(--space-item-hover);
+  }
+}
+
+:root[data-look="space"] {
+  --space-bar: color-mix(in srgb, var(--ink) 14%, var(--bg));
+  --hubar-solid: var(--space-bar);
+  --chrome-bg: color-mix(in srgb, var(--space-bar) 92%, transparent);
+}
+:root[data-look="space"].glass-fx {
+  --chrome-bg: color-mix(in srgb, var(--space-bar) var(--tint), transparent);
+}
+:root[data-look="space"].lite-mode {
+  --chrome-bg: var(--hubar-solid);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-look="space"] {
+    --chrome-bg: var(--hubar-solid);
+  }
+}
+
+:root[data-look="space"] {
+  .hubar,
+  &:not(.compact) .hubar--dual .hubar-block::before {
+    border-color: transparent;
+  }
+
+  :is(.glass--hover, .gear-card, .spec-item summary):hover {
+    border-color: transparent;
+    background-color: var(--glass-strong);
+  }
+
+  .chip,
+  .like-bubble:not([aria-pressed="true"]),
+  .gallery-pill:not(.gallery-pill--on) {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):is(:hover, :active) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+
+  .hubar-divider,
+  .timeline::before {
+    background: var(--space-line);
+  }
+  .box-head { border-bottom-color: var(--space-line); }
+  .social-link { border-color: transparent; }
+  :is(.notice-section + .notice-section, .panel-quick-links, .year-menu-head:not(:first-child), .motion-albums) {
+    border-top-color: var(--space-line);
+  }
+  .motion-box--above .motion-albums { border-bottom-color: var(--space-line); }
+  .collection-photo--placeholder {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    border-color: var(--space-line);
+  }
+
+  :is(.theme-switch, .tri-switch):not(.lite-switch[aria-checked="true"]) {
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+
+  :is(
+    .shape-toggle:not(.shape-toggle--on),
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .panel-back-btn,
+    .player-album-trigger,
+    .player-search
+  ) {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  &:not(.glass-fx--all) .mode-switch { background: var(--space-bar); }
+  .mode-switch-knob {
+    box-shadow: none;
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+
+  :is(.theme-switch, .tri-switch):not(.lang-switch) .knob {
+    top: -1px;
+    bottom: -1px;
+    left: -1px;
+    border: calc(var(--pad) + 1px) solid transparent;
+    background-clip: padding-box;
+  }
+  .theme-switch:not(.lang-switch)[aria-checked="true"] .knob,
+  .tri-switch[data-pos="2"] .knob {
+    left: calc(100% + 1px);
+  }
+  .tri-switch[data-pos="1"] .knob { left: 50%; }
+
+  /* Hover fills with a soft neutral surface, like Space's chips and pills,
+     instead of drawing an accent border. */
+  :is(
+    .panel-back-btn,
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .set-select-btn,
+    .theme-switch:not(.lite-switch[aria-checked="true"]),
+    .tri-switch,
+    .shape-toggle:not(.shape-toggle--on),
+    .logo-option:not(.logo-option--on),
+    .player-search,
+    .player-album-trigger,
+    .accent-swatch--reset,
+    .motion-arrow
+  ) {
+    transition: color 0.2s, background-color 0.2s;
+  }
+  :is(
+    .panel-back-btn,
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .set-select-btn,
+    .theme-switch:not(.lite-switch[aria-checked="true"]),
+    .tri-switch,
+    .shape-toggle:not(.shape-toggle--on),
+    .logo-option:not(.logo-option--on),
+    .player-album-trigger,
+    .motion-arrow
+  ):is(:hover, :focus-visible),
+  .accent-swatch--reset:hover:not(:disabled),
+  .player-search:is(:hover, :focus-within),
+  .search-pill:focus-within {
+    border-color: transparent;
+    color: var(--ink);
+    background-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  /* Switches already rest at 14%, so they step one shade further. */
+  :is(.theme-switch:not(.lite-switch[aria-checked="true"]), .tri-switch):is(:hover, :focus-visible) {
+    background-color: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+
+  /* Seek bar: --glass is white and its border transparent in Space, so the
+     unplayed track vanished into the player. Give it a visible rail. */
+  .player-progress {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+}
+
+:root[data-look="space"] {
+  --space-star: rgb(255 255 255 / 0.85);
+}
+:root[data-look="space"][data-theme="light"] {
+  --space-star: rgb(31 33 50 / 0.45);
+}
+
+/* The planet: a banded sphere in the accent, lit from the upper right and
+   falling off into the palette's night side. Its outline, pushed out by the
+   offset, draws the orbit. Outer atmospheric halos are painted flat as radial
+   gradients on .orb-field to avoid massive GPU box-shadow blur passes. */
+:root[data-look="space"] {
+  --space-halo-1: color-mix(in srgb, var(--accent) 18%, transparent);
+  --space-halo-2: color-mix(in srgb, var(--space-indigo) 14%, transparent);
+  --space-halo-r1: calc(var(--space-size) * 0.9);
+  --space-halo-r2: calc(var(--space-size) * 1.8);
+}
+:root[data-look="space"][data-theme="light"] {
+  --space-halo-1: color-mix(in srgb, var(--accent) 16%, transparent);
+  --space-halo-2: color-mix(in srgb, var(--space-indigo) 10%, transparent);
+}
+:root[data-look="space"]:not(.has-bg-video) .orb-field::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--space-moon-x) - var(--space-size) / 2);
+  bottom: calc(var(--space-moon-y) - var(--space-size) / 2);
+  width: var(--space-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(-16deg, rgb(255 255 255 / 0.06) 0 5%, transparent 5% 11%, rgb(0 0 0 / 0.08) 11% 14%, transparent 14% 21%),
+    radial-gradient(circle at 70% 26%, color-mix(in srgb, var(--accent-soft) 60%, #ffffff) 0, var(--accent) 32%, color-mix(in srgb, var(--accent) 45%, var(--space-deep)) 64%, var(--space-deep) 100%);
+  box-shadow:
+    inset -16px 14px 34px rgb(255 255 255 / 0.14),
+    inset 26px -22px 60px rgb(8 8 20 / 0.6);
+  outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  outline-offset: calc(var(--space-size) * 0.16);
+}
+
+:root[data-look="space"][data-theme="light"]:not(.has-bg-video) .orb-field::before {
+  box-shadow:
+    inset -16px 14px 34px rgb(255 255 255 / 0.3),
+    inset 26px -22px 60px rgb(20 20 50 / 0.4);
+  outline-color: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* Selenia draws the white moon. Moonlit Spark and Crimson move the moon
+   into the open sky without its orbit: a gold moon behind the mountain peak,
+   and a pale moon in a red aura over the water. */
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="selenia"] {
+  --space-halo-1: color-mix(in srgb, var(--space-nebula) 24%, transparent);
+  --space-halo-2: color-mix(in srgb, var(--accent) 11%, transparent);
+  --space-halo-r1: calc(var(--space-size) * 1.15);
+  --space-halo-r2: calc(var(--space-size) * 2.1);
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="selenia"][data-theme="light"] {
+  --space-halo-1: color-mix(in srgb, var(--accent) 16%, transparent);
+  --space-halo-2: color-mix(in srgb, var(--space-nebula) 13%, transparent);
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="selenia"]:not(.has-bg-video) .orb-field::before {
+  background:
+    radial-gradient(circle at 70% 28%, rgb(118 128 158 / 0.4) 0 4%, rgb(255 255 255 / 0.25) 4.6%, transparent 6%),
+    radial-gradient(circle at 56% 44%, rgb(118 128 158 / 0.32) 0 6.5%, rgb(255 255 255 / 0.22) 7.2%, transparent 9%),
+    radial-gradient(circle at 80% 52%, rgb(118 128 158 / 0.3) 0 3%, rgb(255 255 255 / 0.2) 3.6%, transparent 5%),
+    radial-gradient(circle at 38% 22%, rgb(118 128 158 / 0.28) 0 2.6%, transparent 4%),
+    radial-gradient(circle at 64% 66%, rgb(118 128 158 / 0.26) 0 2.4%, transparent 3.6%),
+    radial-gradient(ellipse 34% 22% at 48% 30%, rgb(124 136 168 / 0.32), transparent 70%),
+    radial-gradient(ellipse 22% 30% at 72% 44%, rgb(124 136 168 / 0.28), transparent 70%),
+    radial-gradient(circle at 66% 30%, #f6f8fc 0, #d3dbe8 38%, #aab5cb 78%, #8d98b2 100%);
+  box-shadow:
+    inset -14px 12px 30px rgb(255 255 255 / 0.18),
+    inset 20px -18px 50px rgb(20 21 31 / 0.4),
+    0 0 26px 2px rgb(198 209 226 / 0.24);
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="selenia"][data-theme="light"]:not(.has-bg-video) .orb-field::before {
+  box-shadow:
+    inset -14px 12px 30px rgb(255 255 255 / 0.5),
+    inset 20px -18px 50px rgb(60 70 100 / 0.25);
+}
+/* Moonlit Spark's moon: large and pale, faintly mottled, in a wide soft halo. */
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="moonlit-spark"] {
+  --space-halo-1: color-mix(in srgb, var(--accent-soft) 28%, transparent);
+  --space-halo-2: color-mix(in srgb, var(--accent) 12%, transparent);
+  --space-halo-r1: calc(var(--space-size) * 1.15);
+  --space-halo-r2: calc(var(--space-size) * 2.25);
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="moonlit-spark"][data-theme="light"] {
+  --space-halo-1: rgb(255 255 255 / 0.72);
+  --space-halo-2: rgb(170 160 140 / 0.2);
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="moonlit-spark"]:not(.has-bg-video) .orb-field::before {
+  background:
+    radial-gradient(ellipse 30% 22% at 38% 40%, rgb(150 120 60 / 0.1), transparent 70%),
+    radial-gradient(ellipse 24% 30% at 66% 58%, rgb(150 120 60 / 0.09), transparent 70%),
+    radial-gradient(ellipse 18% 14% at 58% 26%, rgb(150 120 60 / 0.08), transparent 70%),
+    radial-gradient(circle at 50% 44%, #fffbf0 0, #f8ecd0 46%, color-mix(in srgb, var(--accent) 40%, #f1dfb6) 84%, color-mix(in srgb, var(--accent) 60%, #d9bd7a) 100%);
+  box-shadow: 0 0 28px 4px color-mix(in srgb, var(--accent-soft) 32%, transparent);
+  outline: none;
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="moonlit-spark"][data-theme="light"]:not(.has-bg-video) .orb-field::before {
+  background:
+    radial-gradient(ellipse 30% 22% at 38% 40%, rgb(90 90 100 / 0.08), transparent 70%),
+    radial-gradient(ellipse 24% 30% at 66% 58%, rgb(90 90 100 / 0.07), transparent 70%),
+    radial-gradient(circle at 50% 44%, #ffffff 0, #f7f5ef 50%, #e3dfd3 88%, #cfc9ba 100%);
+  box-shadow: 0 0 24px 6px rgb(255 255 255 / 0.75);
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="crimson"] {
+  --space-halo-1: color-mix(in srgb, var(--accent) 42%, transparent);
+  --space-halo-2: color-mix(in srgb, var(--space-nebula) 28%, transparent);
+  --space-halo-r1: calc(var(--space-size) * 1.15);
+  --space-halo-r2: calc(var(--space-size) * 2.25);
+}
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="crimson"]:not(.has-bg-video) .orb-field::before {
+  background:
+    radial-gradient(circle at 70% 28%, rgb(140 60 70 / 0.3) 0 4%, rgb(255 255 255 / 0.24) 4.6%, transparent 6%),
+    radial-gradient(circle at 56% 44%, rgb(140 60 70 / 0.24) 0 6.5%, rgb(255 255 255 / 0.2) 7.2%, transparent 9%),
+    radial-gradient(circle at 80% 52%, rgb(140 60 70 / 0.22) 0 3%, rgb(255 255 255 / 0.18) 3.6%, transparent 5%),
+    radial-gradient(circle at 38% 22%, rgb(140 60 70 / 0.2) 0 2.6%, transparent 4%),
+    radial-gradient(circle at 64% 66%, rgb(140 60 70 / 0.2) 0 2.4%, transparent 3.6%),
+    radial-gradient(circle at 66% 30%, #fff6f4 0, #f4d6d6 40%, #e0aab0 78%, #c98591 100%);
+  box-shadow:
+    inset -14px 12px 30px rgb(255 255 255 / 0.2),
+    inset 20px -18px 50px rgb(60 10 20 / 0.35),
+    0 0 28px 6px color-mix(in srgb, var(--accent) 44%, transparent);
+  outline: none;
+}
+
+/* Palette scenery (scene.tsx), flattened inside .orb-field's single static layer. */
+.space-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  contain: strict;
+}
+.space-scene > * { display: none; }
+.space-scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="moonlit-spark"]:not(.has-bg-video) :is(.space-clouds, .space-vale),
+:root[data-look="space"][data-look-colors="theme"][data-look-palette="crimson"]:not(.has-bg-video) .space-water {
+  display: block;
+}
+
+/* Moonlit Spark: clouds in a box centred on the moon. */
+.space-clouds {
+  position: absolute;
+  left: calc(var(--space-moon-x) - var(--space-cloud-box, calc(var(--space-size) * 2)) / 2);
+  bottom: calc(var(--space-moon-y) - var(--space-cloud-box, calc(var(--space-size) * 2)) / 2);
+  width: var(--space-cloud-box, calc(var(--space-size) * 2));
+  aspect-ratio: 1;
+}
+:root[data-look="space"] {
+  --space-cloud: color-mix(in srgb, var(--accent) 65%, #ecd7a6);
+}
+:root[data-look="space"][data-theme="light"] {
+  --space-cloud: color-mix(in srgb, var(--accent) 65%, #d8c48e);
+}
+.space-cloud-solid { stroke: var(--space-cloud); }
+.space-cloud-edge { stroke: var(--bg-plain); stroke-opacity: 0.58; }
+.space-cloud-line { stroke: var(--space-cloud); }
+
+/* Moonlit Spark's vale, in ink wash: each range is ink at its ridge fading into the
+   mist below it, the far ones paler. Gold picks out the moonlit ridges and
+   the wisps on the moon. Light mode is grey ink on parchment. */
+.space-vale {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--ms-w, 100vw);
+  aspect-ratio: 16 / 9;
+  translate: -50% 0;
+}
+:root[data-look="space"] {
+  --ms-far: #3b3b55;
+  --ms-far2: #2d2d45;
+  --ms-mid: #1b1b2c;
+  --ms-mid-low: #2a2a40;
+  --ms-mist: color-mix(in srgb, var(--accent) 8%, #6a6a8a);
+  --ms-water: color-mix(in srgb, var(--accent) 5%, #22263a);
+  --ms-water-deep: #10121e;
+  --ms-near: #0d0e18;
+  --ms-near-ledge: #141724;
+  --ms-island: #1a1a28;
+  --ms-ink: rgb(0 0 0 / 0.42);
+  --ms-gold: color-mix(in srgb, var(--accent) 85%, #ffffff);
+  --ms-swirl: color-mix(in srgb, var(--accent) 70%, #6b4a10);
+  --ms-shine: color-mix(in srgb, var(--accent-soft) 70%, #ffffff);
+  --ms-pine-far: #24263b;
+  --ms-pine-far-lit: color-mix(in srgb, var(--accent-soft) 6%, #383b56);
+  --ms-pine: #161829;
+  --ms-pine-lit: color-mix(in srgb, var(--accent-soft) 8%, #2a2d45);
+  --ms-pine-near: #090b14;
+  --ms-pine-near-lit: color-mix(in srgb, var(--accent-soft) 9%, #1e2236);
+}
+:root[data-look="space"][data-theme="light"] {
+  --ms-far: #c9c6bd;
+  --ms-far2: #aeaaa0;
+  --ms-mid: #5c5a55;
+  --ms-mid-low: #8f8b81;
+  --ms-mist: #e8e4d9;
+  --ms-water: #dcd8cc;
+  --ms-water-deep: #c4bfb2;
+  --ms-near: #3d3b37;
+  --ms-near-ledge: #4c4943;
+  --ms-island: #6e6a61;
+  --ms-ink: rgb(30 30 30 / 0.32);
+  --ms-gold: color-mix(in srgb, var(--accent) 80%, #c9a24a);
+  --ms-swirl: #8d887c;
+  --ms-shine: #ffffff;
+  --ms-pine-far: #8d8a81;
+  --ms-pine-far-lit: #a7a399;
+  --ms-pine: #53504a;
+  --ms-pine-lit: #726e65;
+  --ms-pine-near: #282623;
+  --ms-pine-near-lit: #494640;
+}
+.ms-near { fill: var(--ms-near); }
+.ms-near-ledge { fill: var(--ms-near-ledge); opacity: 0.72; }
+.ms-rock-rim { fill: none; stroke: var(--ms-gold); stroke-width: 1.1px; stroke-linecap: round; opacity: 0.24; }
+.ms-island { fill: var(--ms-island); }
+.ms-pine-far .ms-tree-shade { fill: var(--ms-pine-far); }
+.ms-pine-far .ms-tree-lit { fill: var(--ms-pine-far-lit); }
+.ms-pine .ms-tree-shade { fill: var(--ms-pine); }
+.ms-pine .ms-tree-lit { fill: var(--ms-pine-lit); }
+.ms-pine-near .ms-tree-shade { fill: var(--ms-pine-near); }
+.ms-pine-near .ms-tree-lit { fill: var(--ms-pine-near-lit); }
+.ms-cun { fill: none; stroke: var(--ms-ink); stroke-width: 1.2px; stroke-linecap: round; opacity: 0.72; }
+.ms-gold-glow { fill: none; stroke-width: 5.5px; stroke-linecap: round; opacity: 0.22; }
+.ms-gold { fill: none; stroke-width: 1.9px; stroke-linecap: round; opacity: 0.85; }
+.ms-swirl { fill: none; stroke: var(--ms-swirl); stroke-width: 2.2px; stroke-linecap: round; opacity: 0.52; }
+.ms-spark { fill: var(--ms-gold); }
+.ms-ripple { fill: none; stroke: var(--ms-shine); stroke-width: 1.2px; stroke-linecap: round; opacity: 0.16; }
+.ms-shine { fill: none; stroke: var(--ms-shine); stroke-width: 2.1px; stroke-linecap: round; }
+.ms-boat { fill: var(--ms-near); }
+.ms-rod { fill: none; stroke: var(--ms-near); stroke-width: 1.15px; stroke-linecap: round; }
+.ms-line { fill: none; stroke: var(--ms-shine); stroke-width: 0.65px; opacity: 0.35; }
+.ms-lantern { fill: var(--ms-gold); }
+.ms-lantern-glow { fill: var(--ms-gold); opacity: 0.22; }
+.ms-wake { fill: none; stroke: var(--ms-shine); stroke-width: 1.1px; stroke-linecap: round; opacity: 0.38; }
+
+/* Crimson: water from the horizon down with faint ripples across it; the
+   moon's path is drawn in scene.tsx. */
+.space-water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--space-shore, 30vh);
+  border-top: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background:
+    repeating-linear-gradient(rgb(255 255 255 / 0.035) 0 1px, transparent 1px 7px),
+    radial-gradient(60% 40% at var(--space-moon-x) 0, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--accent) 16%, #140609), #090305 60%, #050203);
+}
+.space-glint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--space-moon-x);
+  width: calc(var(--space-size) * 1.4);
+  height: 100%;
+  translate: -50% 0;
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent-soft) 70%, #ffffff);
+  stroke-width: 0.9px;
+  stroke-linecap: round;
+}
+
+/* Nebula on the backdrop itself; stars are a seeded scatter of 72 dots used
+   as a mask, tiled at two unrelated sizes so the repeat never lines up. */
+:root[data-look="space"] {
+  --space-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560'%3E%3Ccircle cx='270.5' cy='357.0' r='0.53' fill-opacity='0.38'/%3E%3Ccircle cx='248.3' cy='299.9' r='1.23' fill-opacity='0.39'/%3E%3Ccircle cx='288.7' cy='160.8' r='0.59' fill-opacity='0.42'/%3E%3Ccircle cx='159.5' cy='225.6' r='1.06' fill-opacity='0.52'/%3E%3Ccircle cx='277.7' cy='7.4' r='1.00' fill-opacity='0.77'/%3E%3Ccircle cx='526.5' cy='537.7' r='0.68' fill-opacity='0.73'/%3E%3Ccircle cx='188.5' cy='251.5' r='1.23' fill-opacity='0.52'/%3E%3Ccircle cx='172.2' cy='83.1' r='0.64' fill-opacity='0.82'/%3E%3Ccircle cx='255.2' cy='329.6' r='0.97' fill-opacity='0.89'/%3E%3Ccircle cx='131.8' cy='443.8' r='1.11' fill-opacity='0.34'/%3E%3Ccircle cx='459.5' cy='157.5' r='0.46' fill-opacity='0.90'/%3E%3Ccircle cx='293.8' cy='162.4' r='0.95' fill-opacity='0.59'/%3E%3Ccircle cx='426.2' cy='475.8' r='0.52' fill-opacity='0.73'/%3E%3Ccircle cx='393.6' cy='118.0' r='0.61' fill-opacity='0.89'/%3E%3Ccircle cx='426.4' cy='147.5' r='0.46' fill-opacity='0.84'/%3E%3Ccircle cx='173.3' cy='480.7' r='0.96' fill-opacity='0.82'/%3E%3Ccircle cx='14.5' cy='377.3' r='0.45' fill-opacity='0.80'/%3E%3Ccircle cx='374.7' cy='476.5' r='0.49' fill-opacity='0.36'/%3E%3Ccircle cx='473.7' cy='86.2' r='0.91' fill-opacity='0.59'/%3E%3Ccircle cx='444.4' cy='205.2' r='0.51' fill-opacity='0.82'/%3E%3Ccircle cx='293.5' cy='32.3' r='1.19' fill-opacity='0.41'/%3E%3Ccircle cx='102.2' cy='9.0' r='0.94' fill-opacity='0.79'/%3E%3Ccircle cx='111.4' cy='58.4' r='0.96' fill-opacity='0.78'/%3E%3Ccircle cx='378.4' cy='548.6' r='0.67' fill-opacity='0.68'/%3E%3Ccircle cx='358.5' cy='272.6' r='1.06' fill-opacity='0.88'/%3E%3Ccircle cx='498.0' cy='24.0' r='0.93' fill-opacity='0.68'/%3E%3Ccircle cx='134.3' cy='549.9' r='0.54' fill-opacity='0.94'/%3E%3Ccircle cx='397.8' cy='87.4' r='0.45' fill-opacity='0.94'/%3E%3Ccircle cx='324.1' cy='163.8' r='1.19' fill-opacity='0.37'/%3E%3Ccircle cx='488.0' cy='490.9' r='0.61' fill-opacity='0.82'/%3E%3Ccircle cx='19.1' cy='253.0' r='0.45' fill-opacity='0.66'/%3E%3Ccircle cx='427.5' cy='514.0' r='0.46' fill-opacity='0.85'/%3E%3Ccircle cx='69.5' cy='556.9' r='0.79' fill-opacity='0.62'/%3E%3Ccircle cx='245.7' cy='309.4' r='1.26' fill-opacity='0.76'/%3E%3Ccircle cx='273.4' cy='529.7' r='0.69' fill-opacity='0.89'/%3E%3Ccircle cx='44.2' cy='376.3' r='0.99' fill-opacity='0.46'/%3E%3Ccircle cx='450.1' cy='245.5' r='0.90' fill-opacity='0.82'/%3E%3Ccircle cx='230.3' cy='458.7' r='0.76' fill-opacity='0.64'/%3E%3Ccircle cx='200.0' cy='450.5' r='0.58' fill-opacity='0.43'/%3E%3Ccircle cx='227.9' cy='412.2' r='0.78' fill-opacity='0.37'/%3E%3Ccircle cx='429.8' cy='395.8' r='0.51' fill-opacity='0.45'/%3E%3Ccircle cx='260.7' cy='203.6' r='0.45' fill-opacity='0.62'/%3E%3Ccircle cx='454.7' cy='517.7' r='0.51' fill-opacity='0.44'/%3E%3Ccircle cx='269.4' cy='348.9' r='0.69' fill-opacity='0.66'/%3E%3Ccircle cx='390.0' cy='83.4' r='0.50' fill-opacity='0.93'/%3E%3Ccircle cx='223.7' cy='291.3' r='0.46' fill-opacity='0.68'/%3E%3Ccircle cx='530.9' cy='148.8' r='0.74' fill-opacity='0.73'/%3E%3Ccircle cx='0.2' cy='493.9' r='0.47' fill-opacity='0.60'/%3E%3Ccircle cx='220.2' cy='259.1' r='1.29' fill-opacity='0.68'/%3E%3Ccircle cx='20.1' cy='472.8' r='0.59' fill-opacity='0.33'/%3E%3Ccircle cx='222.3' cy='59.5' r='0.46' fill-opacity='0.68'/%3E%3Ccircle cx='152.0' cy='346.0' r='0.55' fill-opacity='0.92'/%3E%3Ccircle cx='502.6' cy='557.6' r='0.54' fill-opacity='0.56'/%3E%3Ccircle cx='50.7' cy='514.7' r='0.66' fill-opacity='0.69'/%3E%3Ccircle cx='33.8' cy='135.5' r='1.11' fill-opacity='0.69'/%3E%3Ccircle cx='290.9' cy='461.3' r='0.46' fill-opacity='0.61'/%3E%3Ccircle cx='38.3' cy='360.6' r='0.54' fill-opacity='0.41'/%3E%3Ccircle cx='59.9' cy='42.8' r='0.45' fill-opacity='0.61'/%3E%3Ccircle cx='412.5' cy='454.7' r='0.95' fill-opacity='0.87'/%3E%3Ccircle cx='233.9' cy='16.8' r='1.12' fill-opacity='0.34'/%3E%3Ccircle cx='99.2' cy='354.3' r='0.64' fill-opacity='0.95'/%3E%3Ccircle cx='367.6' cy='531.2' r='0.45' fill-opacity='0.67'/%3E%3Ccircle cx='270.8' cy='103.7' r='0.55' fill-opacity='0.61'/%3E%3Ccircle cx='228.5' cy='350.7' r='0.83' fill-opacity='0.43'/%3E%3Ccircle cx='83.1' cy='178.1' r='0.48' fill-opacity='0.77'/%3E%3Ccircle cx='387.9' cy='172.2' r='0.51' fill-opacity='0.92'/%3E%3Ccircle cx='303.4' cy='466.8' r='0.89' fill-opacity='0.63'/%3E%3Ccircle cx='547.4' cy='189.3' r='0.55' fill-opacity='0.70'/%3E%3Ccircle cx='1.7' cy='164.0' r='0.61' fill-opacity='0.76'/%3E%3Ccircle cx='31.0' cy='490.4' r='0.82' fill-opacity='0.34'/%3E%3Ccircle cx='164.2' cy='461.4' r='0.54' fill-opacity='0.37'/%3E%3Ccircle cx='38.8' cy='337.9' r='0.48' fill-opacity='0.42'/%3E%3C/svg%3E");
+}
+:root[data-look="space"]:not(.has-bg-video):not(.accent-bg) .orb-field {
+  contain: strict;
+  transform: translateZ(0);
+  background:
+    radial-gradient(circle var(--space-halo-r1) at var(--space-moon-x) calc(100% - var(--space-moon-y)), var(--space-halo-1) 0%, transparent 100%),
+    radial-gradient(circle var(--space-halo-r2) at var(--space-moon-x) calc(100% - var(--space-moon-y)), var(--space-halo-2) 0%, transparent 100%),
+    radial-gradient(38% 30% at 80% 18%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
+    radial-gradient(34% 26% at 64% 32%, color-mix(in srgb, var(--space-indigo) 13%, transparent), transparent 70%),
+    radial-gradient(46% 36% at 26% 88%, color-mix(in srgb, var(--space-nebula) 9%, transparent), transparent 70%),
+    var(--bg-plain);
+}
+/* Static starfield: kept completely still so the GPU caches the entire Space
+   backdrop as one flat texture without re-running backdrop-filter blur every frame. */
+:root[data-look="space"]:not(.has-bg-video):not(.accent-bg) .orb-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--space-star);
+  -webkit-mask: var(--space-stars) 0 0 / 560px 560px, var(--space-stars) 190px 310px / 830px 830px;
+  mask: var(--space-stars) 0 0 / 560px 560px, var(--space-stars) 190px 310px / 830px 830px;
+}
+
+@keyframes space-rise {
+  from { clip-path: circle(0% at var(--space-x) var(--space-y)); }
+  to { clip-path: circle(150% at var(--space-x) var(--space-y)); }
+}
+@keyframes space-set {
+  from { clip-path: circle(150% at var(--space-x) var(--space-y)); }
+  to { clip-path: circle(0% at var(--space-x) var(--space-y)); }
+}
+
+:root[data-look="space"] {
+  .stack-veil {
+    border: 0;
+    background:
+      radial-gradient(circle at var(--space-x) var(--space-y), color-mix(in srgb, var(--accent) 24%, var(--bg)) 0, transparent 45%),
+      radial-gradient(circle at var(--space-x) var(--space-y), color-mix(in srgb, var(--space-nebula) 18%, var(--bg)) 0, var(--bg) 75%);
+  }
+  .stack-veil[data-phase="cover"] {
+    animation: space-rise 300ms cubic-bezier(0.55, 0, 0.45, 1) both;
+  }
+  .stack-veil[data-phase="reveal"] {
+    animation: space-set 380ms cubic-bezier(0.55, 0, 0.45, 1) both;
+  }
+}
+
+:root[data-look="space"]:not(.accent-bg) .grad-preview {
+  background:
+    radial-gradient(circle at 30% 30%, var(--space-star) 0 0.6px, transparent 1.2px) 0 0 / 23px 23px,
+    radial-gradient(circle at 70% 62%, var(--space-star) 0 0.4px, transparent 0.9px) 0 0 / 31px 31px,
+    radial-gradient(circle 22px at 9% 100%, color-mix(in srgb, var(--accent) 34%, #f3dce8) 0, #3a2a5a 70%, #1a142e 96%, transparent 100%),
+    radial-gradient(circle 70px at 9% 100%, color-mix(in srgb, var(--space-nebula) 34%, transparent), transparent 100%),
+    var(--bg-plain);
+}
+
+:root[data-look="space"] {
+  --app-line: var(--space-line);
+  .box-rule { background: var(--space-line); }
+}

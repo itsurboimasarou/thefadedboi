@@ -1,43 +1,95 @@
 :root[data-look="snowy"] {
-  --radius: 18px;
-  --bg: #0a1424;
+  --radius: 20px;
+  --bg: #0c1729;
   --bg-plain: var(--bg);
-  --ink: #eef6ff;
-  --ink-dim: #a9bcd6;
-  --ink-solid: #eef6ff;
-  --ink-dim-solid: #a9bcd6;
-  --hubar-solid: #0f1c31;
-  --glass: color-mix(in srgb, #cfe6ff 7%, #0b1628);
-  --glass-strong: color-mix(in srgb, #cfe6ff 11%, #0b1628);
-  --glass-border: rgb(190 225 255 / 0.2);
-  --shadow: 0 10px 30px rgb(2 10 25 / 0.5), inset 0 1px 0 rgb(220 240 255 / 0.06);
+  --ink: #f0f7ff;
+  --ink-dim: #a9c0db;
+  --ink-solid: #f0f7ff;
+  --ink-dim-solid: #a9c0db;
+  --hubar-solid: #13223a;
+  --glass: color-mix(in srgb, #d4eaff 8%, #0e1b30);
+  --glass-strong: color-mix(in srgb, #d4eaff 13%, #0e1b30);
+  --glass-border: transparent;
+  --shadow: 0 12px 30px rgb(4 12 28 / 0.36);
 
-  --snow-violet: #a99cff;
-  --snow-frost: rgb(156 214 255 / 0.2);
-  --snow-drift: rgb(238 246 255 / 0.16);
+  --snow-line: rgb(190 225 255 / 0.14);
+  --snow-frost: rgb(138 205 255 / 0.18);
+  --snow-aurora: rgb(156 178 255 / 0.14);
   --snow-flake: #f2f9ff;
   --snow-sky:
-    radial-gradient(ellipse 80% 45% at 50% -10%, var(--snow-frost), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 88% 12%, color-mix(in srgb, var(--snow-violet) 16%, transparent), transparent 70%),
-    radial-gradient(ellipse 140% 32% at 50% 118%, var(--snow-drift), transparent 70%),
-    var(--bg);
+    radial-gradient(ellipse 72% 42% at 22% 8%, var(--snow-frost), transparent 68%),
+    radial-gradient(ellipse 60% 38% at 84% 14%, var(--snow-aurora), transparent 70%),
+    linear-gradient(180deg, #0b1629 0%, #122440 58%, #183052 100%);
+
+  /* Static winter landscape palette (dark twilight) */
+  --sn-hill-far: #1c3252;
+  --sn-hill-far-low: #142540;
+  --sn-hill-mid: #233e63;
+  --sn-hill-mid-low: #182c4a;
+  --sn-hill-near: #2b4a73;
+  --sn-hill-near-low: #1b3152;
+  --sn-hill-rim: rgb(220 242 255 / 0.24);
+  --sn-pine-mid: #162a47;
+  --sn-pine-near: #102038;
+  --sn-snow-cap: #d9eeff;
+  --sn-moon: #eaf5ff;
+  --sn-sparkle: rgb(225 244 255 / 0.72);
+  --sn-cabin: #132238;
+  --sn-roof: #1b3150;
+  --sn-window: #ffcf75;
+  --sn-puff: rgb(220 238 255 / 0.24);
+  --sn-snowman: #e7f4ff;
+  --sn-scarf: #ff7b72;
+  --sn-carrot: #ff9f43;
+  --sn-coal: #132238;
+  --sn-shadow: rgb(6 14 30 / 0.32);
 }
 
 :root[data-look="snowy"][data-theme="light"] {
-  --bg: #eef5fc;
-  --ink: #0f2240;
-  --ink-dim: #4b6283;
-  --ink-solid: #0f2240;
-  --ink-dim-solid: #4b6283;
+  --bg: #eaf3fc;
+  --ink: #112645;
+  --ink-dim: #4c6687;
+  --ink-solid: #112645;
+  --ink-dim-solid: #4c6687;
   --hubar-solid: #ffffff;
   --glass: #ffffff;
-  --glass-strong: #f3f8fd;
-  --glass-border: rgb(30 80 140 / 0.14);
-  --shadow: 0 10px 28px rgb(40 90 150 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --glass-strong: #f4f9fe;
+  --glass-border: transparent;
+  --shadow: 0 10px 26px rgb(34 80 135 / 0.1);
+  --snow-item: color-mix(in srgb, var(--ink) 5%, #ffffff);
+  --snow-item-hover: color-mix(in srgb, var(--ink) 9%, #ffffff);
 
-  --snow-frost: rgb(120 185 240 / 0.22);
-  --snow-drift: rgb(255 255 255 / 0.9);
-  --snow-flake: #7fb6e6;
+  --snow-line: rgb(24 72 130 / 0.12);
+  --snow-frost: rgb(118 190 250 / 0.28);
+  --snow-aurora: rgb(168 188 255 / 0.22);
+  --snow-flake: #7eb6e6;
+  --snow-sky:
+    radial-gradient(ellipse 75% 45% at 24% 8%, var(--snow-frost), transparent 68%),
+    radial-gradient(ellipse 58% 40% at 84% 12%, var(--snow-aurora), transparent 70%),
+    linear-gradient(180deg, #d7eafc 0%, #eaf4fd 54%, #f5fafe 100%);
+
+  /* Static winter landscape palette (bright crisp snow morning) */
+  --sn-hill-far: #cde2f7;
+  --sn-hill-far-low: #dfeefb;
+  --sn-hill-mid: #ddecfb;
+  --sn-hill-mid-low: #edf5fd;
+  --sn-hill-near: #f2f8fe;
+  --sn-hill-near-low: #ffffff;
+  --sn-hill-rim: rgb(255 255 255 / 0.9);
+  --sn-pine-mid: #7ca8cf;
+  --sn-pine-near: #5585b3;
+  --sn-snow-cap: #ffffff;
+  --sn-moon: #ffffff;
+  --sn-sparkle: rgb(74 134 196 / 0.45);
+  --sn-cabin: #4c749c;
+  --sn-roof: #375b82;
+  --sn-window: #ffb84d;
+  --sn-puff: rgb(255 255 255 / 0.85);
+  --sn-snowman: #ffffff;
+  --sn-scarf: #e85d63;
+  --sn-carrot: #f08a24;
+  --sn-coal: #274463;
+  --sn-shadow: rgb(62 106 155 / 0.16);
 }
 
 @keyframes snow-fall {
@@ -47,15 +99,133 @@
   100% { transform: translate3d(var(--flake-drift, 0), 108vh, 0) rotate(var(--flake-spin, 180deg)); opacity: 0; }
 }
 
+/* Static winter scene flattened inside .orb-field */
+.snowy-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  contain: strict;
+}
+.snowy-scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-look="snowy"].has-bg-video .snowy-scene,
+:root[data-look="snowy"].accent-bg .snowy-scene,
+:root[data-look="snowy"][data-backdrop="none"] .snowy-scene {
+  display: none;
+}
+
+.sn-moon { fill: var(--sn-moon); opacity: 0.9; }
+.sn-sparkle { fill: var(--sn-sparkle); }
+.sn-dot { fill: var(--sn-sparkle); opacity: 0.55; }
+.sn-pine-mid { fill: var(--sn-pine-mid); }
+.sn-pine-near { fill: var(--sn-pine-near); }
+.sn-snow-cap { fill: var(--sn-snow-cap); }
+.sn-hill-rim { fill: none; stroke: var(--sn-hill-rim); stroke-width: 2.2px; }
+.sn-cabin { fill: var(--sn-cabin); }
+.sn-roof { fill: var(--sn-roof); }
+.sn-window { fill: var(--sn-window); }
+.sn-puff { fill: var(--sn-puff); }
+.sn-snowman { fill: var(--sn-snowman); }
+.sn-scarf { fill: var(--sn-scarf); }
+.sn-carrot { fill: var(--sn-carrot); }
+.sn-coal { fill: var(--sn-coal); }
+.sn-shadow { fill: var(--sn-shadow); }
+
 :root[data-look="snowy"] {
+  --app-line: var(--snow-line);
+
   ::selection {
     background: var(--accent);
     color: var(--accent-contrast);
   }
 
-  &[data-backdrop="gradient"]:not(.has-bg-video):not(.accent-bg) .orb-field,
+  &[data-backdrop="gradient"]:not(.has-bg-video):not(.accent-bg) .orb-field {
+    contain: strict;
+    transform: translateZ(0);
+    background: var(--snow-sky);
+  }
   &:not(.accent-bg) .grad-preview {
     background: var(--snow-sky);
+  }
+
+  /* Structural dividers only — keep cards, panels, and bars borderless and clean */
+  .box-head { border-bottom-color: var(--snow-line); }
+  .box-rule,
+  .hubar-divider,
+  .timeline::before { background: var(--snow-line); }
+  :is(.notice-section + .notice-section, .panel-quick-links, .year-menu-head:not(:first-child), .motion-albums) {
+    border-top-color: var(--snow-line);
+  }
+  .motion-box--above .motion-albums { border-bottom-color: var(--snow-line); }
+
+  .hubar,
+  &:not(.compact) .hubar--dual .hubar-block::before {
+    border-color: transparent;
+  }
+
+  :is(.glass--hover, .gear-card, .spec-item summary):hover {
+    border-color: transparent;
+    background-color: var(--glass-strong);
+  }
+
+  .social-link { border-color: transparent; }
+  .collection-photo--placeholder {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    border-color: var(--snow-line);
+  }
+  &[data-theme="light"] :is(.gear-card, .spec-item summary, .social-link) {
+    background: var(--snow-item);
+  }
+  &[data-theme="light"] :is(.gear-card, .spec-item summary, .social-link):hover {
+    background: var(--snow-item-hover);
+  }
+
+  :is(.theme-switch, .tri-switch):not(.lite-switch[aria-checked="true"]) {
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  :is(
+    .shape-toggle:not(.shape-toggle--on),
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .panel-back-btn,
+    .player-album-trigger,
+    .player-search
+  ) {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    color: var(--ink);
+  }
+  :is(
+    .shape-toggle:not(.shape-toggle--on),
+    .panel-icon-btn:not(.panel-icon-btn--active),
+    .panel-back-btn,
+    .player-album-trigger
+  ):is(:hover, :focus-visible) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+    color: var(--ink);
+  }
+  .player-controls .player-play-btn {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .player-controls .player-play-btn:is(:hover, :focus-visible) {
+    background: var(--accent-soft);
+    color: var(--accent-contrast);
+  }
+
+  .btn {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    box-shadow: none;
+    transition: transform 0.18s ease, background-color 0.18s ease;
+  }
+  .btn:hover {
+    background: var(--accent-soft);
+    transform: translateY(-1px);
   }
 
   .star--flake {
@@ -65,7 +235,7 @@
     background: none;
     box-shadow: none;
     color: var(--snow-flake);
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--snow-flake) 70%, transparent));
+    will-change: transform, opacity;
     animation: snow-fall var(--star-dur, 10s) linear 1 both;
   }
   .star--flake::before { content: none; }
@@ -74,67 +244,14 @@
     width: 100%;
     height: 100%;
   }
-
-  h1 { text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent); }
-
-  .glass--hover:hover {
-    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-    box-shadow: var(--shadow), 0 0 24px color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-
-  .hubar:not(.hubar--dual),
-  &:not(.compact) .hubar--dual .hubar-block::before {
-    border-color: color-mix(in srgb, var(--accent) 30%, var(--glass-border));
-  }
-
-  .btn {
-    border-color: transparent;
-    background: linear-gradient(135deg, var(--accent), var(--accent-soft)) border-box;
-    box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 28%, transparent);
-  }
 }
 
-:root[data-look="snowy"] .btn--ghost { color: var(--accent-contrast); }
-
-:root[data-look="snowy"] {
-  --snow-ring: linear-gradient(135deg,
-    color-mix(in srgb, var(--accent) 70%, transparent),
-    rgb(255 255 255 / 0.55) 38%,
-    color-mix(in srgb, var(--accent) 25%, transparent) 62%,
-    color-mix(in srgb, var(--snow-violet) 55%, transparent));
+:root[data-look="snowy"] .btn--ghost {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
 }
-:root[data-look="snowy"][data-theme="light"] {
-  --snow-ring: linear-gradient(135deg,
-    color-mix(in srgb, var(--accent) 55%, transparent),
-    rgb(255 255 255 / 0.95) 38%,
-    color-mix(in srgb, var(--accent) 22%, transparent) 62%,
-    color-mix(in srgb, var(--snow-violet) 45%, transparent));
-}
-:root[data-look="snowy"] :is(.glass, .gear-card, .cz-card, .control-panel, .hubar:not(.hubar--dual)) {
-  border-width: 0;
-  box-shadow: var(--shadow), inset 0 0 0 1px rgb(255 255 255 / 0.04);
-}
-:root[data-look="snowy"] :is(.glass, .gear-card, .cz-card) { position: relative; }
-:root[data-look="snowy"] :is(.glass, .gear-card, .cz-card, .control-panel, .hubar:not(.hubar--dual))::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--snow-ring);
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-:root[data-look="snowy"] .set-menu {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--bg), var(--bg)) padding-box,
-    var(--snow-ring) border-box,
-    linear-gradient(var(--bg), var(--bg)) border-box;
-  box-shadow: var(--shadow), inset 0 0 0 1px rgb(255 255 255 / 0.04);
+:root[data-look="snowy"] .btn--ghost:hover {
+  background: color-mix(in srgb, var(--ink) 17%, transparent);
 }
 
 :root[data-look="snowy"] {

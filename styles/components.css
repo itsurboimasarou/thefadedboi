@@ -536,13 +536,55 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   width: 100%;
   height: 100%;
 }
+.icn > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+}
 
-/* Optical centring. Fluent's brush-and-sparkles sits high in its box and its
-   sparkles run out to one side, so in a tile it reads off centre; this
-   moves the glyph, not the box. Theme icon sets bring their own glyphs. */
-.icn[data-icon="wallBrush"]:not([data-themed]) > svg {
+/* Fluent's brush-and-sparkles sits high in its box and its sparkles run out
+   to one side, so in a tile it reads off centre. Move the glyph, not the box. */
+.icn[data-icon="wallBrush"] > svg {
   translate: -6% 4%;
 }
+
+/* Theme hover motion (lib/icon-motion.ts). useHoverMotion sets data-play and
+   clears it on animationend, so each animation runs once per hover. */
+[data-motion][data-play] > svg {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-play][data-motion="wiggle"] > svg { animation-name: icn-wiggle; }
+[data-play][data-motion="bounce"] > svg { animation-name: icn-bounce; }
+[data-play][data-motion="spin"] > svg { animation-name: icn-spin; }
+[data-play][data-motion="swing"] > svg { animation-name: icn-swing; transform-origin: 50% 6%; }
+[data-play][data-motion="pulse"] > svg { animation-name: icn-pulse; }
+[data-play][data-motion="pop"] > svg { animation-name: icn-pop; }
+[data-play][data-motion="nudge"] > svg { animation-name: icn-nudge; }
+[data-play][data-motion="shake"] > svg { animation-name: icn-shake; }
+[data-play][data-motion="tada"] > svg { animation-name: icn-tada; animation-duration: 0.9s; }
+[data-play][data-motion="rubber"] > svg { animation-name: icn-rubber; }
+[data-play][data-motion="heartbeat"] > svg { animation-name: icn-heartbeat; animation-duration: 0.9s; }
+[data-play][data-motion="flip"] > svg { animation-name: icn-flip; }
+
+[data-icon="chevronLeft"], [data-icon="skipBack"] { --icn-nudge: -14% 0; }
+[data-icon="chevronDown"] { --icn-nudge: 0 14%; }
+
+@keyframes icn-wiggle { 25% { transform: rotate(-9deg); } 50% { transform: rotate(7deg); } 75% { transform: rotate(-4deg); } }
+@keyframes icn-bounce { 30% { transform: translateY(-18%); } 55% { transform: translateY(0); } 75% { transform: translateY(-7%); } }
+@keyframes icn-spin { to { transform: rotate(360deg); } }
+@keyframes icn-swing { 20% { transform: rotate(15deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(5deg); } 80% { transform: rotate(-5deg); } }
+@keyframes icn-pulse { 50% { transform: scale(0.84); } }
+@keyframes icn-pop { 40% { transform: scale(1.18); } }
+@keyframes icn-nudge { 50% { translate: var(--icn-nudge, 14% 0); } }
+@keyframes icn-shake { 15%, 45%, 75% { transform: translateX(-8%); } 30%, 60%, 90% { transform: translateX(8%); } }
+@keyframes icn-tada { 10%, 20% { transform: scale(0.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } }
+@keyframes icn-rubber { 30% { transform: scale(1.25, 0.75); } 40% { transform: scale(0.75, 1.25); } 50% { transform: scale(1.15, 0.85); } 65% { transform: scale(0.95, 1.05); } 75% { transform: scale(1.05, 0.95); } }
+@keyframes icn-heartbeat { 14%, 42% { transform: scale(1.18); } 28%, 56% { transform: scale(1); } }
+@keyframes icn-flip { to { transform: rotateY(360deg); } }
 
 .h-with-icon {
   display: flex;
@@ -897,8 +939,8 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   position: relative;
   height: 6px;
   border-radius: 999px;
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  border: 1px solid transparent;
   cursor: pointer;
   touch-action: none;
 }
@@ -1643,8 +1685,7 @@ html[data-theme="light"] .perf-gpu--low { --tier: #c0392b; }
   flex-shrink: 0;
 }
 
-/* The only volume control now — it used to be hidden until ≤904px, with the
-   HuBar carrying one above that. */
+/* The music's only volume control, so it shows at every width. */
 .player-header-volume {
   display: flex;
   align-items: center;
@@ -1832,7 +1873,7 @@ html[data-theme="light"] .perf-gpu--low { --tier: #c0392b; }
   overflow: hidden;
 }
 
-/* Reduced-motion override for these lives in modes.css now. */
+/* Their reduced-motion override is in modes.css. */
 
 .theme-menu-option-value {
   font-size: 0.74rem;
@@ -2492,27 +2533,6 @@ html[data-theme="light"] .logo-option-swatch--default {
 .cz-note--foot { margin: 12px 0 0; }
 .cz-note--flush { margin: 0; }
 
-.icn-themed {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-.icn-themed > * {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
-.icn-themed svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.icn-themed .perspective-distant { perspective: 1200px; }
 .cz-note--inline {
   flex: 1 1 0;
   min-width: 0;

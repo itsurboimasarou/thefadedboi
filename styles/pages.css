@@ -49,172 +49,134 @@
   animation: page-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ── Social bar (Details) ──────────────────────────── */
-.social-dock {
-  width: var(--idle-w, fit-content);
-  max-width: 100%;
-  margin-inline: auto;
-}
-
+/* ── Social media grid (Details) ───────────────────── */
 .social-bar {
-  display: flex;
-  align-items: center;
-  width: max-content;
-  padding: 7px 4px;
-  border-radius: 16px;
-  background: var(--chrome-bg);
-  -webkit-backdrop-filter: var(--chrome-blur);
-  backdrop-filter: var(--chrome-blur);
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-border));
-  box-shadow: var(--shadow);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
 }
 
 .social-link {
   display: flex;
-  flex: none;
   align-items: center;
-  padding: 0 3px;
-  border-radius: 12px;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink);
   outline: none;
+  contain: layout style;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+.social-link:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--brand, var(--accent)) 55%, var(--glass-border));
+  background: var(--glass-strong);
+  transform: translateY(-1px);
+}
+.social-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .social-bar .contact-icon {
   --brand-on: #ffffff;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 .social-bar .contact-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
 }
 .social-bar .contact-icon[data-brand="GitHub"] { --brand-on: var(--bg); }
 .social-bar .contact-icon[data-brand="Email"] { --brand-on: var(--accent-contrast); }
 
-/* Hover fills the tile with its brand colour. */
 .social-bar .social-link:is(:hover, :focus-visible) .contact-icon {
   background: var(--brand, var(--accent));
   border-color: var(--brand, var(--accent));
   color: var(--brand-on);
 }
-.social-link:focus-visible .contact-icon {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 
-/* --name-w is the link's own name width, set on hover. */
-.social-name {
-  width: 0;
-  overflow: hidden;
-  transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+.social-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
 }
-.social-name > span {
-  display: block;
-  width: max-content;
-  padding: 0 10px;
-  white-space: nowrap;
+.social-label {
   font-family: var(--font-display, system-ui, sans-serif);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--ink);
-  opacity: 0;
-  translate: -14px 0;
-  transition:
-    opacity 0.2s ease,
-    translate 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.social-link:is(:hover, :focus-visible) .social-name {
-  width: var(--name-w, auto);
-}
-.social-link:is(:hover, :focus-visible) .social-name > span {
-  opacity: 1;
-  translate: 0 0;
-  transition-delay: 40ms;
-}
-
-.social-divider {
-  flex: none;
-  width: 1px;
-  height: 26px;
-  margin: 0 6px;
-  background: var(--glass-border);
+.social-handle {
+  font-size: 0.76rem;
+  color: var(--ink-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .social-support {
-  flex: none;
-  height: 40px;
-  margin: 0 3px;
-  padding: 0 16px;
-  border-radius: 12px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+.social-support--foot {
+  display: none;
+  margin-top: 12px;
+  width: 100%;
+  justify-content: center;
+  padding: 10px 18px;
   font-size: 0.88rem;
 }
+html.compact .social-support--head { display: none; }
+html.compact .social-support--foot { display: inline-flex; }
 
-.social-out {
-  display: none;
+/* On phones the button moves from the box head to the foot of the box. */
+.social-support-foot { display: none; }
+:where(html.compact) .box-control:has(> .social-support) { display: none; }
+:where(html.compact) .social-support-foot {
+  display: flex;
   justify-content: center;
+  margin-top: 14px;
 }
+:where(html.compact) .social-support-foot .social-support { width: auto; }
+
 .btn--pill {
   border-radius: 999px;
   padding: 12px 26px;
 }
 
-html.narrow .social-dock {
-  width: auto;
-}
-html.narrow .social-bar {
-  justify-content: space-between;
-  width: 100%;
-  max-width: 30rem;
-  margin-inline: auto;
-  padding: 5px 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-html.narrow .social-bar :is(.social-name, .social-divider, .social-support) {
-  display: none;
-}
-html.narrow .social-bar .social-link {
-  flex: 1 0 auto;
-  justify-content: center;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-html.narrow .social-bar .social-link .contact-icon {
-  position: relative;
-  width: 36px;
-  height: 40px;
-  border-color: transparent;
-  background: none;
-  color: var(--ink-dim);
-  transition: color 0.2s, background-color 0.2s, scale 0.15s;
-}
-html.narrow .social-bar .social-link .contact-icon::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 3px;
-  width: 14px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--brand, var(--accent));
-  translate: -50% 0;
-  scale: 0 1;
-  transition: scale 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-html.narrow .social-bar .social-link:is(:hover, :focus-visible, :active) .contact-icon {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--brand, var(--accent)) 14%, transparent);
-  color: var(--brand, var(--accent));
-}
-html.narrow .social-bar .social-link:is(:hover, :focus-visible, :active) .contact-icon::before {
-  scale: 1 1;
-}
-html.narrow .social-bar .social-link:active .contact-icon {
-  scale: 0.9;
-}
-html.narrow .social-out {
-  display: flex;
+@container box (width < 28rem) {
+  .social-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .social-link {
+    padding: 8px 10px;
+    gap: 9px;
+  }
+  .social-bar .contact-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .social-bar .contact-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .social-support--head {
+    display: none;
+  }
+  .social-support--foot {
+    display: inline-flex;
+  }
 }
 
 .contact-icon {
@@ -414,6 +376,7 @@ html.compact body:has(.gallery-page) {
 
 .album-section {
   scroll-margin-top: 96px;
+  contain: layout style;
 }
 
 .album-section + .album-section {
@@ -2410,8 +2373,8 @@ html[data-entrance="outline"] .page-loading.mark-out { animation-delay: 0.96s; }
 }
 
 /* Desktop-only larger panel sizing, and the Left/Right dock's flies-in-
-   from-the-side positioning, both live in modes.css now, alongside the
-   rest of the @media rules. */
+   from-the-side positioning, are in modes.css with the rest of the @media
+   rules. */
 
 /* HuBar docked top: nothing occupies the bottom, so the panel flies down
    from behind HuBar instead of up. */

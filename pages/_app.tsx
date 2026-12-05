@@ -1,4 +1,5 @@
 // CSS
+import "allo-font/allo.css";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/background.css";
@@ -23,6 +24,7 @@ import SeasonBulletin from "@/components/controls/SeasonBulletin";
 import PerfDialog from "@/components/content/PerfDialog";
 import EntranceLoader from "@/components/layout/EntranceLoader";
 import useTips from "@/lib/functions/useTips";
+import useCyberScrollbars from "@/lib/functions/useCyberScrollbars";
 import { useThemeColor } from "@/lib/functions/useThemeColor";
 import ControlPanel from "@/components/layout/ControlPanel";
 import AppSwitcher from "@/components/layout/AppSwitcher";
@@ -36,6 +38,7 @@ import AboutApp from "@/components/content/AboutApp";
 import { SETUP_KEY, useSysOpen } from "@/lib/sysWindows";
 import WindowManager, { WindowLayer } from "@/components/layout/WindowManager";
 import { epilogue, spaceMono } from "@/components/themes/elegant/font";
+import { notoSerif, notoSerifJP } from "@/components/themes/bloom/font";
 import { themes } from "@/lib/configs/themes.config";
 import { handjet } from "@/components/themes/mono/font";
 
@@ -59,6 +62,7 @@ export default function App(props: AppProps) {
 
 function AppShell({ pageProps }: AppProps) {
   useTips();
+  useCyberScrollbars();
   const barMode = useBarMode();
   const themeColor = useThemeColor();
   const changelog: string = (pageProps as { changelog?: string }).changelog ?? "";
@@ -71,12 +75,12 @@ function AppShell({ pageProps }: AppProps) {
   }, [setupOpen]);
 
   useEffect(() => {
-    document.body.classList.add(display.variable, body.variable, script.variable, mono.variable, boxTitle.variable, spaceMono.variable, epilogue.variable, handjet.variable);
-    return () => document.body.classList.remove(display.variable, body.variable, script.variable, mono.variable, boxTitle.variable, spaceMono.variable, epilogue.variable, handjet.variable);
+    document.body.classList.add(display.variable, body.variable, script.variable, mono.variable, boxTitle.variable, spaceMono.variable, epilogue.variable, handjet.variable, notoSerif.variable, notoSerifJP.variable);
+    return () => document.body.classList.remove(display.variable, body.variable, script.variable, mono.variable, boxTitle.variable, spaceMono.variable, epilogue.variable, handjet.variable, notoSerif.variable, notoSerifJP.variable);
   }, []);
 
   return (
-    <div className={`app-root ${display.variable} ${body.variable} ${script.variable} ${mono.variable} ${boxTitle.variable} ${spaceMono.variable} ${epilogue.variable} ${handjet.variable}`}>
+    <div className={`app-root ${display.variable} ${body.variable} ${script.variable} ${mono.variable} ${boxTitle.variable} ${spaceMono.variable} ${epilogue.variable} ${handjet.variable} ${notoSerif.variable} ${notoSerifJP.variable}`}>
       <Head>
         <title>{`${siteName}`}</title>
         <meta name="description" content={siteDescription} />

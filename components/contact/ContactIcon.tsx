@@ -2,8 +2,8 @@ import { MailFilled } from "@fluentui/react-icons";
 import type React from "react";
 import type { JSX } from "react";
 import { brandMark } from "@/components/ui/Icons";
-import HoverIcon from "@/components/ui/HoverIcon";
-import { useLookIcons } from "@/lib/look-icons";
+import { useHoverMotion } from "@/lib/functions/useHoverMotion";
+import { useLookTheme } from "@/lib/look";
 
 export const contactIcons: Record<string, JSX.Element> = {
   GitHub: brandMark("github"),
@@ -30,10 +30,11 @@ const brandColors: Record<string, string> = {
 
 export function ContactIcon({ name }: { name: string }) {
   const brand = brandColors[name];
-  const themed = useLookIcons()?.[`brand:${name}`];
+  const motion = useLookTheme().icons?.motion?.[`brand:${name}`];
+  const ref = useHoverMotion<HTMLSpanElement>(motion);
   return (
-    <span className="contact-icon" data-brand={name} style={brand ? ({ "--brand": brand } as React.CSSProperties) : undefined}>
-      {themed ? <HoverIcon icon={themed} size={22} /> : contactIcons[name] ?? contactIcons.Email}
+    <span ref={ref} className="contact-icon" data-brand={name} data-motion={motion} style={brand ? ({ "--brand": brand } as React.CSSProperties) : undefined}>
+      {contactIcons[name] ?? contactIcons.Email}
     </span>
   );
 }

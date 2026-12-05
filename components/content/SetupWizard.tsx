@@ -14,6 +14,7 @@ import { homePageUi, motionLevelUi, noticeUi, setupUi as ui } from "@/lib/ui-str
 import { SETUP_KEY, closeSys, openSys, useSysOpen } from "@/lib/sysWindows";
 import { afterEntrance } from "@/lib/functions/afterEntrance";
 import { useWindowed } from "@/lib/functions/useWindowed";
+import { playCyberSound } from "../themes/cyber/sound";
 
 const NOTICE_KEY = "important-notice-seen";
 
@@ -50,6 +51,10 @@ function Wizard() {
   const step: Step = STEPS[at];
   const last = at === STEPS.length - 1;
   const n = TOUR.indexOf(step) + 1;
+
+  useEffect(() => {
+    if (step === "done") playCyberSound("error");
+  }, [step]);
 
   const finish = useCallback(() => {
     try {
@@ -104,6 +109,7 @@ function Wizard() {
 }
 
 function Welcome() {
+  const t = useLocalized(ui);
   const home = useLocalized(homePageUi);
   const site = useLocalized(siteConfig);
   return (
@@ -116,6 +122,13 @@ function Welcome() {
         {home.greeting} <span className="gradient-text">{siteName}</span>
       </h1>
       <p className="setup-tagline">{site.tagline}</p>
+      <div className="setup-welcome-lang">
+        <span className="setup-welcome-lang-label">
+          <Icon name="globe" size={16} />
+          {t.language}
+        </span>
+        <LangSwitch />
+      </div>
     </div>
   );
 }
@@ -142,15 +155,6 @@ function Prefs() {
     <>
       <StepHead icon="paintbrush" title={t.prefsTitle} body={t.prefsBody} />
       <dl className="setup-prefs">
-        <div>
-          <dt>
-            <Icon name="globe" size={16} />
-            {t.language}
-          </dt>
-          <dd>
-            <LangSwitch />
-          </dd>
-        </div>
         <div>
           <dt>
             <Icon name="themeAuto" size={16} />

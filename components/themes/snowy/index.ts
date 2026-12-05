@@ -1,4 +1,5 @@
 import type { ThemeDef } from "@/lib/types";
+import { sameMotion } from "@/lib/icon-motion";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
 import { snowfall } from "./snowfall";
@@ -17,7 +18,7 @@ const snowy: ThemeDef = {
   sky: snowfall,
   scene: SnowyXmas,
   themeControls: XmasControls,
-  icons: () => import("./icon-map").then((m) => m.default),
+  icons: { swap: { startrail: "snowflake" }, motion: sameMotion("swing", ["snowflake"]) },
   accent: {
     dark: { accent: "#9cd6ff", soft: "#d4eeff", contrast: "#071a33" },
     light: { accent: "#266ab2", soft: "#3477c0", contrast: "#ffffff" },

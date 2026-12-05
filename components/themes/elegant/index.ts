@@ -1,4 +1,5 @@
 import type { ThemeDef } from "@/lib/types";
+import { iconMotion } from "@/lib/icon-motion";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
 import ElegantFlow, { FlowControls, FlowPreview } from "./flow";
@@ -17,7 +18,7 @@ const elegant: ThemeDef = {
     dark: { accent: "#f1eee8", soft: "#c9c5bc", contrast: "#0b0b0b" },
     light: { accent: "#121212", soft: "#3a3936", contrast: "#f7f6f2" },
   },
-  icons: () => import("./icon-map").then((m) => m.default),
+  icons: { weight: "Regular", motion: iconMotion },
   scene: ElegantFlow,
   backdropControls: FlowControls,
   backdropPreview: FlowPreview,

@@ -1,6 +1,6 @@
 import { useGlass } from "@/components/controls/GlassMode";
 import { useLiteMode } from "@/components/controls/LiteMode";
-import { useStars, useStarRate } from "@/components/controls/StarMode";
+import { skyAllowed, useStars, useStarRate } from "@/components/controls/StarMode";
 import {
   useAccentBgMotion,
   useDriftSpeed,
@@ -11,6 +11,7 @@ import { usePrsmMusic, usePrsmStyle, usePrsmWave } from "@/components/controls/L
 import { useFlowMotion, useFlowMusic, useFlowStyle } from "@/components/themes/elegant/flow";
 import { useGpu, type GpuInfo, type GpuTier } from "./gpu";
 import { useLook } from "./look";
+import { findTheme } from "./configs/themes.config";
 import { createSetting } from "./setting";
 import {
   resolveMedia,
@@ -100,9 +101,11 @@ export function usePerf(): Perf {
 
   const costs: [PerfCost, number][] = [];
   if (!lite) {
-    if (glass === "hubar") costs.push(["glassBar", 1]);
-    if (glass === "all") costs.push(["glassAll", 3]);
-    if (stars) costs.push(["stars", 1 + starRate * 0.5]);
+    if (look !== "cyber") {
+      if (glass === "hubar") costs.push(["glassBar", 1]);
+      if (glass === "all") costs.push(["glassAll", 3]);
+    }
+    if (stars && skyAllowed(findTheme(look))) costs.push(["stars", 1 + starRate * 0.5]);
     if (resolveMedia(avail, mediaOn, media) === "video") costs.push(["video", 2]);
     if (backdrop === "gradient" && gradient !== "none") {
       costs.push(["gradient", 1]);

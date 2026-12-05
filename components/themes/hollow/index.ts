@@ -1,4 +1,5 @@
 import type { ThemeDef } from "@/lib/types";
+import { iconMotion } from "@/lib/icon-motion";
 import previewDark from "./preview-dark.webp";
 
 const hollow: ThemeDef = {
@@ -12,7 +13,7 @@ const hollow: ThemeDef = {
   backdrop: true,
   scheme: "dark",
   season: { from: [10, 1], to: [11, 2] },
-  icons: () => import("./icon-map").then((m) => m.default),
+  icons: { swap: { startrail: "ghost" }, motion: { ...iconMotion, startrail: "wiggle" } },
   accent: {
     dark: { accent: "#ff7a1a", soft: "#ffb347", contrast: "#1b0b02" },
     light: { accent: "#ff7a1a", soft: "#ffb347", contrast: "#1b0b02" },

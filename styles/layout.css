@@ -1,5 +1,6 @@
 /* ═══ layout.css ═══
-   Structural chrome: shell/main, HuBar, dual block, footer. */
+   Structural chrome: shell/main, page veil, HuBar, dual block, status bar,
+   entrance mark, footer. */
 
 /* ── Layout ─────────────────────────────────────────── */
 .shell {
@@ -14,7 +15,6 @@
   min-height: 100vh;
   padding: clamp(24px, 5vw, 64px);
   padding-left: clamp(24px, 5vw, 64px);
-  /* padding-bottom: clamp(24px, 5vw, 64px); */
   max-width: 1360px;
   margin: 0 auto;
   width: 100%;
@@ -128,8 +128,7 @@ html.stack-swiping.no-scroll .main {
 }
 
 /* This breakpoint's .main rules (padding transition, pinned+bottom footer
-   clearance) live in modes.css now, alongside the rest of the @media
-   rules. */
+   clearance) are in modes.css with the rest of the @media rules. */
 
 /* ── Logo mark ──────────────────────────────────────── */
 .logo-mark {
@@ -168,7 +167,8 @@ html.glass-fx .hubar {
   box-shadow: none;
 }
 
-.hubar:has(:is(.hubar-item, .hubar-trigger, .hubar-nowplaying):hover),
+.hubar:has(.hubar-block:hover),
+.hubar:not(.hubar--dual):hover,
 .hubar:has(:is(.hubar-item, .hubar-trigger, .hubar-nowplaying):focus-visible) {
   z-index: 70;
 }
@@ -318,7 +318,7 @@ html.glass-fx .hubar {
   margin: 4px 0;
 }
 
-/* ── Now-playing + volume (top/bottom HuBar only) ───── */
+/* ── Now-playing (top/bottom HuBar only) ────────────── */
 .hubar-nowplaying-group {
   display: flex;
   align-items: center;
@@ -425,6 +425,7 @@ html:not(.compact) .hubar.hubar--dual.hubar--right.hubar--hidden { translate: ca
 html:not(.compact) .hubar--dual .hubar-block {
   position: relative;
   isolation: isolate;
+  contain: layout style;
   box-sizing: border-box;
   flex-shrink: 0;
   padding: 7px 13px;
@@ -459,6 +460,8 @@ html:not(.compact) .hubar--dual .hubar-block::before {
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-border));
   box-shadow: var(--shadow);
   pointer-events: auto;
+  transform: translateZ(0);
+  backface-visibility: hidden;
   transition: inset 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.28s ease;
 }
 html:not(.compact) .hubar--dual.hubar--pill .hubar-block::before {
@@ -530,8 +533,8 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
 }
 
 /* Desktop dock positioning/tooltips, hotzones, and the Left/Right vertical
-   StatusClock + LangSwitch geometry for this breakpoint all live in
-   modes.css now, alongside the rest of the @media rules. */
+   StatusClock + LangSwitch geometry for this breakpoint are in modes.css
+   with the rest of the @media rules. */
 
 /* ── Status bar (small screens) ───────────────────────── */
 :root {
@@ -568,7 +571,7 @@ html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hub
 }
 
 .statusbar--solid,
-html.windowed .statusbar {
+html.windowed:has(.app-window:not(.app-window--minimized):not(.app-window--closing)) .statusbar {
   background: var(--chrome-bg);
   backdrop-filter: var(--chrome-blur);
   border-color: var(--glass-border);

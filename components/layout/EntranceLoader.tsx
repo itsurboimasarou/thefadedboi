@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ENTRANCE_REPLAY_EVT } from "../controls/EntranceStyle";
+import { playCyberSound, preloadCyberSound } from "../themes/cyber/sound";
+import { getLook } from "@/lib/look";
+import { useLocalized } from "@/lib/i18n";
+import { entranceUi } from "@/lib/ui-strings";
 
 const TILT = 24.9;
 const CENTRE = 500;
@@ -11,8 +15,18 @@ const BARS = [
 
 export const MIN_SHOWN = 1150;
 export const LEAVE = 1850;
+const CYBER_WELCOME_MS = 760;
 export const markOutMs = () => (document.documentElement.dataset.entrance === "outline" ? 960 : 360);
 const MAX_SHOWN = 7000;
+
+type Phase = "in" | "logon" | "welcome" | "out" | "gone";
+
+function entranceDisabled() {
+  return (
+    document.documentElement.classList.contains("lite-mode") ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 export function EntranceMark() {
   return (
@@ -41,19 +55,52 @@ export function EntranceMark() {
 }
 
 export default function EntranceLoader() {
-  const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
+  const t = useLocalized(entranceUi);
+  const [phase, setPhase] = useState<Phase>("in");
+  const [cyberMode, setCyberMode] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const rootRef = useRef<HTMLDivElement>(null);
+  const tileRef = useRef<HTMLButtonElement>(null);
+  const signingInRef = useRef(false);
+
+  const clearTimers = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }, []);
+
+  const signIn = useCallback(() => {
+    if (signingInRef.current) return;
+    signingInRef.current = true;
+    clearTimers();
+    preloadCyberSound("logon", undefined, true);
+    setPhase("welcome");
+    timers.current.push(
+      setTimeout(() => {
+        setPhase("out");
+        timers.current.push(setTimeout(() => playCyberSound("logon"), 550));
+        timers.current.push(setTimeout(() => setPhase("gone"), LEAVE));
+      }, CYBER_WELCOME_MS)
+    );
+  }, [clearTimers]);
 
   useEffect(() => {
-    const clear = () => {
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
+    if (phase !== "logon") return;
+    tileRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        signIn();
+      }
     };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase, signIn]);
+
+  useEffect(() => {
     let leaving = false;
     const leaveAfter = (ms: number) => {
       if (leaving) return;
-      clear();
+      clearTimers();
       timers.current.push(
         setTimeout(() => {
           leaving = true;
@@ -63,14 +110,34 @@ export default function EntranceLoader() {
       );
     };
     const shown = () => {
-      const t = rootRef.current?.querySelector(".entrance-bar")?.getAnimations?.()[0]?.currentTime;
-      return typeof t === "number" ? t : performance.now();
+      const cur = rootRef.current?.querySelector(".entrance-bar")?.getAnimations?.()[0]?.currentTime;
+      return typeof cur === "number" ? cur : performance.now();
     };
     const onLoad = () => leaveAfter(Math.max(0, MIN_SHOWN - shown()));
+
+    const startCyberLogon = () => {
+      clearTimers();
+      window.removeEventListener("load", onLoad);
+      if (entranceDisabled()) {
+        setCyberMode(false);
+        setPhase("gone");
+        return;
+      }
+      signingInRef.current = false;
+      setCyberMode(true);
+      preloadCyberSound("logon");
+      setPhase("logon");
+    };
+
     const replay = () => {
       window.removeEventListener("load", onLoad);
-      clear();
+      clearTimers();
       leaving = false;
+      if (getLook() === "cyber") {
+        startCyberLogon();
+        return;
+      }
+      setCyberMode(false);
       setPhase("gone");
       requestAnimationFrame(() => {
         setPhase("in");
@@ -78,24 +145,52 @@ export default function EntranceLoader() {
       });
     };
 
-    if (document.readyState === "complete") onLoad();
-    else {
+    if (getLook() === "cyber") {
+      startCyberLogon();
+    } else if (document.readyState === "complete") {
+      onLoad();
+    } else {
       window.addEventListener("load", onLoad, { once: true });
       leaveAfter(Math.max(0, MAX_SHOWN - shown()));
     }
+
     window.addEventListener(ENTRANCE_REPLAY_EVT, replay);
     return () => {
       window.removeEventListener("load", onLoad);
       window.removeEventListener(ENTRANCE_REPLAY_EVT, replay);
-      clear();
+      clearTimers();
     };
-  }, []);
+  }, [clearTimers]);
 
   if (phase === "gone") return null;
 
+  const isCyberLogon = cyberMode && (phase === "logon" || phase === "welcome" || phase === "out");
+
   return (
-    <div className={`entrance entrance--${phase}`} ref={rootRef} aria-hidden="true">
-      <EntranceMark />
+    <div
+      className={`entrance entrance--${phase}`}
+      ref={rootRef}
+      role={phase === "logon" ? "dialog" : undefined}
+      aria-modal={phase === "logon" ? "true" : undefined}
+      aria-label={phase === "logon" ? t.signIn : undefined}
+      aria-hidden={phase === "logon" ? undefined : true}
+    >
+      {isCyberLogon ? (
+        <div className={`w7-logon${phase !== "logon" ? " w7-logon--welcome" : ""}`}>
+          {phase === "logon" ? (
+            <button ref={tileRef} type="button" className="w7-logon-btn" onClick={signIn}>
+              {t.clickToSignIn}
+            </button>
+          ) : (
+            <div className="w7-logon-welcome">
+              <span className="w7-logon-spinner" aria-hidden="true" />
+              <span className="w7-logon-welcome-text">{t.welcome}</span>
+            </div>
+          )}
+        </div>
+      ) : (
+        <EntranceMark />
+      )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import BarModeControl, { useBarMode } from "../controls/BarMode";
 import LangSwitch from "../controls/LangSwitch";
 import ChangelogDialog from "../content/ChangelogDialog";
 import ConfirmDialog from "../content/ConfirmDialog";
+import { ABOUT_CTRL_VERSION_KEY, ABOUT_EXTRA_VISITOR_KEY, useShowCtrlVersion } from "../content/AboutApp";
 import MusicPlayer from "../widgets/MusicPlayer";
 import CustomPanel from "./CustomPanel";
 import Launcher from "./Launcher";
@@ -17,6 +18,7 @@ import TabletWindowsControl from "../controls/TabletWindows";
 import { PRSM_KEYS } from "../controls/Luminated";
 import { FLOW_KEYS } from "../themes/elegant/flow";
 import { XMAS_KEYS } from "../themes/snowy/xmas";
+import { CYBER_SOUND_KEYS, playCyberSoundAndWait } from "../themes/cyber/sound";
 import { SEASON_OFF_KEY } from "../controls/SeasonBulletin";
 import { PERF_MEASURE_KEY } from "@/lib/perf";
 import { MOTION_KEY } from "@/lib/motion";
@@ -25,32 +27,38 @@ import { siteVersion } from "@/lib/configs/site.config";
 import { isCompact, useCompact } from "@/lib/functions/useHuBarFit";
 import { useInert } from "@/lib/functions/useInert";
 import { TABLET_WINDOWS_KEY, useIsTablet } from "@/lib/functions/useWindowed";
-import { SETUP_KEY, openSys } from "@/lib/sysWindows";
+import { SETUP_KEY } from "@/lib/sysWindows";
 import { appMaxKey } from "./AppWindow";
-import { expandableApps } from "@/lib/configs/nav.config";
+import { appRectKey } from "./WindowManager";
+import { expandableApps, navItems } from "@/lib/configs/nav.config";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
-import { LOOK_KEY, lookColorsKey } from "@/lib/look";
+import { LOOK_KEY, lookColorsKey, lookPaletteKey } from "@/lib/look";
 import { BOX_TONE_KEY } from "../controls/BoxTone";
 import { themes } from "@/lib/configs/themes.config";
 import { useLocalized } from "@/lib/i18n";
 import { CUSTOM_EVT, LAUNCHER_EVT, MUSIC_EVT, PANEL_EVT, PANEL_STATE_EVT, type PanelView } from "@/lib/panels";
-import { controlPanelUi as ui, barModeUi, clockUi, motionLevelUi, navAlignUi, tabletUi, aboutUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, barModeUi, clockUi, motionLevelUi, navAlignUi, tabletUi } from "@/lib/ui-strings";
 
 const SWIPE_IGNORE = 'input[type="range"], [role="slider"], .player-progress';
 const CLOSE_FULL = 130;
 const CLOSE_TRAVEL = 56;
 
-function resetAllToDefault() {
+let resetting = false;
+async function resetAllToDefault() {
+  if (resetting) return;
+  resetting = true;
+  await playCyberSoundAndWait("error", 950);
   const keys = [
     "theme", "glass-fx", "lite-mode", "hubar-pinned", "hubar-dock",
     "lang", "logo-custom", "accent-set", "hubar-shape", BOX_TONE_KEY,
     "accent-bg", "accent-bg-mix", "accent-bg-motion", "bg-backdrop", "bg-media",
     "accent-bg-style", "accent-bg-dir", "accent-bg-angle", "accent-bg-speed",
     "accent-bg-grain", "glass-tint", "bar-mode", "stars", "stars-rate",
-    "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", "entrance-loader", LOOK_KEY, ...PRSM_KEYS, ...FLOW_KEYS, ...XMAS_KEYS, SEASON_OFF_KEY, PERF_MEASURE_KEY, MOTION_KEY,
-    TABLET_WINDOWS_KEY, SETUP_KEY, ...expandableApps.map(appMaxKey),
+    "bg-media-on", "clock-format", "nav-align", "entrance-style", "entrance-shuffle", "entrance-ending", LOOK_KEY, ...PRSM_KEYS, ...FLOW_KEYS, ...XMAS_KEYS, ...CYBER_SOUND_KEYS, SEASON_OFF_KEY, PERF_MEASURE_KEY, MOTION_KEY,
+    TABLET_WINDOWS_KEY, SETUP_KEY, ABOUT_CTRL_VERSION_KEY, ABOUT_EXTRA_VISITOR_KEY, ...expandableApps.map(appMaxKey), ...navItems.filter((i) => i.href !== "/").map((i) => appRectKey(i.href)),
     ...accentSets.map((s) => `accent-element-${s.key}`),
     ...themes.map((t) => lookColorsKey(t.id)),
+    ...themes.map((t) => lookPaletteKey(t.id)),
   ];
   try {
     for (const k of keys) localStorage.removeItem(k);
@@ -62,9 +70,9 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const t = useLocalized(ui);
   const barT = useLocalized(barModeUi);
   const clockT = useLocalized(clockUi);
+  const showCtrlVersion = useShowCtrlVersion();
   const alignT = useLocalized(navAlignUi);
   const tabT = useLocalized(tabletUi);
-  const aboutT = useLocalized(aboutUi);
   const motionT = useLocalized(motionLevelUi);
   const lite = useLiteMode();
   const tablet = useIsTablet();
@@ -273,15 +281,6 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
           <div className="panel-head-actions">
             <button
               type="button"
-              className="panel-back-btn panel-changelog-btn"
-              onClick={() => setLogOpen(true)}
-              aria-label={t.changelog}
-            >
-              <Icon name="blog" size={14} />
-              <span className="btn-label">{t.changelog}</span>
-            </button>
-            <button
-              type="button"
               className="panel-icon-btn"
               onClick={() => setResetOpen(true)}
               aria-label={t.resetAll}
@@ -418,21 +417,7 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
 
         </div>
 
-        <p className="panel-version">
-          <button
-            type="button"
-            className="panel-about-btn"
-            onClick={() => {
-              navigateTo("none");
-              openSys("about");
-            }}
-          >
-            <Icon name="info" size={14} />
-            {aboutT.title}
-            <span aria-hidden="true">·</span>
-            <span className="panel-version-value">{siteVersion}</span>
-          </button>
-        </p>
+        {showCtrlVersion && <p className="panel-version">{siteVersion}</p>}
       </div>
 
       <CustomPanel
@@ -440,7 +425,14 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
         onClose={() => navigateTo("none")}
       />
 
-      <Launcher open={launcherOpen} onClose={() => navigateTo("none")} />
+      <Launcher
+        open={launcherOpen}
+        onClose={() => navigateTo("none")}
+        onChangelog={() => {
+          navigateTo("none");
+          setLogOpen(true);
+        }}
+      />
 
       <ChangelogDialog
         open={logOpen}

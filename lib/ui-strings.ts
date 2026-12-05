@@ -22,6 +22,7 @@ export const glassUi: Localized<{
   hubar: string;
   all: string;
   tint: string;
+  themeLockedNote: string;
 }> = {
   en: {
     glass: "Glass blur",
@@ -29,6 +30,7 @@ export const glassUi: Localized<{
     hubar: "Bar only",
     all: "All elements",
     tint: "Tint",
+    themeLockedNote: "This theme uses its own glass effect.",
   },
   vi: {
     glass: "Hiệu ứng kính mờ",
@@ -36,6 +38,7 @@ export const glassUi: Localized<{
     hubar: "Chỉ thanh",
     all: "Mọi thành phần",
     tint: "Độ đậm",
+    themeLockedNote: "Chủ đề này dùng hiệu ứng kính riêng.",
   },
 };
 
@@ -215,6 +218,9 @@ export const aboutUi: Localized<{
   duration: (seconds: number) => string;
   setup: string;
   themeColors: string;
+  moreOptions: string;
+  showCtrlVersion: string;
+  showExtraVisitor: string;
 }> = {
   en: {
     title: "About",
@@ -251,6 +257,9 @@ export const aboutUi: Localized<{
     },
     setup: "Setup guide",
     themeColors: "theme colors",
+    moreOptions: "More options",
+    showCtrlVersion: "Show version in Controls",
+    showExtraVisitor: "Show extra visitor information",
   },
   vi: {
     title: "Giới thiệu",
@@ -287,6 +296,9 @@ export const aboutUi: Localized<{
     },
     setup: "Hướng dẫn thiết lập",
     themeColors: "màu của chủ đề",
+    moreOptions: "Tùy chọn khác",
+    showCtrlVersion: "Hiện phiên bản trong Điều khiển",
+    showExtraVisitor: "Hiện thêm thông tin khách",
   },
 };
 
@@ -727,30 +739,54 @@ export const switcherUi: Localized<{
 /* components/layout/Launcher.tsx (the Menu) */
 export const launcherUi: Localized<{
   title: string;
-  views: string;
   actions: string;
+  quick: string;
+  lightMode: string;
+  darkMode: string;
+  liteMode: string;
+  changelog: string;
+  closeAll: string;
   showDesktop: string;
   restoreWindows: string;
   openApps: string;
-  shortcut: string;
+  shutDown: string;
+  shuttingDownProgress: string;
+  shuttingDown: string;
+  powerOn: string;
 }> = {
   en: {
     title: "Menu",
-    views: "Views",
-    actions: "Actions",
+    actions: "Tools",
+    quick: "Quick actions",
+    lightMode: "Light",
+    darkMode: "Dark",
+    liteMode: "Lite mode",
+    changelog: "Changelog",
+    closeAll: "Close all",
     showDesktop: "Show desktop",
     restoreWindows: "Bring windows back",
     openApps: "Open apps",
-    shortcut: "Alt Shift D shows the desktop",
+    shutDown: "Shut down",
+    shuttingDownProgress: "Shutting down…",
+    shuttingDown: "You can now close this tab.",
+    powerOn: "Power on",
   },
   vi: {
     title: "Menu",
-    views: "Trang",
-    actions: "Thao tác",
+    actions: "Công cụ",
+    quick: "Thao tác nhanh",
+    lightMode: "Sáng",
+    darkMode: "Tối",
+    liteMode: "Chế độ Lite",
+    changelog: "Nhật ký thay đổi",
+    closeAll: "Đóng tất cả",
     showDesktop: "Hiện màn hình chính",
     restoreWindows: "Mở lại các cửa sổ",
     openApps: "Ứng dụng đang mở",
-    shortcut: "Alt Shift D để hiện màn hình chính",
+    shutDown: "Tắt máy",
+    shuttingDownProgress: "Đang tắt máy…",
+    shuttingDown: "Bạn có thể đóng thẻ này.",
+    powerOn: "Bật nguồn",
   },
 };
 
@@ -785,8 +821,10 @@ export const entranceUi: Localized<{
   ending: string;
   endBlow: string;
   endFade: string;
-  loader: string;
-  loaderTip: string;
+  themeLockedNote: string;
+  signIn: string;
+  clickToSignIn: string;
+  welcome: string;
 }> = {
   en: {
     title: "Entrance animation",
@@ -800,8 +838,10 @@ export const entranceUi: Localized<{
     ending: "Intro style",
     endBlow: "Blowing",
     endFade: "Simple fade",
-    loader: "Use as page loader",
-    loaderTip: "Shows the logo animation while a page loads, in place of the loading bar",
+    themeLockedNote: "This theme uses its own login intro animation.",
+    signIn: "Logon",
+    clickToSignIn: "Click to Logon",
+    welcome: "Welcome",
   },
   vi: {
     title: "Hiệu ứng mở trang",
@@ -815,8 +855,10 @@ export const entranceUi: Localized<{
     ending: "Kiểu mở đầu",
     endBlow: "Bung tròn",
     endFade: "Mờ dần",
-    loader: "Dùng khi tải trang",
-    loaderTip: "Hiện hiệu ứng logo trong lúc trang đang tải, thay cho thanh tải",
+    themeLockedNote: "Chủ đề này dùng hiệu ứng đăng nhập riêng.",
+    signIn: "Đăng nhập",
+    clickToSignIn: "Nhấn để đăng nhập",
+    welcome: "Chào mừng",
   },
 };
 
@@ -1129,9 +1171,12 @@ export const lookUi: Localized<{
   title: string;
   about: string;
   tip: string;
-  ownAccentNote: string;
-  themeColors: string;
-  themeColorsTip: string;
+  variants: string;
+  variantsTip: string;
+  variant: string;
+  byTheme: string;
+  byThemeNote: string;
+  byThemeVariantsNote: string;
   schemeNote: string;
   shapeNote: string;
   season: string;
@@ -1146,13 +1191,16 @@ export const lookUi: Localized<{
     title: "Theme",
     about: "About themes",
     tip: "Changes how everything is drawn, moves and is laid out. Your other settings stay as they are.",
-    ownAccentNote: "Using this theme's own colors. Turn Theme colors off to pick your own.",
-    themeColors: "Theme colors",
+    variants: "Theme variants",
+    variantsTip: "Each variant has its own colors and scenery. Picking one also sets Color sets back to By theme.",
+    variant: "Variant",
+    byTheme: "By theme",
+    byThemeNote: "The theme picks the colors. Choose a set to pick your own accent.",
+    byThemeVariantsNote: "The theme picks the colors, and its variant is in the Theme tab. Choose a set to pick your own accent.",
     schemeNote: "This theme only comes in dark, so light mode is off while it is on.",
     shapeNote: "This theme keeps its own bar style while it is on.",
     season: "Seasonal: available {range}.",
     limited: "(limited time)",
-    themeColorsTip: "On: the colors this theme comes with. Off: pick your own color below and the theme takes it on.",
     looks: "Looks",
     preview: "Preview",
     noPreview: "No preview for this theme",
@@ -1163,18 +1211,45 @@ export const lookUi: Localized<{
     title: "Chủ đề",
     about: "Về chủ đề",
     tip: "Thay đổi cách mọi thứ được vẽ, chuyển động và sắp xếp. Các cài đặt khác của bạn vẫn giữ nguyên.",
-    ownAccentNote: "Đang dùng màu riêng của chủ đề. Tắt Màu của chủ đề để tự chọn màu.",
-    themeColors: "Màu của chủ đề",
+    variants: "Biến thể của chủ đề",
+    variantsTip: "Mỗi biến thể có màu và khung cảnh riêng. Chọn một biến thể cũng đưa Bộ màu về Theo chủ đề.",
+    variant: "Biến thể",
+    byTheme: "Theo chủ đề",
+    byThemeNote: "Chủ đề tự chọn màu. Chọn một bộ màu để tự chọn màu nhấn.",
+    byThemeVariantsNote: "Chủ đề tự chọn màu, biến thể nằm ở thẻ Chủ đề. Chọn một bộ màu để tự chọn màu nhấn.",
     schemeNote: "Chủ đề này chỉ có giao diện tối nên chế độ sáng tạm tắt khi đang dùng.",
     shapeNote: "Chủ đề này giữ kiểu thanh riêng khi đang dùng.",
     season: "Theo mùa: có từ {range}.",
     limited: "(có thời hạn)",
-    themeColorsTip: "Bật: dùng màu đi kèm chủ đề. Tắt: tự chọn màu bên dưới và chủ đề sẽ dùng màu đó.",
     looks: "Phong cách",
     preview: "Xem trước",
     noPreview: "Chủ đề này chưa có ảnh xem trước",
     apply: "Áp dụng",
     applied: "Đang dùng",
+  },
+};
+
+/* components/controls/CyberSoundControl.tsx */
+export const cyberSoundUi: Localized<{
+  title: string;
+  about: string;
+  tip: string;
+  toggle: string;
+  variant: string;
+}> = {
+  en: {
+    title: "Sound scheme",
+    about: "About Windows 7 sounds",
+    tip: "Play classic Windows 7 system sounds for logon, alerts, completed tasks, and shut down. Turn the switch off to mute all system sounds.",
+    toggle: "System sounds",
+    variant: "Sound variant",
+  },
+  vi: {
+    title: "Bộ âm thanh",
+    about: "Về âm thanh Windows 7",
+    tip: "Phát các âm thanh hệ thống Windows 7 cổ điển khi đăng nhập, thông báo, hoàn tất tác vụ và tắt máy. Tắt công tắc để tắt toàn bộ âm thanh hệ thống.",
+    toggle: "Âm thanh hệ thống",
+    variant: "Biến thể âm thanh",
   },
 };
 

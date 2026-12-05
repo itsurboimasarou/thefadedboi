@@ -11,7 +11,6 @@ import AppWindow from "@/components/layout/AppWindow";
 import FavouritesFacts from "@/components/content/FavouritesFacts";
 import { ContactIcon } from "@/components/contact/ContactIcon";
 import Image from "next/image";
-import { useEffect, useRef, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import { getChangelog } from "@/lib/changelog";
 
 export async function getStaticProps() {
@@ -24,88 +23,16 @@ const socials: LinkItem[] = [
   ...contacts.socials,
 ];
 
-const width = (el: Element | null) => el?.getBoundingClientRect().width ?? 0;
-
-function openName(e: PointerEvent<HTMLAnchorElement> | FocusEvent<HTMLAnchorElement>) {
-  const link = e.currentTarget;
-  const own = Math.ceil(width(link.querySelector(".social-name > span")));
-  let w = own;
-  if ("clientX" in e) {
-    let before = 0;
-    for (let el = link.previousElementSibling; el; el = el.previousElementSibling) {
-      before += width(el.querySelector(".social-name"));
-    }
-    const rest = width(link) - width(link.querySelector(".social-name"));
-    const reach = e.clientX - link.getBoundingClientRect().left + before + 12;
-    w = Math.max(own, Math.ceil(reach - rest));
-  }
-  link.dataset.own = String(own);
-  link.style.setProperty("--name-w", `${w}px`);
-}
-
-function settleName(e: PointerEvent<HTMLAnchorElement>) {
-  const link = e.currentTarget;
-  const own = Number(link.dataset.own);
-  if (!own || link.style.getPropertyValue("--name-w") === `${own}px`) return;
-  const rest = width(link) - width(link.querySelector(".social-name"));
-  if (e.clientX - link.getBoundingClientRect().left <= rest + own - 4) {
-    link.style.setProperty("--name-w", `${own}px`);
-  }
-}
-
-function SocialBar({ label, children }: { label: string; children: ReactNode }) {
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const bar = ref.current;
-    const dock = bar?.parentElement;
-    if (!bar || !dock) return;
-    const sync = () => {
-      let open = 0;
-      bar.querySelectorAll(".social-name").forEach((n) => (open += width(n)));
-      dock.style.setProperty("--idle-w", `${Math.ceil(width(bar) - open)}px`);
-    };
-    const ro = new ResizeObserver(sync);
-    ro.observe(bar);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div className="social-dock">
-      <nav ref={ref} className="social-bar" aria-label={label}>
-        {socials.map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
-            className="social-link"
-            aria-label={`${item.label}: ${item.value}`}
-            onPointerEnter={openName}
-            onPointerMove={settleName}
-            onFocus={openName}
-            {...(!item.href.startsWith("mailto:") && { target: "_blank", rel: "noopener noreferrer" })}
-          >
-            <ContactIcon name={item.label} />
-            <span className="social-name" aria-hidden="true">
-              <span>{item.value}</span>
-            </span>
-          </a>
-        ))}
-        <span className="social-divider" aria-hidden="true" />
-        {children}
-      </nav>
-    </div>
-  );
-}
-
 export default function About() {
   const details = useLocalized(detailsConfig);
   const t = useLocalized(ui);
-  const support = (className: string) => (
-    <a href={contacts.donateUrl} target="_blank" rel="noopener noreferrer" className={`btn ${className}`}>
-      <Icon name="heart" size={18} />
+  const support = (extra: string) => (
+    <a href={contacts.donateUrl} target="_blank" rel="noopener noreferrer" className={`btn social-support ${extra}`}>
+      <Icon name="heart" size={16} />
       {t.buyCoffee}
     </a>
   );
+
   return (
     <AppWindow
       app="/about"
@@ -132,8 +59,26 @@ export default function About() {
 
       <FavouritesFacts />
 
-      <SocialBar label={t.socialMedia}>{support("social-support")}</SocialBar>
-      <div className="social-out">{support("btn--pill")}</div>
+      <Box variant="section" icon="share" title={t.socialMedia} control={support("social-support--head")}>
+        <nav className="social-bar" aria-label={t.socialMedia}>
+          {socials.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="social-link"
+              aria-label={`${item.label}: ${item.value}`}
+              {...(!item.href.startsWith("mailto:") && { target: "_blank", rel: "noopener noreferrer" })}
+            >
+              <ContactIcon name={item.label} />
+              <span className="social-meta">
+                <span className="social-label">{item.label}</span>
+                <span className="social-handle">{item.value}</span>
+              </span>
+            </a>
+          ))}
+        </nav>
+        {support("social-support--foot")}
+      </Box>
     </AppWindow>
   );
 }
