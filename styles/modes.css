@@ -295,8 +295,6 @@ body:has(.statusbar--bottom) .backdrop-tools {
     --panel-blur: none;
   }
 
-  html:not(.compact) .hubar.hubar--dual .hubar-block .hubar-reveal > * { --stagger: 0s; }
-
   .panel-views,
   .panel-view-slide,
   .gallery-pillbar,
@@ -626,7 +624,6 @@ html.lite-mode .hubar {
 html.lite-mode .hubar-hotzone { display: none; }
 html.lite-mode .entrance { display: none; }
 html.lite-mode .hubar--dual .hubar-block::before { transition: none; }
-html.lite-mode:not(.compact) .hubar--dual .hubar-block .hubar-reveal > * { --stagger: 0s; }
 
 html.lite-mode .year-menu { animation: none; }
 

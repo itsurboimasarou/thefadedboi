@@ -16,7 +16,7 @@ export const OPEN_MS = 560;
 export const CLOSE_MS = 460;
 
 const pending = new Map<string, IconSnap & { at: number }>();
-const opening = new Map<string, { icon: IconSnap; start: number; full: boolean; level: MotionLevel }>();
+const opening = new Map<string, { icon: IconSnap; start: number; full: boolean; level: MotionLevel; kind: "open" | "restore" }>();
 
 const boxOf = (el: Element): Box => {
   const r = el.getBoundingClientRect();
@@ -313,8 +313,13 @@ function aeroAway(level: MotionLevel, win: HTMLElement, g: Geometry, icon: IconS
 
 /* ── Open ── */
 
-function openParts(level: MotionLevel, g: Geometry, win: HTMLElement, icon: IconSnap, full: boolean): Part[] {
-  if (level === "fluid") return [[win, spread(windowFrames(g, icon, OPEN_CURVE)), { duration: OPEN_MS, ...LINEAR }]];
+function openParts(level: MotionLevel, g: Geometry, win: HTMLElement, icon: IconSnap, full: boolean, windowOnly = false): Part[] {
+  if (level === "fluid") {
+    const frames = windowFrames(g, icon, OPEN_CURVE).map((f, k) =>
+      windowOnly ? { ...f, opacity: ramp(OPEN_CURVE[k], 0, 0.28) } : f
+    );
+    return [[win, spread(frames), { duration: OPEN_MS, ...LINEAR }]];
+  }
   if (level === "balanced") {
     const c = centres(g, icon);
     const t = { duration: BALANCED_OPEN_MS, easing: BALANCED_OPEN };
@@ -352,8 +357,20 @@ function frameWindow(level: MotionLevel, g: Geometry, win: HTMLElement, icon: Ic
   };
 }
 
-function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boolean): { parts: Part[]; ghost: HTMLElement } {
+function desktopOpenParts(level: MotionLevel, full: boolean): Part[] {
   const desktop = full ? desktopEl() : null;
+  if (!desktop) return [];
+  if (level === "fluid") {
+    return [[desktop, spread(OPEN_CURVE.map((p) => ({ transform: `scale(${1 + 0.08 * Math.min(p, 1)})`, opacity: 1 - Math.min(p, 1) }))), { duration: OPEN_MS, ...LINEAR }]];
+  }
+  if (level === "balanced") {
+    return [[desktop, [{ opacity: 1 }, { opacity: 0 }], { duration: BALANCED_OPEN_MS, easing: BALANCED_OPEN }]];
+  }
+  return [];
+}
+
+function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boolean): { parts: Part[]; ghost: HTMLElement } {
+  const desktop = desktopOpenParts(level, full);
   if (level === "fluid") {
     const { ghost, glyph } = ghostOf(icon, "0 0");
     const t = { duration: OPEN_MS, ...LINEAR };
@@ -362,7 +379,7 @@ function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boole
       parts: [
         [ghost, spread(ghostFrames(g, icon, OPEN_CURVE, (_, p) => 1 - ramp(p, 0.08, 0.42))), t],
         [glyph, spread(glyphFrames(g, icon, OPEN_CURVE)), t],
-        [desktop, spread(OPEN_CURVE.map((p) => ({ transform: `scale(${1 + 0.08 * Math.min(p, 1)})`, opacity: 1 - Math.min(p, 1) }))), t],
+        ...desktop,
       ],
     };
   }
@@ -375,7 +392,7 @@ function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boole
       parts: [
         [ghost, [{ transform: "none" }, { transform: c.big }], t],
         [ghost, [{ opacity: 1 }, { opacity: 1, offset: 0.05 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], t],
-        [desktop, [{ opacity: 1 }, { opacity: 0 }], t],
+        ...desktop,
       ],
     };
   }
@@ -410,17 +427,23 @@ export function openMorph(
   const g = geometryOf(win, full);
   if (!g.view.w || !g.view.h) return Promise.resolve();
   if (aero()) return at ? Promise.resolve() : aeroOpen(level, win, g, icon, kind);
+  const windowOnly = kind === "restore" && icon.el.matches(".hubar-item");
   const root = document.documentElement;
   const unframe = frameWindow(level, g, win, icon, full);
-  const run = play(openParts(level, g, win, icon, full), at);
+  const run = play(openParts(level, g, win, icon, full, windowOnly), at);
   let extra: Run | null = null;
   let ghost: HTMLElement | null = null;
   if (!at) {
-    opening.set(app, { icon, start: performance.now(), full, level });
-    const x = openExtras(level, g, icon, full);
-    ghost = x.ghost;
-    extra = play(x.parts);
-    icon.holder.style.visibility = "hidden";
+    opening.set(app, { icon, start: performance.now(), full, level, kind });
+    if (windowOnly) {
+      const desktop = desktopOpenParts(level, full);
+      if (desktop.length) extra = play(desktop);
+    } else {
+      const x = openExtras(level, g, icon, full);
+      ghost = x.ghost;
+      extra = play(x.parts);
+      icon.holder.style.visibility = "hidden";
+    }
     if (full) root.classList.add("app-morphing");
   }
   return Promise.all([run.done, extra?.done]).then(() => {
@@ -429,7 +452,7 @@ export function openMorph(
     if (at) return;
     if (extra) release(extra);
     ghost?.remove();
-    icon.holder.style.removeProperty("visibility");
+    if (!windowOnly) icon.holder.style.removeProperty("visibility");
     root.classList.remove("app-morphing");
     opening.delete(app);
   });
@@ -440,7 +463,7 @@ export function resumeOpen(app: string, win: HTMLElement) {
   if (!o) return;
   const elapsed = performance.now() - o.start;
   const ms = o.level === "fluid" ? OPEN_MS : o.level === "balanced" ? BALANCED_OPEN_MS : BASIC_OPEN_MS;
-  if (elapsed < ms) openMorph(app, win, o.icon, o.full, elapsed);
+  if (elapsed < ms) openMorph(app, win, o.icon, o.full, elapsed, o.kind);
 }
 
 /* ── Close and minimize ── */
