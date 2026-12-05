@@ -62,6 +62,13 @@ const subscribePalette = (onChange: () => void) => {
 export const usePalette = (theme?: ThemeDef): string | null =>
   useSyncExternalStore(subscribePalette, () => getPalette(theme)?.key ?? null, () => null);
 
+export function getForcedScheme(theme: ThemeDef = getLookTheme()): "dark" | "light" | undefined {
+  return getPalette(theme)?.scheme ?? theme.scheme;
+}
+
+export const useForcedScheme = (theme?: ThemeDef): "dark" | "light" | undefined =>
+  useSyncExternalStore(subscribePalette, () => getForcedScheme(theme), () => undefined);
+
 export const getLook = lookSetting.get;
 export const setLook = lookSetting.set;
 export const useLook = lookSetting.use;
@@ -149,15 +156,27 @@ export const lookSchemeInit = (() => {
   const ids = JSON.stringify(themes.map((t) => t.id));
   const seasons = JSON.stringify(Object.fromEntries(themes.filter((t) => t.season).map((t) => [t.id, [dateKey(...t.season!.from), dateKey(...t.season!.to)]])));
   const schemes = JSON.stringify(Object.fromEntries(themes.filter((t) => t.scheme).map((t) => [t.id, t.scheme])));
+  const paletteSchemes = JSON.stringify(
+    Object.fromEntries(
+      themes
+        .filter((t) => t.palettes?.some((p) => p.scheme))
+        .map((t) => [t.id, { first: t.palettes![0].key, all: Object.fromEntries(t.palettes!.map((p) => [p.key, p.scheme ?? ""])) }])
+    )
+  );
   const fallback = JSON.stringify(DEFAULT_THEME);
   const renamed = JSON.stringify(RENAMED_THEMES);
-  return `var lk=${fallback};try{lk=localStorage.getItem(${JSON.stringify(LOOK_KEY)});var rn=(${renamed})[lk];if(rn){var oc=localStorage.getItem("look-colors-"+lk);localStorage.setItem(${JSON.stringify(LOOK_KEY)},rn);if(oc!==null){localStorage.setItem("look-colors-"+rn,oc);localStorage.removeItem("look-colors-"+lk);}lk=rn;}if(${ids}.indexOf(lk)<0)lk=${fallback};var se=(${seasons})[lk];if(se){var pp=new Intl.DateTimeFormat("en-US",{timeZone:${JSON.stringify(SEASON_ZONE)},month:"numeric",day:"numeric"}).formatToParts(new Date()),mm=0,dd=0;for(var pi=0;pi<pp.length;pi++){if(pp[pi].type==="month")mm=+pp[pi].value;if(pp[pi].type==="day")dd=+pp[pi].value;}var md=mm*100+dd;if(!(se[0]<=se[1]?md>=se[0]&&md<=se[1]:md>=se[0]||md<=se[1]))lk=${fallback};}var sc=(${schemes})[lk];if(sc){t=sc;document.documentElement.dataset.theme=t;}}catch(e){lk=${fallback};}`;
+  return `var lk=${fallback};try{lk=localStorage.getItem(${JSON.stringify(LOOK_KEY)});var rn=(${renamed})[lk];if(rn){var oc=localStorage.getItem("look-colors-"+lk);localStorage.setItem(${JSON.stringify(LOOK_KEY)},rn);if(oc!==null){localStorage.setItem("look-colors-"+rn,oc);localStorage.removeItem("look-colors-"+lk);}lk=rn;}if(${ids}.indexOf(lk)<0)lk=${fallback};var se=(${seasons})[lk];if(se){var pp=new Intl.DateTimeFormat("en-US",{timeZone:${JSON.stringify(SEASON_ZONE)},month:"numeric",day:"numeric"}).formatToParts(new Date()),mm=0,dd=0;for(var pi=0;pi<pp.length;pi++){if(pp[pi].type==="month")mm=+pp[pi].value;if(pp[pi].type==="day")dd=+pp[pi].value;}var md=mm*100+dd;if(!(se[0]<=se[1]?md>=se[0]&&md<=se[1]:md>=se[0]||md<=se[1]))lk=${fallback};}var sc=(${schemes})[lk];var ps=(${paletteSchemes})[lk];if(ps){var psk=localStorage.getItem("look-palette-"+lk);if(!(psk in ps.all))psk=ps.first;if(ps.all[psk])sc=ps.all[psk];}if(sc){t=sc;document.documentElement.dataset.theme=t;}}catch(e){lk=${fallback};}`;
 })();
 
 export const lookInit = (() => {
   const ids = JSON.stringify(themes.map((t) => t.id));
-  const tones = (a: NonNullable<ThemeDef["accent"]>) =>
-    Object.fromEntries((["dark", "light"] as const).map((tone) => [tone, [a[tone].accent, a[tone].soft, a[tone].contrast]]));
+  const tones = (a: NonNullable<ThemeDef["accent"]>) => {
+    const light = a.light ?? a.dark;
+    return {
+      dark: [a.dark.accent, a.dark.soft, a.dark.contrast],
+      light: [light.accent, light.soft, light.contrast],
+    };
+  };
   const accents = JSON.stringify(Object.fromEntries(themes.filter((t) => t.accent).map((t) => [t.id, tones(t.accent!)])));
   const palettes = JSON.stringify(
     Object.fromEntries(

@@ -28,12 +28,14 @@ function preferredSide(el: HTMLElement): Side {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
 
-function place(tip: HTMLElement, anchor: HTMLElement): boolean {
+const SETTLE_MS = 280;
+
+function place(tip: HTMLElement, anchor: HTMLElement): { ok: boolean; key: string } {
   const a = anchor.getBoundingClientRect();
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
-  if (!a.width && !a.height) return false;
-  if (a.bottom < 0 || a.top > vh || a.right < 0 || a.left > vw) return false;
+  if (!a.width && !a.height) return { ok: false, key: "" };
+  if (a.bottom < 0 || a.top > vh || a.right < 0 || a.left > vw) return { ok: false, key: "" };
 
   const w = tip.offsetWidth;
   const h = tip.offsetHeight;
@@ -49,9 +51,12 @@ function place(tip: HTMLElement, anchor: HTMLElement): boolean {
   const across = side === "up" || side === "down";
   const x = across ? a.left + a.width / 2 - w / 2 : side === "left" ? a.left - GAP - w : a.right + GAP;
   const y = across ? (side === "up" ? a.top - GAP - h : a.bottom + GAP) : a.top + a.height / 2 - h / 2;
-  tip.style.translate = `${Math.round(clamp(x, EDGE, vw - EDGE - w))}px ${Math.round(clamp(y, EDGE, vh - EDGE - h))}px`;
-  tip.dataset.side = side;
-  return true;
+  const tx = Math.round(clamp(x, EDGE, vw - EDGE - w));
+  const ty = Math.round(clamp(y, EDGE, vh - EDGE - h));
+  const translate = `${tx}px ${ty}px`;
+  if (tip.style.translate !== translate) tip.style.translate = translate;
+  if (tip.dataset.side !== side) tip.dataset.side = side;
+  return { ok: true, key: `${Math.round(a.left)},${Math.round(a.top)},${Math.round(a.width)},${Math.round(a.height)}` };
 }
 
 export default function useTips() {
@@ -69,8 +74,96 @@ export default function useTips() {
     let prevDescribedBy: string | null = null;
     let timer: number | undefined;
     let frame = 0;
+    let tracking = false;
+    let settleUntil = 0;
+    let lastKey = "";
+    let stillFrames = 0;
 
     const isOpen = () => (layered ? tip.matches(":popover-open") : !tip.hidden);
+
+    const stopSettle = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    const sync = (): string | null => {
+      if (!anchor) return null;
+      const text = anchor.getAttribute("data-tip");
+      if (!text || !anchor.isConnected || anchor.closest("[inert]")) {
+        hide();
+        return null;
+      }
+      if (tip.textContent !== text) tip.textContent = text;
+      const res = place(tip, anchor);
+      if (!res.ok) {
+        hide();
+        return null;
+      }
+      return res.key;
+    };
+
+    const stepSettle = (now: number) => {
+      frame = 0;
+      const key = sync();
+      if (key === null) return;
+      if (key === lastKey) stillFrames += 1;
+      else {
+        lastKey = key;
+        stillFrames = 0;
+      }
+      if (stillFrames < 2 || now < settleUntil) {
+        frame = requestAnimationFrame(stepSettle);
+      }
+    };
+
+    const watchSettle = (ms = SETTLE_MS) => {
+      settleUntil = Math.max(settleUntil, performance.now() + ms);
+      stillFrames = 0;
+      if (!frame) frame = requestAnimationFrame(stepSettle);
+    };
+
+    const onLayout = () => {
+      if (!anchor) return;
+      sync();
+    };
+
+    const onAnimate = (e: Event) => {
+      if (!anchor || !(e.target instanceof Node)) return;
+      if (e.target === anchor || e.target.contains(anchor)) watchSettle(SETTLE_MS);
+    };
+
+    const attrObserver = new MutationObserver(() => {
+      if (anchor) sync();
+    });
+    const resizeObserver = new ResizeObserver(() => {
+      if (anchor) sync();
+    });
+
+    const detachTracking = () => {
+      stopSettle();
+      attrObserver.disconnect();
+      resizeObserver.disconnect();
+      if (!tracking) return;
+      tracking = false;
+      window.removeEventListener("scroll", onLayout, true);
+      window.removeEventListener("resize", onLayout);
+      document.removeEventListener("transitionrun", onAnimate, true);
+      document.removeEventListener("animationstart", onAnimate, true);
+    };
+
+    const attachTracking = (el: HTMLElement) => {
+      attrObserver.disconnect();
+      resizeObserver.disconnect();
+      attrObserver.observe(el, { attributes: true, attributeFilter: ["data-tip"] });
+      resizeObserver.observe(el);
+      if (!tracking) {
+        tracking = true;
+        window.addEventListener("scroll", onLayout, { capture: true, passive: true });
+        window.addEventListener("resize", onLayout, { passive: true });
+        document.addEventListener("transitionrun", onAnimate, true);
+        document.addEventListener("animationstart", onAnimate, true);
+      }
+    };
 
     const release = () => {
       if (!anchor) return;
@@ -81,20 +174,11 @@ export default function useTips() {
 
     const hide = () => {
       window.clearTimeout(timer);
-      cancelAnimationFrame(frame);
+      detachTracking();
       release();
       if (!isOpen()) return;
       if (layered) tip.hidePopover();
       else tip.hidden = true;
-    };
-
-    const track = () => {
-      if (!anchor) return;
-      const text = anchor.getAttribute("data-tip");
-      if (!text || !anchor.isConnected || anchor.closest("[inert]")) return hide();
-      if (tip.textContent !== text) tip.textContent = text;
-      if (!place(tip, anchor)) return hide();
-      frame = requestAnimationFrame(track);
     };
 
     const show = (el: HTMLElement) => {
@@ -112,8 +196,13 @@ export default function useTips() {
         if (layered) tip.showPopover();
         else tip.hidden = false;
       }
-      cancelAnimationFrame(frame);
-      track();
+      attachTracking(el);
+      const key = sync();
+      if (key === null) return;
+      lastKey = key;
+      stillFrames = 0;
+      // Track briefly only when the anchor lives inside an animating bar or window.
+      if (el.closest(".hubar, .app-window--dragging")) watchSettle(SETTLE_MS);
     };
 
     const tipOf = (t: EventTarget | null) =>

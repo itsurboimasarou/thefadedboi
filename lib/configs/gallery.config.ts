@@ -1,5 +1,4 @@
 import type { Localized } from "../i18n";
-import { siteName } from "./site.config";
 
 export const albumGenres = ["Cosplays", "Trips"];
 

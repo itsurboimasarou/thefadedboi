@@ -16,7 +16,6 @@ const BARS = [
 export const MIN_SHOWN = 1150;
 export const LEAVE = 1850;
 const CYBER_WELCOME_MS = 760;
-export const markOutMs = () => (document.documentElement.dataset.entrance === "outline" ? 960 : 360);
 const MAX_SHOWN = 7000;
 
 type Phase = "in" | "logon" | "welcome" | "out" | "gone";

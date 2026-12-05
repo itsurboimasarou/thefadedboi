@@ -14,26 +14,40 @@ export function usePanelFit(
   panelRef: RefObject<HTMLElement | null>,
   scrollRef: RefObject<HTMLElement | null>,
   minHeight = Infinity,
-  baseZoom?: () => number
+  baseZoom?: () => number,
+  open = true
 ) {
   useEffect(() => {
     const panel = panelRef.current;
-    if (!panel) return;
-    let zoom = 1;
+    return () => {
+      panel?.style.removeProperty("--panel-zoom");
+    };
+  }, [panelRef]);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || !open) return;
+    let zoom = parseFloat(panel.style.getPropertyValue("--panel-zoom")) || 1;
     let queued = 0;
     const schedule = () => {
       if (!queued) queued = requestAnimationFrame(fit);
     };
+    const observed = new WeakSet<Element>();
     const ro = new ResizeObserver(schedule);
+    const watch = (el: Element) => {
+      if (observed.has(el)) return;
+      observed.add(el);
+      ro.observe(el);
+    };
 
     function fit() {
       queued = 0;
       if (!panel) return;
       const scroller = scrollRef.current;
-      ro.observe(panel);
+      watch(panel);
       if (scroller) {
-        ro.observe(scroller);
-        for (const el of scroller.children) ro.observe(el);
+        watch(scroller);
+        for (const el of scroller.children) watch(el);
       }
 
       const avail = parseFloat(getComputedStyle(panel).maxHeight) * zoom;
@@ -52,7 +66,7 @@ export function usePanelFit(
     }
 
     fit();
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", schedule, { passive: true });
     const mo = new MutationObserver(schedule);
     mo.observe(document.documentElement, {
       attributes: true,
@@ -63,7 +77,6 @@ export function usePanelFit(
       ro.disconnect();
       mo.disconnect();
       window.removeEventListener("resize", schedule);
-      panel.style.removeProperty("--panel-zoom");
     };
-  }, [panelRef, scrollRef, minHeight, baseZoom]);
+  }, [panelRef, scrollRef, minHeight, baseZoom, open]);
 }

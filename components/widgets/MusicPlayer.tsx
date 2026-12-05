@@ -453,7 +453,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
         ? (playlists[queueMode]?.folder ?? t.none)
         : t.none;
 
-  usePanelFit(panelRef, viewsRef, Infinity, displayZoom);
+  usePanelFit(panelRef, viewsRef, Infinity, displayZoom, open);
 
   return (
     <div

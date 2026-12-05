@@ -26,11 +26,7 @@ function inwardDelta(dock: Dock, start: { x: number; y: number }, x: number, y: 
   }
 }
 
-export default function useHuBarAutoHide(
-  railRef: React.RefObject<HTMLElement | null>,
-  dock: Dock,
-  pinned: boolean
-) {
+export default function useHuBarAutoHide(dock: Dock, pinned: boolean) {
   const [hidden, setHidden] = useState(false);
   const [touchMode, setTouchMode] = useState(false);
   const compact = useCompact();

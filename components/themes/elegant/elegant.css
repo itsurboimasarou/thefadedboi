@@ -14,7 +14,6 @@
   --el-rule: rgb(241 238 232 / 0.24);
   --el-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
   --el-ground: #060606;
-  --el-light: 255 255 255;
   --el-grain: 0.9;
 }
 
@@ -31,7 +30,6 @@
   --shadow: 0 1px 0 rgb(18 18 18 / 0.02), 0 24px 48px -30px rgb(18 18 18 / 0.28);
   --el-rule: rgb(18 18 18 / 0.26);
   --el-ground: #eeede9;
-  --el-light: 18 18 18;
   --el-grain: 0.55;
 }
 

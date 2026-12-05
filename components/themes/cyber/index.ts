@@ -2,6 +2,7 @@ import type { ThemeDef } from "@/lib/types";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
 import { win7Icons } from "./win7-icons";
+import CyberSoundControls from "./sound-controls";
 
 const cyber: ThemeDef = {
   id: "cyber",
@@ -18,6 +19,7 @@ const cyber: ThemeDef = {
   },
   windowMotion: "aero",
   icons: { images: win7Icons },
+  lookControls: CyberSoundControls,
 };
 
 export default cyber;

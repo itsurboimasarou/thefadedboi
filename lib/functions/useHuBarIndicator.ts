@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 
-type Placement = { center: number; size: number; vertical: boolean; jump: boolean };
+type Placement = { center: number; size: number; vertical: boolean; split: boolean; jump: boolean };
 
 export default function useHuBarIndicator(
   groupRef: React.RefObject<HTMLElement | null>,
   pathname: string,
-  vertical: boolean
+  vertical: boolean,
+  split = false
 ) {
   const [placement, setPlacement] = useState<Placement | null>(null);
 
@@ -19,9 +20,9 @@ export default function useHuBarIndicator(
       const size = vertical ? active.offsetHeight : active.offsetWidth;
       const center = (vertical ? active.offsetTop : active.offsetLeft) + size / 2;
       setPlacement((prev) => {
-        const jump = prev === null || prev.vertical !== vertical;
+        const jump = prev === null || prev.vertical !== vertical || prev.split !== split;
         if (prev && !jump && prev.center === center && prev.size === size) return prev;
-        return { center, size, vertical, jump };
+        return { center, size, vertical, split, jump };
       });
     };
 
@@ -29,7 +30,7 @@ export default function useHuBarIndicator(
     const ro = new ResizeObserver(sync);
     ro.observe(group);
     return () => ro.disconnect();
-  }, [groupRef, pathname, vertical]);
+  }, [groupRef, pathname, vertical, split]);
 
   return placement;
 }

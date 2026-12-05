@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
 import Icon from "../ui/Icons";
 import SliderRow from "../ui/SliderRow";
 import SetSelect, { type SelectOption } from "./SetSelect";
 import { useLiteMode } from "./LiteMode";
-import { THEME_EVT, type Theme } from "./ThemeToggle";
+import { useResolvedTheme } from "./ThemeToggle";
 import { useLocalized } from "@/lib/i18n";
 import { accentBgUi as ui } from "@/lib/ui-strings";
 import { createSetting } from "@/lib/setting";
@@ -144,17 +143,6 @@ export function setGradientChoice(choice: GradientChoice) {
   setAccentBg(true);
 }
 
-function useAppearance(): Theme {
-  const [theme, setTheme] = useState<Theme>("dark");
-  useEffect(() => {
-    const read = () => setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-    read();
-    window.addEventListener(THEME_EVT, read);
-    return () => window.removeEventListener(THEME_EVT, read);
-  }, []);
-  return theme;
-}
-
 export function GradientStyleSelect() {
   const t = useLocalized(ui);
   const byTheme = !!useLookTheme().backdrop;
@@ -269,7 +257,7 @@ export function AccentBgMixControl({ disabled = false }: { disabled?: boolean })
   const t = useLocalized(ui);
   const mix = useAccentBgMix();
   const style = useGradientStyle();
-  const appearance = useAppearance();
+  const appearance = useResolvedTheme();
   const offer = appearance === "dark" ? t.black : t.white;
   const soft = style === "linear" ? t.average : t.theme;
   const on = mix === "strong";

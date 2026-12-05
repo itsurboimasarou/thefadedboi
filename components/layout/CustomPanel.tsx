@@ -56,15 +56,13 @@ import AccentSetSwitch from "../controls/AccentSetSwitch";
 import LogoSwitch from "../controls/LogoSwitch";
 import EntranceStyleControl, { EntranceShuffleToggle } from "../controls/EntranceStyle";
 import { ThemeLooks, ThemePreview, ThemeVariantSelect, useThemeDraft } from "../controls/ThemeSwitch";
-import { CyberSoundToggle, CyberSoundVariantSelect } from "../controls/CyberSoundControl";
-import { useCyberSoundOn } from "../themes/cyber/sound";
-import { useLookTheme, useThemeAccent } from "@/lib/look";
+import { useForcedScheme, useLookTheme, useThemeAccent } from "@/lib/look";
 import { findTheme } from "@/lib/configs/themes.config";
 import PerfIndicator from "../widgets/PerfIndicator";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { useLocalized } from "@/lib/i18n";
-import { controlPanelUi as ui, customPanelUi, cyberSoundUi, accentBgUi, barModeUi, prsmUi, entranceUi, glassUi, lookUi, boxToneUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, prsmUi, entranceUi, glassUi, lookUi, boxToneUi } from "@/lib/ui-strings";
 
 const BACKDROPS: BackdropChoice[] = ["none", "gradient", "luminated"];
 
@@ -103,7 +101,7 @@ export default function CustomPanel({
   const lookT = useLocalized(lookUi);
   const boxToneT = useLocalized(boxToneUi);
   const themeHasPalettes = !!useLookTheme().palettes?.length;
-  const forcedScheme = !!useLookTheme().scheme;
+  const forcedScheme = !!useForcedScheme();
   const forcedShape = !!useLookTheme().shape;
   const entranceLocked = useLookTheme().id === "cyber";
   const glassLocked = useLookTheme().id === "cyber";
@@ -112,10 +110,9 @@ export default function CustomPanel({
   const ownAccent = !!useThemeAccent();
   const [tab, setTab] = useState<Tab>("look");
   const themeDraft = useThemeDraft(open && tab === "look");
-  const draftHasVariants = !!findTheme(themeDraft.draft).palettes?.length;
-  const draftIsCyber = themeDraft.draft === "cyber";
-  const cyberSoundOn = useCyberSoundOn();
-  const soundT = useLocalized(cyberSoundUi);
+  const draftTheme = findTheme(themeDraft.draft);
+  const draftHasVariants = !!draftTheme.palettes?.length;
+  const DraftLookControls = draftTheme.lookControls;
 
   const liteOn = useLiteMode();
   const gradient = useGradientChoice();
@@ -150,7 +147,7 @@ export default function CustomPanel({
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   useInert(panelRef, !open);
-  usePanelFit(panelRef, bodyRef, MIN_HEIGHT, displayZoom);
+  usePanelFit(panelRef, bodyRef, MIN_HEIGHT, displayZoom, open);
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
@@ -168,7 +165,7 @@ export default function CustomPanel({
   const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const bar = tabsRef.current;
-    if (!bar) return;
+    if (!bar || !open) return;
     const place = () => {
       const on = bar.querySelector<HTMLElement>(".cz-tab--on");
       if (!on) return;
@@ -180,7 +177,7 @@ export default function CustomPanel({
     ro.observe(bar);
     for (const el of bar.children) ro.observe(el);
     return () => ro.disconnect();
-  }, [tab]);
+  }, [tab, open]);
 
   return (
     <div
@@ -245,18 +242,7 @@ export default function CustomPanel({
                   <ThemeVariantSelect themeId={themeDraft.draft} />
                 </Card>
               )}
-              {draftIsCyber && (
-                <Card
-                  icon="volumeHigh"
-                  title={soundT.title}
-                  tip={soundT.tip}
-                  tipLabel={soundT.about}
-                  control={<CyberSoundToggle />}
-                  off={!cyberSoundOn}
-                >
-                  <CyberSoundVariantSelect />
-                </Card>
-              )}
+              {DraftLookControls && <DraftLookControls />}
               <Card icon="display" title={lookT.preview}>
                 <ThemePreview draft={themeDraft.draft} />
               </Card>

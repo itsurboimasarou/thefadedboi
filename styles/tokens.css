@@ -7,6 +7,7 @@
   --chrome-bg: color-mix(in srgb, var(--bg) 85%, transparent);
   --surface-tint: 50%;
   --tint: var(--surface-tint);
+  --bg-plain: color-mix(in oklch, var(--accent) var(--bg-tint), var(--bg));
 }
 
 /* ── Overall theming ────────────────── */
@@ -48,10 +49,6 @@
   --shadow: 0 4px 14px rgba(30, 60, 100, 0.10);
   --hubar-solid: #ffffff;
   color-scheme: light;
-}
-
-:root {
-  --bg-plain: color-mix(in oklch, var(--accent) var(--bg-tint), var(--bg));
 }
 
 :root[data-theme="light"]:not(.glass-fx--all) .glass,

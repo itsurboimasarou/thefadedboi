@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import Icon from "../ui/Icons";
 import { accentSets, DEFAULT_SET, type AccentSetDef, type AccentVariant } from "@/lib/configs/accents.config";
-import { THEME_EVT } from "./ThemeToggle";
-import { LOOK_COLORS_EVT, LOOK_EVT, getThemeAccent } from "@/lib/look";
+import { useResolvedTheme } from "./ThemeToggle";
+import { LOOK_COLORS_EVT, LOOK_EVT, LOOK_PALETTE_EVT, getThemeAccent } from "@/lib/look";
 
 export const SET_EVT = "accent-set-change";
 const ACCENT_EVT = "accent-change";
@@ -33,7 +33,7 @@ function setVariant(v: AccentVariant, dark: AccentVariant) {
 function apply(setKey: string, colorKey: string) {
   const root = document.documentElement.style;
   const own = getThemeAccent();
-  if (own) return setVariant(own[currentTheme()], own.dark);
+  if (own) return setVariant(own[currentTheme()] ?? own.dark, own.dark);
   if (isCssFallback(setKey, colorKey)) {
     root.removeProperty("--accent-custom");
     root.removeProperty("--accent-soft-custom");
@@ -56,16 +56,18 @@ export function useAccentVariant(tone: "light" | "dark" | null): AccentVariant |
     window.addEventListener(ACCENT_EVT, h);
     window.addEventListener(LOOK_EVT, h);
     window.addEventListener(LOOK_COLORS_EVT, h);
+    window.addEventListener(LOOK_PALETTE_EVT, h);
     return () => {
       window.removeEventListener(SET_EVT, h);
       window.removeEventListener(ACCENT_EVT, h);
       window.removeEventListener(LOOK_EVT, h);
       window.removeEventListener(LOOK_COLORS_EVT, h);
+      window.removeEventListener(LOOK_PALETTE_EVT, h);
     };
   }, []);
   if (!tone || typeof window === "undefined") return null;
   const own = getThemeAccent();
-  if (own) return own[tone];
+  if (own) return own[tone] ?? own.dark;
   const set = getAccentSet();
   const key = getAccent();
   const def = set.colors.find((c) => c.key === key) ?? set.colors.find((c) => c.key === set.defaultKey);
@@ -138,14 +140,7 @@ export function reapplyAccentForTheme() {
 export default function AccentSwitch() {
   const set = useAccentSet();
   const active = useAccent();
-  const [theme, setThemeState] = useState<"light" | "dark">("dark");
-
-  useEffect(() => {
-    setThemeState(currentTheme());
-    const h = (e: Event) => setThemeState((e as CustomEvent<"light" | "dark">).detail);
-    window.addEventListener(THEME_EVT, h);
-    return () => window.removeEventListener(THEME_EVT, h);
-  }, []);
+  const theme = useResolvedTheme();
 
   const mix = theme === "light" ? "white" : "black";
 

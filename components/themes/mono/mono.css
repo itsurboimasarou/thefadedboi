@@ -403,10 +403,10 @@
     --mono-dither: 12px;
     animation: mono-dither-in 0.48s steps(1, end) both;
   }
-  :is(.entrance--out, .mark-out) .entrance-mark {
+  .entrance--out .entrance-mark {
     animation: mono-dither-out 0.36s steps(1, end) forwards;
   }
-  &[data-entrance="outline"] :is(.entrance--out, .mark-out) .entrance-mark {
+  &[data-entrance="outline"] .entrance--out .entrance-mark {
     animation:
       entrance-glow var(--entrance-bulb) linear forwards,
       mono-dither-out 0.36s steps(1, end) var(--entrance-bulb) forwards;

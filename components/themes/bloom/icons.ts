@@ -54,7 +54,6 @@ import volF from "@mingcute/icons/core-filled/volume";
 import volMuteR from "@mingcute/icons/core-regular/volume-mute";
 import volMuteF from "@mingcute/icons/core-filled/volume-mute";
 import searchR from "@mingcute/icons/core-regular/search";
-import searchF from "@mingcute/icons/core-filled/search";
 import filterR from "@mingcute/icons/core-regular/filter";
 import filterF from "@mingcute/icons/core-filled/filter";
 import calR from "@mingcute/icons/core-regular/calendar";

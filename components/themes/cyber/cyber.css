@@ -33,6 +33,18 @@ html[data-look="cyber"] {
   --aero-head: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0));
   --aero-close: #c4402a;
   --aero-close-hot: #e8532f;
+
+  /* Real Windows 7 Aero cursors (copied from w7-cursor into public/cursors/w7). */
+  --w7-cur-arrow: url("/cursors/w7/normal.cur"), default;
+  --w7-cur-hand: url("/cursors/w7/link.cur"), pointer;
+  --w7-cur-move: url("/cursors/w7/move.cur"), move;
+  --w7-cur-ew: url("/cursors/w7/ew.cur"), ew-resize;
+  --w7-cur-ns: url("/cursors/w7/ns.cur"), ns-resize;
+  --w7-cur-nwse: url("/cursors/w7/nwse.cur"), nwse-resize;
+  --w7-cur-nesw: url("/cursors/w7/nesw.cur"), nesw-resize;
+  --w7-cur-no: url("/cursors/w7/unavailable.cur"), not-allowed;
+  --w7-cur-help: url("/cursors/w7/help.cur"), help;
+  cursor: var(--w7-cur-arrow);
   --aero-close-down: #9b2c1a;
 
   /* Explorer's hover and selection, the push button, the heading blue, and framed panels. */
@@ -227,19 +239,7 @@ html.lite-mode[data-look="cyber"] {
   }
 }
 
-/* Real Windows 7 Aero cursors (copied from w7-cursor into public/cursors/w7). */
-html[data-look="cyber"] {
-  --w7-cur-arrow: url("/cursors/w7/normal.cur"), default;
-  --w7-cur-hand: url("/cursors/w7/link.cur"), pointer;
-  --w7-cur-move: url("/cursors/w7/move.cur"), move;
-  --w7-cur-ew: url("/cursors/w7/ew.cur"), ew-resize;
-  --w7-cur-ns: url("/cursors/w7/ns.cur"), ns-resize;
-  --w7-cur-nwse: url("/cursors/w7/nwse.cur"), nwse-resize;
-  --w7-cur-nesw: url("/cursors/w7/nesw.cur"), nesw-resize;
-  --w7-cur-no: url("/cursors/w7/unavailable.cur"), not-allowed;
-  --w7-cur-help: url("/cursors/w7/help.cur"), help;
-  cursor: var(--w7-cur-arrow);
-}
+/* Real Windows 7 Aero cursors */
 html[data-look="cyber"] :is(
   a, button, summary, label[for],
   [role="button"], [role="switch"], [role="tab"], [role="option"], [role="slider"],
@@ -255,16 +255,16 @@ html[data-look="cyber"] :is(
 html[data-look="cyber"] :is(button:disabled, [aria-disabled="true"]) {
   cursor: var(--w7-cur-no);
 }
-html[data-look="cyber"] :is(.cz-tip, .panel-card-tip, [data-tip].perf--pill) {
+html[data-look="cyber"] :is(.info-tip, [data-tip].perf--pill) {
   cursor: var(--w7-cur-help);
 }
 html[data-look="cyber"] :is(.app-window--dragging, .sys-window--dragging, .app-window--dragging *, .sys-window--dragging *) {
   cursor: var(--w7-cur-move) !important;
 }
-html[data-look="cyber"] :is(.app-resize--n, .app-resize--s) { cursor: var(--w7-cur-ns); }
-html[data-look="cyber"] :is(.app-resize--e, .app-resize--w) { cursor: var(--w7-cur-ew); }
-html[data-look="cyber"] :is(.app-resize--nw, .app-resize--se) { cursor: var(--w7-cur-nwse); }
-html[data-look="cyber"] :is(.app-resize--ne, .app-resize--sw) { cursor: var(--w7-cur-nesw); }
+html[data-look="cyber"] :is(.app-resize-n, .app-resize-s) { cursor: var(--w7-cur-ns); }
+html[data-look="cyber"] :is(.app-resize-e, .app-resize-w) { cursor: var(--w7-cur-ew); }
+html[data-look="cyber"] :is(.app-resize-nw, .app-resize-se) { cursor: var(--w7-cur-nwse); }
+html[data-look="cyber"] :is(.app-resize-ne, .app-resize-sw) { cursor: var(--w7-cur-nesw); }
 
 /* Declared on each frame so it picks up that frame's own glass and alpha. */
 html[data-look="cyber"] :is(.app-window, .sys-window, .control-panel, .notice-backdrop > .glass, .hubar, .hubar-block) {
@@ -1228,20 +1228,6 @@ html[data-look="cyber"] .launcher-count {
   border-radius: 3px;
   background: var(--aero-shine), var(--accent);
 }
-html[data-look="cyber"] .launcher-keys,
-html[data-look="cyber"] .control-panel .panel-foot {
-  color: var(--aero-title);
-  text-shadow: var(--aero-title-glow);
-  opacity: 0.85;
-}
-html[data-look="cyber"] .panel-about-btn {
-  border-radius: 3px;
-}
-html[data-look="cyber"] .panel-about-btn:hover {
-  background: var(--aero-gloss), var(--aero-hot);
-  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 0 0 1px var(--aero-edge);
-  color: var(--aero-title);
-}
 
 /* ── Desktop ────────────────────────────────────────── */
 html[data-look="cyber"] .desktop-icon {
@@ -1490,14 +1476,14 @@ html[data-look="cyber"][data-theme] .spec-item[open] summary {
   border-color: var(--w7-sel-line);
   background: var(--w7-sel-bg);
 }
-html[data-look="cyber"] :is(.collection-card, .cert-card) {
+html[data-look="cyber"] .collection-card {
   border-radius: 3px;
   border: 1px solid var(--w7-rule);
   background: var(--app-solid);
   padding: 8px;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
-html[data-look="cyber"] :is(.collection-card, .cert-card):hover {
+html[data-look="cyber"] .collection-card:hover {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), var(--aero-hover-glow);
@@ -2684,7 +2670,6 @@ html[data-look="cyber"] :is(
   .lightbox,
   .lightbox-toast,
   .like-detail,
-  .motion-results,
   .main
 ) {
   animation: cy-aero-fade 0.15s linear both;
@@ -3345,7 +3330,6 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
   .sys-backdrop,
   .notice-backdrop,
   .like-detail,
-  .motion-results,
   .main
 ) {
   animation: none !important;

@@ -24,8 +24,8 @@ export type CyberSoundScheme = (typeof CYBER_SOUND_SCHEMES)[number]["key"];
 
 const VALID_SCHEMES = new Set<string>(CYBER_SOUND_SCHEMES.map((s) => s.key));
 
-export const CYBER_SOUND_ON_KEY = "cyber-sound-on";
-export const CYBER_SOUND_SCHEME_KEY = "cyber-sound-scheme";
+const CYBER_SOUND_ON_KEY = "cyber-sound-on";
+const CYBER_SOUND_SCHEME_KEY = "cyber-sound-scheme";
 export const CYBER_SOUND_KEYS = [CYBER_SOUND_ON_KEY, CYBER_SOUND_SCHEME_KEY] as const;
 
 const soundOnSetting = createSetting<boolean>({
@@ -43,15 +43,15 @@ const soundSchemeSetting = createSetting<CyberSoundScheme>({
   parse: (raw) => (raw && VALID_SCHEMES.has(raw) ? (raw as CyberSoundScheme) : "default"),
 });
 
-export const getCyberSoundOn = soundOnSetting.get;
+const getCyberSoundOn = soundOnSetting.get;
 export const setCyberSoundOn = soundOnSetting.set;
 export const useCyberSoundOn = soundOnSetting.use;
 
-export const getCyberSoundScheme = soundSchemeSetting.get;
+const getCyberSoundScheme = soundSchemeSetting.get;
 export const setCyberSoundScheme = soundSchemeSetting.set;
 export const useCyberSoundScheme = soundSchemeSetting.use;
 
-export function cyberSoundUrl(kind: CyberSoundKind, scheme: CyberSoundScheme = getCyberSoundScheme()): string {
+function cyberSoundUrl(kind: CyberSoundKind, scheme: CyberSoundScheme = getCyberSoundScheme()): string {
   return `/themes/cyber/sounds/${scheme}/${kind}.mp3`;
 }
 

@@ -274,7 +274,7 @@
   /* The ghost pops in wherever the site would show its logo animation (first
      load, page changes, page loader) or its loading bar, then floats there. */
   .entrance-mark { visibility: hidden; }
-  :is(.entrance, .stack-veil:has(.entrance-mark), .page-loading, .page-progress)::before {
+  :is(.entrance, .stack-veil:has(.entrance-mark), .page-progress)::before {
     --g: var(--ghost-size, 64px);
     content: "";
     position: absolute;
@@ -300,7 +300,7 @@
       hollow-ghost-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both,
       hollow-float 0.7s ease-in-out 0.5s infinite alternate;
   }
-  :is(.entrance--out, .mark-out)::before {
+  .entrance--out::before {
     animation:
       hollow-float 0.7s ease-in-out infinite alternate,
       hollow-ghost-vanish 0.36s ease-in forwards;

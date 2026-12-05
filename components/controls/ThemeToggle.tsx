@@ -3,7 +3,7 @@ import Icon from "../ui/Icons";
 import { reapplyAccentForTheme } from "./AccentSwitch";
 import { useLocalized } from "@/lib/i18n";
 import { themeUi as ui } from "@/lib/ui-strings";
-import { getLookTheme, useLookTheme } from "@/lib/look";
+import { getForcedScheme, useForcedScheme } from "@/lib/look";
 
 export const THEME_EVT = "theme-change";
 const MODE_EVT = "theme-mode-change";
@@ -31,7 +31,7 @@ export function resolveTheme(mode: ThemeMode): Theme {
 }
 
 function applyTheme(wanted: Theme) {
-  const theme = getLookTheme().scheme ?? wanted;
+  const theme = getForcedScheme() ?? wanted;
   if (document.documentElement.dataset.theme === theme) return;
   document.documentElement.dataset.theme = theme;
   reapplyAccentForTheme();
@@ -73,18 +73,24 @@ function useThemeMode(): ThemeMode {
   return mode;
 }
 
-export default function ThemeToggle() {
-  const t = useLocalized(ui);
-  const mode = useThemeMode();
+export function useResolvedTheme(): Theme {
   const [theme, setTheme] = useState<Theme>("dark");
-  const forced = !!useLookTheme().scheme;
 
   useEffect(() => {
     const read = () => setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
     read();
     window.addEventListener(THEME_EVT, read);
     return () => window.removeEventListener(THEME_EVT, read);
-  }, [mode]);
+  }, []);
+
+  return theme;
+}
+
+export default function ThemeToggle() {
+  const t = useLocalized(ui);
+  useThemeMode();
+  const theme = useResolvedTheme();
+  const forced = !!useForcedScheme();
 
   return (
     <button
@@ -108,7 +114,7 @@ export function AutoThemeToggle() {
   const mode = useThemeMode();
   const on = mode === "auto";
   const label = on ? t.autoOn : t.auto;
-  const forced = !!useLookTheme().scheme;
+  const forced = !!useForcedScheme();
 
   return (
     <button
