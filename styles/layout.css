@@ -389,10 +389,6 @@ html.glass-fx .hubar {
 }
 
 /* ── Dual block (two-block layout) ────────────────────── */
-.hubar-reveal {
-  display: contents;
-}
-
 html:not(.compact) .hubar.hubar--dual {
   align-items: stretch;
   justify-content: space-between;
@@ -462,7 +458,7 @@ html:not(.compact) .hubar--dual .hubar-block::before {
   pointer-events: auto;
   transform: translateZ(0);
   backface-visibility: hidden;
-  transition: inset 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.28s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.28s ease;
 }
 html:not(.compact) .hubar--dual.hubar--pill .hubar-block::before {
   border-radius: 999px;
@@ -477,59 +473,10 @@ html.lite-mode:not(.compact) .hubar--dual .hubar-block::before {
 }
 
 html:not(.compact) .hubar--dual .hubar-block--start {
-  --dual-pad: 7px;
-  --dual-clip: calc(100% - 44px - 2 * var(--dual-pad));
-  padding: var(--dual-pad);
+  padding: 7px;
 }
 html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-block--start {
-  --dual-pad: 9px;
-  padding: var(--dual-pad) 8px;
-}
-html:not(.compact) .hubar--dual .hubar-block--start.hubar-block--open {
-  --dual-clip: 0px;
-}
-html:not(.compact) .hubar--dual .hubar-block--start::before {
-  inset: 0 var(--dual-clip) 0 0;
-}
-html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-block--start::before {
-  inset: 0 0 var(--dual-clip) 0;
-}
-
-html:not(.compact) .hubar--dual .hubar-reveal {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-}
-html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-reveal {
-  flex-direction: column;
-}
-html:not(.compact) .hubar--dual .hubar-block--open .hubar-reveal {
-  pointer-events: auto;
-}
-
-html:not(.compact) .hubar--dual .hubar-reveal > :is(.hubar-item, .hubar-divider) {
-  --slide: -14px 0;
-  --stagger: calc((var(--nav-n) - var(--i)) * 16ms);
-  opacity: 0;
-  translate: var(--slide);
-  transition:
-    opacity 0.2s ease var(--stagger),
-    translate 0.32s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger),
-    color 0.2s,
-    background 0.2s;
-}
-html:not(.compact) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-reveal > :is(.hubar-item, .hubar-divider) {
-  --slide: 0 -14px;
-}
-html:not(.compact) .hubar--dual .hubar-block--open .hubar-reveal > :is(.hubar-item, .hubar-divider) {
-  --stagger: calc(var(--i) * 32ms + 40ms);
-  opacity: 1;
-  translate: 0 0;
-}
-html:not(.compact) .hubar--dual .hubar-block--start:not(.hubar-block--open) .hubar-indicator {
-  opacity: 0;
+  padding: 9px 8px;
 }
 
 /* Desktop dock positioning/tooltips, hotzones, and the Left/Right vertical

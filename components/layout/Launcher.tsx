@@ -8,8 +8,7 @@ import { useForcedScheme } from "@/lib/look";
 import { useLocalized } from "@/lib/i18n";
 import { desktopUi, launcherUi as ui } from "@/lib/ui-strings";
 import { openSys } from "@/lib/sysWindows";
-import { openSwitcher, toggleControlPanel, toggleCustomPanel, toggleMusicPlayer } from "@/lib/panels";
-import { useCompact } from "@/lib/functions/useHuBarFit";
+import { toggleControlPanel, toggleCustomPanel, toggleMusicPlayer } from "@/lib/panels";
 import { useInert } from "@/lib/functions/useInert";
 import { playCyberSoundAndWait } from "../themes/cyber/sound";
 
@@ -34,7 +33,6 @@ export default function Launcher({
   const t = useLocalized(ui);
   const d = useLocalized(desktopUi);
   const wm = useWindows();
-  const compact = useCompact();
   const light = useResolvedTheme() === "light";
   const lite = useLiteMode();
   const schemeLocked = !!useForcedScheme();
@@ -171,29 +169,14 @@ export default function Launcher({
           <Icon name="blog" size={16} />
           {t.changelog}
         </button>
-        {compact ? (
-          <button
-            type="button"
-            className="launcher-desktop"
-            onClick={() => {
-              onClose();
-              openSwitcher();
-            }}
-          >
-            <Icon name="layers" size={16} />
-            {t.openApps}
-            {openCount > 0 && <span className="launcher-count">{openCount}</span>}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="launcher-desktop launcher-shutdown"
-            onClick={shutDown}
-          >
-            <Icon name="power" size={16} />
-            {t.shutDown}
-          </button>
-        )}
+        <button
+          type="button"
+          className="launcher-desktop launcher-shutdown"
+          onClick={shutDown}
+        >
+          <Icon name="power" size={16} />
+          {t.shutDown}
+        </button>
       </div>
       {shutdownPhase !== "idle" &&
         typeof document !== "undefined" &&

@@ -6,7 +6,8 @@ export default function useHuBarIndicator(
   groupRef: React.RefObject<HTMLElement | null>,
   pathname: string,
   vertical: boolean,
-  split = false
+  split = false,
+  openKey = ""
 ) {
   const [placement, setPlacement] = useState<Placement | null>(null);
 
@@ -30,7 +31,7 @@ export default function useHuBarIndicator(
     const ro = new ResizeObserver(sync);
     ro.observe(group);
     return () => ro.disconnect();
-  }, [groupRef, pathname, vertical, split]);
+  }, [groupRef, pathname, vertical, split, openKey]);
 
   return placement;
 }

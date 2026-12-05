@@ -150,11 +150,11 @@ export const setupUi: Localized<{
     prefsMore: "Themes, colours, backdrops and logos are all in Customize, on the desktop or in the Menu.",
     desktopTitle: "Getting around",
     desktopBody: "This site works like a little desktop: everything opens as an app.",
-    tipApps: ["Apps", "Open one from the desktop or the HuBar: Details, Portfolio, Gallery, Devices."],
+    tipApps: ["Apps", "Open one from the desktop: Details, Portfolio, Gallery, Devices. Open apps appear on the HuBar and disappear when closed."],
     tipWindows: ["Windows", "Move a window by its title bar and resize it from its edges. Keep several open; the one in front sets the address."],
     tipFull: ["Full screen", "Each app takes the whole screen. Swipe in from an edge to go to the next one."],
-    tipMinimize: ["Minimize", "Puts a window away on the HuBar. A dot there means it is still open; tap it to bring it back. The sliver at the end of the bar clears the desktop."],
-    tipHome: ["Home & open apps", "Swipe the bar towards the middle of the screen to go home. Hold it to see your open apps, and swipe a card up to close one."],
+    tipMinimize: ["Minimize", "Puts a window away on the HuBar. Tap its icon there to bring it back, or use the sliver at the end of the bar to clear the desktop."],
+    tipHome: ["Home & open apps", "Swipe the bar towards the middle of the screen to go home. Your open apps stay right on the bar until you close them."],
     tipMenu: ["Menu", "The logo on the HuBar: every view, Music, Customize, Controls and About, and the way back to the desktop."],
     tipControls: ["Controls", "Lite mode, the bar's position, the clock, and About, with what this site is running."],
     doneTitle: "You're all set",
@@ -176,11 +176,11 @@ export const setupUi: Localized<{
     prefsMore: "Chủ đề, màu sắc, hình nền và logo đều nằm trong Tùy biến, trên màn hình chính hoặc trong Menu.",
     desktopTitle: "Làm quen một chút",
     desktopBody: "Trang này như một màn hình máy tính nhỏ: mọi thứ đều mở ra thành ứng dụng.",
-    tipApps: ["Ứng dụng", "Mở từ màn hình chính hoặc HuBar: Chi tiết, Portfolio, Thư viện, Thiết bị."],
+    tipApps: ["Ứng dụng", "Mở từ màn hình chính: Chi tiết, Portfolio, Thư viện, Thiết bị. Ứng dụng đang mở sẽ hiện trên HuBar và biến mất khi đóng."],
     tipWindows: ["Cửa sổ", "Kéo thanh tiêu đề để di chuyển, kéo các cạnh để đổi kích thước. Mở nhiều cái cùng lúc; cái ở trên cùng quyết định địa chỉ trang."],
     tipFull: ["Toàn màn hình", "Mỗi ứng dụng chiếm cả màn hình. Vuốt từ cạnh vào để sang ứng dụng kế tiếp."],
-    tipMinimize: ["Thu nhỏ", "Cất cửa sổ xuống HuBar. Dấu chấm ở đó nghĩa là nó vẫn đang mở; chạm vào để mở lại. Vạch nhỏ ở cuối thanh sẽ dọn trống màn hình chính."],
-    tipHome: ["Về màn hình chính", "Vuốt thanh vào giữa màn hình để về màn hình chính. Giữ thanh để xem các ứng dụng đang mở, vuốt thẻ lên để đóng."],
+    tipMinimize: ["Thu nhỏ", "Cất cửa sổ xuống HuBar. Chạm vào biểu tượng ở đó để mở lại, hoặc dùng vạch nhỏ ở cuối thanh để dọn trống màn hình chính."],
+    tipHome: ["Về màn hình chính", "Vuốt thanh vào giữa màn hình để về màn hình chính. Các ứng dụng đang mở sẽ hiện ngay trên thanh cho đến khi bạn đóng chúng."],
     tipMenu: ["Menu", "Logo trên HuBar: mọi trang, Nhạc, Tùy biến, Điều khiển, Giới thiệu, và lối về màn hình chính."],
     tipControls: ["Điều khiển", "Chế độ Lite, vị trí thanh, đồng hồ, và mục Giới thiệu về những gì trang đang chạy."],
     doneTitle: "Xong rồi!",
@@ -556,7 +556,7 @@ export const barModeUi: Localized<{
     hubar: "HuBar (one bar)",
     split: "Dual block",
     aboutBars: "About bars",
-    barsTip: "HuBar keeps navigation and the status group on one bar. Dual block splits them in two: the logo on one side, which opens Customization and slides the page icons out on hover, and status, music, clock and language on the other. Position and shape apply to both blocks.",
+    barsTip: "HuBar keeps open apps and the status group on one bar. Dual block splits them in two: the Menu and open apps on one side, and status, music, clock and language on the other. Position and shape apply to both blocks.",
   },
   vi: {
     bars: "Thanh",
@@ -565,7 +565,7 @@ export const barModeUi: Localized<{
     hubar: "HuBar (một thanh)",
     split: "Khối đôi",
     aboutBars: "Về thanh",
-    barsTip: "HuBar giữ điều hướng và nhóm trạng thái trên cùng một thanh. Khối đôi tách chúng làm hai: một bên là logo, bấm để mở Tùy biến và di chuột để các biểu tượng trang trượt ra, bên kia là trạng thái, nhạc, đồng hồ và ngôn ngữ. Vị trí và kiểu dáng áp dụng cho cả hai khối.",
+    barsTip: "HuBar giữ các ứng dụng đang mở và nhóm trạng thái trên cùng một thanh. Khối đôi tách chúng làm hai: một bên là Menu và các ứng dụng đang mở, bên kia là trạng thái, nhạc, đồng hồ và ngôn ngữ. Vị trí và kiểu dáng áp dụng cho cả hai khối.",
   },
 };
 
@@ -709,33 +709,6 @@ export const hubarTriggerUi: Localized<{ open: string; close: string }> = {
   vi: { open: "Menu", close: "Đóng menu" },
 };
 
-/* components/layout/AppSwitcher.tsx */
-export const switcherUi: Localized<{
-  title: string;
-  empty: string;
-  hint: string;
-  closeAll: string;
-  open: (app: string) => string;
-  close: (app: string) => string;
-}> = {
-  en: {
-    title: "Open apps",
-    empty: "No apps open",
-    hint: "Swipe a card up to close it",
-    closeAll: "Close all apps",
-    open: (app) => `Open ${app}`,
-    close: (app) => `Close ${app}`,
-  },
-  vi: {
-    title: "Ứng dụng đang mở",
-    empty: "Không có ứng dụng nào đang mở",
-    hint: "Vuốt thẻ lên để đóng",
-    closeAll: "Đóng tất cả ứng dụng",
-    open: (app) => `Mở ${app}`,
-    close: (app) => `Đóng ${app}`,
-  },
-};
-
 /* components/layout/Launcher.tsx (the Menu) */
 export const launcherUi: Localized<{
   title: string;
@@ -748,7 +721,6 @@ export const launcherUi: Localized<{
   closeAll: string;
   showDesktop: string;
   restoreWindows: string;
-  openApps: string;
   shutDown: string;
   shuttingDownProgress: string;
   shuttingDown: string;
@@ -765,7 +737,6 @@ export const launcherUi: Localized<{
     closeAll: "Close all",
     showDesktop: "Show desktop",
     restoreWindows: "Bring windows back",
-    openApps: "Open apps",
     shutDown: "Shut down",
     shuttingDownProgress: "Shutting down…",
     shuttingDown: "You can now close this tab.",
@@ -782,7 +753,6 @@ export const launcherUi: Localized<{
     closeAll: "Đóng tất cả",
     showDesktop: "Hiện màn hình chính",
     restoreWindows: "Mở lại các cửa sổ",
-    openApps: "Ứng dụng đang mở",
     shutDown: "Tắt máy",
     shuttingDownProgress: "Đang tắt máy…",
     shuttingDown: "Bạn có thể đóng thẻ này.",

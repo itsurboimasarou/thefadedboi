@@ -927,13 +927,7 @@ html[data-look="cyber"]:is(:not(.compact), .windowed):not(.lite-mode) .hubar--du
   border-radius: 8px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
   pointer-events: none;
-  transition: inset 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease;
-}
-html[data-look="cyber"]:is(:not(.compact), .windowed):not(.lite-mode) .hubar--dual .hubar-block--start::after {
-  inset: 0 var(--dual-clip) 0 0;
-}
-html[data-look="cyber"]:is(:not(.compact), .windowed):not(.lite-mode) .hubar--dual:is(.hubar--left, .hubar--right) .hubar-block--start::after {
-  inset: 0 0 var(--dual-clip) 0;
+  transition: border-radius 0.28s ease;
 }
 html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar--dual.hubar--pill .hubar-block::before,
 html[data-look="cyber"]:is(:not(.compact), .windowed):not(.lite-mode) .hubar--dual.hubar--pill .hubar-block::after {
@@ -1224,11 +1218,6 @@ html[data-look="cyber"] .launcher-shutdown:active {
   box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.45), 0 0 8px rgb(232 68 42 / 0.45);
   color: #ffffff;
 }
-html[data-look="cyber"] .launcher-count {
-  border-radius: 3px;
-  background: var(--aero-shine), var(--accent);
-}
-
 /* ── Desktop ────────────────────────────────────────── */
 html[data-look="cyber"] .desktop-icon {
   border: 1px solid transparent;
@@ -2919,18 +2908,6 @@ html.compact:not(.windowed)[data-look="cyber"] body:has(.hubar--bottom:not(.huba
 html.compact:not(.windowed)[data-look="cyber"] body:has(.hubar--bottom:not(.hubar--hidden)) .backdrop-tools {
   bottom: calc(var(--hubar-h, 54px) + 14px);
 }
-/* Windows Mobile 6.5 task switcher cards & glossy black-chrome actions. */
-html.compact:not(.windowed)[data-look="cyber"] .switcher-shot {
-  border-radius: 4px;
-  box-shadow: 0 14px 36px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.22);
-}
-html.compact:not(.windowed)[data-look="cyber"] :is(.switcher-card-close, .switcher-clear) {
-  border: 1px solid #000000;
-  background: var(--wm-bar);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 2px 6px rgb(0 0 0 / 0.45);
-  color: #ffffff;
-}
-
 /* ── Windows 7 Basic (non-glass opaque UI) ──────────── */
 /* Animations at Basic / Off, or Lite mode: exact Windows 7 Basic visual style —
    opaque pale sky-blue (light) or dark slate-steel (dark) window chrome with
@@ -3338,8 +3315,6 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
   .control-panel,
   .hubar-item,
   .hubar--dual .hubar-block,
-  .hubar--dual .hubar-reveal,
-  .hubar--dual .hubar-reveal > :is(.hubar-item, .hubar-divider),
   .hubar--dual .hubar-block--start .hubar-indicator,
   .hubar-status,
   .hubar-status-reveal,
@@ -3361,10 +3336,7 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
 html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .hubar--dual .hubar-block::after {
   transition: none !important;
 }
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
-  .hubar--dual .hubar-reveal > :is(.hubar-item, .hubar-divider),
-  .hubar-status-label
-) {
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .hubar-status-label {
   translate: none !important;
 }
 

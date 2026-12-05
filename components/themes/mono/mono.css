@@ -635,21 +635,6 @@
   translate: none;
 }
 
-:root[data-look="mono"]:not(.compact) .hubar--dual .hubar-block::before {
-  transition: inset 0.24s steps(6, end), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-:root[data-look="mono"]:not(.compact) .hubar--dual .hubar-reveal > :is(.hubar-item, .hubar-divider) {
-  --slide: 0 0;
-  --stagger: calc((var(--nav-n) - var(--i)) * 24ms);
-  transition:
-    opacity 0.04s steps(1, end) var(--stagger),
-    color 0.2s,
-    background 0.2s;
-}
-:root[data-look="mono"]:not(.compact) .hubar--dual .hubar-block--open .hubar-reveal > :is(.hubar-item, .hubar-divider) {
-  --stagger: calc(var(--i) * 40ms + 60ms);
-}
-
 :root[data-look="mono"] .hubar-status-reveal {
   transition: grid-template-columns 0.24s steps(6, end), opacity 0s 0.24s;
 }
