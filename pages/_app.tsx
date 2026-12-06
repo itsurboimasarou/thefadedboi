@@ -10,6 +10,7 @@ import "@/styles/pages.css";
 import "@/styles/app.css";
 import "@/styles/modes.css";
 import "@/styles/themes.css";
+import "@thefadedboi/photograph/styles.css";
 
 import Head from "next/head";
 import type { AppProps } from "next/app";

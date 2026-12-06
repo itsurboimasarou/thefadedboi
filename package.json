@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "sync-photos": "node --env-file-if-exists=.env.local scripts/sync-r2.mjs"
+    "sync-photos": "node --env-file-if-exists=.env.local scripts/sync-r2.mjs",
+    "services:sync": "node -e \"require(`fs`).rmSync(`node_modules/@thefadedboi/photograph`,{recursive:true,force:true})\" && npm install ../services --save-optional --no-audit --no-fund"
   },
   "dependencies": {
     "@fluentui/react-icons": "^2.0.344",
@@ -19,11 +20,17 @@
     "react-dom": "^19.3.1",
     "sharp": "^0.35.3"
   },
+  "optionalDependencies": {
+    "@thefadedboi/photograph": "file:../services"
+  },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.700.0",
     "@types/node": "^20.12.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.4.0"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
   }
 }
