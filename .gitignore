@@ -6,6 +6,7 @@ next-env.d.ts
 AGENTS.md
 CLAUDE.md
 scripts
+tsconfig.tsbuildinfo
 
 # photos synced at build time from the private photo repo
 public/albums/

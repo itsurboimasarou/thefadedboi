@@ -20,6 +20,18 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@thefadedboi/photograph": [
+        "./node_modules/@thefadedboi/photograph/src/index.ts",
+        "./lib/services-absent/index.tsx"
+      ],
+      "@thefadedboi/photograph/apps": [
+        "./node_modules/@thefadedboi/photograph/src/apps.tsx",
+        "./lib/services-absent/apps.tsx"
+      ],
+      "@thefadedboi/photograph/server": [
+        "./node_modules/@thefadedboi/photograph/src/server/index.ts",
+        "./lib/services-absent/server.ts"
       ]
     },
     "allowJs": true

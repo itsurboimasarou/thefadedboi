@@ -1643,6 +1643,24 @@ export const portfolioPageUi: Localized<{
   },
 };
 
+/* pages/services.tsx */
+export const servicesPageUi: Localized<{ heading: string }> = {
+  en: { heading: "Book a shoot" },
+  vi: { heading: "Đặt lịch chụp" },
+};
+
+/* pages/[app].tsx (server apps from the services package) */
+export const serverAppUi: Localized<{ desktopOnlyTitle: string; desktopOnly: string }> = {
+  en: {
+    desktopOnlyTitle: "Desktop only",
+    desktopOnly: "This app runs on the desktop layout only. Open it from the nav block on a computer, with a window wide enough for the desktop.",
+  },
+  vi: {
+    desktopOnlyTitle: "Chỉ dành cho máy tính",
+    desktopOnly: "Ứng dụng này chỉ chạy trên giao diện máy tính. Hãy mở từ thanh điều hướng trên máy tính, với cửa sổ đủ rộng cho giao diện desktop.",
+  },
+};
+
 /* pages/devices.tsx */
 export const devicesPageUi: Localized<{ heading: string; description: string; categories: string }> = {
   en: {

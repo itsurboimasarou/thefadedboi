@@ -1,0 +1,16 @@
+# Weekly dependency update PRs (security fixes arrive as soon as GitHub publishes them).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    groups:
+      firebase:
+        patterns: ["firebase", "firebase-admin", "@firebase/*", "google-auth-library"]
+      minor-and-patch:
+        update-types: ["minor", "patch"]

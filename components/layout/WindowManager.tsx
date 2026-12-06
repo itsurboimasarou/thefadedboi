@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useRouter } from "next/router";
 import { findApp } from "@/lib/configs/nav.config";
+import { ServerAppsCtx, useServedApps, useServerAppList, type ServerApp } from "@/lib/functions/useServerApps";
 import { isWindowed, useWindowedClass } from "@/lib/functions/useWindowed";
 import { prepareLaunch } from "@/lib/functions/morph";
 import AppWindow from "./AppWindow";
@@ -91,7 +92,8 @@ function saveRect(href: string, rect: Rect) {
   } catch {}
 }
 
-export const isApp = (path: string) => path !== HOME && !!findApp(path);
+/** A windowed app: a nav app, or a server app the back-end handed this page (useServerApps). */
+const isAppIn = (path: string, served: readonly ServerApp[]) => path !== HOME && (!!findApp(path) || served.some((a) => a.href === path));
 
 const centre = (el?: Element | null): Point | null => {
   if (!el) return null;
@@ -159,8 +161,11 @@ export default function WindowManager({
   children: ReactNode;
 }) {
   const router = useRouter();
-  const current = router.pathname;
+  // A window per URL: dynamic routes (pages/[app].tsx hosts every server app) use the real path, not "/[app]".
+  const current = router.pathname.includes("[") ? router.asPath.split(/[?#]/)[0] : router.pathname;
   useWindowedClass();
+  const served = useServerAppList(pageProps.serverApps);
+  const isApp = useCallback((path: string) => isAppIn(path, served), [served]);
   const zCounter = useRef(1);
   const nextZ = () => ++zCounter.current;
   const [wins, setWins] = useState<AppWin[]>([]);
@@ -231,7 +236,7 @@ export default function WindowManager({
       const existing = winsRef.current.find((w) => w.href === current);
       if (!existing || !existing.minimized) setFocused(current);
     }
-  }, [current, Component, pageProps]);
+  }, [current, Component, pageProps, isApp]);
 
   const raise = (href: string, patch: Partial<AppWin> = {}) =>
     setWins((ws) => {
@@ -426,7 +431,7 @@ export default function WindowManager({
     let ws = wins.map((w) => (routed && w.href === current ? { ...w, Component, pageProps } : w));
     if (routed && !ws.some((w) => w.href === current)) ws = [...ws, blank(current, 1, { Component, pageProps })];
     return ws;
-  }, [wins, current, Component, pageProps]);
+  }, [wins, current, Component, pageProps, isApp]);
 
   const isOpen = useCallback((href: string) => list.some((w) => w.href === href && !w.closing), [list]);
 
@@ -453,7 +458,9 @@ export default function WindowManager({
 
   return (
     <WindowsCtx.Provider value={api}>
-      <LayerCtx.Provider value={layer}>{children}</LayerCtx.Provider>
+      <ServerAppsCtx.Provider value={served}>
+        <LayerCtx.Provider value={layer}>{children}</LayerCtx.Provider>
+      </ServerAppsCtx.Provider>
     </WindowsCtx.Provider>
   );
 }
@@ -461,12 +468,13 @@ export default function WindowManager({
 export function WindowLayer() {
   const layer = useContext(LayerCtx);
   const { focused } = useWindows();
+  const served = useServedApps();
   if (!layer) return null;
   const { list, current, Component, pageProps } = layer;
 
   return (
     <>
-      {!isApp(current) && <Component {...pageProps} />}
+      {!isAppIn(current, served) && <Component {...pageProps} />}
       {list.map((w) => (
         <SlotCtx.Provider key={w.href} value={{ ...w, focused: focused === w.href }}>
           {w.Component ? <PageHost Component={w.Component} pageProps={w.pageProps} /> : <AppWindow app={w.href} pending />}

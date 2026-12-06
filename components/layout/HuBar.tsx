@@ -15,6 +15,7 @@ import useHuBarAutoHide from "@/lib/functions/useHuBarAutoHide";
 import { useCompact, useHuBarFit } from "@/lib/functions/useHuBarFit";
 import useHuBarIndicator from "@/lib/functions/useHuBarIndicator";
 import useBarGestures from "@/lib/functions/useBarGestures";
+import { useServerApps } from "@/lib/functions/useServerApps";
 import { useLocalized } from "@/lib/i18n";
 import { launcherUi } from "@/lib/ui-strings";
 import { navItems, type NavItem } from "@/lib/configs/nav.config";
@@ -42,6 +43,8 @@ export default function HuBar({ split = false }: { split?: boolean }) {
     .map((w) => itemsByHref.get(w.href))
     .filter((i): i is NavItem => !!i);
   const hasOpen = openItems.length > 0;
+  const serverApps = useServerApps();
+  const running = new Set(wins.filter((w) => !w.closing).map((w) => w.href));
   const openKey = openItems.map((i) => i.href).join(",");
 
   const railRef = useRef<HTMLElement>(null);
@@ -78,6 +81,20 @@ export default function HuBar({ split = false }: { split?: boolean }) {
           ref={startRef}
         >
           <HuBarTrigger />
+          {serverApps.map((item) => (
+            <StackLink
+              key={item.href}
+              href={item.href}
+              className="hubar-item hubar-item--backend"
+              aria-current={pathname === item.href ? "page" : undefined}
+              data-running={running.has(item.href) ? "" : undefined}
+              toggle
+              aria-label={item.label[lang]}
+              data-tip={item.label[lang]}
+            >
+              <Icon name={item.icon} size={22} weight={pathname === item.href ? "Filled" : "Regular"} />
+            </StackLink>
+          ))}
           {hasOpen && (
             <>
               <span className="hubar-divider" aria-hidden="true" />
