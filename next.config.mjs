@@ -15,6 +15,14 @@ const nextConfig = {
     ],
   },
   devIndicators: false,
+  // Google sign-in on our own domain (NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=thefadedboi.me): serve Firebase's
+  // auth handler from /__/auth/*. The project id comes from the environment (.env.local / Vercel env);
+  // without it there's no rewrite.
+  async rewrites() {
+    const id = process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    if (!id) return [];
+    return [{ source: "/__/auth/:path*", destination: `https://${id}.firebaseapp.com/__/auth/:path*` }];
+  },
   experimental: {
     optimizePackageImports: ["@fluentui/react-icons"],
   },
