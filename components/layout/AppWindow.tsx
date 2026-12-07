@@ -105,6 +105,7 @@ export default function AppWindow({
   description,
   media,
   menu,
+  expandable: expandableProp,
   wide,
   className,
   children,
@@ -116,6 +117,7 @@ export default function AppWindow({
   description?: ReactNode;
   media?: ReactNode;
   menu?: ReactNode;
+  expandable?: boolean;
   wide?: boolean;
   className?: string;
   children?: ReactNode;
@@ -130,7 +132,7 @@ export default function AppWindow({
   const served = useServedApps();
   const meta: NavItem | undefined = findApp(app) ?? served.find((a) => a.href === app);
   const name = meta?.label[lang] ?? "";
-  const expandable = !!meta?.expandable;
+  const expandable = expandableProp ?? !!meta?.expandable;
   const roomy = wide ?? !!meta?.wide;
 
   const focused = slot?.focused ?? true;

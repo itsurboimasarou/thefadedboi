@@ -636,17 +636,19 @@ html.windowed .app-body {
 .box-menu-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex: none;
-  padding: 8px 14px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
   border-radius: 11px;
   color: var(--ink-dim);
   font-family: var(--font-display, system-ui, sans-serif);
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   font-weight: 500;
   white-space: nowrap;
-  transition: color 0.2s, background 0.2s;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
 }
+.box-menu-item > .icn { flex: none; }
 .box-menu-item:hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -666,22 +668,26 @@ html.windowed .app-body {
   font-variant-numeric: tabular-nums;
   color: var(--ink-dim);
 }
+.box-menu-item[aria-current] .box-menu-count {
+  color: color-mix(in srgb, var(--accent) 75%, var(--ink-dim));
+}
 
 .app-content:has(> .box--menu) > [id] {
   scroll-margin-top: calc(var(--app-stick, 0px) + 78px);
 }
 
-/* Wide windows: the menu becomes a rail beside the content. The rail spans
-   the content's full height so its inner list can stick while it scrolls. */
+/* Wide windows: the menu becomes a framed sidebar card beside the content
+   (matching Photograph's .adm-nav). The rail spans the content's full height
+   so its card can stick while scrolling. */
 @container app (width >= 880px) {
   .app-content:has(> .box--menu) {
     position: relative;
-    padding-left: calc(var(--menu-w, 220px) + 32px);
+    padding-left: calc(var(--menu-w, 224px) + 18px);
   }
   .app-content > .box--menu {
     position: absolute;
     inset: 0 auto 0 0;
-    width: var(--menu-w, 220px);
+    width: var(--menu-w, 224px);
     margin: 0;
     padding: 0;
     border: 0;
@@ -693,18 +699,37 @@ html.windowed .app-body {
   .box--menu > .box-menu-inner {
     position: sticky;
     top: calc(var(--app-stick, 0px) + 18px);
+    padding: 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: min(var(--radius, 16px), 14px);
+    background: var(--surface-bg, var(--glass));
+    box-shadow: var(--shadow);
   }
   .box--menu > .box-menu-inner > .box-heading {
     display: flex;
-    gap: 8px;
-    margin: 0 0 10px;
-    padding: 0 14px;
-    font-size: 0.82rem;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 8px;
+    padding: 4px 10px 8px;
+    border-bottom: 1px solid var(--app-line);
+    font-size: 0.72rem;
+  }
+  :where(.box--menu > .box-menu-inner) > .box-heading > .icn {
+    color: var(--ink-dim);
+  }
+  :where(.box--menu > .box-menu-inner) > .box-heading > .box-title {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-dim);
   }
   .box-menu-items {
     flex-direction: column;
     gap: 2px;
     overflow: visible;
+  }
+  .box-menu-item {
+    padding: 8px 11px;
   }
   .app-content:has(> .box--menu) > [id] {
     scroll-margin-top: calc(var(--app-stick, 0px) + 18px);
@@ -1882,6 +1907,10 @@ html.lite-mode .app-bar,
 html.lite-mode .box--menu {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+html.lite-mode .box--menu > .box-menu-inner {
+  border-color: var(--app-line);
+  box-shadow: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .app-window { animation: none; }

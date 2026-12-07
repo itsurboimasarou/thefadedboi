@@ -1311,12 +1311,12 @@ html[data-look="cyber"]:not([data-theme="light"]) .box--menu {
     box-shadow: none;
   }
   html[data-look="cyber"] .box--menu > .box-menu-inner {
+    padding: 0 0 6px;
     border: 1px solid var(--w7-frame-line);
     border-radius: 3px;
     background: var(--w7-sidebar-bg);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65);
     overflow: hidden;
-    padding-bottom: 6px;
   }
   html[data-look="cyber"]:not([data-theme="light"]) .box--menu > .box-menu-inner {
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
