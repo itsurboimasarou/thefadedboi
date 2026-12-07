@@ -15,7 +15,7 @@ export const navItems: NavItem[] = [
   { href: "/about", label: { en: "Details", vi: "Chi tiết" }, icon: "user" },
   { href: "/portfolio", label: { en: "Portfolio", vi: "Portfolio" }, icon: "portfolio" },
   { href: "/gallery", label: { en: "Gallery", vi: "Thư viện" }, icon: "image", expandable: true, wide: true },
-  ...(photograph ? [{ href: "/photograph", label: { en: "Photograph", vi: "Nhiếp ảnh" }, icon: "camera", wide: true }] : []),
+  ...(photograph ? [{ href: "/photograph", label: { en: "Photograph", vi: "Nhiếp ảnh" }, icon: "camera", expandable: true, wide: true }] : []),
   {
     href: "/devices",
     label: { en: "Devices & Equipment", vi: "Thiết bị & Dụng cụ" },

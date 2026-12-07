@@ -654,6 +654,8 @@
   &.windowed .app-window { border-width: 2px; }
   .app-bar,
   .box--menu { border-bottom-width: 2px; }
+  .box--menu > .box-menu-inner { border: 2px solid var(--ink); border-radius: 0; }
+  .box--menu > .box-menu-inner > .box-heading { border-bottom-width: 2px; }
   :is(.app-bar-icon, .app-bar-btn, .box-menu-item, .desktop-icon, .desktop-icon-tile) { border-radius: 0; }
   .desktop-icon-tile { border: 2px solid var(--ink); background: var(--bg); color: var(--ink); }
   .control-panel .panel-title > .icn { --tile: var(--ink); border-radius: 0; color: var(--bg); }

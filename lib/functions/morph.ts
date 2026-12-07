@@ -427,7 +427,7 @@ export function openMorph(
   const g = geometryOf(win, full);
   if (!g.view.w || !g.view.h) return Promise.resolve();
   if (aero()) return at ? Promise.resolve() : aeroOpen(level, win, g, icon, kind);
-  const windowOnly = kind === "restore" && icon.el.matches(".hubar-item");
+  const windowOnly = icon.el.matches(".hubar-item--backend") || (kind === "restore" && icon.el.matches(".hubar-item"));
   const root = document.documentElement;
   const unframe = frameWindow(level, g, win, icon, full);
   const run = play(openParts(level, g, win, icon, full, windowOnly), at);
@@ -470,51 +470,71 @@ export function resumeOpen(app: string, win: HTMLElement) {
 
 const HOLD_SEEN = { visibility: "visible" } as const;
 
-function closeFluid(g: Geometry, win: HTMLElement, icon: IconSnap, desktop: HTMLElement | null): { parts: Part[]; ghost: HTMLElement } {
+function closeFluid(
+  g: Geometry,
+  win: HTMLElement,
+  icon: IconSnap,
+  desktop: HTMLElement | null,
+  windowOnly = false,
+): { parts: Part[]; ghost: HTMLElement | null } {
   const ps = CLOSE_CURVE.map((p) => 1 - p);
   const boxes = ps.map((p) => lerpBox(icon.box, g.view, p));
-  const { ghost, glyph } = ghostOf(icon, "0 0");
   const winFrames = windowFrames(g, icon, ps).map((f, k) => ({
     ...f,
     ...HOLD_SEEN,
     opacity: ramp(iconsAcross(boxes[k], icon), 1.25, 2.6),
   }));
   const t = { duration: CLOSE_MS, ...LINEAR };
-  return {
-    ghost,
-    parts: [
-      [win, spread(winFrames), t],
-      [ghost, spread(ghostFrames(g, icon, ps, (r) => 1 - ramp(iconsAcross(r, icon), 1.7, 3.4))), t],
-      [glyph, spread(glyphFrames(g, icon, ps)), t],
-      [desktop, spread(ps.map((p) => ({ transform: `scale(${1 + 0.08 * p})`, opacity: 1 - 0.85 * p }))), t],
-    ],
-  };
+  const parts: Part[] = [
+    [win, spread(winFrames), t],
+    [desktop, spread(ps.map((p) => ({ transform: `scale(${1 + 0.08 * p})`, opacity: 1 - 0.85 * p }))), t],
+  ];
+  if (windowOnly) return { ghost: null, parts };
+  const { ghost, glyph } = ghostOf(icon, "0 0");
+  parts.splice(
+    1,
+    0,
+    [ghost, spread(ghostFrames(g, icon, ps, (r) => 1 - ramp(iconsAcross(r, icon), 1.7, 3.4))), t],
+    [glyph, spread(glyphFrames(g, icon, ps)), t],
+  );
+  return { ghost, parts };
 }
 
-function closeBalanced(g: Geometry, win: HTMLElement, icon: IconSnap, desktop: HTMLElement | null): { parts: Part[]; ghost: HTMLElement } {
+function closeBalanced(
+  g: Geometry,
+  win: HTMLElement,
+  icon: IconSnap,
+  desktop: HTMLElement | null,
+  windowOnly = false,
+): { parts: Part[]; ghost: HTMLElement | null } {
   const c = centres(g, icon);
-  const { ghost } = ghostOf(icon, "50% 50%");
   const t = { duration: BALANCED_CLOSE_MS, easing: BALANCED_CLOSE };
-  return {
-    ghost,
-    parts: [
-      [win, [{ transform: "none" }, { transform: c.small }], t],
-      [win, [{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0, offset: 0.92 }, { opacity: 0 }], t],
-      [win, [HOLD_SEEN, HOLD_SEEN], t],
-      [ghost, [{ transform: c.big }, { transform: "none" }], t],
-      [ghost, [{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1, offset: 0.86 }, { opacity: 1 }], t],
-      [desktop, [{ opacity: 0.2 }, { opacity: 1 }], t],
-    ],
-  };
+  const parts: Part[] = [
+    [win, [{ transform: "none" }, { transform: c.small }], t],
+    [win, [{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0, offset: 0.92 }, { opacity: 0 }], t],
+    [win, [HOLD_SEEN, HOLD_SEEN], t],
+    [desktop, [{ opacity: 0.2 }, { opacity: 1 }], t],
+  ];
+  if (windowOnly) return { ghost: null, parts };
+  const { ghost } = ghostOf(icon, "50% 50%");
+  parts.splice(
+    3,
+    0,
+    [ghost, [{ transform: c.big }, { transform: "none" }], t],
+    [ghost, [{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1, offset: 0.86 }, { opacity: 1 }], t],
+  );
+  return { ghost, parts };
 }
 
-function closeBasic(win: HTMLElement, icon: IconSnap | null, desktop: HTMLElement | null, full: boolean): Part[] {
+function closeBasic(win: HTMLElement, icon: IconSnap | null, desktop: HTMLElement | null, full: boolean, windowOnly = false): Part[] {
   const t = { duration: BASIC_CLOSE_MS, easing: BASIC_EASE };
-  return [
+  const parts: Part[] = [
     [win, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `scale(${full ? 0.92 : 0.95})` }], t],
     [win, [HOLD_SEEN, HOLD_SEEN], t],
     [desktop, [{ opacity: 0.3 }, { opacity: 1 }], t],
-    [
+  ];
+  if (!windowOnly) {
+    parts.push([
       icon?.el,
       [
         { transform: "scale(0.82)", opacity: 0.2 },
@@ -522,8 +542,9 @@ function closeBasic(win: HTMLElement, icon: IconSnap | null, desktop: HTMLElemen
         { transform: "none", opacity: 1 },
       ],
       { duration: 320, delay: 90, easing: "ease-out", fill: "backwards" },
-    ],
-  ];
+    ]);
+  }
+  return parts;
 }
 
 export function closeMorph(
@@ -542,13 +563,14 @@ export function closeMorph(
   if (aero()) return aeroAway(mode, win, g, icon, kind, onLand);
   const desktop = full ? desktopEl() : null;
   const level: MotionLevel = icon ? mode : "basic";
+  const windowOnly = !!icon && (icon.el.matches(".hubar-item--backend") || (kind === "minimize" && icon.el.matches(".hubar-item")));
   const unframe = frameWindow(level, g, win, icon, full);
   let ghost: HTMLElement | null = null;
   let parts: Part[];
-  if (level === "fluid" && icon) ({ parts, ghost } = closeFluid(g, win, icon, desktop));
-  else if (level === "balanced" && icon) ({ parts, ghost } = closeBalanced(g, win, icon, desktop));
-  else parts = closeBasic(win, icon, desktop, full);
-  const hides = !!ghost && !!icon;
+  if (level === "fluid" && icon) ({ parts, ghost } = closeFluid(g, win, icon, desktop, windowOnly));
+  else if (level === "balanced" && icon) ({ parts, ghost } = closeBalanced(g, win, icon, desktop, windowOnly));
+  else parts = closeBasic(win, icon, desktop, full, windowOnly);
+  const hides = !!ghost && !!icon && !windowOnly;
   if (hides) icon!.holder.style.visibility = "hidden";
   const run = play(parts);
   return run.done.then(() => {

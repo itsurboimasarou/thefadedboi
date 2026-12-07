@@ -6,6 +6,7 @@ export interface ServerApp {
   href: string;
   label: { en: string; vi: string };
   icon: string;
+  expandable?: boolean;
   wide?: boolean;
   desktopOnly?: boolean;
 }

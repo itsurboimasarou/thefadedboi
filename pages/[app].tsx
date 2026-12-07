@@ -27,7 +27,7 @@ export default function ServerAppPage({ app }: Props) {
   const desktop = useDesktopUi();
   const blocked = app.desktopOnly && desktop === false;
   return (
-    <AppWindow app={app.href} heading={app.label[lang]} wide={app.wide}>
+    <AppWindow app={app.href} heading={app.label[lang]} wide={app.wide} expandable={app.expandable}>
       <Head>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
