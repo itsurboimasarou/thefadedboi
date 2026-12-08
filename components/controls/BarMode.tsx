@@ -3,15 +3,15 @@ import { useLocalized } from "@/lib/i18n";
 import { barModeUi as ui } from "@/lib/ui-strings";
 import { createSetting } from "@/lib/setting";
 
-export type BarMode = "hubar" | "split";
+export type BarMode = "mono" | "duo";
 
-const MODES: BarMode[] = ["hubar", "split"];
+const MODES: BarMode[] = ["mono", "duo"];
 
 const modeSetting = createSetting<BarMode>({
   key: "bar-mode",
   event: "bar-mode-change",
-  fallback: "split",
-  parse: (raw) => (raw === "hubar" ? "hubar" : "split"),
+  fallback: "duo",
+  parse: (raw) => (raw === "mono" || raw === "hubar" ? "mono" : "duo"),
   apply: (v) => {
     if (typeof document !== "undefined") document.documentElement.dataset.barMode = v;
   },
@@ -21,15 +21,15 @@ export const getBarMode = modeSetting.get;
 export const setBarMode = modeSetting.set;
 export const useBarMode = modeSetting.use;
 
-const icons: Record<BarMode, string> = { hubar: "shapePill", split: "dualBlock" };
+const icons: Record<BarMode, string> = { mono: "shapePill", duo: "dualBlock" };
 
 export default function BarModeControl() {
   const t = useLocalized(ui);
   const mode = useBarMode();
-  const labels: Record<BarMode, string> = { hubar: t.hubar, split: t.split };
+  const labels: Record<BarMode, string> = { mono: t.mono, duo: t.duo };
 
   return (
-    <div className="shape-control" role="radiogroup" aria-label={t.bars}>
+    <div className="shape-control" role="radiogroup" aria-label={t.mode}>
       {MODES.map((m) => (
         <button
           key={m}

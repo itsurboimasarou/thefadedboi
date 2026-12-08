@@ -532,6 +532,11 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   width: 100%;
   height: 100%;
 }
+.desktop-icon-tile > .icn > svg,
+.hubar-item > .icn > svg {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
 .icn > img {
   display: block;
   width: 100%;
@@ -2130,6 +2135,11 @@ html.lite-mode .search-pill-input { transition: none; }
 
 .site-tip[hidden] {
   display: none;
+}
+
+.site-tip::backdrop {
+  display: none;
+  background: transparent;
 }
 
 @starting-style {

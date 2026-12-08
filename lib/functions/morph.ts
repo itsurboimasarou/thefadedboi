@@ -1,17 +1,21 @@
 import { motionMode, type MotionLevel } from "@/lib/motion";
 
 export type Box = { x: number; y: number; w: number; h: number };
+export type Radii = [number, number, number, number];
+
+const ZERO_RADII: Radii = [0, 0, 0, 0];
 
 export interface IconSnap {
   el: HTMLElement;
   holder: HTMLElement;
   node: HTMLElement;
   box: Box;
-  radius: number;
+  radii: Radii;
 }
 
 const FRESH_MS = 8000;
 export const FRAMES = 30;
+const BALANCED_FRAMES = 14;
 export const OPEN_MS = 560;
 export const CLOSE_MS = 460;
 
@@ -35,13 +39,36 @@ function tileOf(el: Element | null | undefined): HTMLElement | null {
   return el.querySelector<HTMLElement>(".desktop-icon-tile");
 }
 
+function parseCorner(raw: string, ref: number): number {
+  const v = parseFloat(raw);
+  if (!Number.isFinite(v) || v <= 0) return 0;
+  return raw.trim().endsWith("%") ? (v / 100) * ref : v;
+}
+
+function radiiOf(el: HTMLElement, box: Box): Radii {
+  const cs = getComputedStyle(el);
+  const ref = Math.min(box.w, box.h);
+  const tl = parseCorner(cs.borderTopLeftRadius, ref);
+  const tr = parseCorner(cs.borderTopRightRadius, ref);
+  const br = parseCorner(cs.borderBottomRightRadius, ref);
+  const bl = parseCorner(cs.borderBottomLeftRadius, ref);
+  const f = Math.min(
+    1,
+    tl + tr > 0 ? box.w / (tl + tr) : 1,
+    bl + br > 0 ? box.w / (bl + br) : 1,
+    tl + bl > 0 ? box.h / (tl + bl) : 1,
+    tr + br > 0 ? box.h / (tr + br) : 1,
+  );
+  return [tl * f, tr * f, br * f, bl * f];
+}
+
 function snap(el: HTMLElement): IconSnap | null {
   const box = boxOf(el);
   if (!box.w || !box.h) return null;
   const node = el.cloneNode(true) as HTMLElement;
   for (const attr of ["href", "id", "data-running", "aria-current", "data-tip", "aria-label"]) node.removeAttribute(attr);
   const holder = el.closest<HTMLElement>(".desktop-icon") ?? el;
-  return { el, holder, node, box, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 12 };
+  return { el, holder, node, box, radii: radiiOf(el, box) };
 }
 
 export function prepareLaunch(href: string, from?: Element | null) {
@@ -69,6 +96,18 @@ export function homeIcon(href: string): IconSnap | null {
   return null;
 }
 
+export function taskbarIcon(href: string): IconSnap | null {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  for (const sel of [`.hubar-item[href="${href}"]`, `.desktop-icon[data-app="${href}"] .desktop-icon-tile`]) {
+    const el = document.querySelector<HTMLElement>(sel);
+    if (!el) continue;
+    const s = snap(el);
+    if (s && s.box.x + s.box.w > 0 && s.box.y + s.box.h > 0 && s.box.x < vw && s.box.y < vh) return s;
+  }
+  return null;
+}
+
 /* ── Curves ── */
 
 function spring(zeta: number, omega: number, v0 = 0) {
@@ -78,15 +117,17 @@ function spring(zeta: number, omega: number, v0 = 0) {
     1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + ((zeta * omega - v0) / wd) * Math.sin(wd * t));
 }
 
-function curve(ms: number, ease: (t: number) => number, land = false): number[] {
+function curve(ms: number, ease: (t: number) => number, land = false, steps = FRAMES): number[] {
   const end = land ? ease(ms / 1000) : 1;
   const out: number[] = [];
-  for (let k = 0; k <= FRAMES; k++) out.push(k === FRAMES ? 1 : ease(((k / FRAMES) * ms) / 1000) / end);
+  for (let k = 0; k <= steps; k++) out.push(k === steps ? 1 : ease(((k / steps) * ms) / 1000) / end);
   return out;
 }
 
 export const OPEN_CURVE = curve(OPEN_MS, spring(0.8, 13.5));
 export const CLOSE_CURVE = curve(CLOSE_MS, spring(1, 16, 9), true);
+const BALANCED_OPEN_CURVE = curve(420, spring(0.86, 15.5), false, BALANCED_FRAMES);
+const BALANCED_CLOSE_CURVE = curve(360, spring(1, 18.5, 9), true, BALANCED_FRAMES);
 
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 const lerpBox = (a: Box, b: Box, p: number): Box => ({
@@ -95,6 +136,12 @@ const lerpBox = (a: Box, b: Box, p: number): Box => ({
   w: lerp(a.w, b.w, p),
   h: lerp(a.h, b.h, p),
 });
+const lerpRadii = (a: Radii, b: Radii, p: number): Radii => [
+  Math.max(0, lerp(a[0], b[0], p)),
+  Math.max(0, lerp(a[1], b[1], p)),
+  Math.max(0, lerp(a[2], b[2], p)),
+  Math.max(0, lerp(a[3], b[3], p)),
+];
 const ramp = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)));
 
 /* ── Geometry ── */
@@ -102,7 +149,7 @@ const ramp = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p
 interface Geometry {
   el: Box;
   view: Box;
-  radius: number;
+  radii: Radii;
 }
 
 function geometryOf(win: HTMLElement, full: boolean): Geometry {
@@ -110,20 +157,7 @@ function geometryOf(win: HTMLElement, full: boolean): Geometry {
   const top = Math.max(el.y, 0);
   const bottom = Math.min(el.y + el.h, window.innerHeight);
   const view = full ? { x: el.x, y: top, w: el.w, h: Math.max(0, bottom - top) } : el;
-  return { el, view, radius: full ? 0 : parseFloat(getComputedStyle(win).borderTopLeftRadius) || 0 };
-}
-
-function centres(g: Geometry, icon: IconSnap) {
-  const cx = g.view.x + g.view.w / 2;
-  const cy = g.view.y + g.view.h / 2;
-  const ix = icon.box.x + icon.box.w / 2;
-  const iy = icon.box.y + icon.box.h / 2;
-  const s = icon.box.w / Math.min(g.view.w, g.view.h);
-  return {
-    origin: `${cx - g.el.x}px ${cy - g.el.y}px`,
-    small: `translate(${ix - cx}px, ${iy - cy}px) scale(${s})`,
-    big: `translate(${cx - ix}px, ${cy - iy}px) scale(${1 / s})`,
-  };
+  return { el, view, radii: full ? ZERO_RADII : radiiOf(win, el) };
 }
 
 function pinView(win: HTMLElement, g: Geometry, round: number) {
@@ -132,7 +166,7 @@ function pinView(win: HTMLElement, g: Geometry, round: number) {
   win.style.clipPath = `inset(${top}px 0px ${bottom}px 0px round ${round}px)`;
 }
 
-/* ── Fluid frames ── */
+/* ── Morph frames ── */
 
 function windowFrames(g: Geometry, icon: IconSnap, ps: number[]) {
   const s0 = Math.max(icon.box.w / g.view.w, icon.box.h / g.view.h);
@@ -145,11 +179,11 @@ function windowFrames(g: Geometry, icon: IconSnap, ps: number[]) {
     const ty = r.y + r.h / 2 - (g.view.y + g.view.h / 2);
     const hw = r.w / (2 * s);
     const hh = r.h / (2 * s);
-    const round = lerp(icon.radius, g.radius, p) / s;
+    const [tl, tr, br, bl] = lerpRadii(icon.radii, g.radii, p);
     return {
       transformOrigin: `${ox}px ${oy}px`,
-      transform: `translate(${tx}px, ${ty}px) scale(${s})`,
-      clipPath: `inset(${oy - hh}px ${g.el.w - ox - hw}px ${g.el.h - oy - hh}px ${ox - hw}px round ${round}px)`,
+      transform: `translate3d(${tx}px, ${ty}px, 0) scale(${s})`,
+      clipPath: `inset(${oy - hh}px ${g.el.w - ox - hw}px ${g.el.h - oy - hh}px ${ox - hw}px round ${tl / s}px ${tr / s}px ${br / s}px ${bl / s}px)`,
     };
   });
 }
@@ -161,11 +195,11 @@ function ghostFrames(g: Geometry, icon: IconSnap, ps: number[], opacity: (r: Box
     const r = lerpBox(icon.box, g.view, p);
     const sx = r.w / icon.box.w;
     const sy = r.h / icon.box.h;
-    const round = lerp(icon.radius, g.radius, p);
+    const [tl, tr, br, bl] = lerpRadii(icon.radii, g.radii, p);
     return {
-      transform: `translate(${r.x - icon.box.x}px, ${r.y - icon.box.y}px) scale(${sx}, ${sy})`,
-      borderRadius: `${round / sx}px / ${round / sy}px`,
+      transform: `translate3d(${r.x - icon.box.x}px, ${r.y - icon.box.y}px, 0) scale(${sx}, ${sy})`,
       opacity: opacity(r, p),
+      borderRadius: `${tl / sx}px ${tr / sx}px ${br / sx}px ${bl / sx}px / ${tl / sy}px ${tr / sy}px ${br / sy}px ${bl / sy}px`,
     };
   });
   let held: string | undefined;
@@ -190,12 +224,13 @@ function ghostOf(icon: IconSnap, origin: string): { ghost: HTMLElement; glyph: H
   const ghost = icon.node.cloneNode(true) as HTMLElement;
   ghost.classList.add("morph-ghost");
   ghost.setAttribute("aria-hidden", "true");
+  const [tl, tr, br, bl] = icon.radii;
   Object.assign(ghost.style, {
     left: `${icon.box.x}px`,
     top: `${icon.box.y}px`,
     width: `${icon.box.w}px`,
     height: `${icon.box.h}px`,
-    borderRadius: `${icon.radius}px`,
+    borderRadius: `${tl}px ${tr}px ${br}px ${bl}px`,
     transformOrigin: origin,
   });
   document.body.appendChild(ghost);
@@ -204,7 +239,10 @@ function ghostOf(icon: IconSnap, origin: string): { ghost: HTMLElement; glyph: H
 
 const desktopEl = () => document.querySelector<HTMLElement>(".desktop");
 
-const spread = (frames: Keyframe[]) => frames.map((f, k) => ({ ...f, offset: k / FRAMES }));
+const spread = (frames: Keyframe[]) => {
+  const n = Math.max(1, frames.length - 1);
+  return frames.map((f, k) => ({ ...f, offset: k / n }));
+};
 
 /* ── Runs ── */
 
@@ -238,20 +276,27 @@ const BASIC_OPEN_MS = 220;
 const BASIC_CLOSE_MS = 200;
 const BASIC_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
-/* ── Aero Glide (Windows 7) ──
-   A theme with windowMotion "aero" skips the icon morph. Windows smoothly glide
-   in and out with a subtle vertical lift + scale, and minimize by gliding down
-   into their taskbar or desktop icon. At "basic" nothing animates (Windows 7 Basic). */
+/* ── Aero Glide (Windows 7 DWM 1:1) ──
+   Authentic Windows 7 DWM window motion:
+   - Open: bottom flips up into place with 3D perspective + gentle scale + fade.
+   - Close: top flips back/out away from viewer + fade out.
+   - Minimize / Restore: smooth exponential glide into/out of the Superbar taskbar button.
+   - At "basic" / "off", nothing animates (Windows 7 Basic). */
 
 const aero = () => document.documentElement.dataset.windowMotion === "aero";
-const AERO_OPEN_MS = 230;
-const AERO_CLOSE_MS = 180;
-const AERO_MIN_MS = 260;
-const AERO_OUT = "cubic-bezier(0.165, 0.84, 0.44, 1)";
-const AERO_IN = "cubic-bezier(0.32, 0, 0.85, 0.55)";
+const AERO_OPEN_MS = 250;
+const AERO_OPEN_BALANCED_MS = 210;
+const AERO_CLOSE_MS = 190;
+const AERO_CLOSE_BALANCED_MS = 165;
+const AERO_MIN_MS = 250;
+const AERO_OUT = "cubic-bezier(0.12, 0.9, 0.2, 1)";
+const AERO_IN = "cubic-bezier(0.32, 0, 0.78, 0.4)";
 
-function aeroCentre(win: HTMLElement, g: Geometry) {
-  win.style.transformOrigin = `${g.view.x + g.view.w / 2 - g.el.x}px ${g.view.y + g.view.h / 2 - g.el.y}px`;
+function aeroPivot(win: HTMLElement, g: Geometry, yFactor = 0.62) {
+  const ox = g.view.x + g.view.w / 2 - g.el.x;
+  const oy = g.view.y + g.view.h * yFactor - g.el.y;
+  win.style.transformOrigin = `${ox}px ${oy}px`;
+  win.style.willChange = "transform, opacity";
 }
 
 function aeroIconTransform(g: Geometry, icon: IconSnap | null): string {
@@ -259,29 +304,33 @@ function aeroIconTransform(g: Geometry, icon: IconSnap | null): string {
   const cy = g.view.y + g.view.h / 2;
   const tx = icon ? icon.box.x + icon.box.w / 2 - cx : 0;
   const ty = icon ? icon.box.y + icon.box.h / 2 - cy : window.innerHeight - cy;
-  const s = icon ? Math.max(0.08, icon.box.w / g.view.w) : 0.22;
-  return `translate(${tx}px, ${ty}px) scale(${s})`;
+  const s = icon ? Math.max(0.08, Math.min(0.28, icon.box.w / g.view.w)) : 0.2;
+  return `perspective(1000px) translate3d(${tx}px, ${ty}px, 0) rotateX(-5deg) scale(${s})`;
 }
 
 function aeroOpen(level: MotionLevel, win: HTMLElement, g: Geometry, icon: IconSnap | null, kind: "open" | "restore"): Promise<void> {
   if (level === "basic") return Promise.resolve();
-  aeroCentre(win, g);
-  const run =
+  const isFluid = level === "fluid";
+  // Open: hinge near upper-center (35%) with negative rotateX so the BOTTOM edge
+  // starts tilted back and flips UP into place (exact Windows 7 DWM open glide).
+  aeroPivot(win, g, kind === "restore" ? 0.5 : 0.35);
+  const dur = kind === "restore" ? AERO_MIN_MS : isFluid ? AERO_OPEN_MS : AERO_OPEN_BALANCED_MS;
+  const from =
     kind === "restore"
-      ? play([
-          [win, [{ transform: aeroIconTransform(g, icon) }, { transform: "none" }], { duration: AERO_MIN_MS, easing: AERO_OUT }],
-          [win, [{ opacity: 0 }, { opacity: 0.88, offset: 0.35 }, { opacity: 1 }], { duration: AERO_MIN_MS, easing: AERO_OUT }],
-        ])
-      : play([
-          [
-            win,
-            [{ opacity: 0, transform: `translateY(${level === "fluid" ? 14 : 8}px) scale(${level === "fluid" ? 0.96 : 0.98})` }, { opacity: 1, transform: "none" }],
-            { duration: AERO_OPEN_MS, easing: AERO_OUT },
-          ],
-        ]);
+      ? aeroIconTransform(g, icon)
+      : `perspective(1000px) translate3d(0, ${isFluid ? 14 : 9}px, 0) rotateX(${isFluid ? -8 : -5}deg) scale(${isFluid ? 0.945 : 0.965})`;
+  const run = play([
+    [win, [{ transform: from }, { transform: "perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scale(1)" }], { duration: dur, easing: AERO_OUT }],
+    [
+      win,
+      [{ opacity: 0 }, { opacity: kind === "restore" ? 0.86 : 0.92, offset: kind === "restore" ? 0.32 : 0.42 }, { opacity: 1 }],
+      { duration: dur, easing: AERO_OUT },
+    ],
+  ]);
   return run.done.then(() => {
     release(run);
     win.style.removeProperty("transform-origin");
+    win.style.removeProperty("will-change");
   });
 }
 
@@ -290,15 +339,19 @@ function aeroAway(level: MotionLevel, win: HTMLElement, g: Geometry, icon: IconS
     onLand?.();
     return Promise.resolve();
   }
-  aeroCentre(win, g);
+  const isFluid = level === "fluid";
+  // Close: hinge near lower-center (65%) with positive rotateX so the TOP edge
+  // tilts back / flips out away from the viewer (exact Windows 7 DWM close glide).
+  aeroPivot(win, g, kind === "minimize" ? 0.5 : 0.65);
   const to =
     kind === "minimize"
       ? aeroIconTransform(g, icon)
-      : `translateY(${level === "fluid" ? 10 : 6}px) scale(${level === "fluid" ? 0.96 : 0.98})`;
-  const t = { duration: kind === "minimize" ? AERO_MIN_MS : AERO_CLOSE_MS, easing: AERO_IN };
+      : `perspective(1000px) translate3d(0, ${isFluid ? 10 : 6}px, 0) rotateX(${isFluid ? 7 : 4}deg) scale(${isFluid ? 0.95 : 0.97})`;
+  const dur = kind === "minimize" ? AERO_MIN_MS : isFluid ? AERO_CLOSE_MS : AERO_CLOSE_BALANCED_MS;
+  const t = { duration: dur, easing: AERO_IN };
   const run = play([
-    [win, [{ transform: "none" }, { transform: to }], t],
-    [win, [{ opacity: 1 }, { opacity: kind === "minimize" ? 0.88 : 0.9, offset: 0.35 }, { opacity: 0 }], t],
+    [win, [{ transform: "perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scale(1)" }, { transform: to }], t],
+    [win, [{ opacity: 1 }, { opacity: kind === "minimize" ? 0.86 : 0.85, offset: 0.36 }, { opacity: 0 }], t],
     [win, [HOLD_SEEN, HOLD_SEEN], t],
   ]);
   return run.done.then(() => {
@@ -307,6 +360,7 @@ function aeroAway(level: MotionLevel, win: HTMLElement, g: Geometry, icon: IconS
     } finally {
       release(run);
       win.style.removeProperty("transform-origin");
+      win.style.removeProperty("will-change");
     }
   });
 }
@@ -314,19 +368,13 @@ function aeroAway(level: MotionLevel, win: HTMLElement, g: Geometry, icon: IconS
 /* ── Open ── */
 
 function openParts(level: MotionLevel, g: Geometry, win: HTMLElement, icon: IconSnap, full: boolean, windowOnly = false): Part[] {
-  if (level === "fluid") {
-    const frames = windowFrames(g, icon, OPEN_CURVE).map((f, k) =>
-      windowOnly ? { ...f, opacity: ramp(OPEN_CURVE[k], 0, 0.28) } : f
+  if (level === "fluid" || level === "balanced") {
+    const ps = level === "fluid" ? OPEN_CURVE : BALANCED_OPEN_CURVE;
+    const ms = level === "fluid" ? OPEN_MS : BALANCED_OPEN_MS;
+    const frames = windowFrames(g, icon, ps).map((f, k) =>
+      windowOnly ? { ...f, opacity: ramp(ps[k], 0, 0.28) } : f
     );
-    return [[win, spread(frames), { duration: OPEN_MS, ...LINEAR }]];
-  }
-  if (level === "balanced") {
-    const c = centres(g, icon);
-    const t = { duration: BALANCED_OPEN_MS, easing: BALANCED_OPEN };
-    return [
-      [win, [{ transform: c.small }, { transform: "none" }], t],
-      [win, [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }], t],
-    ];
+    return [[win, spread(frames), { duration: ms, ...LINEAR }]];
   }
   const t = { duration: BASIC_OPEN_MS, easing: BASIC_EASE };
   return [[win, [{ opacity: 0, transform: `scale(${full ? 0.92 : 0.94})` }, { opacity: 1, transform: "none" }], t]];
@@ -344,9 +392,12 @@ function frameWindow(level: MotionLevel, g: Geometry, win: HTMLElement, icon: Ic
     win.style.removeProperty("transform-origin");
     return () => {};
   }
-  win.style.transformOrigin =
-    level === "balanced" && icon ? centres(g, icon).origin : `50% ${g.view.y + g.view.h / 2 - g.el.y}px`;
-  if (full) pinView(win, g, level === "balanced" ? 28 : 0);
+  if (level === "balanced" && icon) {
+    win.style.removeProperty("transform-origin");
+  } else {
+    win.style.transformOrigin = `50% ${g.view.y + g.view.h / 2 - g.el.y}px`;
+    if (full) pinView(win, g, 0);
+  }
   win.classList.add("app-window--moving");
   return () => {
     if (framedBy.get(win) !== token) return;
@@ -371,27 +422,16 @@ function desktopOpenParts(level: MotionLevel, full: boolean): Part[] {
 
 function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boolean): { parts: Part[]; ghost: HTMLElement } {
   const desktop = desktopOpenParts(level, full);
-  if (level === "fluid") {
+  if (level === "fluid" || level === "balanced") {
+    const ps = level === "fluid" ? OPEN_CURVE : BALANCED_OPEN_CURVE;
+    const ms = level === "fluid" ? OPEN_MS : BALANCED_OPEN_MS;
     const { ghost, glyph } = ghostOf(icon, "0 0");
-    const t = { duration: OPEN_MS, ...LINEAR };
+    const t = { duration: ms, ...LINEAR };
     return {
       ghost,
       parts: [
-        [ghost, spread(ghostFrames(g, icon, OPEN_CURVE, (_, p) => 1 - ramp(p, 0.08, 0.42))), t],
-        [glyph, spread(glyphFrames(g, icon, OPEN_CURVE)), t],
-        ...desktop,
-      ],
-    };
-  }
-  if (level === "balanced") {
-    const { ghost } = ghostOf(icon, "50% 50%");
-    const c = centres(g, icon);
-    const t = { duration: BALANCED_OPEN_MS, easing: BALANCED_OPEN };
-    return {
-      ghost,
-      parts: [
-        [ghost, [{ transform: "none" }, { transform: c.big }], t],
-        [ghost, [{ opacity: 1 }, { opacity: 1, offset: 0.05 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], t],
+        [ghost, spread(ghostFrames(g, icon, ps, (_, p) => 1 - ramp(p, 0.08, 0.42))), t],
+        [glyph, spread(glyphFrames(g, icon, ps)), t],
         ...desktop,
       ],
     };
@@ -476,18 +516,21 @@ function closeFluid(
   icon: IconSnap,
   desktop: HTMLElement | null,
   windowOnly = false,
+  balanced = false,
 ): { parts: Part[]; ghost: HTMLElement | null } {
-  const ps = CLOSE_CURVE.map((p) => 1 - p);
+  const ps = (balanced ? BALANCED_CLOSE_CURVE : CLOSE_CURVE).map((p) => 1 - p);
   const boxes = ps.map((p) => lerpBox(icon.box, g.view, p));
   const winFrames = windowFrames(g, icon, ps).map((f, k) => ({
     ...f,
     ...HOLD_SEEN,
-    opacity: ramp(iconsAcross(boxes[k], icon), 1.25, 2.6),
+    opacity: windowOnly ? ramp(ps[k], 0, 0.28) : ramp(iconsAcross(boxes[k], icon), 1.25, 2.6),
   }));
-  const t = { duration: CLOSE_MS, ...LINEAR };
+  const t = { duration: balanced ? BALANCED_CLOSE_MS : CLOSE_MS, ...LINEAR };
   const parts: Part[] = [
     [win, spread(winFrames), t],
-    [desktop, spread(ps.map((p) => ({ transform: `scale(${1 + 0.08 * p})`, opacity: 1 - 0.85 * p }))), t],
+    balanced
+      ? [desktop, [{ opacity: 0.2 }, { opacity: 1 }], { duration: BALANCED_CLOSE_MS, easing: BALANCED_CLOSE }]
+      : [desktop, spread(ps.map((p) => ({ transform: `scale(${1 + 0.08 * p})`, opacity: 1 - 0.85 * p }))), t],
   ];
   if (windowOnly) return { ghost: null, parts };
   const { ghost, glyph } = ghostOf(icon, "0 0");
@@ -496,32 +539,6 @@ function closeFluid(
     0,
     [ghost, spread(ghostFrames(g, icon, ps, (r) => 1 - ramp(iconsAcross(r, icon), 1.7, 3.4))), t],
     [glyph, spread(glyphFrames(g, icon, ps)), t],
-  );
-  return { ghost, parts };
-}
-
-function closeBalanced(
-  g: Geometry,
-  win: HTMLElement,
-  icon: IconSnap,
-  desktop: HTMLElement | null,
-  windowOnly = false,
-): { parts: Part[]; ghost: HTMLElement | null } {
-  const c = centres(g, icon);
-  const t = { duration: BALANCED_CLOSE_MS, easing: BALANCED_CLOSE };
-  const parts: Part[] = [
-    [win, [{ transform: "none" }, { transform: c.small }], t],
-    [win, [{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0, offset: 0.92 }, { opacity: 0 }], t],
-    [win, [HOLD_SEEN, HOLD_SEEN], t],
-    [desktop, [{ opacity: 0.2 }, { opacity: 1 }], t],
-  ];
-  if (windowOnly) return { ghost: null, parts };
-  const { ghost } = ghostOf(icon, "50% 50%");
-  parts.splice(
-    3,
-    0,
-    [ghost, [{ transform: c.big }, { transform: "none" }], t],
-    [ghost, [{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1, offset: 0.86 }, { opacity: 1 }], t],
   );
   return { ghost, parts };
 }
@@ -567,9 +584,9 @@ export function closeMorph(
   const unframe = frameWindow(level, g, win, icon, full);
   let ghost: HTMLElement | null = null;
   let parts: Part[];
-  if (level === "fluid" && icon) ({ parts, ghost } = closeFluid(g, win, icon, desktop, windowOnly));
-  else if (level === "balanced" && icon) ({ parts, ghost } = closeBalanced(g, win, icon, desktop, windowOnly));
-  else parts = closeBasic(win, icon, desktop, full, windowOnly);
+  if ((level === "fluid" || level === "balanced") && icon) {
+    ({ parts, ghost } = closeFluid(g, win, icon, desktop, windowOnly, level === "balanced"));
+  } else parts = closeBasic(win, icon, desktop, full, windowOnly);
   const hides = !!ghost && !!icon && !windowOnly;
   if (hides) icon!.holder.style.visibility = "hidden";
   const run = play(parts);

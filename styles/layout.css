@@ -167,12 +167,6 @@ html.glass-fx .hubar {
   box-shadow: none;
 }
 
-.hubar:has(.hubar-block:hover),
-.hubar:not(.hubar--dual):hover,
-.hubar:has(:is(.hubar-item, .hubar-trigger, .hubar-nowplaying):focus-visible) {
-  z-index: 70;
-}
-
 .hubar-group {
   display: flex;
   align-items: center;

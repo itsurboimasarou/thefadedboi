@@ -541,31 +541,25 @@ export const noticeUi: Localized<{
 /* components/layout/ControlPanel.tsx */
 /* components/controls/BarMode.tsx */
 export const barModeUi: Localized<{
-  bars: string;
-  position: string;
-  shape: string;
-  hubar: string;
-  split: string;
-  aboutBars: string;
-  barsTip: string;
+  mode: string;
+  mono: string;
+  duo: string;
+  aboutMode: string;
+  modeTip: string;
 }> = {
   en: {
-    bars: "Bars",
-    position: "Block position",
-    shape: "Block style",
-    hubar: "HuBar (one bar)",
-    split: "Dual block",
-    aboutBars: "About bars",
-    barsTip: "HuBar keeps open apps and the status group on one bar. Dual block splits them in two: the Menu and open apps on one side, and status, music, clock and language on the other. Position and shape apply to both blocks.",
+    mode: "HuBar mode",
+    mono: "Mono (one bar)",
+    duo: "Duo (two blocks)",
+    aboutMode: "About HuBar modes",
+    modeTip: "Mono keeps Menu, open apps, and the status group on one HuBar. Duo splits HuBar into two blocks: Menu and open apps on one side, and status, music, clock, and language on the other.",
   },
   vi: {
-    bars: "Thanh",
-    position: "Vị trí khối",
-    shape: "Kiểu khối",
-    hubar: "HuBar (một thanh)",
-    split: "Khối đôi",
-    aboutBars: "Về thanh",
-    barsTip: "HuBar giữ các ứng dụng đang mở và nhóm trạng thái trên cùng một thanh. Khối đôi tách chúng làm hai: một bên là Menu và các ứng dụng đang mở, bên kia là trạng thái, nhạc, đồng hồ và ngôn ngữ. Vị trí và kiểu dáng áp dụng cho cả hai khối.",
+    mode: "Chế độ HuBar",
+    mono: "Mono (một thanh)",
+    duo: "Duo (hai khối)",
+    aboutMode: "Về chế độ HuBar",
+    modeTip: "Mono giữ Menu, ứng dụng đang mở và nhóm trạng thái trên cùng một thanh HuBar. Duo tách HuBar làm hai khối: một bên là Menu và các ứng dụng đang mở, bên kia là trạng thái, nhạc, đồng hồ và ngôn ngữ.",
   },
 };
 
@@ -725,6 +719,10 @@ export const launcherUi: Localized<{
   shuttingDownProgress: string;
   shuttingDown: string;
   powerOn: string;
+  searchPlaceholder: string;
+  clearSearch: string;
+  noResults: string;
+  powerOptions: string;
 }> = {
   en: {
     title: "Menu",
@@ -741,6 +739,10 @@ export const launcherUi: Localized<{
     shuttingDownProgress: "Shutting down…",
     shuttingDown: "You can now close this tab.",
     powerOn: "Power on",
+    searchPlaceholder: "Search programs and files",
+    clearSearch: "Clear search",
+    noResults: "No items match your search.",
+    powerOptions: "More options",
   },
   vi: {
     title: "Menu",
@@ -757,6 +759,10 @@ export const launcherUi: Localized<{
     shuttingDownProgress: "Đang tắt máy…",
     shuttingDown: "Bạn có thể đóng thẻ này.",
     powerOn: "Bật nguồn",
+    searchPlaceholder: "Tìm ứng dụng và công cụ",
+    clearSearch: "Xóa tìm kiếm",
+    noResults: "Không tìm thấy mục nào khớp.",
+    powerOptions: "Tùy chọn khác",
   },
 };
 

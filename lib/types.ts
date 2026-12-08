@@ -200,6 +200,7 @@ export interface ThemeDef {
   stars?: boolean;
   scheme?: "dark" | "light";
   shape?: "rounded" | "pill";
+  customBar?: boolean;
   accent?: { dark: AccentVariant; light?: AccentVariant };
   palettes?: ThemePalette[];
   windowMotion?: "aero";

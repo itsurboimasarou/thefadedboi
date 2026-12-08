@@ -36,12 +36,14 @@
   --app-blur: none;
   --app-shadow: 0 28px 70px rgb(0 0 0 / 0.42), var(--shadow);
   --app-shadow-back: 0 14px 34px rgb(0 0 0 / 0.3);
+  --tile-shadow: 0 6px 14px rgb(0 0 0 / 0.26);
   --app-close: #e5484d;
 }
 :root[data-theme="light"] {
   --app-solid: color-mix(in srgb, var(--ink) 2.5%, var(--bg));
   --app-shadow: 0 24px 60px rgb(30 60 100 / 0.16), var(--shadow);
   --app-shadow-back: 0 10px 28px rgb(30 60 100 / 0.1);
+  --tile-shadow: 0 5px 12px rgb(30 60 100 / 0.12);
 }
 
 html.glass-fx {
@@ -53,6 +55,7 @@ html.lite-mode {
   --app-blur: none;
   --app-shadow: none;
   --app-shadow-back: none;
+  --tile-shadow: none;
 }
 
 html:not(.compact) {
@@ -186,7 +189,7 @@ html.windowed .app-window--placed {
 /* Moving by the title bar. Nothing on it may start a drag of its own or a
    selection, or a quick move ends up dragging that instead (a native drag
    dropped on the tab strip opens a new browser window). */
-html.windowed .app-window:not(.app-window--max) > .app-bar { touch-action: none; }
+html.windowed .app-window > .app-bar { touch-action: none; }
 .app-bar,
 .app-resize {
   user-select: none;
@@ -288,6 +291,8 @@ html .app-window.app-window--moving {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: var(--app-solid);
+  will-change: transform, opacity;
+  contain: layout style;
 }
 
 /* The travelling copy of an icon. */
@@ -304,9 +309,11 @@ html .app-window.app-window--moving {
   transition: none;
   scale: none;
   translate: none;
-  box-shadow: var(--shadow);
+  box-shadow: var(--tile-shadow, var(--shadow));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  will-change: transform, opacity;
+  contain: layout style paint;
 }
 
 /* Held until the page veil lifts, the way the title wipe is. */
@@ -779,10 +786,6 @@ html.windowed .app-body {
   text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.2s;
-}
-.desktop-icon:hover {
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 /* The app is open: its icon became the window, and its place stays empty
    until the window is minimized or closed and shrinks back into it. */
@@ -802,12 +805,20 @@ html.windowed .app-body {
   border-radius: 17px;
   border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--glass-border));
   background: color-mix(in srgb, var(--accent) 18%, var(--bg));
-  box-shadow: var(--shadow);
+  box-shadow: var(--tile-shadow);
   color: var(--accent);
-  transition: scale 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
 }
-.desktop-icon:hover .desktop-icon-tile { scale: 1.06; border-color: var(--accent); }
-.desktop-icon:active .desktop-icon-tile { scale: 0.94; }
+.desktop-icon:hover .desktop-icon-tile {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 0 14px color-mix(in srgb, var(--accent) 38%, transparent),
+    var(--tile-shadow);
+}
+.desktop-icon:active .desktop-icon-tile { transform: scale(0.95) translateZ(0); }
 .desktop-icon--system .desktop-icon-tile {
   background: color-mix(in srgb, var(--ink) 10%, var(--bg));
   border-color: var(--glass-border);
@@ -1607,9 +1618,7 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   color: var(--ink);
   font: inherit;
   cursor: pointer;
-  transition: background 0.2s;
 }
-.launcher-app:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .launcher-app:disabled { opacity: 0.42; cursor: default; }
 .launcher-app:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .launcher-app .desktop-icon-tile.desktop-icon-tile {
@@ -1618,7 +1627,12 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   border-radius: 15px;
   box-shadow: none;
 }
-.launcher-app:hover:not(:disabled) .desktop-icon-tile { scale: 1.05; border-color: var(--accent); }
+.launcher-app:hover:not(:disabled) .desktop-icon-tile {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 0 12px color-mix(in srgb, var(--accent) 36%, transparent);
+}
 .launcher-tile--system.launcher-tile--system {
   background: color-mix(in srgb, var(--ink) 10%, var(--bg));
   border-color: var(--glass-border);
@@ -1862,12 +1876,12 @@ html:not(.windowed) .app-window {
 
 /* Content scrolls under the bar here, so it is near-solid unless glass is on
    to blur what passes behind it. */
-html:not(.windowed) .app-bar {
+html:not(.windowed) .app-window > .app-bar {
   position: sticky;
   top: 0;
   background: color-mix(in srgb, var(--app-solid) 96%, transparent);
 }
-html.glass-fx:not(.windowed) .app-bar {
+html.glass-fx:not(.windowed) .app-window > .app-bar {
   background: var(--chrome-bg);
   -webkit-backdrop-filter: var(--chrome-blur);
   backdrop-filter: var(--chrome-blur);
