@@ -134,6 +134,10 @@ export const setupUi: Localized<{
   doneTitle: string;
   doneBody: string;
   openAbout: string;
+  skipTitle: string;
+  skipBody: string;
+  skipConfirm: string;
+  skipCancel: string;
 }> = {
   en: {
     title: "Setup",
@@ -160,6 +164,10 @@ export const setupUi: Localized<{
     doneTitle: "You're all set",
     doneBody: "Have a look around. This guide is in About if you want it again.",
     openAbout: "Open About",
+    skipTitle: "Skip setup?",
+    skipBody: "Default settings will be kept for now. You can reopen this guide anytime from About, or adjust options in Customize and Controls.",
+    skipConfirm: "Skip setup",
+    skipCancel: "Continue setup",
   },
   vi: {
     title: "Thiết lập",
@@ -186,6 +194,10 @@ export const setupUi: Localized<{
     doneTitle: "Xong rồi!",
     doneBody: "Cứ thoải mái khám phá. Hướng dẫn này nằm trong mục Giới thiệu nếu bạn cần xem lại.",
     openAbout: "Mở Giới thiệu",
+    skipTitle: "Bỏ qua thiết lập?",
+    skipBody: "Trang sẽ giữ các thiết lập mặc định. Bạn có thể mở lại hướng dẫn này bất cứ lúc nào trong mục Giới thiệu, hoặc chỉnh trong Tùy biến và Điều khiển.",
+    skipConfirm: "Bỏ qua",
+    skipCancel: "Tiếp tục thiết lập",
   },
 };
 

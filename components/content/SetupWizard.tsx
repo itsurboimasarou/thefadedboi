@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Icon from "../ui/Icons";
 import SysWindow from "../layout/SysWindow";
+import ConfirmDialog from "./ConfirmDialog";
 import { EntranceMark } from "../layout/EntranceLoader";
 import LangSwitch from "../controls/LangSwitch";
 import ThemeToggle from "../controls/ThemeToggle";
@@ -48,6 +49,7 @@ export default function SetupWizard() {
 function Wizard() {
   const t = useLocalized(ui);
   const [at, setAt] = useState(0);
+  const [skipOpen, setSkipOpen] = useState(false);
   const step: Step = STEPS[at];
   const last = at === STEPS.length - 1;
   const n = TOUR.indexOf(step) + 1;
@@ -64,6 +66,17 @@ function Wizard() {
     closeSys("setup");
   }, []);
 
+  useEffect(() => {
+    if (skipOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (last) finish();
+      else setSkipOpen(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [skipOpen, last, finish]);
+
   const footer = (
     <div className="setup-foot">
       {n ? (
@@ -76,11 +89,12 @@ function Wizard() {
         <span aria-hidden="true" />
       )}
       <div className="setup-actions">
-        {at === 0 ? (
-          <button type="button" className="text-btn" onClick={finish}>
+        {!last && (
+          <button type="button" className="text-btn" onClick={() => setSkipOpen(true)}>
             {t.skip}
           </button>
-        ) : (
+        )}
+        {at > 0 && (
           <button type="button" className="btn btn--ghost btn--small" onClick={() => setAt(at - 1)}>
             {t.back}
           </button>
@@ -94,17 +108,31 @@ function Wizard() {
   );
 
   return (
-    <SysWindow icon="spark" title={t.title} onClose={finish} modal fixed className="setup-window" footer={footer}>
-      <StepCtx.Provider value={{ n, of: TOUR.length }}>
-        <div key={step} className={`setup-step setup-step--${step}`}>
-          {step === "welcome" && <Welcome />}
-          {step === "prefs" && <Prefs />}
-          {step === "motion" && <Motion />}
-          {step === "desktop" && <Desktop />}
-          {step === "done" && <Done onAbout={() => { finish(); openSys("about"); }} />}
-        </div>
-      </StepCtx.Provider>
-    </SysWindow>
+    <>
+      <SysWindow icon="spark" title={t.title} onClose={() => setSkipOpen(true)} closable={false} modal fixed className="setup-window" footer={footer}>
+        <StepCtx.Provider value={{ n, of: TOUR.length }}>
+          <div key={step} className={`setup-step setup-step--${step}`}>
+            {step === "welcome" && <Welcome />}
+            {step === "prefs" && <Prefs />}
+            {step === "motion" && <Motion />}
+            {step === "desktop" && <Desktop />}
+            {step === "done" && <Done onAbout={() => { finish(); openSys("about"); }} />}
+          </div>
+        </StepCtx.Provider>
+      </SysWindow>
+      <ConfirmDialog
+        open={skipOpen}
+        title={t.skipTitle}
+        message={t.skipBody}
+        confirmLabel={t.skipConfirm}
+        cancelLabel={t.skipCancel}
+        onConfirm={() => {
+          setSkipOpen(false);
+          finish();
+        }}
+        onClose={() => setSkipOpen(false)}
+      />
+    </>
   );
 }
 
