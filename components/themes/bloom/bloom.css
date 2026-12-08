@@ -105,7 +105,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.bl-branch--twig { stroke-width: 3.8px; }
 .bl-branch--fg { stroke-width: 6.5px; opacity: 0.92; }
+.bl-branch--fg-twig { stroke-width: 4.5px; }
 .bl-petal-soft { fill: var(--bl-petal-soft); }
 .bl-petal-deep { fill: var(--bl-petal-deep); }
 .bl-stamen { fill: var(--bl-stamen); opacity: 0.85; }
@@ -166,23 +168,34 @@
     border-color: transparent;
     background: color-mix(in srgb, var(--accent) 20%, var(--bg));
     color: var(--accent);
-    box-shadow: 0 10px 24px rgb(60 22 36 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.14);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease, background-color 0.2s ease, color 0.2s ease;
+    box-shadow: 0 6px 14px rgb(60 22 36 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.14);
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
   }
   &[data-theme="light"] .desktop-icon-tile {
     background: color-mix(in srgb, var(--accent) 13%, #ffffff);
-    box-shadow: 0 10px 22px rgb(120 48 72 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.85);
+    box-shadow: 0 6px 12px rgb(120 48 72 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.85);
   }
   .desktop-icon:hover .desktop-icon-tile {
-    border-radius: 14px 24px 14px 24px;
-    background: var(--accent);
-    color: var(--accent-contrast);
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+      0 0 14px color-mix(in srgb, var(--accent) 34%, transparent),
+      0 6px 14px rgb(60 22 36 / 0.2);
+  }
+  &[data-theme="light"] .desktop-icon:hover .desktop-icon-tile {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+      0 0 14px color-mix(in srgb, var(--accent) 30%, transparent),
+      0 6px 12px rgb(120 48 72 / 0.12);
   }
   .launcher-app .desktop-icon-tile.desktop-icon-tile {
     border-radius: 20px 9px 20px 9px;
   }
   .launcher-app:hover:not(:disabled) .desktop-icon-tile {
-    border-radius: 11px 18px 11px 18px;
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+      0 0 12px color-mix(in srgb, var(--accent) 32%, transparent);
   }
   .app-bar-icon {
     border-radius: 10px 5px 10px 5px;

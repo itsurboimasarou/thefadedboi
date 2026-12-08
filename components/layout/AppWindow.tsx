@@ -23,7 +23,7 @@ import { isWindowed, useWindowed } from "@/lib/functions/useWindowed";
 import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
 import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
 import { appScroller, isDocScroller, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
-import { calmMotion, closeMorph, homeIcon, isSwitching, motionMode, openMorph, resumeOpen, takeLaunch } from "@/lib/functions/morph";
+import { calmMotion, closeMorph, homeIcon, isSwitching, motionMode, openMorph, resumeOpen, takeLaunch, taskbarIcon } from "@/lib/functions/morph";
 
 export const appMaxKey = (href: string) => `app-max:${href}`;
 
@@ -60,6 +60,7 @@ const isFullScreen = () => !isWindowed();
 
 const INTERACTIVE = "button, a, input, select, textarea, [role='radiogroup'], [role='tablist']";
 const DRAG_SLOP = 4;
+const UNMAX_SLOP = 6;
 const KEEP_X = 140;
 const KEEP_Y = 56;
 const MIN_W = 360;
@@ -194,12 +195,15 @@ export default function AppWindow({
       if (wasAway.current) return;
       wasAway.current = true;
       if (calmMotion() || isFullScreen()) return;
-      closeMorph(win, homeIcon(app), false, undefined, closing ? "close" : "minimize");
+      const isAero = document.documentElement.dataset.windowMotion === "aero";
+      const target = isAero && !closing ? taskbarIcon(app) : homeIcon(app);
+      closeMorph(win, target, false, undefined, closing ? "close" : "minimize");
       return;
     }
     if (!wasAway.current) return;
     wasAway.current = false;
-    const from = takeLaunch(app) ?? homeIcon(app);
+    const isAero = document.documentElement.dataset.windowMotion === "aero";
+    const from = takeLaunch(app) ?? (isAero ? taskbarIcon(app) : homeIcon(app));
     if (from && !calmMotion()) {
       launchRef.current = from;
       launchKindRef.current = "restore";
@@ -329,6 +333,7 @@ export default function AppWindow({
     sy: number;
     from: Rect;
     to: Rect;
+    fromMax: boolean;
     active: boolean;
     raf: number;
   } | null>(null);
@@ -348,11 +353,22 @@ export default function AppWindow({
 
   const begin = (e: PointerEvent<HTMLElement>, kind: "move" | Edge) => {
     const win = winRef.current;
-    if (!win || !slot || full || max || e.button !== 0) return;
+    if (!win || !slot || full || e.button !== 0) return;
+    if (max && kind !== "move") return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const from = rectOf(win);
-    const g = { id: e.pointerId, kind, sx: e.clientX, sy: e.clientY, from, to: from, active: false, raf: 0 };
+    const g = {
+      id: e.pointerId,
+      kind,
+      sx: e.clientX,
+      sy: e.clientY,
+      from,
+      to: from,
+      fromMax: max,
+      active: false,
+      raf: 0,
+    };
     gesture.current = g;
     if (kind !== "move") activate(g);
   };
@@ -373,6 +389,36 @@ export default function AppWindow({
     const dx = e.clientX - g.sx;
     const dy = e.clientY - g.sy;
     if (!g.active) {
+      if (g.fromMax) {
+        if (dy < UNMAX_SLOP) return;
+        const maxRect = g.from;
+        const rx = Math.min(Math.max((g.sx - maxRect.x) / Math.max(maxRect.w, 1), 0), 1);
+        const row = barRef.current?.querySelector<HTMLElement>(".app-bar-row");
+        const grabY = g.sy - (row ? row.getBoundingClientRect().top : maxRect.y);
+        flushSync(() => setting.set(false));
+        const restoredBarH = barRef.current?.offsetHeight ?? 36;
+        const barY = Math.min(Math.max(grabY, 10), Math.max(restoredBarH - 6, 10));
+        const base = slot?.rect ?? rectOf(win);
+        const restored = fitRect({
+          x: e.clientX - rx * base.w,
+          y: e.clientY - barY,
+          w: base.w,
+          h: base.h,
+        });
+        g.fromMax = false;
+        g.from = restored;
+        g.to = restored;
+        g.sx = e.clientX;
+        g.sy = e.clientY;
+        g.active = true;
+        win.style.removeProperty("transform");
+        paintRect(win, restored);
+        flushSync(() => {
+          wm.place(app, restored);
+          setHandling("move");
+        });
+        return;
+      }
       if (Math.hypot(dx, dy) < DRAG_SLOP) return;
       activate(g);
     }

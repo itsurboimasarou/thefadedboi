@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import Icon from "../ui/Icons";
 import StatusClock from "../widgets/StatusClock";
 import StatusBadge from "../widgets/StatusBadge";
@@ -19,13 +19,19 @@ import { useServerApps } from "@/lib/functions/useServerApps";
 import { useLocalized } from "@/lib/i18n";
 import { launcherUi } from "@/lib/ui-strings";
 import { navItems, type NavItem } from "@/lib/configs/nav.config";
+import { useLook } from "@/lib/look";
+import { motionMode } from "@/lib/motion";
 import StackLink from "./StackLink";
 import { useActiveApp, useWindows } from "./WindowManager";
 
 const itemsByHref = new Map(navItems.filter((i) => i.href !== "/").map((i) => [i.href, i]));
+const AERO_PEEK_DELAY = 380;
 
 export default function HuBar({ split = false }: { split?: boolean }) {
   const lang = useLang();
+  const look = useLook();
+  const cyberBar = look === "cyber";
+  const dual = !cyberBar && split;
   const pathname = useActiveApp();
   const { wins, showDesktop, desktopShown } = useWindows();
   const lt = useLocalized(launcherUi);
@@ -49,19 +55,48 @@ export default function HuBar({ split = false }: { split?: boolean }) {
 
   const railRef = useRef<HTMLElement>(null);
   const startRef = useRef<HTMLDivElement>(null);
-  const indicator = useHuBarIndicator(startRef, pathname, vertical, split, openKey);
+  const peekTimer = useRef<number | undefined>(undefined);
+  const indicator = useHuBarIndicator(startRef, pathname, vertical, dual, openKey);
   useHuBarMeasure(railRef);
   useHuBarFit(railRef);
   const { hidden, touchMode, railHandlers, hotzoneHandlers } = useHuBarAutoHide(effectiveDock, pinned);
   useBarGestures(railRef, effectiveDock, compact, () => showDesktop(false));
   const desktopLabel = desktopShown ? lt.restoreWindows : lt.showDesktop;
+  const hasVisibleWin = wins.some((w) => !w.minimized && !w.closing);
+
+  const clearPeek = () => {
+    if (peekTimer.current !== undefined) {
+      window.clearTimeout(peekTimer.current);
+      peekTimer.current = undefined;
+    }
+    document.documentElement.classList.remove("aero-peek");
+  };
+
+  const startPeek = () => {
+    if (look !== "cyber" || compact || desktopShown) return;
+    if (!hasVisibleWin && !document.querySelector(".sys-window")) return;
+    const mode = motionMode();
+    if (mode === "off" || mode === "basic" || document.documentElement.classList.contains("lite-mode")) return;
+    clearPeek();
+    peekTimer.current = window.setTimeout(() => {
+      peekTimer.current = undefined;
+      document.documentElement.classList.add("aero-peek");
+    }, AERO_PEEK_DELAY);
+  };
+
+  useEffect(() => {
+    if (look !== "cyber" || compact || desktopShown) clearPeek();
+  }, [look, compact, desktopShown]);
+
+  useEffect(() => clearPeek, []);
 
   const className = [
     "hubar",
-    split && "hubar--dual",
+    cyberBar && "hubar--cyber",
+    dual && "hubar--dual",
     `hubar--nav-${navAlign}`,
     `hubar--${effectiveDock}`,
-    `hubar--${shape}`,
+    !cyberBar && `hubar--${shape}`,
     hidden && "hubar--hidden",
     pinned && "hubar--pinned",
   ].filter(Boolean).join(" ");
@@ -77,7 +112,7 @@ export default function HuBar({ split = false }: { split?: boolean }) {
       )}
       <nav ref={railRef} className={className} aria-label="Primary" {...railHandlers}>
         <div
-          className={`hubar-group hubar-group--start${split ? " hubar-block hubar-block--start" : ""}`}
+          className={`hubar-group hubar-group--start${dual ? " hubar-block hubar-block--start" : ""}`}
           ref={startRef}
         >
           <HuBarTrigger />
@@ -127,7 +162,7 @@ export default function HuBar({ split = false }: { split?: boolean }) {
             </>
           )}
         </div>
-        <div className={`hubar-group hubar-group--end${split ? " hubar-block hubar-block--end" : ""}`}>
+        <div className={`hubar-group hubar-group--end${dual ? " hubar-block hubar-block--end" : ""}`}>
           <StatusBadge tip={vertical} />
           <PerfIndicator variant="icon" />
           <NowPlaying />
@@ -139,7 +174,13 @@ export default function HuBar({ split = false }: { split?: boolean }) {
             aria-pressed={desktopShown}
             aria-label={desktopLabel}
             data-tip={desktopLabel}
-            onClick={() => showDesktop()}
+            onMouseEnter={startPeek}
+            onMouseLeave={clearPeek}
+            onBlur={clearPeek}
+            onClick={() => {
+              clearPeek();
+              showDesktop();
+            }}
           />
         </div>
       </nav>

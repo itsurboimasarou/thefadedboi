@@ -24,9 +24,12 @@ function veilOffset(dir: StackDir, progress: number): number {
 export default function PageStackTransition({ children }: { children: ReactNode }) {
   const wm = useWindows();
   const active = useActiveApp();
-  const [drag, setDrag] = useState<{ dir: StackDir; progress: number; settle: boolean } | null>(null);
+  const [drag, setDrag] = useState<{ dir: StackDir; settle: boolean } | null>(null);
   const [reveal, setReveal] = useState<StackDir | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const dragAt = useRef<number>(100);
+  const dragging = useRef(false);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -36,12 +39,24 @@ export default function PageStackTransition({ children }: { children: ReactNode 
     canGo: (d) => !reveal && !!target(d),
     onDrag: (d, progress) => {
       if (motionDisabled()) return;
-      setDrag({ dir: d, progress, settle: false });
+      const pct = veilOffset(d, progress);
+      dragAt.current = pct;
+      if (veilRef.current) {
+        veilRef.current.style.setProperty("--stack-at", `${pct}%`);
+      }
+      if (!dragging.current) {
+        dragging.current = true;
+        setDrag({ dir: d, settle: false });
+      }
     },
     onEnd: (d, _progress, commit) => {
+      dragging.current = false;
       const href = target(d);
       if (!commit || !href) {
-        setDrag((cur) => (cur ? { ...cur, progress: 0, settle: true } : null));
+        const endPct = veilOffset(d, 0);
+        dragAt.current = endPct;
+        if (veilRef.current) veilRef.current.style.setProperty("--stack-at", `${endPct}%`);
+        setDrag((cur) => (cur ? { ...cur, settle: true } : null));
         timers.current.push(setTimeout(() => setDrag(null), SETTLE_MS));
         return;
       }
@@ -51,7 +66,10 @@ export default function PageStackTransition({ children }: { children: ReactNode 
         wm.launch(href);
         return;
       }
-      setDrag({ dir: d, progress: 1, settle: true });
+      const endPct = veilOffset(d, 1);
+      dragAt.current = endPct;
+      if (veilRef.current) veilRef.current.style.setProperty("--stack-at", `${endPct}%`);
+      setDrag({ dir: d, settle: true });
       timers.current.push(
         setTimeout(() => {
           wm.launch(href);
@@ -97,11 +115,12 @@ export default function PageStackTransition({ children }: { children: ReactNode 
       {children}
       {visible && (
         <div
+          ref={veilRef}
           className="stack-veil"
           data-phase={drag ? "drag" : "reveal"}
           data-dir={drag ? drag.dir : reveal ?? "up"}
           data-settle={drag?.settle ? "" : undefined}
-          style={drag ? ({ "--stack-at": `${veilOffset(drag.dir, drag.progress)}%` } as React.CSSProperties) : undefined}
+          style={drag ? ({ "--stack-at": `${dragAt.current}%` } as React.CSSProperties) : undefined}
           aria-hidden="true"
         />
       )}

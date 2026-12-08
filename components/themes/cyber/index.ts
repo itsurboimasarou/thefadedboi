@@ -13,6 +13,8 @@ const cyber: ThemeDef = {
   },
   preview: { dark: previewDark, light: previewLight },
   backdrop: true,
+  shape: "rounded",
+  customBar: true,
   accent: {
     dark: { accent: "#82c8ff", soft: "#bee2ff", contrast: "#061e36" },
     light: { accent: "#1b74d1", soft: "#4ba0f2", contrast: "#ffffff" },

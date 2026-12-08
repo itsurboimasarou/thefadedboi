@@ -112,10 +112,16 @@ html:where(.compact) {
 }
 
 :where(html:not(.windowed)) .stack-veil[data-phase="drag"] {
-  transform: translateX(var(--stack-at, 100%));
+  transform: translate3d(var(--stack-at, 100%), 0, 0);
 }
 :where(html:not(.windowed)) .stack-veil[data-phase="drag"][data-settle] {
   transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Pause live bar backdrop blur during mobile app morphs & edge swipes so
+   mobile GPUs composite pure transform/opacity at full refresh rate. */
+html.compact:is(.app-morphing, .stack-swiping) :is(.hubar, .statusbar) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 /* Status specifically sits beside the "At a glance" title instead of
    its own grid row — an inline flex item there, not a block row. */

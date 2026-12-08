@@ -68,6 +68,7 @@ function AppShell({ pageProps }: AppProps) {
   useTips();
   useCyberScrollbars();
   const barMode = useBarMode();
+  const customBar = !!useLookTheme().customBar;
   const themeColor = useThemeColor();
   const changelog: string = (pageProps as { changelog?: string }).changelog ?? "";
   const setupOpen = useSysOpen("setup");
@@ -118,7 +119,7 @@ function AppShell({ pageProps }: AppProps) {
         </main>
         <Desktop />
       </div>
-      <HuBar split={barMode === "split"} />
+      <HuBar split={!customBar && barMode === "duo"} />
       <StatusBar />
       <ControlPanel changelog={changelog} />
       {onboarded && !setupOpen && <SeasonBulletin />}

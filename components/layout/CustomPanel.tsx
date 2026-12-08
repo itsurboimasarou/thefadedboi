@@ -5,7 +5,6 @@ import ThemeToggle, { AutoThemeToggle } from "../controls/ThemeToggle";
 import { useLiteMode } from "../controls/LiteMode";
 import StarToggle, { StarRateControl, useSkyAllowed, useSkyUi, useStars } from "../controls/StarMode";
 import GlassToggle, { GlassTintControl, useGlass } from "../controls/GlassMode";
-import { useBarMode } from "../controls/BarMode";
 import ShapeControl from "../controls/HuBarShape";
 import BoxToneControl from "../controls/BoxTone";
 import {
@@ -62,7 +61,7 @@ import PerfIndicator from "../widgets/PerfIndicator";
 import { useInert } from "@/lib/functions/useInert";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { useLocalized } from "@/lib/i18n";
-import { controlPanelUi as ui, customPanelUi, accentBgUi, barModeUi, prsmUi, entranceUi, glassUi, lookUi, boxToneUi } from "@/lib/ui-strings";
+import { controlPanelUi as ui, customPanelUi, accentBgUi, prsmUi, entranceUi, glassUi, lookUi, boxToneUi } from "@/lib/ui-strings";
 
 const BACKDROPS: BackdropChoice[] = ["none", "gradient", "luminated"];
 
@@ -96,7 +95,6 @@ export default function CustomPanel({
   const et = useLocalized(entranceUi);
   const gt = useLocalized(glassUi);
   const bgT = useLocalized(accentBgUi);
-  const barT = useLocalized(barModeUi);
   const { t: starT, icon: skyIcon } = useSkyUi();
   const lookT = useLocalized(lookUi);
   const boxToneT = useLocalized(boxToneUi);
@@ -139,7 +137,6 @@ export default function CustomPanel({
     label: backdropLabels[k],
     icon: backdropIcons[k],
   }));
-  const split = useBarMode() === "split";
   const glassOn = useGlass() !== "off";
   const starsOn = useStars();
   const skyOn = useSkyAllowed();
@@ -433,8 +430,8 @@ export default function CustomPanel({
           {tab === "identity" && (
             <>
               <Card
-                icon={split ? "box" : "shapeRounded"}
-                title={split ? barT.shape : t.huBarShape}
+                icon="shapeRounded"
+                title={t.huBarShape}
                 control={<ShapeControl />}
               >
                 {forcedShape && <p className="cz-note cz-note--flush">{lookT.shapeNote}</p>}

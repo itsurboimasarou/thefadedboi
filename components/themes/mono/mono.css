@@ -649,6 +649,7 @@
 :root[data-look="mono"] {
   --app-line: var(--ink);
   --app-shadow: 8px 8px 0 0 var(--ink);
+  --tile-shadow: var(--shadow);
   --app-solid: var(--bg);
 
   &.windowed .app-window { border-width: 2px; }
@@ -658,6 +659,14 @@
   .box--menu > .box-menu-inner > .box-heading { border-bottom-width: 2px; }
   :is(.app-bar-icon, .app-bar-btn, .box-menu-item, .desktop-icon, .desktop-icon-tile) { border-radius: 0; }
   .desktop-icon-tile { border: 2px solid var(--ink); background: var(--bg); color: var(--ink); }
+  .desktop-icon:hover .desktop-icon-tile,
+  .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink), var(--tile-shadow);
+  }
+  .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+    box-shadow: 0 0 0 1px var(--ink);
+  }
   .control-panel .panel-title > .icn { --tile: var(--ink); border-radius: 0; color: var(--bg); }
   .app-bar-icon { background: var(--ink); color: var(--bg); }
   .app-bar-name { font-family: var(--font-display); }

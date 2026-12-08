@@ -1,16 +1,22 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "../ui/Icons";
 import { useWindows } from "./WindowManager";
 import { setLiteMode, useLiteMode } from "../controls/LiteMode";
 import { setThemeMode, useResolvedTheme } from "../controls/ThemeToggle";
-import { useForcedScheme } from "@/lib/look";
+import { useForcedScheme, useLook } from "@/lib/look";
+import { useLang } from "../controls/LangSwitch";
 import { useLocalized } from "@/lib/i18n";
 import { desktopUi, launcherUi as ui } from "@/lib/ui-strings";
+import { navItems } from "@/lib/configs/nav.config";
+import { siteName } from "@/lib/configs/site.config";
+import { useServerApps } from "@/lib/functions/useServerApps";
 import { openSys } from "@/lib/sysWindows";
 import { toggleControlPanel, toggleCustomPanel, toggleMusicPlayer } from "@/lib/panels";
 import { useInert } from "@/lib/functions/useInert";
 import { playCyberSoundAndWait } from "../themes/cyber/sound";
+
+const PINNED_APPS = navItems.filter((i) => i.href !== "/");
 
 interface ActionEntry {
   key: string;
@@ -18,7 +24,8 @@ interface ActionEntry {
   label: string;
   active?: boolean;
   disabled?: boolean;
-  run: () => void;
+  plain?: boolean;
+  run: (el?: HTMLElement | null) => void;
 }
 
 export default function Launcher({
@@ -32,12 +39,19 @@ export default function Launcher({
 }) {
   const t = useLocalized(ui);
   const d = useLocalized(desktopUi);
+  const lang = useLang();
+  const look = useLook();
+  const isCyber = look === "cyber";
   const wm = useWindows();
+  const serverApps = useServerApps();
   const light = useResolvedTheme() === "light";
   const lite = useLiteMode();
   const schemeLocked = !!useForcedScheme();
   const panelRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   useInert(panelRef, !open);
+  const [query, setQuery] = useState("");
+  const [powerMenuOpen, setPowerMenuOpen] = useState(false);
   const [shutdownPhase, setShutdownPhase] = useState<"idle" | "closing" | "off">("idle");
   const shutdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -45,8 +59,16 @@ export default function Launcher({
     if (shutdownTimerRef.current) clearTimeout(shutdownTimerRef.current);
   }, []);
 
+  useEffect(() => {
+    if (!open) {
+      setQuery("");
+      setPowerMenuOpen(false);
+    }
+  }, [open]);
+
   const shutDown = async () => {
     if (shutdownPhase !== "idle") return;
+    setPowerMenuOpen(false);
     onClose();
     wm.closeAll();
     document.querySelectorAll("audio, video").forEach((m) => (m as HTMLMediaElement).pause());
@@ -88,6 +110,7 @@ export default function Launcher({
       icon: light ? "sun" : "moon",
       label: light ? t.lightMode : t.darkMode,
       disabled: schemeLocked,
+      plain: true,
       run: () => setThemeMode(light ? "dark" : "light"),
     },
     {
@@ -95,6 +118,7 @@ export default function Launcher({
       icon: "bolt",
       label: t.liteMode,
       active: lite,
+      plain: true,
       run: () => setLiteMode(!lite),
     },
     {
@@ -102,6 +126,7 @@ export default function Launcher({
       icon: "display",
       label: wm.desktopShown ? t.restoreWindows : t.showDesktop,
       active: wm.desktopShown,
+      plain: true,
       run: () => {
         onClose();
         wm.showDesktop();
@@ -112,12 +137,47 @@ export default function Launcher({
       icon: "close",
       label: t.closeAll,
       disabled: openCount === 0,
+      plain: true,
       run: () => {
         onClose();
         wm.closeAll();
       },
     },
   ];
+
+  const startApps: ActionEntry[] = useMemo(() => {
+    const all = [...PINNED_APPS, ...serverApps];
+    return all.map((item) => ({
+      key: `app:${item.href}`,
+      icon: item.icon,
+      label: item.label[lang],
+      active: wm.focused === item.href,
+      run: (el?: HTMLElement | null) => {
+        onClose();
+        wm.launch(item.href, { from: el });
+      },
+    }));
+  }, [lang, onClose, serverApps, wm]);
+
+  const trimmedQuery = query.trim().toLowerCase();
+  const searchResults = useMemo(() => {
+    if (!trimmedQuery) return [];
+    const pool: ActionEntry[] = [
+      ...startApps,
+      ...tools,
+      ...quick.filter((q) => !q.disabled),
+      {
+        key: "changelog",
+        icon: "blog",
+        label: t.changelog,
+        run: () => {
+          onClose();
+          onChangelog();
+        },
+      },
+    ];
+    return pool.filter((item) => item.label.toLowerCase().includes(trimmedQuery));
+  }, [trimmedQuery, startApps, tools, quick, t.changelog, onClose, onChangelog]);
 
   const tile = (e: ActionEntry, plain?: boolean) => (
     <button
@@ -127,7 +187,7 @@ export default function Launcher({
       data-entry={e.key}
       aria-pressed={e.active !== undefined ? e.active : undefined}
       disabled={e.disabled}
-      onClick={e.run}
+      onClick={() => e.run()}
     >
       <span className={`desktop-icon-tile${e.active ? "" : " launcher-tile--system"}`} aria-hidden="true">
         <Icon name={e.icon} size={24} weight="Filled" plain={plain} />
@@ -135,6 +195,236 @@ export default function Launcher({
       <span className="launcher-app-label">{e.label}</span>
     </button>
   );
+
+  const shutdownPortal =
+    shutdownPhase !== "idle" &&
+    typeof document !== "undefined" &&
+    createPortal(
+      <div
+        className={`shutdown-veil${shutdownPhase === "closing" ? " shutdown-veil--closing" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.shutDown}
+      >
+        <div className="shutdown-box">
+          {shutdownPhase === "closing" ? (
+            <div className="shutdown-progress">
+              <span className="shutdown-spinner" aria-hidden="true" />
+              <span className="shutdown-msg">{t.shuttingDownProgress}</span>
+            </div>
+          ) : (
+            <>
+              <span className="shutdown-msg">{t.shuttingDown}</span>
+              <button
+                type="button"
+                className="shutdown-wake"
+                onClick={() => window.location.reload()}
+              >
+                <Icon name="power" size={20} />
+                <span>{t.powerOn}</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>,
+      document.body
+    );
+
+  if (isCyber) {
+    return (
+      <div
+        id="launcher-panel"
+        ref={panelRef}
+        className={`control-panel launcher-panel w7-start${open ? " control-panel--open" : ""}`}
+        role="dialog"
+        aria-label={t.title}
+      >
+        <div className="w7-start-shell">
+          <div className="w7-start-left">
+            <div className="w7-start-programs">
+              {trimmedQuery ? (
+                searchResults.length > 0 ? (
+                  <div className="w7-start-list">
+                    {searchResults.map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        className="w7-start-prog"
+                        onClick={(ev) => item.run(ev.currentTarget)}
+                      >
+                        <span className="w7-start-prog-icon" aria-hidden="true">
+                          <Icon name={item.icon} size={28} weight="Filled" plain={item.plain} />
+                        </span>
+                        <span className="w7-start-prog-label">{item.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="w7-start-empty">{t.noResults}</p>
+                )
+              ) : (
+                <div className="w7-start-list">
+                  {tools.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className="w7-start-prog"
+                      onClick={(ev) => item.run(ev.currentTarget)}
+                    >
+                      <span className="w7-start-prog-icon" aria-hidden="true">
+                        <Icon name={item.icon} size={30} weight="Filled" />
+                      </span>
+                      <span className="w7-start-prog-label">{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="w7-start-search">
+              <input
+                ref={searchRef}
+                type="text"
+                className="w7-start-search-input"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && searchResults.length > 0) {
+                    e.preventDefault();
+                    searchResults[0].run();
+                  }
+                }}
+                placeholder={t.searchPlaceholder}
+                aria-label={t.searchPlaceholder}
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className="w7-start-search-btn"
+                  aria-label={t.clearSearch}
+                  onClick={() => {
+                    setQuery("");
+                    searchRef.current?.focus();
+                  }}
+                >
+                  <Icon name="close" size={13} plain />
+                </button>
+              ) : (
+                <span className="w7-start-search-icon" aria-hidden="true">
+                  <Icon name="search" size={14} plain />
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="w7-start-right">
+            <button
+              type="button"
+              className="w7-start-pfp"
+              aria-label={siteName}
+              onClick={() => {
+                onClose();
+                openSys("about");
+              }}
+            >
+              <span className="w7-start-pfp-avatar" aria-hidden="true">
+                <Icon name="user" size={40} />
+              </span>
+              <span className="w7-start-pfp-frame" aria-hidden="true" />
+            </button>
+
+            <div className="w7-start-places">
+              <button
+                type="button"
+                className="w7-start-place w7-start-place--user"
+                onClick={(ev) => {
+                  onClose();
+                  wm.launch("/about", { from: ev.currentTarget });
+                }}
+              >
+                {siteName}
+              </button>
+              {quick.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`w7-start-place${item.active ? " w7-start-place--on" : ""}`}
+                  aria-pressed={item.active !== undefined ? item.active : undefined}
+                  disabled={item.disabled}
+                  onClick={() => item.run()}
+                >
+                  <span>{item.label}</span>
+                  {item.active && <span className="w7-start-place-dot" aria-hidden="true" />}
+                </button>
+              ))}
+              <div className="w7-start-rule" aria-hidden="true" />
+              <button
+                type="button"
+                className="w7-start-place"
+                onClick={() => {
+                  onClose();
+                  onChangelog();
+                }}
+              >
+                {t.changelog}
+              </button>
+            </div>
+
+            <div className="w7-start-power-wrap">
+              {powerMenuOpen && (
+                <div className="w7-start-power-menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="w7-start-power-item"
+                    onClick={() => {
+                      setPowerMenuOpen(false);
+                      onClose();
+                      wm.showDesktop();
+                    }}
+                  >
+                    {wm.desktopShown ? t.restoreWindows : t.showDesktop}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="w7-start-power-item"
+                    disabled={openCount === 0}
+                    onClick={() => {
+                      setPowerMenuOpen(false);
+                      onClose();
+                      wm.closeAll();
+                    }}
+                  >
+                    {t.closeAll}
+                  </button>
+                </div>
+              )}
+              <div className="w7-start-power">
+                <button
+                  type="button"
+                  className="w7-start-power-main"
+                  onClick={shutDown}
+                >
+                  <Icon name="power" size={14} plain />
+                  <span>{t.shutDown}</span>
+                </button>
+                <button
+                  type="button"
+                  className="w7-start-power-more"
+                  aria-label={t.powerOptions}
+                  aria-expanded={powerMenuOpen}
+                  onClick={() => setPowerMenuOpen((v) => !v)}
+                >
+                  <span className="w7-start-power-arrow" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {shutdownPortal}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -178,38 +468,7 @@ export default function Launcher({
           {t.shutDown}
         </button>
       </div>
-      {shutdownPhase !== "idle" &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            className={`shutdown-veil${shutdownPhase === "closing" ? " shutdown-veil--closing" : ""}`}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t.shutDown}
-          >
-            <div className="shutdown-box">
-              {shutdownPhase === "closing" ? (
-                <div className="shutdown-progress">
-                  <span className="shutdown-spinner" aria-hidden="true" />
-                  <span className="shutdown-msg">{t.shuttingDownProgress}</span>
-                </div>
-              ) : (
-                <>
-                  <span className="shutdown-msg">{t.shuttingDown}</span>
-                  <button
-                    type="button"
-                    className="shutdown-wake"
-                    onClick={() => window.location.reload()}
-                  >
-                    <Icon name="power" size={20} />
-                    <span>{t.powerOn}</span>
-                  </button>
-                </>
-              )}
-            </div>
-          </div>,
-          document.body
-        )}
+      {shutdownPortal}
     </div>
   );
 }

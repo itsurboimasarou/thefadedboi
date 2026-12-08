@@ -2303,16 +2303,16 @@ body:has(.hubar--bottom.hubar--hidden) .gallery-pillbar {
   transform: translateY(0);
 }
 
-/* Dual block: each panel opens against the block that summons it --
+/* Duo mode: each panel opens against the block that summons it --
    Customization by the logo, Controls and the player by the clock and
    now-playing at the other end. */
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) :is(#custom-panel, #launcher-panel) {
+html:not([data-look="cyber"])[data-bar-mode="duo"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) :is(#custom-panel, #launcher-panel) {
   --panel-ox: left;
   left: 16px;
   right: auto;
   margin-inline: 0;
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) :is(#control-panel, #music-player) {
+html:not([data-look="cyber"])[data-bar-mode="duo"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar--bottom)) :is(#control-panel, #music-player) {
   --panel-ox: right;
   left: auto;
   right: 16px;
@@ -2323,20 +2323,20 @@ html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--top, .hubar-
    out sideways from the bar as they fade in, and back the same way. Every
    selector here carries the id, open state included: without it the closed
    offset, which has one, would outrank it and the panel would never move. */
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#custom-panel, #launcher-panel) {
+html:not([data-look="cyber"])[data-bar-mode="duo"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#custom-panel, #launcher-panel) {
   top: 16px;
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#control-panel, #music-player) {
+html:not([data-look="cyber"])[data-bar-mode="duo"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#control-panel, #music-player) {
   --panel-oy: bottom;
   top: auto;
   bottom: 16px;
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(.hubar--left) :is(#custom-panel, #launcher-panel, #control-panel, #music-player) {
+html:not([data-look="cyber"])[data-bar-mode="duo"]:not(.compact) .app-root:has(.hubar--left) :is(#custom-panel, #launcher-panel, #control-panel, #music-player) {
   transform: translateX(-16px);
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(.hubar--right) :is(#custom-panel, #launcher-panel, #control-panel, #music-player) {
+html:not([data-look="cyber"])[data-bar-mode="duo"]:not(.compact) .app-root:has(.hubar--right) :is(#custom-panel, #launcher-panel, #control-panel, #music-player) {
   transform: translateX(16px);
 }
-html[data-bar-mode="split"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#custom-panel, #launcher-panel, #control-panel, #music-player).control-panel--open {
+html:not([data-look="cyber"])[data-bar-mode="duo"]:not(.compact) .app-root:has(:is(.hubar--left, .hubar--right)) :is(#custom-panel, #launcher-panel, #control-panel, #music-player).control-panel--open {
   transform: translateX(0);
 }

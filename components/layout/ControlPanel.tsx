@@ -4,7 +4,7 @@ import LiteModeToggle, { useLiteMode } from "../controls/LiteMode";
 import MotionLevelControl from "../controls/MotionLevel";
 import AutoHideToggle from "../controls/HuBarPinned";
 import DockControl from "../controls/HuBarDock";
-import BarModeControl, { useBarMode } from "../controls/BarMode";
+import BarModeControl from "../controls/BarMode";
 import LangSwitch from "../controls/LangSwitch";
 import ChangelogDialog from "../content/ChangelogDialog";
 import ConfirmDialog from "../content/ConfirmDialog";
@@ -32,7 +32,7 @@ import { appMaxKey } from "./AppWindow";
 import { appRectKey } from "./WindowManager";
 import { expandableApps, navItems } from "@/lib/configs/nav.config";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
-import { LOOK_KEY, lookColorsKey, lookPaletteKey } from "@/lib/look";
+import { LOOK_KEY, lookColorsKey, lookPaletteKey, useLookTheme } from "@/lib/look";
 import { BOX_TONE_KEY } from "../controls/BoxTone";
 import { themes } from "@/lib/configs/themes.config";
 import { useLocalized } from "@/lib/i18n";
@@ -91,7 +91,7 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const [logOpen, setLogOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const closeReset = useCallback(() => setResetOpen(false), []);
-  const split = useBarMode() === "split";
+  const customBar = !!useLookTheme().customBar;
   const panelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const compact = useCompact();
@@ -346,23 +346,25 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
               </dd>
             </div>
 
-            <div className="glance-row--bars">
-              <dt>
-                <Icon name="bars" size={15} />
-                {barT.bars}
-                <span className="info-tip" tabIndex={0} aria-label={barT.aboutBars} data-tip={barT.barsTip}>
-                  <Icon name="infoFilled" size={17} />
-                </span>
-              </dt>
-              <dd className="dd-row">
-                <BarModeControl />
-              </dd>
-            </div>
+            {!customBar && (
+              <div className="glance-row--bars">
+                <dt>
+                  <Icon name="bars" size={15} />
+                  {barT.mode}
+                  <span className="info-tip" tabIndex={0} aria-label={barT.aboutMode} data-tip={barT.modeTip}>
+                    <Icon name="infoFilled" size={17} />
+                  </span>
+                </dt>
+                <dd className="dd-row">
+                  <BarModeControl />
+                </dd>
+              </div>
+            )}
 
             <div className="glance-row--dock">
               <dt>
                 <Icon name="target" size={15} />
-                {compact ? t.navbarPosition : split ? barT.position : t.huBarPosition}
+                {compact ? t.navbarPosition : t.huBarPosition}
               </dt>
               <dd className="dd-row">
                 <DockControl />
