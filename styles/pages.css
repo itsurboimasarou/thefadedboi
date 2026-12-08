@@ -701,8 +701,8 @@ html.compact body:has(.gallery-page) {
 .year-select-btn > .icn:last-child { margin-right: -1.5px; }
 .year-select-btn:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .year-select-btn:disabled { opacity: 0.5; cursor: default; background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.year-select-btn .icn:last-child svg { transition: rotate 0.2s; }
-.year-select-btn[aria-expanded="true"] .icn:last-child svg { rotate: 180deg; }
+.year-select-btn .icn:last-child { transition: rotate 0.2s; }
+.year-select-btn[aria-expanded="true"] .icn:last-child { rotate: 180deg; }
 
 .year-menu {
   position: absolute; right: 0;
