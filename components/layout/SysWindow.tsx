@@ -13,6 +13,7 @@ export default function SysWindow({
   icon,
   title,
   onClose,
+  closable = true,
   modal,
   fixed,
   className,
@@ -23,6 +24,7 @@ export default function SysWindow({
   icon: string;
   title: string;
   onClose: () => void;
+  closable?: boolean;
   modal?: boolean;
   fixed?: boolean;
   className?: string;
@@ -51,10 +53,12 @@ export default function SysWindow({
 
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const closableRef = useRef(closable);
+  closableRef.current = closable;
   useEffect(() => {
     winRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeRef.current();
+      if (e.key === "Escape" && closableRef.current) closeRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -154,18 +158,22 @@ export default function SysWindow({
                 <span className="app-bar-name" id={titleId}>{title}</span>
               </span>
             </div>
-            <div className="app-bar-actions">
-              {actions}
-              <button
-                type="button"
-                className="app-bar-btn app-bar-btn--close"
-                aria-label={t.close}
-                data-tip={t.close}
-                onClick={onClose}
-              >
-                <Icon name="close" size={16} />
-              </button>
-            </div>
+            {(actions || closable) && (
+              <div className="app-bar-actions">
+                {actions}
+                {closable && (
+                  <button
+                    type="button"
+                    className="app-bar-btn app-bar-btn--close"
+                    aria-label={t.close}
+                    data-tip={t.close}
+                    onClick={onClose}
+                  >
+                    <Icon name="close" size={16} />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
         <div className="sys-body">{children}</div>

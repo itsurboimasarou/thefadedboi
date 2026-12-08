@@ -11,8 +11,8 @@ const DOCKS: Dock[] = ["top", "bottom", "left", "right"];
 const dockSetting = createSetting<Dock>({
   key: "hubar-dock",
   event: "hubar-dock-change",
-  fallback: "top",
-  parse: (raw) => (DOCKS.includes(raw as Dock) ? (raw as Dock) : "top"),
+  fallback: "bottom",
+  parse: (raw) => (DOCKS.includes(raw as Dock) ? (raw as Dock) : "bottom"),
 });
 
 export const getDock = dockSetting.get;
