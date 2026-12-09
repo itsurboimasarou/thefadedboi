@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import VideoPlayer from "./VideoPlayer";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import YearSelect from "./YearSelect";
+
+const VideoPlayer = lazy(() => import("./VideoPlayer"));
 import Search from "../widgets/Search";
 import type { GalleryVideo } from "@/lib/types";
 import type { AlbumChip } from "./AlbumPillBar";
@@ -154,16 +155,18 @@ export default function MotionSection({
   playingSrc.current = playing?.src;
 
   const player = !browsing && (
-    <VideoPlayer
-      video={playing}
-      list={videos}
-      onPick={setCurrent}
-      onStep={
-        videos.length > 1
-          ? (dir) => setCurrent((i) => (i + dir + videos.length) % videos.length)
-          : undefined
-      }
-    />
+    <Suspense fallback={null}>
+      <VideoPlayer
+        video={playing}
+        list={videos}
+        onPick={setCurrent}
+        onStep={
+          videos.length > 1
+            ? (dir) => setCurrent((i) => (i + dir + videos.length) % videos.length)
+            : undefined
+        }
+      />
+    </Suspense>
   );
 
   return (

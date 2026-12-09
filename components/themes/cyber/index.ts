@@ -1,8 +1,9 @@
+import { lazy } from "react";
 import type { ThemeDef } from "@/lib/types";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
-import { win7Icons } from "./win7-icons";
-import CyberSoundControls from "./sound-controls";
+
+const CyberSoundControls = lazy(() => import("./sound-controls"));
 
 const cyber: ThemeDef = {
   id: "cyber",
@@ -20,7 +21,7 @@ const cyber: ThemeDef = {
     light: { accent: "#1b74d1", soft: "#4ba0f2", contrast: "#ffffff" },
   },
   windowMotion: "aero",
-  icons: { images: win7Icons },
+  icons: {},
   lookControls: CyberSoundControls,
 };
 

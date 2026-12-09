@@ -14,7 +14,7 @@ export function setLiteMode(on: boolean) {
 }
 
 export function useLiteMode() {
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(() => liteMode());
   useEffect(() => {
     setOn(liteMode());
     const h = (e: Event) => setOn((e as CustomEvent<boolean>).detail);
@@ -25,7 +25,9 @@ export function useLiteMode() {
 }
 
 export default function LiteModeToggle() {
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(
+    () => typeof document !== "undefined" && document.documentElement.classList.contains("lite-mode")
+  );
 
   useEffect(() => {
     setOn(document.documentElement.classList.contains("lite-mode"));

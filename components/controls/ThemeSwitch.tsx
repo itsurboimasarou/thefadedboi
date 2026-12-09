@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Icon from "../ui/Icons";
 import SetSelect from "./SetSelect";
 import { reapplyAccentForTheme } from "./AccentSwitch";
@@ -9,6 +8,7 @@ import { useLocalized } from "@/lib/i18n";
 import { lookUi as ui } from "@/lib/ui-strings";
 import { findTheme, themes } from "@/lib/configs/themes.config";
 import { getLook, inSeason, setLook, setPageColors, setPalette, useLook, usePalette } from "@/lib/look";
+import { loadThemeAssets } from "@/lib/themeAssets";
 import { playCyberSound } from "../themes/cyber/sound";
 import { useLang, type Lang } from "./LangSwitch";
 import type { ThemeDef } from "@/lib/types";
@@ -23,6 +23,7 @@ export interface ThemeDraft {
 
 export function applyLook(id: string) {
   const prev = getLook();
+  void loadThemeAssets(id);
   setLook(id);
   reapplyThemeMode();
   reapplyAccentForTheme();
@@ -42,7 +43,10 @@ export function useThemeDraft(keep: boolean): ThemeDraft {
   return {
     active,
     draft: current,
-    pick: (id) => setDraft(id === active ? null : id),
+    pick: (id) => {
+      void loadThemeAssets(id);
+      setDraft(id === active ? null : id);
+    },
     apply: () => {
       applyLook(current);
       setDraft(null);
@@ -139,12 +143,12 @@ export function ThemePreview({ draft }: { draft: string }) {
   return (
     <div className="theme-preview">
       {shot ? (
-        <Image
+        <img
           key={`${theme.id}-${variantKey ?? ""}-${scheme}`}
           className="theme-preview-img"
           src={shot}
           alt={`${t.preview}: ${theme.name}`}
-          sizes="(max-width: 600px) 90vw, 440px"
+          decoding="async"
         />
       ) : (
         <span className="theme-preview-empty">{t.noPreview}</span>

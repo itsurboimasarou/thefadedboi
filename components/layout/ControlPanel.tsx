@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../ui/Icons";
 import LiteModeToggle, { useLiteMode } from "../controls/LiteMode";
 import MotionLevelControl from "../controls/MotionLevel";
@@ -6,21 +6,24 @@ import AutoHideToggle from "../controls/HuBarPinned";
 import DockControl from "../controls/HuBarDock";
 import BarModeControl from "../controls/BarMode";
 import LangSwitch from "../controls/LangSwitch";
-import ChangelogDialog from "../content/ChangelogDialog";
-import ConfirmDialog from "../content/ConfirmDialog";
-import { ABOUT_CTRL_VERSION_KEY, ABOUT_EXTRA_VISITOR_KEY, useShowCtrlVersion } from "../content/AboutApp";
-import MusicPlayer from "../widgets/MusicPlayer";
-import CustomPanel from "./CustomPanel";
-import Launcher from "./Launcher";
+import { ABOUT_CTRL_VERSION_KEY, ABOUT_EXTRA_VISITOR_KEY, useShowCtrlVersion } from "@/lib/aboutSettings";
 import ClockFormatControl from "../controls/ClockFormat";
 import NavAlignControl from "../controls/NavAlign";
 import TabletWindowsControl from "../controls/TabletWindows";
 import { PRSM_KEYS } from "../controls/Luminated";
-import { FLOW_KEYS } from "../themes/elegant/flow";
-import { XMAS_KEYS } from "../themes/snowy/xmas";
+import { FLOW_KEYS } from "../themes/elegant/flow-settings";
 import { CYBER_SOUND_KEYS, playCyberSoundAndWait } from "../themes/cyber/sound";
-import { SEASON_OFF_KEY } from "../controls/SeasonBulletin";
+import { readSavedTrack } from "@/lib/musicState";
 import { PERF_MEASURE_KEY } from "@/lib/perf";
+
+const ChangelogDialog = lazy(() => import("../content/ChangelogDialog"));
+const ConfirmDialog = lazy(() => import("../content/ConfirmDialog"));
+const MusicPlayer = lazy(() => import("../widgets/MusicPlayer"));
+const CustomPanel = lazy(() => import("./CustomPanel"));
+const Launcher = lazy(() => import("./Launcher"));
+
+const XMAS_KEYS = ["snowy-xmas", "snowy-xmas-media"];
+const SEASON_OFF_KEY = "season-bulletin-off";
 import { MOTION_KEY } from "@/lib/motion";
 import { accentSets } from "@/lib/configs/accents.config";
 import { siteVersion } from "@/lib/configs/site.config";
@@ -90,11 +93,24 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
 
   const [logOpen, setLogOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const [everCustom, setEverCustom] = useState(false);
+  const [everLauncher, setEverLauncher] = useState(false);
+  const [everPlayer, setEverPlayer] = useState(false);
   const closeReset = useCallback(() => setResetOpen(false), []);
   const customBar = !!useLookTheme().customBar;
   const panelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const compact = useCompact();
+
+  useEffect(() => {
+    if (customOpen) setEverCustom(true);
+    if (launcherOpen) setEverLauncher(true);
+    if (playerOpen || (open && compact)) setEverPlayer(true);
+  }, [customOpen, launcherOpen, playerOpen, open, compact]);
+
+  useEffect(() => {
+    if (readSavedTrack()) setEverPlayer(true);
+  }, []);
 
   useInert(panelRef, !open);
   usePanelFit(panelRef, scrollRef, Infinity, displayZoom, open);
@@ -422,38 +438,60 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
         {showCtrlVersion && <p className="panel-version">{siteVersion}</p>}
       </div>
 
-      <CustomPanel
-        open={customOpen}
-        onClose={() => navigateTo("none")}
-      />
+      {everCustom && (
+        <Suspense fallback={null}>
+          <CustomPanel
+            open={customOpen}
+            onClose={() => navigateTo("none")}
+          />
+        </Suspense>
+      )}
 
-      <Launcher
-        open={launcherOpen}
-        onClose={() => navigateTo("none")}
-        onChangelog={() => {
-          navigateTo("none");
-          setLogOpen(true);
-        }}
-      />
+      {everLauncher && (
+        <Suspense fallback={null}>
+          <Launcher
+            open={launcherOpen}
+            onClose={() => navigateTo("none")}
+            onChangelog={() => {
+              navigateTo("none");
+              setLogOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
 
-      <ChangelogDialog
-        open={logOpen}
-        onClose={() => setLogOpen(false)}
-        changelog={changelog}
-      />
-      <ConfirmDialog
-        open={resetOpen}
-        title={t.resetTitle}
-        message={t.resetWarning}
-        confirmLabel={t.resetConfirm}
-        cancelLabel={t.cancel}
-        onConfirm={resetAllToDefault}
-        onClose={closeReset}
-      />
-      <MusicPlayer
-        open={playerOpen}
-        onDismiss={() => navigateTo("none")}
-      />
+      {logOpen && (
+        <Suspense fallback={null}>
+          <ChangelogDialog
+            open={logOpen}
+            onClose={() => setLogOpen(false)}
+            changelog={changelog}
+          />
+        </Suspense>
+      )}
+
+      {resetOpen && (
+        <Suspense fallback={null}>
+          <ConfirmDialog
+            open={resetOpen}
+            title={t.resetTitle}
+            message={t.resetWarning}
+            confirmLabel={t.resetConfirm}
+            cancelLabel={t.cancel}
+            onConfirm={resetAllToDefault}
+            onClose={closeReset}
+          />
+        </Suspense>
+      )}
+
+      {everPlayer && (
+        <Suspense fallback={null}>
+          <MusicPlayer
+            open={playerOpen}
+            onDismiss={() => navigateTo("none")}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

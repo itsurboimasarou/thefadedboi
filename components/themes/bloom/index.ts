@@ -1,10 +1,11 @@
+import { lazy } from "react";
 import type { ThemeDef } from "@/lib/types";
 import { iconMotion } from "@/lib/icon-motion";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
 import { sakuraPetals } from "./petals";
-import BloomScene from "./scene";
-import { mingcuteIcons } from "./icons";
+
+const BloomScene = lazy(() => import("./scene"));
 
 const bloom: ThemeDef = {
   id: "bloom",
@@ -18,7 +19,7 @@ const bloom: ThemeDef = {
   shape: "pill",
   sky: sakuraPetals,
   scene: BloomScene,
-  icons: { weight: "Regular", glyphs: mingcuteIcons, motion: iconMotion },
+  icons: { weight: "Regular", motion: iconMotion },
   accent: {
     dark: { accent: "#f2a4bc", soft: "#f8c5d6", contrast: "#240e17" },
     light: { accent: "#c75274", soft: "#da6d8d", contrast: "#ffffff" },

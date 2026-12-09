@@ -1,9 +1,12 @@
+import { lazy } from "react";
 import type { ThemeDef } from "@/lib/types";
 import { sameMotion } from "@/lib/icon-motion";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
 import { snowfall } from "./snowfall";
-import SnowyXmas, { XmasControls } from "./xmas";
+
+const SnowyXmas = lazy(() => import("./xmas"));
+const XmasControls = lazy(() => import("./xmas").then((m) => ({ default: m.XmasControls })));
 
 const snowy: ThemeDef = {
   id: "snowy",

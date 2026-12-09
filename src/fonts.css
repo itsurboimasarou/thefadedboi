@@ -1,0 +1,12 @@
+:root {
+  --font-display: "Work Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-script: "Momo Signature", cursive;
+  --font-lang: "Space Grotesk", monospace;
+  --font-box-title: "Google Sans Code", monospace;
+  --font-epilogue: "Epilogue", system-ui, sans-serif;
+  --font-space-mono: "Space Mono", monospace;
+  --font-noto-serif: "Noto Serif", Georgia, serif;
+  --font-noto-serif-jp: "Noto Serif JP", serif;
+  --font-handjet: "Handjet", monospace;
+}

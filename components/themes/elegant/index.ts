@@ -1,8 +1,12 @@
+import { lazy } from "react";
 import type { ThemeDef } from "@/lib/types";
 import { iconMotion } from "@/lib/icon-motion";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
-import ElegantFlow, { FlowControls, FlowPreview } from "./flow";
+
+const ElegantFlow = lazy(() => import("./flow"));
+const FlowControls = lazy(() => import("./flow").then((m) => ({ default: m.FlowControls })));
+const FlowPreview = lazy(() => import("./flow").then((m) => ({ default: m.FlowPreview })));
 
 const elegant: ThemeDef = {
   id: "elegant",

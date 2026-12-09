@@ -8,7 +8,7 @@ import {
   useGrain,
 } from "@/components/controls/AccentBackground";
 import { usePrsmMusic, usePrsmStyle, usePrsmWave } from "@/components/controls/Luminated";
-import { useFlowMotion, useFlowMusic, useFlowStyle } from "@/components/themes/elegant/flow";
+import { useFlowMotion, useFlowMusic, useFlowStyle } from "@/components/themes/elegant/flow-settings";
 import { useGpu, type GpuInfo, type GpuTier } from "./gpu";
 import { useLook } from "./look";
 import { findTheme } from "./configs/themes.config";
@@ -22,6 +22,12 @@ import {
 } from "./backdrop";
 
 export { readGpu, useGpu, type GpuInfo, type GpuTier } from "./gpu";
+
+export const PERF_DIALOG_EVT = "perf-dialog-open";
+
+export function openPerfDialog() {
+  window.dispatchEvent(new CustomEvent(PERF_DIALOG_EVT));
+}
 
 export type PerfStatus = "good" | "fine" | "overloaded" | "unmeasured" | "off";
 

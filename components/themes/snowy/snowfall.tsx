@@ -1,4 +1,4 @@
-import { WeatherSnowflakeFilled } from "@fluentui/react-icons";
+import { CoreGlyph } from "@/components/ui/Icons";
 import type { ThemeSky } from "@/lib/types";
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
@@ -20,7 +20,7 @@ export const snowfall: ThemeSky = {
     ["--star-dur" as string]: `${rand(7, 14).toFixed(1)}s`,
   }),
   className: "star--flake",
-  glyph: <WeatherSnowflakeFilled />,
+  glyph: <CoreGlyph name="snowflake" weight="Filled" />,
   icon: "snowflake",
   ui: {
     en: {

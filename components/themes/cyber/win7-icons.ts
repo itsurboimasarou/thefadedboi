@@ -70,7 +70,11 @@ import imageres81Sm from "./icons/imageres_81-sm.png";
 import imageres90 from "./icons/imageres_90.png";
 import imageres90Sm from "./icons/imageres_90-sm.png";
 
-const art = (big: { src: string }, small: { src: string }): ThemeIconArt => ({ large: big.src, small: small.src });
+const srcOf = (asset: string | { src: string }): string => (typeof asset === "string" ? asset : asset.src);
+const art = (big: string | { src: string }, small: string | { src: string }): ThemeIconArt => ({
+  large: srcOf(big),
+  small: srcOf(small),
+});
 
 /** Windows 7 icons (imageres, ddores), 96px from the 256px frame and the 32px frame as drawn. */
 export const win7Icons: Record<string, ThemeIconArt> = {

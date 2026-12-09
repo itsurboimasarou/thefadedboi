@@ -2,33 +2,30 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Icon from "../ui/Icons";
 import { setLiteMode } from "../controls/LiteMode";
-import { PERF_ICONS, setPerfMeasure, usePerf, usePerfMeasure, type GpuTier, type PerfStatus } from "@/lib/perf";
+import { PERF_DIALOG_EVT, PERF_ICONS, openPerfDialog, setPerfMeasure, usePerf, usePerfMeasure, type GpuTier, type PerfStatus } from "@/lib/perf";
 import { useLocalized } from "@/lib/i18n";
 import { perfUi as ui } from "@/lib/ui-strings";
 import { useLang } from "../controls/LangSwitch";
 import { useLookTheme } from "@/lib/look";
 import { playCyberSound } from "../themes/cyber/sound";
 
-const EVT = "perf-dialog-open";
 const TIERS: GpuTier[] = ["high", "mid", "low"];
 
-export function openPerfDialog() {
-  window.dispatchEvent(new CustomEvent(EVT));
-}
+export { openPerfDialog };
 
-export default function PerfDialog() {
+export default function PerfDialog({ initialOpen = false }: { initialOpen?: boolean }) {
   const t = useLocalized(ui);
   const lang = useLang();
   const sky = useLookTheme().sky;
   const costText = (key: keyof typeof t.costs) => (key === "stars" && sky ? sky.ui[lang].cost : t.costs[key]);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const { status, gpu, lite, load, good, fine, items } = usePerf();
   const measuring = usePerfMeasure();
 
   useEffect(() => {
     const h = () => setOpen(true);
-    window.addEventListener(EVT, h);
-    return () => window.removeEventListener(EVT, h);
+    window.addEventListener(PERF_DIALOG_EVT, h);
+    return () => window.removeEventListener(PERF_DIALOG_EVT, h);
   }, []);
 
   useEffect(() => {

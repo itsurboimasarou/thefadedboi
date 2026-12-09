@@ -10,10 +10,12 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "@/lib/router";
 import { findApp } from "@/lib/configs/nav.config";
 import { ServerAppsCtx, useServedApps, useServerAppList, type ServerApp } from "@/lib/functions/useServerApps";
-import { isWindowed, useWindowedClass } from "@/lib/functions/useWindowed";
+import { isWindowed, useWindowed, useWindowedClass } from "@/lib/functions/useWindowed";
+import { useLiteMode } from "@/components/controls/LiteMode";
+import { isLowRamDevice } from "@/lib/lowRam";
 import { prepareLaunch } from "@/lib/functions/morph";
 import AppWindow from "./AppWindow";
 
@@ -469,13 +471,42 @@ export function WindowLayer() {
   const layer = useContext(LayerCtx);
   const { focused } = useWindows();
   const served = useServedApps();
+  const windowed = useWindowed();
+  const lite = useLiteMode();
+  const pruneHidden = !windowed && (isLowRamDevice() || lite);
+
+  const scrollMemo = useRef(new Map<string, number>());
+  const prevFocused = useRef<string | null>(null);
+
+  useEffect(() => {
+    const prev = prevFocused.current;
+    prevFocused.current = focused;
+    if (!pruneHidden) return;
+    if (prev && prev !== focused) {
+      const el = document.querySelector<HTMLElement>(`.app-window[data-app="${CSS.escape(prev)}"] > .app-body`);
+      const y = el && el.scrollTop > 0 ? el.scrollTop : window.scrollY;
+      scrollMemo.current.set(prev, y);
+    }
+    if (focused) {
+      const saved = scrollMemo.current.get(focused);
+      if (saved !== undefined && saved > 0) {
+        requestAnimationFrame(() => {
+          const el = document.querySelector<HTMLElement>(`.app-window[data-app="${CSS.escape(focused)}"] > .app-body`);
+          if (el && el.scrollHeight > el.clientHeight + 1) el.scrollTop = saved;
+          else window.scrollTo(0, saved);
+        });
+      }
+    }
+  }, [focused, pruneHidden]);
+
   if (!layer) return null;
   const { list, current, Component, pageProps } = layer;
+  const visibleList = pruneHidden ? list.filter((w) => w.href === focused || w.closing) : list;
 
   return (
     <>
       {!isAppIn(current, served) && <Component {...pageProps} />}
-      {list.map((w) => (
+      {visibleList.map((w) => (
         <SlotCtx.Provider key={w.href} value={{ ...w, focused: focused === w.href }}>
           {w.Component ? <PageHost Component={w.Component} pageProps={w.pageProps} /> : <AppWindow app={w.href} pending />}
         </SlotCtx.Provider>

@@ -1,5 +1,4 @@
 import type { ComponentType, CSSProperties, ReactNode } from "react";
-import type { StaticImageData } from "next/image";
 import type { Localized } from "./i18n";
 import type { AccentVariant } from "./configs/accents.config";
 
@@ -154,8 +153,15 @@ export interface ThemeIconGlyph {
   elements: ReadonlyArray<{ tag: string; attributes: Record<string, string | number> }>;
 }
 
+export interface ThemeIconSprite {
+  href: string;
+  viewBox: string;
+  map: Record<string, string | readonly [string, string]>;
+}
+
 export interface ThemeIcons {
   images?: Record<string, ThemeIconArt>;
+  sprite?: ThemeIconSprite;
   glyphs?: Record<string, ThemeIconGlyph | readonly [ThemeIconGlyph, ThemeIconGlyph]>;
   weight?: "Regular" | "Filled";
   swap?: Record<string, string>;
@@ -186,14 +192,14 @@ export interface ThemePalette {
   description?: Localized<string>;
   scheme?: "dark" | "light";
   accent: { dark: AccentVariant; light?: AccentVariant };
-  preview?: { dark: StaticImageData; light?: StaticImageData };
+  preview?: { dark: string; light?: string };
 }
 
 export interface ThemeDef {
   id: string;
   name: string;
   description: Localized<string>;
-  preview?: { dark: StaticImageData; light?: StaticImageData };
+  preview?: { dark: string; light?: string };
   backdrop?: boolean;
   season?: { from: [number, number]; to: [number, number] };
   sky?: ThemeSky;

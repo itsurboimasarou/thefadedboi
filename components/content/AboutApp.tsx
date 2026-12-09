@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, version as reactVersion, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "../ui/Icons";
 import SysWindow from "../layout/SysWindow";
 import SiteFooter from "../layout/SiteFooter";
@@ -13,31 +13,18 @@ import { useGpu } from "@/lib/perf";
 import { useLocalized } from "@/lib/i18n";
 import { aboutUi as ui } from "@/lib/ui-strings";
 import { closeSys, openSys, useSysOpen } from "@/lib/sysWindows";
-import { createSetting } from "@/lib/setting";
+import {
+  ABOUT_CTRL_VERSION_KEY,
+  ABOUT_EXTRA_VISITOR_KEY,
+  ctrlVersionSetting,
+  extraVisitorSetting,
+  useShowCtrlVersion,
+  useShowExtraVisitor,
+} from "@/lib/aboutSettings";
 import { useWindowed } from "@/lib/functions/useWindowed";
 import { formatBytes, useSystemInfo, type OsFamily, type Usage } from "@/lib/functions/useSystemInfo";
 
-export const ABOUT_CTRL_VERSION_KEY = "about-ctrl-version";
-export const ABOUT_EXTRA_VISITOR_KEY = "about-extra-visitor";
-
-const ctrlVersionSetting = createSetting<boolean>({
-  key: ABOUT_CTRL_VERSION_KEY,
-  event: "about-ctrl-version-change",
-  fallback: true,
-  parse: (raw) => (raw === null ? true : raw === "1"),
-  serialize: (v) => (v ? "1" : "0"),
-});
-
-const extraVisitorSetting = createSetting<boolean>({
-  key: ABOUT_EXTRA_VISITOR_KEY,
-  event: "about-extra-visitor-change",
-  fallback: false,
-  parse: (raw) => raw === "1",
-  serialize: (v) => (v ? "1" : "0"),
-});
-
-export const useShowCtrlVersion = ctrlVersionSetting.use;
-export const useShowExtraVisitor = extraVisitorSetting.use;
+export { ABOUT_CTRL_VERSION_KEY, ABOUT_EXTRA_VISITOR_KEY, useShowCtrlVersion, useShowExtraVisitor };
 
 const OS_ICON: Record<OsFamily, string> = {
   windows: "osWindows",
@@ -120,7 +107,7 @@ function AboutWindow() {
   const { wins } = useWindows();
   const windowed = useWindowed();
   const open = wins.filter((w) => !w.closing).length;
-  const nextVersion = typeof window !== "undefined" ? (window as Window & { next?: { version?: string } }).next?.version : undefined;
+  const platformLabel = typeof __APP_STACK__ === "string" ? __APP_STACK__ : "Vite · Preact · Hono";
   const showCtrlVersion = useShowCtrlVersion();
   const showExtraVisitor = useShowExtraVisitor();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -233,7 +220,7 @@ function AboutWindow() {
           <Section title={t.site}>
             <Line icon="tag" label={t.version}>{siteVersion}</Line>
             <Line icon="layers" label={t.platform}>
-              {nextVersion ? `Next.js ${nextVersion}` : "Next.js"} · React {reactVersion}
+              {platformLabel}
             </Line>
             <Line icon="theme" label={t.look}>
               {look.name} ({theme === "dark" ? t.dark : t.light})
