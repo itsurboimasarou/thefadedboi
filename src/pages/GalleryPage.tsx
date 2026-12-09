@@ -1,5 +1,4 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import type { InferGetStaticPropsType } from "next";
 import AlbumGrid, { type GridSection } from "@/components/gallery/AlbumGrid";
 import AlbumPillBar from "@/components/gallery/AlbumPillBar";
 import MotionSection from "@/components/gallery/MotionSection";
@@ -7,8 +6,6 @@ import type { ListBy } from "@/components/gallery/ListBySelect";
 import type { SortBy } from "@/components/gallery/SortBySelect";
 import GalleryModeSwitch, { type GalleryMode } from "@/components/gallery/GalleryModeSwitch";
 import AppWindow from "@/components/layout/AppWindow";
-import { getManifest, listImages, listVideos } from "@/lib/assets";
-import { getChangelog } from "@/lib/changelog";
 import type { GalleryImage, ScannedGalleryAlbum, ScannedVideoAlbum } from "@/lib/types";
 import { useLocalized, type Localized } from "@/lib/i18n";
 import { galleryPageUi as ui, listBySelectUi } from "@/lib/ui-strings";
@@ -16,11 +13,8 @@ import { albumGenres, galleryQuotes } from "@/lib/configs/gallery.config";
 import { fold, folder, matcher } from "@/lib/search";
 
 const NO_TEXT: Localized<string> = { en: "", vi: "" };
-
 const UNKNOWN = "unknown";
-
 const meta = (img: GalleryImage) => (typeof img === "string" ? undefined : img);
-
 const DEFAULT_SORT: Record<ListBy, SortBy> = { genre: "time", album: "alphabet", device: "alphabet" };
 
 function initial(label: string): string {
@@ -29,7 +23,6 @@ function initial(label: string): string {
 }
 
 let lastQuote = -1;
-
 function pickQuote(): number {
   if (galleryQuotes.length < 2) return 0;
   let i = lastQuote;
@@ -48,50 +41,17 @@ function albumName(folder: string): string {
 }
 
 const ALBUM_GENRES = new Set(albumGenres.map((g) => g.toLowerCase()));
-
 function hasAlbums(folder: string): boolean {
   return ALBUM_GENRES.has((folder.split("/").pop() ?? "").toLowerCase());
 }
 
-function yearFromFolder(folder: string): number | undefined {
-  const year = Number(folder.split("/")[1]);
-  return Number.isFinite(year) ? year : undefined;
-}
-
-export async function getStaticProps() {
-  const { photos, videos } = await getManifest();
-
-  const scanned: ScannedGalleryAlbum[] = await Promise.all(
-    photos.map(async (a) => ({
-      ...a,
-      name: albumName(a.folder),
-      year: yearFromFolder(a.folder),
-      images: await listImages(a.folder),
-    }))
-  );
-  const scannedVideos: ScannedVideoAlbum[] = await Promise.all(
-    videos.map(async (a) => ({
-      ...a,
-      name: albumName(a.folder),
-      year: yearFromFolder(a.folder),
-      videos: await listVideos(a.folder),
-    }))
-  );
-
-  return {
-    props: {
-      albums: scanned,
-      videoAlbums: scannedVideos,
-      changelog: await getChangelog(),
-    },
-    revalidate: 1,
-  };
-}
-
-export default function GalleryIndex({
-  albums,
-  videoAlbums,
-}: InferGetStaticPropsType<typeof getStaticProps>) {
+export default function GalleryPage({
+  albums = [],
+  videoAlbums = [],
+}: {
+  albums?: ScannedGalleryAlbum[];
+  videoAlbums?: ScannedVideoAlbum[];
+}) {
   const t = useLocalized(ui);
   const tList = useLocalized(listBySelectUi);
   const [listBy, setListBy] = useState<ListBy>("genre");

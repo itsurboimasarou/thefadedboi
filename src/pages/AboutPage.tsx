@@ -10,12 +10,6 @@ import Box from "@/components/layout/Box";
 import AppWindow from "@/components/layout/AppWindow";
 import FavouritesFacts from "@/components/content/FavouritesFacts";
 import { ContactIcon } from "@/components/contact/ContactIcon";
-import Image from "next/image";
-import { getChangelog } from "@/lib/changelog";
-
-export async function getStaticProps() {
-  return { props: { changelog: await getChangelog() }, revalidate: 300 };
-}
 
 const socials: LinkItem[] = [
   { label: "Email", value: contacts.email, href: `mailto:${contacts.email}` },
@@ -23,7 +17,7 @@ const socials: LinkItem[] = [
   ...contacts.socials,
 ];
 
-export default function About() {
+export default function AboutPage() {
   const details = useLocalized(detailsConfig);
   const t = useLocalized(ui);
   const support = (extra: string) => (
@@ -39,15 +33,13 @@ export default function About() {
       heading={t.heading}
       description={<p>{homeEyebrow}</p>}
       media={
-        <Image
+        <img
           src={detailsAvatar}
           alt={`Portrait of ${siteName}`}
           className="avatar"
           width={336}
           height={336}
-          quality={75}
-          priority
-          sizes="(max-width: 768px) 120px, 168px"
+          decoding="async"
         />
       }
     >

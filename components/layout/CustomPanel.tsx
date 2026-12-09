@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import Icon from "../ui/Icons";
 import Card from "./PanelCard";
 import ThemeToggle, { AutoThemeToggle } from "../controls/ThemeToggle";
@@ -239,7 +239,11 @@ export default function CustomPanel({
                   <ThemeVariantSelect themeId={themeDraft.draft} />
                 </Card>
               )}
-              {DraftLookControls && <DraftLookControls />}
+              {DraftLookControls && (
+                <Suspense fallback={null}>
+                  <DraftLookControls />
+                </Suspense>
+              )}
               <Card icon="display" title={lookT.preview}>
                 <ThemePreview draft={themeDraft.draft} />
               </Card>
@@ -257,7 +261,11 @@ export default function CustomPanel({
               >
                 {forcedScheme && <p className="cz-note cz-note--flush">{lookT.schemeNote}</p>}
               </Card>
-              {ThemeControls && <ThemeControls />}
+              {ThemeControls && (
+                <Suspense fallback={null}>
+                  <ThemeControls />
+                </Suspense>
+              )}
               <Card icon="colorSwatch" title={t.colorSets}>
                 <AccentSetSwitch />
                 {ownAccent && (
@@ -358,7 +366,11 @@ export default function CustomPanel({
               >
                 <GradientPreview />
                 <GradientStyleSelect />
-                {!gradientOn && ThemeBackdropControls && <ThemeBackdropControls />}
+                {!gradientOn && ThemeBackdropControls && (
+                  <Suspense fallback={null}>
+                    <ThemeBackdropControls />
+                  </Suspense>
+                )}
                 {gradientOn && (
                   <>
                     <div className="cz-pair">

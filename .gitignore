@@ -1,12 +1,14 @@
 node_modules
 .next
+dist
 next-env.d.ts
 .vercel
 .env*
 AGENTS.md
 CLAUDE.md
-scripts
-tsconfig.tsbuildinfo
+scripts/*
+!scripts/build-icons.mjs
+*.tsbuildinfo
 
 # photos synced at build time from the private photo repo
 public/albums/

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/router";
+import { useRouter } from "@/lib/router";
 import type { GalleryImage } from "@/lib/types";
 import Icon from "../ui/Icons";
 import GalleryTimeline, { type TimelineMark } from "./GalleryTimeline";

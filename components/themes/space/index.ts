@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import type { ThemeDef, ThemePalette } from "@/lib/types";
 import previewDark from "./preview-dark.webp";
 import previewLight from "./preview-light.webp";
@@ -6,7 +7,8 @@ import seleniaLight from "./preview-selenia-light.webp";
 import moonlitSparkDark from "./preview-moonlit-spark-dark.webp";
 import moonlitSparkLight from "./preview-moonlit-spark-light.webp";
 import crimsonDark from "./preview-crimson-dark.webp";
-import SpaceScene from "./scene";
+
+const SpaceScene = lazy(() => import("./scene"));
 
 const palettes: ThemePalette[] = [
   {

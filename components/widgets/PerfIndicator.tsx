@@ -1,6 +1,5 @@
 import Icon from "../ui/Icons";
-import { openPerfDialog } from "../content/PerfDialog";
-import { PERF_ICONS, usePerf, type PerfStatus } from "@/lib/perf";
+import { openPerfDialog, PERF_ICONS, usePerf, type PerfStatus } from "@/lib/perf";
 import { useLocalized } from "@/lib/i18n";
 import { perfUi as ui } from "@/lib/ui-strings";
 

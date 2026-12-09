@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Icon from "../ui/Icons";
 import SliderRow from "../ui/SliderRow";
 import SetSelect, { type SelectOption } from "./SetSelect";
@@ -248,7 +249,11 @@ export function GradientPreview() {
   const Preview = useLookTheme().backdropPreview;
   return (
     <div className="grad-preview" aria-hidden="true">
-      {choice === "none" && Preview && <Preview />}
+      {choice === "none" && Preview && (
+        <Suspense fallback={null}>
+          <Preview />
+        </Suspense>
+      )}
     </div>
   );
 }

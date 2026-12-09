@@ -1,17 +1,15 @@
-import { ChevronDownFilled } from "@fluentui/react-icons";
-import type { InferGetStaticPropsType } from "next";
-import { getDevices, deviceImage } from "@/lib/assets";
-import { getChangelog } from "@/lib/changelog";
-import Icon, { specIconFor } from "@/components/ui/Icons";
+import Icon, { CoreGlyph, specIconFor } from "@/components/ui/Icons";
+
+const deviceImage = (file: string) => `https://cdn.thefadedboi.me/devices/${encodeURIComponent(file)}`;
 import Box from "@/components/layout/Box";
 import AppWindow from "@/components/layout/AppWindow";
 import useSectionSpy from "@/lib/functions/useSectionSpy";
-import type { DeviceItem } from "@/lib/types";
+import type { DeviceItem, DeviceSection } from "@/lib/types";
 import { useLocalized } from "@/lib/i18n";
 import { devicesPageUi as ui } from "@/lib/ui-strings";
 import { useLang } from "@/components/controls/LangSwitch";
 
-const chevron = <ChevronDownFilled className="chev" fontSize={18} aria-hidden="true" />;
+const chevron = <CoreGlyph name="chevronDown" weight="Filled" className="chev" size={18} />;
 
 function SpecDropdown({ item }: { item: DeviceItem }) {
   const lang = useLang();
@@ -68,15 +66,13 @@ function CollectionCard({ item }: { item: DeviceItem }) {
   );
 }
 
-export async function getStaticProps() {
-  return { props: { changelog: await getChangelog(), devices: await getDevices() }, revalidate: 300 };
-}
-
 const sectionId = (category: string) => `devices-${category}`;
 
-export default function Devices({
-  devices,
-}: InferGetStaticPropsType<typeof getStaticProps>) {
+export default function DevicesPage({
+  devices = [],
+}: {
+  devices?: DeviceSection[];
+}) {
   const t = useLocalized(ui);
   const lang = useLang();
   const ids = devices.map((g) => sectionId(g.category));
@@ -118,20 +114,14 @@ export default function Devices({
           {group.description && <p className="collection-desc">{group.description[lang]}</p>}
           {group.layout === "collection" ? (
             <div className="collection-grid">
-              {group.items.map((item) => <CollectionCard key={item.name} item={item} />)}
-            </div>
-          ) : group.items.some((i) => i.specs) ? (
-            group.items.map((item) => <SpecDropdown key={item.name} item={item} />)
-          ) : (
-            <div className="grid grid--2">
               {group.items.map((item) => (
-                <div key={item.name} className="gear-card">
-                  <Icon name={item.icon ?? "devices3"} size={26} />
-                  <div>
-                    <h3>{item.name}</h3>
-                    <p>{item.detail?.[lang]}</p>
-                  </div>
-                </div>
+                <CollectionCard key={item.name} item={item} />
+              ))}
+            </div>
+          ) : (
+            <div className="spec-grid">
+              {group.items.map((item) => (
+                <SpecDropdown key={item.name} item={item} />
               ))}
             </div>
           )}

@@ -1,26 +1,16 @@
-import type { InferGetStaticPropsType } from "next";
 import { portfolio as portfolioConfig } from "@/lib/configs/portfolio.config";
 import { useLocalized } from "@/lib/i18n";
 import { portfolioPageUi as ui } from "@/lib/ui-strings";
 import AchievementGrid from "@/components/content/AchievementGrid";
 import Box from "@/components/layout/Box";
 import AppWindow from "@/components/layout/AppWindow";
-import { listImages } from "@/lib/assets";
-import { getChangelog } from "@/lib/changelog";
+import type { GalleryImage } from "@/lib/types";
 
-export async function getStaticProps() {
-  return {
-    props: {
-      changelog: await getChangelog(),
-      achievements: await listImages("achievements"),
-    },
-    revalidate: 300,
-  };
-}
-
-export default function Portfolio({
-  achievements,
-}: InferGetStaticPropsType<typeof getStaticProps>) {
+export default function PortfolioPage({
+  achievements = [],
+}: {
+  achievements?: GalleryImage[];
+}) {
   const portfolio = useLocalized(portfolioConfig);
   const t = useLocalized(ui);
   return (

@@ -1,7 +1,6 @@
-import { MailFilled } from "@fluentui/react-icons";
 import type React from "react";
 import type { JSX } from "react";
-import { brandMark } from "@/components/ui/Icons";
+import { brandMark, CoreGlyph } from "@/components/ui/Icons";
 import { useHoverMotion } from "@/lib/functions/useHoverMotion";
 import { useLookTheme } from "@/lib/look";
 
@@ -14,7 +13,7 @@ export const contactIcons: Record<string, JSX.Element> = {
   Telegram: brandMark("telegram"),
   TikTok: brandMark("tiktok"),
   bilibili: brandMark("bilibili"),
-  Email: <MailFilled aria-hidden="true" />,
+  Email: <CoreGlyph name="mail" weight="Filled" />,
 };
 
 const brandColors: Record<string, string> = {

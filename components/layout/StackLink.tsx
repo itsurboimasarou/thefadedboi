@@ -1,8 +1,7 @@
-import Link from "next/link";
 import type { ComponentProps } from "react";
 import { useWindows } from "./WindowManager";
 
-type StackLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
+type StackLinkProps = Omit<ComponentProps<"a">, "href"> & {
   href: string;
   toggle?: boolean;
 };
@@ -11,7 +10,7 @@ export default function StackLink({ href, toggle, onClick, ...rest }: StackLinkP
   const wm = useWindows();
 
   return (
-    <Link
+    <a
       href={href}
       onClick={(e) => {
         onClick?.(e);

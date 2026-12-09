@@ -1,174 +1,12 @@
 import { createElement, type CSSProperties, type ReactElement } from "react";
 import { useLookTheme } from "@/lib/look";
+import { useThemeAssetsRev } from "@/lib/themeAssets";
 import { useHoverMotion } from "@/lib/functions/useHoverMotion";
 import type { ThemeIconGlyph } from "@/lib/types";
-import {
-  AlbumFilled, AlbumRegular, BorderAllFilled, BorderAllRegular, BorderTopBottomFilled, BorderTopBottomRegular,
-  ArrowRepeat1Filled, ArrowRepeat1Regular, ArrowRepeatAllFilled, ArrowRepeatAllRegular, ArrowShuffleFilled, ArrowShuffleRegular,
-  ArrowCounterclockwiseFilled, ArrowCounterclockwiseRegular, ArrowDownLeftFilled,
-  ArrowDownLeftRegular, ArrowDownRightFilled, ArrowDownRightRegular, ArrowDownloadFilled,
-  ArrowDownloadRegular, ArrowMaximizeFilled, ArrowMaximizeRegular, ArrowMinimizeFilled,
-  ArrowMinimizeRegular, ArrowRoutingFilled, ArrowRoutingRegular, ArrowSortFilled, ArrowSortRegular,
-  Battery10Filled, Battery10Regular, BlurFilled, BlurRegular, CubeFilled, CubeRegular,
-  BriefcaseFilled, BriefcaseRegular, BubbleMultipleFilled, BubbleMultipleRegular, CalendarLtrFilled,
-  CalendarLtrRegular, CameraFilled, CameraRegular, ChevronDownFilled, ChevronDownRegular,
-  CheckmarkFilled, CheckmarkRegular, CloverFilled, CloverRegular, ChevronLeftFilled, ChevronLeftRegular, ChevronRightFilled, ChevronRightRegular, CircleOffFilled,
-  CircleOffRegular, ClockFilled, ClockRegular, CollectionsFilled, CollectionsRegular, ColorFilled,
-  ColorRegular, CursorClickFilled, CursorClickRegular, CursorFilled, CursorRegular, DarkThemeFilled,
-  BoardFilled, BoardRegular, DarkThemeRegular, DesktopFilled, DesktopRegular, DeveloperBoardFilled,
-  DeveloperBoardLightningFilled, DeveloperBoardLightningRegular, DeveloperBoardRegular,
-  DismissFilled, DismissRegular, DocumentTextFilled, DocumentTextRegular, DropFilled, DropRegular,
-  FilmstripFilled, FilmstripRegular, FilterFilled, FilterRegular, FlashFilled, FlashOffFilled, FlashOffRegular, FlashRegular,
-  FoodCakeFilled, FoodCakeRegular, FullScreenMaximizeFilled, FullScreenMaximizeRegular,
-  FullScreenMinimizeFilled, FullScreenMinimizeRegular, GiftFilled, GiftRegular, GlobeFilled, GlobeRegular, HardDriveFilled,
-  HardDriveRegular, HeadphonesFilled, HeadphonesRegular, HeartFilled, HeartRegular, HomeFilled,
-  HomeRegular, ImageFilled, ImageRegular, InfoFilled, InfoRegular, KeyboardFilled, KeyboardRegular,
-  LaptopFilled, LaptopRegular, LayerFilled, LayerRegular, LeafOneFilled, LeafOneRegular,
-  LightbulbFilled, LightbulbRegular, LocationFilled, LocationRegular, MailFilled, MailRegular,
-  MicFilled, MicRegular, MoviesAndTvFilled, MoviesAndTvRegular, MusicNote2Filled, MusicNote2Regular,
-  NextFilled, NextFrameFilled, NextFrameRegular, NextRegular, NotebookFilled, NotebookRegular, PaintBrushFilled, PaintBrushRegular,
-  PaintBrushSparkleFilled, PaintBrushSparkleRegular, PaintBucketBrushFilled, PaintBucketBrushRegular, PanelBottomFilled, PanelBottomRegular, PanelLeftFilled, PanelLeftRegular,
-  PanelRightFilled, PanelRightRegular, PauseFilled, PauseRegular, PenFilled, PenRegular, PersonFilled,
-  PersonRegular, PhoneDesktopFilled, PhoneDesktopRegular, PhoneFilled, PhoneLaptopFilled, PhoneLaptopRegular,
-  PhoneRegular, PhotoFilterFilled, PhotoFilterRegular, PinFilled, PinRegular, PlayCircleHintFilled,
-  PlayCircleHintRegular, PlayFilled, PlayRegular, PreviousFilled, PreviousRegular, ProhibitedFilled,
-  ProhibitedRegular, PuzzlePieceFilled, PuzzlePieceRegular, RamFilled, RamRegular, ScalesFilled,
-  ScalesRegular, SearchRegular, SettingsFilled, SettingsRegular, ShapesFilled, ShapesRegular,
-  ShareFilled, ShareRegular, ShirtFilled, ShirtRegular, SparkleFilled, SparkleRegular,
-  Speaker2Filled, Speaker2Regular, SpeakerMuteFilled, SpeakerMuteRegular, StarEmphasisFilled,
-  StarEmphasisRegular, TagFilled, TagRegular, TargetFilled, TargetRegular, TextBulletListFilled,
-  TextBulletListRegular, TrophyFilled, TrophyRegular, VideoClipFilled, VideoClipRegular,
-  WallpaperFilled, WallpaperRegular, WebAssetFilled, WebAssetRegular, WarningFilled, WarningRegular, WeatherMoonFilled, WeatherSnowflakeFilled, WeatherSnowflakeRegular,
-  WeatherMoonRegular, WeatherSunnyFilled, WeatherSunnyRegular, WindowFilled, WindowRegular,
-  type FluentIcon,
-} from "@fluentui/react-icons";
+import { CORE_SPRITE_URL, coreIconMap } from "@/lib/icon-sprites";
 import { brandPaths, type BrandName } from "@/lib/brand-paths";
 
 export type IconWeight = "Filled" | "Regular";
-
-const flipY = (Glyph: FluentIcon): FluentIcon => (props) => <Glyph {...props} style={{ scale: "1 -1" }} />;
-
-const fluent: Record<string, FluentIcon | [FluentIcon, FluentIcon]> = {
-  check: [CheckmarkRegular, CheckmarkFilled],
-  phone: [PhoneRegular, PhoneFilled],
-  laptop: [LaptopRegular, LaptopFilled],
-  gear: [SettingsRegular, SettingsFilled],
-  camera: [CameraRegular, CameraFilled],
-  user: [PersonRegular, PersonFilled],
-  spark: [SparkleRegular, SparkleFilled],
-  pen: [PenRegular, PenFilled],
-  info: [InfoRegular, InfoFilled],
-  infoFilled: InfoFilled,
-  mail: [MailRegular, MailFilled],
-  share: [ShareRegular, ShareFilled],
-  briefcase: [BriefcaseRegular, BriefcaseFilled],
-  notebook: [NotebookRegular, NotebookFilled],
-  route: [ArrowRoutingRegular, ArrowRoutingFilled],
-  image: [ImageRegular, ImageFilled],
-  imageMountain: [WallpaperRegular, WallpaperFilled],
-  blog: [DocumentTextRegular, DocumentTextFilled],
-  trophy: [TrophyRegular, TrophyFilled],
-  download: [ArrowDownloadRegular, ArrowDownloadFilled],
-  display: [DesktopRegular, DesktopFilled],
-  chip: [DeveloperBoardRegular, DeveloperBoardFilled],
-  memory: [RamRegular, RamFilled],
-  motherboard: [BoardRegular, BoardFilled],
-  gpu: [DeveloperBoardLightningRegular, DeveloperBoardLightningFilled],
-  battery: [Battery10Regular, Battery10Filled],
-  os: [WindowRegular, WindowFilled],
-  weight: [ScalesRegular, ScalesFilled],
-  storage: [HardDriveRegular, HardDriveFilled],
-  tag: [TagRegular, TagFilled],
-  keyboard: [KeyboardRegular, KeyboardFilled],
-  mouse: [CursorClickRegular, CursorClickFilled],
-  headphones: [HeadphonesRegular, HeadphonesFilled],
-  microphone: [MicRegular, MicFilled],
-  heart: [HeartRegular, HeartFilled],
-  cake: [FoodCakeRegular, FoodCakeFilled],
-  target: [TargetRegular, TargetFilled],
-  pin: [LocationRegular, LocationFilled],
-  sun: [WeatherSunnyRegular, WeatherSunnyFilled],
-  slash: [ProhibitedRegular, ProhibitedFilled],
-  moon: [WeatherMoonRegular, WeatherMoonFilled],
-  snowflake: [WeatherSnowflakeRegular, WeatherSnowflakeFilled],
-  gift: [GiftRegular, GiftFilled],
-  home: [HomeRegular, HomeFilled],
-  contacts: [MailRegular, MailFilled],
-  portfolio: [BriefcaseRegular, BriefcaseFilled],
-  devices: [PhoneDesktopRegular, PhoneDesktopFilled],
-  devices3: [PhoneLaptopRegular, PhoneLaptopFilled],
-  colorSwatch: [ColorRegular, ColorFilled],
-  shapes: [ShapesRegular, ShapesFilled],
-  bars: [WebAssetRegular, WebAssetFilled],
-  borderAll: [BorderAllRegular, BorderAllFilled],
-  barSpacing: [BorderTopBottomRegular, BorderTopBottomFilled],
-  bubble: [BubbleMultipleRegular, BubbleMultipleFilled],
-  playDotted: [PlayCircleHintRegular, PlayCircleHintFilled],
-  colorFilter: [PhotoFilterRegular, PhotoFilterFilled],
-  component: [PuzzlePieceRegular, PuzzlePieceFilled],
-  clover: CloverRegular,
-  cloverFilled: CloverFilled,
-  componentFilled: PuzzlePieceFilled,
-  slashCircle: [CircleOffRegular, CircleOffFilled],
-  thumbtack: [PinRegular, PinFilled],
-  dockTop: [flipY(PanelBottomRegular), flipY(PanelBottomFilled)],
-  dockBottom: [PanelBottomRegular, PanelBottomFilled],
-  dockLeft: [PanelLeftRegular, PanelLeftFilled],
-  dockRight: [PanelRightRegular, PanelRightFilled],
-  star4: [SparkleRegular, SparkleFilled],
-  startrail: [StarEmphasisRegular, StarEmphasisFilled],
-  star4Filled: SparkleFilled,
-  themeAuto: [DarkThemeRegular, DarkThemeFilled],
-  leaf: [LeafOneRegular, LeafOneFilled],
-  bolt: [FlashRegular, FlashFilled],
-  boltOff: [FlashOffRegular, FlashOffFilled],
-  caution: [WarningRegular, WarningFilled],
-  droplet: [DropRegular, DropFilled],
-  cursorTrail: [CursorRegular, CursorFilled],
-  clock: [ClockRegular, ClockFilled],
-  gradient: [BlurRegular, BlurFilled],
-  media: [VideoClipRegular, VideoClipFilled],
-  arrowDownRight: [ArrowDownRightRegular, ArrowDownRightFilled],
-  arrowDownLeft: [ArrowDownLeftRegular, ArrowDownLeftFilled],
-  theme: [PaintBucketBrushRegular, PaintBucketBrushFilled],
-  paintbrush: [PaintBrushRegular, PaintBrushFilled],
-  wallBrush: [PaintBrushSparkleRegular, PaintBrushSparkleFilled],
-  chevronDown: [ChevronDownRegular, ChevronDownFilled],
-  chevronLeft: [ChevronLeftRegular, ChevronLeftFilled],
-  chevronRight: [ChevronRightRegular, ChevronRightFilled],
-  circleArrow: [ArrowCounterclockwiseRegular, ArrowCounterclockwiseFilled],
-  close: [DismissRegular, DismissFilled],
-  layers: [LayerRegular, LayerFilled],
-  globe: [GlobeRegular, GlobeFilled],
-  music: [MusicNote2Regular, MusicNote2Filled],
-  shrink: [ArrowMinimizeRegular, ArrowMinimizeFilled],
-  expand: [ArrowMaximizeRegular, ArrowMaximizeFilled],
-  fullscreen: [FullScreenMaximizeRegular, FullScreenMaximizeFilled],
-  exitFullscreen: [FullScreenMinimizeRegular, FullScreenMinimizeFilled],
-  film: [FilmstripRegular, FilmstripFilled],
-  play: [PlayRegular, PlayFilled],
-  pause: [PauseRegular, PauseFilled],
-  skipBack: [PreviousRegular, PreviousFilled],
-  skipForward: [NextRegular, NextFilled],
-  repeat: [ArrowRepeatAllRegular, ArrowRepeatAllFilled],
-  repeatOne: [ArrowRepeat1Regular, ArrowRepeat1Filled],
-  shuffle: [ArrowShuffleRegular, ArrowShuffleFilled],
-  list: [TextBulletListRegular, TextBulletListFilled],
-  sort: [ArrowSortRegular, ArrowSortFilled],
-  search: SearchRegular,
-  filter: [FilterRegular, FilterFilled],
-  calendar: [CalendarLtrRegular, CalendarLtrFilled],
-  playOnce: [NextFrameRegular, NextFrameFilled],
-  volumeHigh: [Speaker2Regular, Speaker2Filled],
-  collection: [CollectionsRegular, CollectionsFilled],
-  box: [CubeRegular, CubeFilled],
-  album: [AlbumRegular, AlbumFilled],
-  reel: [MoviesAndTvRegular, MoviesAndTvFilled],
-  lampOn: LightbulbFilled,
-  lampSlash: LightbulbRegular,
-  volumeMute: [SpeakerMuteRegular, SpeakerMuteFilled],
-  shirt: [ShirtRegular, ShirtFilled],
-};
 
 const p = {
   xmlns: "http://www.w3.org/2000/svg",
@@ -276,6 +114,40 @@ export function specIconFor(label: string, value?: string): string {
   return name === "os" && value ? osIconFor(value) : name;
 }
 
+function renderSprite(href: string, id: string, viewBox = "0 0 20 20", className?: string, size?: number | string): ReactElement {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={viewBox}
+      width={size}
+      height={size}
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <use href={`${href}#${id}`} />
+    </svg>
+  );
+}
+
+/** Standalone core SVG glyph (no `.icn` wrapper) for inline SVG slots like `.chev` or `.contact-icon`. */
+export function CoreGlyph({
+  name,
+  weight = "Filled",
+  size,
+  className,
+}: {
+  name: string;
+  weight?: IconWeight;
+  size?: number | string;
+  className?: string;
+}) {
+  const entry = coreIconMap[name];
+  if (!entry) return custom[name] ?? custom.dot;
+  const id = Array.isArray(entry) ? entry[weight === "Regular" ? 0 : 1] : entry;
+  return renderSprite(CORE_SPRITE_URL, id, "0 0 20 20", className, size);
+}
+
 function renderGlyph(def: ThemeIconGlyph): ReactElement {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={def.viewBox} fill="currentColor" aria-hidden="true">
@@ -298,32 +170,51 @@ interface IconProps {
   weight?: IconWeight;
   plain?: boolean;
 }
+
 export default function Icon({ name, size = 20, className = "", weight, plain }: IconProps) {
+  useThemeAssetsRev();
   const themed = useLookTheme().icons;
   const fallbackName = name === "about" ? "info" : name;
   const motion = themed?.motion?.[name] ?? themed?.motion?.[fallbackName];
   const ref = useHoverMotion<HTMLSpanElement>(motion);
   const glyph = themed?.swap?.[name] ?? themed?.swap?.[fallbackName] ?? fallbackName;
-  const entry = fluent[glyph];
+  const themedSprite = themed?.sprite;
+  const themedSpriteEntry = themedSprite?.map[glyph];
   const themedGlyph = themed?.glyphs?.[glyph];
+  const coreEntry = coreIconMap[glyph];
   const art = plain ? undefined : themed?.images?.[name];
+
   let svg: ReactElement;
   if (art) {
     const small = typeof size === "number" && size <= 18;
     svg = <img src={small ? art.small : art.large} alt="" aria-hidden="true" draggable={false} decoding="async" />;
+  } else if (themedSprite && themedSpriteEntry) {
+    const symId = Array.isArray(themedSpriteEntry)
+      ? themedSpriteEntry[(weight ?? themed?.weight) === "Filled" ? 1 : 0]
+      : themedSpriteEntry;
+    svg = renderSprite(themedSprite.href, symId, themedSprite.viewBox);
   } else if (themedGlyph) {
     const def = Array.isArray(themedGlyph)
       ? themedGlyph[(weight ?? themed?.weight) === "Filled" ? 1 : 0]
       : (themedGlyph as ThemeIconGlyph);
     svg = renderGlyph(def);
-  } else if (entry) {
-    const Glyph = Array.isArray(entry) ? entry[(themed?.weight ?? weight) === "Regular" ? 0 : 1] : entry;
-    svg = <Glyph aria-hidden="true" />;
+  } else if (coreEntry) {
+    const symId = Array.isArray(coreEntry)
+      ? coreEntry[(themed?.weight ?? weight) === "Regular" ? 0 : 1]
+      : coreEntry;
+    svg = renderSprite(CORE_SPRITE_URL, symId, "0 0 20 20");
   } else {
     svg = custom[glyph] ?? osMarks[glyph] ?? custom.dot;
   }
+
   return (
-    <span ref={ref} className={`icn ${className}`} data-icon={name} data-motion={motion} style={{ width: size, height: size, "--icn-size": typeof size === "number" ? `${size}px` : size } as CSSProperties}>
+    <span
+      ref={ref}
+      className={`icn ${className}`}
+      data-icon={name}
+      data-motion={motion}
+      style={{ width: size, height: size, "--icn-size": typeof size === "number" ? `${size}px` : size } as CSSProperties}
+    >
       {svg}
     </span>
   );
