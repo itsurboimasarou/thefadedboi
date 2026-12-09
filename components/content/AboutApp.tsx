@@ -246,7 +246,16 @@ function AboutWindow() {
                       {info.deviceMemory ? ` · ${info.deviceMemory} GiB` : ""}
                     </Line>
                   )}
-                  {(gpu.name || gpu.renderer) && <Line icon="gpu" label={t.gpu}>{gpu.name ?? gpu.renderer}</Line>}
+                  {(gpu.name || gpu.renderer) && (
+                    <>
+                      <Line icon="gpu" label={t.gpu}>{gpu.name ?? gpu.renderer}</Line>
+                      {gpu.generalized && (
+                        <li className="ff-note">
+                          <span>{t.gpuFirefoxNote}</span>
+                        </li>
+                      )}
+                    </>
+                  )}
                   {info.heap && (
                     <Line icon="memory" label={t.memory}>
                       <UsageValue usage={info.heap} />

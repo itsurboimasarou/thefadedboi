@@ -16,7 +16,12 @@ export default function useHideOnScrollDown(
     const at = () => anchor?.current;
     let scroller = appScroller(at());
     let lastY = scroller.scrollTop;
-    return onAppScroll((el) => {
+    let raf = 0;
+    let pendingEl: HTMLElement | null = null;
+    const flush = () => {
+      raf = 0;
+      const el = pendingEl;
+      if (!el) return;
       if (el !== scroller) {
         scroller = el;
         lastY = el.scrollTop;
@@ -28,7 +33,15 @@ export default function useHideOnScrollDown(
       else if (delta <= SHOW_DELTA) setHidden(false);
       else if (delta > HIDE_DELTA) setHidden(true);
       lastY = y;
+    };
+    const off = onAppScroll((el) => {
+      pendingEl = el;
+      if (!raf) raf = requestAnimationFrame(flush);
     }, at);
+    return () => {
+      off();
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [enabled, anchor]);
 
   return hidden;

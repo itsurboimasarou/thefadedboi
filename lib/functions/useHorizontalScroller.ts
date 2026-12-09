@@ -8,13 +8,20 @@ export default function useHorizontalScroller(deps: unknown[] = []) {
     const el = ref.current;
     if (!el) return;
 
+    let raf = 0;
     const update = () => {
+      raf = 0;
       const max = el.scrollWidth - el.clientWidth;
       if (max <= 1) {
-        setOverflow({ left: false, right: false });
+        setOverflow((prev) => (prev.left || prev.right ? { left: false, right: false } : prev));
         return;
       }
-      setOverflow({ left: el.scrollLeft > 1, right: max - el.scrollLeft > 1 });
+      const left = el.scrollLeft > 1;
+      const right = max - el.scrollLeft > 1;
+      setOverflow((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -28,12 +35,13 @@ export default function useHorizontalScroller(deps: unknown[] = []) {
     };
 
     update();
-    el.addEventListener("scroll", update, { passive: true });
+    el.addEventListener("scroll", schedule, { passive: true });
     el.addEventListener("wheel", onWheel, { passive: false });
-    const ro = new ResizeObserver(update);
+    const ro = new ResizeObserver(schedule);
     ro.observe(el);
     return () => {
-      el.removeEventListener("scroll", update);
+      if (raf) cancelAnimationFrame(raf);
+      el.removeEventListener("scroll", schedule);
       el.removeEventListener("wheel", onWheel);
       ro.disconnect();
     };

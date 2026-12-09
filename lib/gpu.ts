@@ -74,10 +74,12 @@ function detect(): GpuInfo {
     const isFirefox = /Firefox\//i.test(navigator.userAgent);
     const ext = isFirefox ? null : gl.getExtension("WEBGL_debug_renderer_info");
     const reported = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
-    const generalized = /,\s*or similar\s*$/i.test(reported);
+    const generalized = isFirefox || /,\s*or similar\s*$/i.test(reported);
     const raw = reported.replace(/,\s*or similar\s*$/i, "");
     const appleSilicon = !!(gl.getExtension("WEBGL_compressed_texture_astc") || gl.getExtension("WEBGL_compressed_texture_etc"));
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    if (!isFirefox) gl.getExtension("WEBGL_lose_context")?.loseContext();
+    canvas.width = 0;
+    canvas.height = 0;
     const renderer = library(raw, !!gl2);
     if (!raw) return { ...UNKNOWN, renderer };
     const key = raw.toLowerCase();

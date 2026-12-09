@@ -84,21 +84,20 @@ function clearPendingUnlock() {
 }
 
 function userHasInteracted(): boolean {
-  if (hasGesture) return true;
   if (typeof navigator !== "undefined") {
     const ua = (navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } }).userActivation;
-    if (ua?.hasBeenActive) {
-      hasGesture = true;
-      return true;
+    if (ua && typeof ua.hasBeenActive === "boolean") {
+      if (ua.hasBeenActive) hasGesture = true;
+      return ua.hasBeenActive;
     }
   }
-  return false;
+  return hasGesture;
 }
 
-function getAudioCtx(allowCreate = false): AudioContext | null {
+function getAudioCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (audioCtx) return audioCtx;
-  if (!allowCreate && !userHasInteracted()) return null;
+  if (!userHasInteracted()) return null;
   const Ctor =
     window.AudioContext ||
     (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -121,29 +120,41 @@ function decodeAllFetched() {
   }
 }
 
-function unlockFromGesture() {
+function isActivatingKey(e: Event): boolean {
+  if (e.type !== "keydown") return true;
+  const key = (e as KeyboardEvent).key;
+  return key !== "Escape" && key !== "Shift" && key !== "Control" && key !== "Alt" && key !== "Meta" && key !== "Tab";
+}
+
+function unlockFromGesture(): boolean {
+  if (typeof navigator !== "undefined") {
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } }).userActivation;
+    if (ua && typeof ua.hasBeenActive === "boolean" && !ua.hasBeenActive) return false;
+  }
   hasGesture = true;
-  const ctx = getAudioCtx(true);
+  const ctx = getAudioCtx();
   if (ctx && ctx.state === "suspended") {
     void ctx.resume().catch(() => {});
   }
   decodeAllFetched();
+  return !!ctx;
 }
+
+const UNLOCK_EVENTS = ["pointerup", "click", "touchend", "keydown"] as const;
 
 function ensureGestureUnlock() {
   if (typeof window === "undefined" || unlockBound) return;
   unlockBound = true;
-  const onGesture = () => {
+  const onGesture = (e: Event) => {
+    if (!isActivatingKey(e)) return;
     unlockFromGesture();
     if (audioCtx?.state === "running") {
-      window.removeEventListener("pointerdown", onGesture, true);
-      window.removeEventListener("keydown", onGesture, true);
-      window.removeEventListener("touchstart", onGesture, true);
+      for (const evt of UNLOCK_EVENTS) window.removeEventListener(evt, onGesture, true);
     }
   };
-  window.addEventListener("pointerdown", onGesture, { capture: true, passive: true });
-  window.addEventListener("keydown", onGesture, { capture: true, passive: true });
-  window.addEventListener("touchstart", onGesture, { capture: true, passive: true });
+  for (const evt of UNLOCK_EVENTS) {
+    window.addEventListener(evt, onGesture, { capture: true, passive: true });
+  }
 }
 
 function fetchRaw(url: string): Promise<ArrayBuffer | null> {
@@ -160,7 +171,7 @@ function fetchRaw(url: string): Promise<ArrayBuffer | null> {
   return req;
 }
 
-function loadBuffer(url: string, allowCreateCtx = false): Promise<AudioBuffer | null> {
+function loadBuffer(url: string): Promise<AudioBuffer | null> {
   const ready = bufferCache.get(url);
   if (ready) return Promise.resolve(ready);
 
@@ -169,7 +180,7 @@ function loadBuffer(url: string, allowCreateCtx = false): Promise<AudioBuffer | 
     task = (async () => {
       const raw = await fetchRaw(url);
       if (!raw) return null;
-      const ctx = getAudioCtx(allowCreateCtx);
+      const ctx = getAudioCtx();
       if (!ctx) return null;
       try {
         // Slice so the cached ArrayBuffer remains reusable if decodeAudioData detaches it.
@@ -256,20 +267,21 @@ function playFallbackAudio(
 
 function deferUntilGesture(kind: CyberSoundKind, opts?: { force?: boolean; scheme?: CyberSoundScheme; interrupt?: boolean }) {
   clearPendingUnlock();
-  const onGesture = () => {
+  const onGesture = (e: Event) => {
+    if (!isActivatingKey(e)) return;
+    if (!unlockFromGesture()) return;
     clearPendingUnlock();
-    unlockFromGesture();
     lastDeferredAt = performance.now();
     if (!opts?.force && (getLook() !== "cyber" || !getCyberSoundOn())) return;
     playCyberSound(kind, { ...opts, retryOnGesture: false });
   };
   const expire = setTimeout(clearPendingUnlock, 20000);
-  window.addEventListener("pointerdown", onGesture, { once: true, capture: true });
-  window.addEventListener("keydown", onGesture, { once: true, capture: true });
+  for (const evt of UNLOCK_EVENTS) {
+    window.addEventListener(evt, onGesture, { capture: true, passive: true });
+  }
   pendingUnlockCleanup = () => {
     clearTimeout(expire);
-    window.removeEventListener("pointerdown", onGesture, true);
-    window.removeEventListener("keydown", onGesture, true);
+    for (const evt of UNLOCK_EVENTS) window.removeEventListener(evt, onGesture, true);
   };
 }
 
@@ -279,9 +291,8 @@ export function preloadCyberSound(kind: CyberSoundKind, scheme?: CyberSoundSchem
   if (getLook() !== "cyber" || !getCyberSoundOn()) return;
   ensureGestureUnlock();
   const url = cyberSoundUrl(kind, scheme);
-  if (fromGesture) {
-    unlockFromGesture();
-    void loadBuffer(url, true);
+  if (fromGesture && unlockFromGesture()) {
+    void loadBuffer(url);
   } else if (audioCtx) {
     void loadBuffer(url);
   } else {
@@ -332,7 +343,7 @@ export function playCyberSound(
     return;
   }
 
-  const ctx = getAudioCtx(true);
+  const ctx = getAudioCtx();
 
   const playReadyBuffer = (buf: AudioBuffer) => {
     if (!ctx) {
@@ -365,7 +376,7 @@ export function playCyberSound(
   }
 
   // Decode path: bytes are usually already in rawCache -> decodes in a few ms.
-  void loadBuffer(url, true).then((buf) => {
+  void loadBuffer(url).then((buf) => {
     if (buf) {
       playReadyBuffer(buf);
     } else {
@@ -403,7 +414,7 @@ export function playCyberSoundAndWait(
     const timer = setTimeout(finish, maxWaitMs);
 
     const runWithBuffer = (buf: AudioBuffer) => {
-      const ctx = getAudioCtx(true);
+      const ctx = getAudioCtx();
       if (!ctx) {
         playFallbackAudio(url, { onEnded: finish });
         return;
@@ -423,7 +434,7 @@ export function playCyberSoundAndWait(
       return;
     }
 
-    void loadBuffer(url, true).then((buf) => {
+    void loadBuffer(url).then((buf) => {
       if (settled) return;
       if (buf) runWithBuffer(buf);
       else playFallbackAudio(url, { onEnded: finish });

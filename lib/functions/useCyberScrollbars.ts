@@ -155,10 +155,13 @@ export default function useCyberScrollbars() {
         return;
       }
 
+      const topPx = `${top}px`;
+      const leftPx = `${left}px`;
+      const heightPx = `${height}px`;
       rail.hidden = false;
-      rail.style.top = `${top}px`;
-      rail.style.left = `${left}px`;
-      rail.style.height = `${height}px`;
+      if (rail.style.top !== topPx) rail.style.top = topPx;
+      if (rail.style.left !== leftPx) rail.style.left = leftPx;
+      if (rail.style.height !== heightPx) rail.style.height = heightPx;
       rail.classList.toggle("w7-sb--idle", !overflows);
       syncThumb(t);
     };
@@ -248,7 +251,15 @@ export default function useCyberScrollbars() {
         syncThumb(t);
       };
 
-      const onScroll = () => syncThumb(t);
+      let thumbRaf = 0;
+      const onScroll = () => {
+        if (!thumbRaf) {
+          thumbRaf = requestAnimationFrame(() => {
+            thumbRaf = 0;
+            syncThumb(t);
+          });
+        }
+      };
 
       thumb.addEventListener("pointerdown", onThumbDown);
       thumb.addEventListener("pointermove", onThumbMove);
@@ -261,6 +272,7 @@ export default function useCyberScrollbars() {
       ro.observe(host);
 
       t.cleanup = () => {
+        if (thumbRaf) cancelAnimationFrame(thumbRaf);
         thumb.removeEventListener("pointerdown", onThumbDown);
         thumb.removeEventListener("pointermove", onThumbMove);
         thumb.removeEventListener("pointerup", onThumbUp);
@@ -311,8 +323,13 @@ export default function useCyberScrollbars() {
       attributes: true,
       attributeFilter: ["class", "style", "data-capped", "open", "aria-hidden"],
     });
+    const onDocScroll = (e: Event) => {
+      if (e.target instanceof HTMLElement && tracks.has(e.target)) return;
+      schedule();
+    };
+
     window.addEventListener("resize", schedule, { passive: true });
-    document.addEventListener("scroll", schedule, { passive: true, capture: true });
+    document.addEventListener("scroll", onDocScroll, { passive: true, capture: true });
     document.addEventListener("animationend", schedule, { passive: true, capture: true });
     document.addEventListener("transitionend", schedule, { passive: true, capture: true });
 
@@ -323,7 +340,7 @@ export default function useCyberScrollbars() {
       mo.disconnect();
       ro.disconnect();
       window.removeEventListener("resize", schedule);
-      document.removeEventListener("scroll", schedule, true);
+      document.removeEventListener("scroll", onDocScroll, true);
       document.removeEventListener("animationend", schedule, true);
       document.removeEventListener("transitionend", schedule, true);
       for (const el of [...tracks.keys()]) removeTrack(el);
