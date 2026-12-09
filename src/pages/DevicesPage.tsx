@@ -118,10 +118,18 @@ export default function DevicesPage({
                 <CollectionCard key={item.name} item={item} />
               ))}
             </div>
+          ) : group.items.some((i) => i.specs) ? (
+            group.items.map((item) => <SpecDropdown key={item.name} item={item} />)
           ) : (
-            <div className="spec-grid">
+            <div className="grid grid--2">
               {group.items.map((item) => (
-                <SpecDropdown key={item.name} item={item} />
+                <div key={item.name} className="gear-card">
+                  <Icon name={item.icon ?? "devices3"} size={26} />
+                  <div>
+                    <h3>{item.name}</h3>
+                    <p>{item.detail?.[lang]}</p>
+                  </div>
+                </div>
               ))}
             </div>
           )}

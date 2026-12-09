@@ -3,18 +3,23 @@ import { useSyncExternalStore, type ComponentType } from "react";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type RoutePage = ComponentType<any>;
 
-export interface RouteMatch {
-  pathname: string;
-  asPath: string;
+export interface ResolvedRoute {
   Component: RoutePage;
   pageProps: Record<string, unknown>;
+}
+
+export interface RouteMatch extends ResolvedRoute {
+  pathname: string;
+  asPath: string;
 }
 
 type EventName = "routeChangeStart" | "routeChangeComplete" | "routeChangeError";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Listener = (...args: any[]) => void;
 
-type Resolver = (asPath: string) => Promise<{ Component: RoutePage; pageProps: Record<string, unknown> }>;
+type Resolver = (asPath: string) => Promise<ResolvedRoute>;
+type PeekResolver = (asPath: string) => ResolvedRoute | null;
+type Prefetcher = (asPath: string) => void;
 
 const listeners: Record<EventName, Set<Listener>> = {
   routeChangeStart: new Set(),
@@ -24,6 +29,8 @@ const listeners: Record<EventName, Set<Listener>> = {
 
 const subs = new Set<() => void>();
 let resolver: Resolver | null = null;
+let peeker: PeekResolver | null = null;
+let prefetcher: Prefetcher | null = null;
 let navSeq = 0;
 
 function normalizePath(url: string): string {
@@ -52,8 +59,43 @@ function notify() {
   for (const fn of subs) fn();
 }
 
-export function registerRouteResolver(fn: Resolver) {
+export function registerRouteResolver(
+  fn: Resolver,
+  opts?: { peek?: PeekResolver; prefetch?: Prefetcher }
+) {
   resolver = fn;
+  peeker = opts?.peek ?? null;
+  prefetcher = opts?.prefetch ?? null;
+}
+
+export function prefetchRoute(url: string): void {
+  if (!prefetcher || !url) return;
+  const target = url.startsWith("/") ? url : `/${url}`;
+  prefetcher(target);
+}
+
+export function peekResolvedRoute(url: string): ResolvedRoute | null {
+  if (!peeker || !url) return null;
+  const target = url.startsWith("/") ? url : `/${url}`;
+  return peeker(target);
+}
+
+function commitRoute(target: string, path: string, loaded: ResolvedRoute, mode: "push" | "replace" | "pop") {
+  if (typeof window !== "undefined" && mode !== "pop") {
+    const cur = window.location.pathname + window.location.search + window.location.hash;
+    if (cur !== target) {
+      if (mode === "push") window.history.pushState(window.history.state, "", target);
+      else window.history.replaceState(window.history.state, "", target);
+    }
+  }
+  current = {
+    pathname: path,
+    asPath: target,
+    Component: loaded.Component,
+    pageProps: loaded.pageProps,
+  };
+  notify();
+  emit("routeChangeComplete", target);
 }
 
 async function transition(url: string, mode: "push" | "replace" | "pop"): Promise<boolean> {
@@ -62,6 +104,12 @@ async function transition(url: string, mode: "push" | "replace" | "pop"): Promis
   const seq = ++navSeq;
   emit("routeChangeStart", target);
 
+  const cached = peeker?.(target);
+  if (cached) {
+    commitRoute(target, path, cached, mode);
+    return true;
+  }
+
   try {
     if (!resolver) throw new Error("Route resolver not registered");
     const loaded = await resolver(target);
@@ -69,21 +117,7 @@ async function transition(url: string, mode: "push" | "replace" | "pop"): Promis
       emit("routeChangeError", { cancelled: true }, target);
       return false;
     }
-    if (typeof window !== "undefined" && mode !== "pop") {
-      const cur = window.location.pathname + window.location.search + window.location.hash;
-      if (cur !== target) {
-        if (mode === "push") window.history.pushState(window.history.state, "", target);
-        else window.history.replaceState(window.history.state, "", target);
-      }
-    }
-    current = {
-      pathname: path,
-      asPath: target,
-      Component: loaded.Component,
-      pageProps: loaded.pageProps,
-    };
-    notify();
-    emit("routeChangeComplete", target);
+    commitRoute(target, path, loaded, mode);
     return true;
   } catch (err) {
     if (seq === navSeq) emit("routeChangeError", err, target);
@@ -122,6 +156,7 @@ const routerSingleton = {
   },
   push: (url: string, _as?: string, _opts?: { scroll?: boolean }) => transition(url, "push"),
   replace: (url: string, _as?: string, _opts?: { scroll?: boolean }) => transition(url, "replace"),
+  prefetch: prefetchRoute,
   events: eventsApi,
 };
 
@@ -143,6 +178,7 @@ export function useRouter() {
     asPath: match.asPath,
     push: routerSingleton.push,
     replace: routerSingleton.replace,
+    prefetch: prefetchRoute,
     events: eventsApi,
   };
 }

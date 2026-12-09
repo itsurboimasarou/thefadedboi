@@ -13,6 +13,8 @@ import { siteName } from "@/lib/configs/site.config";
 import { useServerApps } from "@/lib/functions/useServerApps";
 import { openSys } from "@/lib/sysWindows";
 import { toggleControlPanel, toggleCustomPanel, toggleMusicPlayer } from "@/lib/panels";
+import { preloadAboutApp, preloadCustomPanel, preloadMusicPlayer } from "@/lib/preload";
+import { prefetchRoute } from "@/lib/router";
 import { useInert } from "@/lib/functions/useInert";
 import { playCyberSoundAndWait } from "../themes/cyber/sound";
 
@@ -20,11 +22,13 @@ const PINNED_APPS = navItems.filter((i) => i.href !== "/");
 
 interface ActionEntry {
   key: string;
+  href?: string;
   icon: string;
   label: string;
   active?: boolean;
   disabled?: boolean;
   plain?: boolean;
+  warm?: () => void;
   run: (el?: HTMLElement | null) => void;
 }
 
@@ -90,8 +94,8 @@ export default function Launcher({
   const openCount = wm.wins.filter((w) => !w.closing).length;
 
   const tools: ActionEntry[] = [
-    { key: "music", icon: "music", label: d.music, run: () => toggleMusicPlayer() },
-    { key: "customize", icon: "wallBrush", label: d.customize, run: () => toggleCustomPanel() },
+    { key: "music", icon: "music", label: d.music, run: () => toggleMusicPlayer(), warm: preloadMusicPlayer },
+    { key: "customize", icon: "wallBrush", label: d.customize, run: () => toggleCustomPanel(), warm: preloadCustomPanel },
     { key: "controls", icon: "gear", label: d.controls, run: () => toggleControlPanel() },
     {
       key: "about",
@@ -101,6 +105,7 @@ export default function Launcher({
         onClose();
         openSys("about");
       },
+      warm: preloadAboutApp,
     },
   ];
 
@@ -149,6 +154,7 @@ export default function Launcher({
     const all = [...PINNED_APPS, ...serverApps];
     return all.map((item) => ({
       key: `app:${item.href}`,
+      href: item.href,
       icon: item.icon,
       label: item.label[lang],
       active: wm.focused === item.href,
@@ -187,6 +193,8 @@ export default function Launcher({
       data-entry={e.key}
       aria-pressed={e.active !== undefined ? e.active : undefined}
       disabled={e.disabled}
+      onPointerEnter={() => { if (e.href) prefetchRoute(e.href); e.warm?.(); }}
+      onFocus={() => { if (e.href) prefetchRoute(e.href); e.warm?.(); }}
       onClick={() => e.run()}
     >
       <span className={`desktop-icon-tile${e.active ? "" : " launcher-tile--system"}`} aria-hidden="true">
@@ -250,6 +258,8 @@ export default function Launcher({
                         key={item.key}
                         type="button"
                         className="w7-start-prog"
+                        onPointerEnter={item.href ? () => prefetchRoute(item.href!) : undefined}
+                        onFocus={item.href ? () => prefetchRoute(item.href!) : undefined}
                         onClick={(ev) => item.run(ev.currentTarget)}
                       >
                         <span className="w7-start-prog-icon" aria-hidden="true">
@@ -269,6 +279,8 @@ export default function Launcher({
                       key={item.key}
                       type="button"
                       className="w7-start-prog"
+                      onPointerEnter={item.warm ? () => item.warm!() : undefined}
+                      onFocus={item.warm ? () => item.warm!() : undefined}
                       onClick={(ev) => item.run(ev.currentTarget)}
                     >
                       <span className="w7-start-prog-icon" aria-hidden="true">

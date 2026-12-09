@@ -10,7 +10,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { useRouter } from "@/lib/router";
+import { peekResolvedRoute, useRouter } from "@/lib/router";
 import { findApp } from "@/lib/configs/nav.config";
 import { ServerAppsCtx, useServedApps, useServerAppList, type ServerApp } from "@/lib/functions/useServerApps";
 import { isWindowed, useWindowed, useWindowedClass } from "@/lib/functions/useWindowed";
@@ -339,10 +339,12 @@ export default function WindowManager({
         const open = winsRef.current.filter((w) => !w.minimized && !w.closing).length;
         const step = Math.min(open, CASCADE.steps);
         const z = nextZ();
+        const ready = peekResolvedRoute(href);
         setWins((ws) =>
           normalizeZ([
             ...ws.filter((w) => w.href !== href),
             blank(href, z, {
+              ...(ready ? { Component: ready.Component, pageProps: ready.pageProps } : {}),
               launchFrom: from,
               rect: readRect(href),
               offset: { x: step * CASCADE.x, y: step * CASCADE.y },
