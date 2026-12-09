@@ -217,6 +217,7 @@ export const aboutUi: Localized<{
   display: string;
   cpu: string;
   gpu: string;
+  gpuFirefoxNote: string;
   memory: string;
   storage: string;
   battery: string;
@@ -249,6 +250,7 @@ export const aboutUi: Localized<{
     display: "Display",
     cpu: "CPU",
     gpu: "GPU",
+    gpuFirefoxNote: "Placeholder reported by Firefox — your real GPU is hidden for privacy.",
     memory: "Memory",
     storage: "Storage",
     battery: "Battery",
@@ -288,6 +290,7 @@ export const aboutUi: Localized<{
     display: "Màn hình",
     cpu: "CPU",
     gpu: "GPU",
+    gpuFirefoxNote: "Tên giả lập do Firefox báo — GPU thật của bạn được ẩn để bảo vệ quyền riêng tư.",
     memory: "Bộ nhớ",
     storage: "Lưu trữ",
     battery: "Pin",
@@ -898,7 +901,7 @@ export const perfUi: Localized<{
     off: "Off",
     measure: "Measure performance",
     sumOff: "Performance measurement is off, so the effects you have switched on are not being rated. Turn it back on here any time.",
-    sumFirefox: "Firefox reports a generalised graphics chip (a similar model from the same family) to protect your privacy, so this rating is approximate. To show your exact chip, set webgl.sanitize-unmasked-renderer to false in about:config.",
+    sumFirefox: "Firefox hides your real graphics chip behind a generic placeholder model to protect your privacy, so this rating is only an estimate.",
     title: "Performance",
     info: "Info",
     graphics: "Graphics",
@@ -950,7 +953,7 @@ export const perfUi: Localized<{
     off: "Tắt",
     measure: "Đo hiệu năng",
     sumOff: "Đã tắt đo hiệu năng, nên các hiệu ứng bạn đang bật không được đánh giá. Có thể bật lại tại đây bất cứ lúc nào.",
-    sumFirefox: "Firefox hiển thị một chip đồ họa khái quát (mẫu tương tự cùng dòng) để bảo vệ quyền riêng tư, nên kết quả này chỉ là ước lượng. Để hiện đúng chip của bạn, đặt webgl.sanitize-unmasked-renderer thành false trong about:config.",
+    sumFirefox: "Firefox ẩn chip đồ họa thật sau một mẫu giả lập chung để bảo vệ quyền riêng tư, nên kết quả này chỉ là ước lượng.",
     title: "Hiệu năng",
     info: "Thông tin",
     graphics: "Đồ họa",

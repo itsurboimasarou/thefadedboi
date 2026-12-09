@@ -74,6 +74,7 @@ export default function useTips() {
     let prevDescribedBy: string | null = null;
     let timer: number | undefined;
     let frame = 0;
+    let layoutFrame = 0;
     let tracking = false;
     let settleUntil = 0;
     let lastKey = "";
@@ -84,6 +85,8 @@ export default function useTips() {
     const stopSettle = () => {
       cancelAnimationFrame(frame);
       frame = 0;
+      cancelAnimationFrame(layoutFrame);
+      layoutFrame = 0;
     };
 
     const sync = (): string | null => {
@@ -123,8 +126,11 @@ export default function useTips() {
     };
 
     const onLayout = () => {
-      if (!anchor) return;
-      sync();
+      if (!anchor || layoutFrame) return;
+      layoutFrame = requestAnimationFrame(() => {
+        layoutFrame = 0;
+        if (anchor) sync();
+      });
     };
 
     const onAnimate = (e: Event) => {

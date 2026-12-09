@@ -69,9 +69,10 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
 
   useEffect(() => {
     if (!mounted || !overlay) return;
-    let raf = 0;
-    const measure = () => {
-      raf = 0;
+    let scrollRaf = 0;
+    let placeRaf = 0;
+    const measureSection = () => {
+      scrollRaf = 0;
       const scroller = appScroller(container.current);
       const view = scrollerBox(scroller);
       const line = view.top + view.height * READ_LINE;
@@ -82,7 +83,9 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
       }
       if (scroller.clientHeight + scroller.scrollTop >= scroller.scrollHeight - 2) found = marks[marks.length - 1]?.id;
       setCurrent(found);
-
+    };
+    const measurePlace = () => {
+      placeRaf = 0;
       const box = container.current?.getBoundingClientRect();
       const pane = overlay?.getBoundingClientRect();
       if (!box || !pane) return;
@@ -99,19 +102,26 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
       );
     };
     const onResize = () => {
-      if (!raf) raf = requestAnimationFrame(measure);
+      if (!placeRaf) placeRaf = requestAnimationFrame(() => {
+        measurePlace();
+        measureSection();
+      });
     };
     const onScroll = () => {
-      wake();
-      onResize();
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(() => {
+        wake();
+        measureSection();
+      });
     };
-    measure();
+    measurePlace();
+    measureSection();
     const offScroll = onAppScroll(onScroll, () => container.current);
     window.addEventListener("resize", onResize);
     const ro = new ResizeObserver(onResize);
     if (container.current) ro.observe(container.current);
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(scrollRaf);
+      cancelAnimationFrame(placeRaf);
       offScroll();
       ro.disconnect();
       window.removeEventListener("resize", onResize);
