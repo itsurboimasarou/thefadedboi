@@ -116,6 +116,11 @@ function range(p: Pt[], base = 900): string {
   return `${curve(p)}L${p[p.length - 1][0]} ${base}L${p[0][0]} ${base}Z`;
 }
 
+/** A range mirrored into the lake: points below `base` stay on the shoreline so nothing flips above the horizon. */
+function mirrorRange(p: Pt[], base = LAKE_Y): string {
+  return range(p.map(([x, y]) => [x, Math.min(y, base)]), base);
+}
+
 /** Hemp-fibre texture strokes (pima cun) running down the slopes along each ridge. */
 function cun(p: Pt[], seed: number): string {
   const r = seeded(seed);
@@ -167,7 +172,7 @@ const SHORE_RIGHT_LEDGE =
 const SHORE_RIGHT_RIM: Pt[] = [[1554, 693], [1474, 701], [1394, 710], [1312, 715], [1234, 725], [1166, 749]];
 
 const ISLAND =
-  "M858 729C878 714 906 704 934 700L964 699C992 700 1016 706 1034 717C1048 725 1050 733 1038 737C998 743 902 743 868 739C856 737 852 733 858 729Z";
+  "M514 715C534 700 562 690 590 686L620 685C648 686 672 692 690 703C704 711 706 719 694 723C654 729 558 729 524 725C512 723 508 719 514 715Z";
 
 /** Wisps of cloud drawn across the moon's face, ending in curls. */
 const SWIRLS = [
@@ -558,7 +563,7 @@ const FAR_D = range(FAR);
 const FAR2_D = range(FAR2);
 const MID_LEFT_D = range(MID_LEFT);
 const MID_RIGHT_D = range(MID_RIGHT);
-const MID_MIRROR_D = range(MID_LEFT, LAKE_Y) + range(MID_RIGHT, LAKE_Y);
+const MID_MIRROR_D = mirrorRange(MID_LEFT, LAKE_Y) + mirrorRange(MID_RIGHT, LAKE_Y);
 const CUN_D = cun(MID_LEFT, 7) + cun(MID_RIGHT, 19);
 const GOLD_LEFT_D = curve(GOLD_LEFT);
 const GOLD_RIGHT_D = curve(GOLD_RIGHT);
@@ -568,7 +573,7 @@ const ROCK_LEFT_RIM_D = curve(ROCK_LEFT_RIM, 0.16);
 const TREE_FAR = bakeTree("pagoda", 1042, 406, 0.3);
 const TREE_MID_1 = bakeTree("umbrella", 270, 364, 0.31);
 const TREE_MID_2 = bakeTree("twin", 1192, 324, 0.34);
-const TREE_ISLAND = bakeTree("saplings", 930, 705, 0.44);
+const TREE_ISLAND = bakeTree("saplings", 586, 691, 0.44);
 const TREE_RIGHT_1 = bakeTree("juniper", 1520, 702, 0.66);
 const TREE_RIGHT_2 = bakeTree("guest", 1334, 717, 0.8);
 const TREE_LEFT_1 = bakeTree("windswept", 92, 564, 0.72);
@@ -580,6 +585,9 @@ const Vale = memo(function Vale() {
     <div className="space-vale">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
         <defs>
+          <clipPath id="ms-lake-clip">
+            <rect x={0} y={LAKE_Y} width={1600} height={900 - LAKE_Y} />
+          </clipPath>
           <linearGradient id="ms-horizon-haze" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" style={{ stopColor: "var(--ms-mist)", stopOpacity: 0 }} />
             <stop offset="0.58" style={{ stopColor: "var(--ms-mist)", stopOpacity: 0.55 }} />
@@ -656,7 +664,9 @@ const Vale = memo(function Vale() {
         <rect x={0} y={584} width={1600} height={96} fill="url(#ms-horizon-haze)" />
 
         <rect x={0} y={LAKE_Y} width={1600} height={900 - LAKE_Y} fill="url(#ms-lake)" />
-        <path transform={`translate(0 ${LAKE_Y * 2}) scale(1 -1)`} fill="url(#ms-mirror-fade)" d={MID_MIRROR_D} />
+        <g clipPath="url(#ms-lake-clip)">
+          <path transform={`translate(0 ${LAKE_Y * 2}) scale(1 -1)`} fill="url(#ms-mirror-fade)" d={MID_MIRROR_D} />
+        </g>
         <rect x={0} y={LAKE_Y} width={1600} height={900 - LAKE_Y} fill="url(#ms-moon-column)" />
         <path className="ms-ripple" d={LAKE_LINES_D} />
         <g className="ms-shine">

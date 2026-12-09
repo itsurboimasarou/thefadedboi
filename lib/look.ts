@@ -34,6 +34,7 @@ const lookSetting = createSetting<string>({
 
 export function getPalette(theme: ThemeDef = getLookTheme()): ThemePalette | undefined {
   if (!theme.palettes?.length) return undefined;
+  if (usesPageColors(theme.id)) return theme.palettes[0];
   let key: string | null = null;
   try {
     key = localStorage.getItem(lookPaletteKey(theme.id));
@@ -52,9 +53,11 @@ export function setPalette(key: string, theme: ThemeDef = getLookTheme()) {
 
 const subscribePalette = (onChange: () => void) => {
   window.addEventListener(LOOK_EVT, onChange);
+  window.addEventListener(LOOK_COLORS_EVT, onChange);
   window.addEventListener(LOOK_PALETTE_EVT, onChange);
   return () => {
     window.removeEventListener(LOOK_EVT, onChange);
+    window.removeEventListener(LOOK_COLORS_EVT, onChange);
     window.removeEventListener(LOOK_PALETTE_EVT, onChange);
   };
 };
@@ -86,11 +89,15 @@ export function usesPageColors(id: string = getLook()): boolean {
 }
 
 export function setPageColors(on: boolean, id: string = getLook()) {
+  const theme = findTheme(id);
   try {
     if (on) localStorage.setItem(lookColorsKey(id), "page");
     else localStorage.removeItem(lookColorsKey(id));
   } catch {}
   if (id === getLook()) document.documentElement.dataset.lookColors = on ? "page" : "theme";
+  if (on && theme.palettes?.length) {
+    setPalette(theme.palettes[0].key, theme);
+  }
   window.dispatchEvent(new CustomEvent(LOOK_COLORS_EVT, { detail: on }));
 }
 
@@ -165,7 +172,7 @@ export const lookSchemeInit = (() => {
   );
   const fallback = JSON.stringify(DEFAULT_THEME);
   const renamed = JSON.stringify(RENAMED_THEMES);
-  return `var lk=${fallback};try{lk=localStorage.getItem(${JSON.stringify(LOOK_KEY)});var rn=(${renamed})[lk];if(rn){var oc=localStorage.getItem("look-colors-"+lk);localStorage.setItem(${JSON.stringify(LOOK_KEY)},rn);if(oc!==null){localStorage.setItem("look-colors-"+rn,oc);localStorage.removeItem("look-colors-"+lk);}lk=rn;}if(${ids}.indexOf(lk)<0)lk=${fallback};var se=(${seasons})[lk];if(se){var pp=new Intl.DateTimeFormat("en-US",{timeZone:${JSON.stringify(SEASON_ZONE)},month:"numeric",day:"numeric"}).formatToParts(new Date()),mm=0,dd=0;for(var pi=0;pi<pp.length;pi++){if(pp[pi].type==="month")mm=+pp[pi].value;if(pp[pi].type==="day")dd=+pp[pi].value;}var md=mm*100+dd;if(!(se[0]<=se[1]?md>=se[0]&&md<=se[1]:md>=se[0]||md<=se[1]))lk=${fallback};}var sc=(${schemes})[lk];var ps=(${paletteSchemes})[lk];if(ps){var psk=localStorage.getItem("look-palette-"+lk);if(!(psk in ps.all))psk=ps.first;if(ps.all[psk])sc=ps.all[psk];}if(sc){t=sc;document.documentElement.dataset.theme=t;}}catch(e){lk=${fallback};}`;
+  return `var lk=${fallback};try{lk=localStorage.getItem(${JSON.stringify(LOOK_KEY)});var rn=(${renamed})[lk];if(rn){var oc=localStorage.getItem("look-colors-"+lk);localStorage.setItem(${JSON.stringify(LOOK_KEY)},rn);if(oc!==null){localStorage.setItem("look-colors-"+rn,oc);localStorage.removeItem("look-colors-"+lk);}lk=rn;}if(${ids}.indexOf(lk)<0)lk=${fallback};var se=(${seasons})[lk];if(se){var pp=new Intl.DateTimeFormat("en-US",{timeZone:${JSON.stringify(SEASON_ZONE)},month:"numeric",day:"numeric"}).formatToParts(new Date()),mm=0,dd=0;for(var pi=0;pi<pp.length;pi++){if(pp[pi].type==="month")mm=+pp[pi].value;if(pp[pi].type==="day")dd=+pp[pi].value;}var md=mm*100+dd;if(!(se[0]<=se[1]?md>=se[0]&&md<=se[1]:md>=se[0]||md<=se[1]))lk=${fallback};}var sc=(${schemes})[lk];var ps=(${paletteSchemes})[lk];if(ps){var psk=localStorage.getItem("look-colors-"+lk)==="page"?ps.first:localStorage.getItem("look-palette-"+lk);if(!(psk in ps.all))psk=ps.first;if(ps.all[psk])sc=ps.all[psk];}if(sc){t=sc;document.documentElement.dataset.theme=t;}}catch(e){lk=${fallback};}`;
 })();
 
 export const lookInit = (() => {
@@ -186,5 +193,5 @@ export const lookInit = (() => {
     )
   );
   const motions = JSON.stringify(Object.fromEntries(themes.filter((t) => t.windowMotion).map((t) => [t.id, t.windowMotion])));
-  return `try{if(${ids}.indexOf(lk)<0)lk=${JSON.stringify(DEFAULT_THEME)};var de=document.documentElement;de.dataset.look=lk;var wm=(${motions})[lk];if(wm)de.dataset.windowMotion=wm;var pc=localStorage.getItem("look-colors-"+lk)==="page";de.dataset.lookColors=pc?"page":"theme";var la=(${accents})[lk];var pl=(${palettes})[lk];if(pl){var pk=localStorage.getItem("look-palette-"+lk);if(!pl.all[pk])pk=pl.first;de.dataset.lookPalette=pk;la=pl.all[pk];}if(pc)la=null;if(la){var ld=la.dark;la=la[t==="light"?"light":"dark"];var ls=document.documentElement.style;ls.setProperty("--accent-custom",la[0]);ls.setProperty("--accent-soft-custom",la[1]);ls.setProperty("--accent-contrast-custom",la[2]);ls.setProperty("--accent-dark-custom",ld[0]);ls.setProperty("--accent-soft-dark-custom",ld[1]);ls.setProperty("--accent-contrast-dark-custom",ld[2]);}}catch(e){}`;
+  return `try{if(${ids}.indexOf(lk)<0)lk=${JSON.stringify(DEFAULT_THEME)};var de=document.documentElement;de.dataset.look=lk;var wm=(${motions})[lk];if(wm)de.dataset.windowMotion=wm;var pc=localStorage.getItem("look-colors-"+lk)==="page";de.dataset.lookColors=pc?"page":"theme";var la=(${accents})[lk];var pl=(${palettes})[lk];if(pl){var pk=pc?pl.first:localStorage.getItem("look-palette-"+lk);if(!pl.all[pk])pk=pl.first;de.dataset.lookPalette=pk;la=pl.all[pk];}if(pc)la=null;if(la){var ld=la.dark;la=la[t==="light"?"light":"dark"];var ls=document.documentElement.style;ls.setProperty("--accent-custom",la[0]);ls.setProperty("--accent-soft-custom",la[1]);ls.setProperty("--accent-contrast-custom",la[2]);ls.setProperty("--accent-dark-custom",ld[0]);ls.setProperty("--accent-soft-dark-custom",ld[1]);ls.setProperty("--accent-contrast-dark-custom",ld[2]);}}catch(e){}`;
 })();

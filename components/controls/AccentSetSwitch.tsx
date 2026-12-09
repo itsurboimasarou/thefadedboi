@@ -3,6 +3,7 @@ import { useLocalized } from "@/lib/i18n";
 import { controlPanelUi, lookUi } from "@/lib/ui-strings";
 import { setPageColors, useLookTheme, useThemeAccent } from "@/lib/look";
 import { reapplyAccentForTheme, setAccentSetKey, useAccentSet } from "./AccentSwitch";
+import { reapplyThemeMode } from "./ThemeToggle";
 import SetSelect from "./SetSelect";
 
 const BY_THEME = "by-theme";
@@ -27,7 +28,10 @@ export default function AccentSetSwitch() {
           reapplyAccentForTheme();
           return;
         }
-        if (theme.accent) setPageColors(true);
+        if (theme.accent) {
+          setPageColors(true);
+          reapplyThemeMode();
+        }
         setAccentSetKey(key);
       }}
       label={c.colorSets}
