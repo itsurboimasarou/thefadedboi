@@ -63,7 +63,7 @@ export default function LogoSwitch() {
           aria-pressed={active === f}
           onClick={() => setLogo(f)}
         >
-          <img src={`/logos/${f}`} alt="" className="logo-option-swatch" />
+          <img src={`/logos/${f}`} alt="" className="logo-option-swatch" width={36} height={36} loading="lazy" decoding="async" />
           <span>{nameOf(f)}</span>
         </button>
       ))}

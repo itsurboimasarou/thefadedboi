@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import SetSelect from "@/components/controls/SetSelect";
 import { useLang } from "@/components/controls/LangSwitch";
 import PanelCard from "@/components/layout/PanelCard";
@@ -5,6 +6,8 @@ import { useLocalized, type Localized } from "@/lib/i18n";
 import {
   CYBER_SOUND_SCHEMES,
   playCyberSound,
+  preloadAllSchemeDings,
+  preloadCyberScheme,
   setCyberSoundOn,
   setCyberSoundScheme,
   useCyberSoundOn,
@@ -45,6 +48,11 @@ export default function CyberSoundControls() {
     label: s[lang],
   }));
 
+  useEffect(() => {
+    preloadCyberScheme(scheme, true);
+    preloadAllSchemeDings();
+  }, [scheme]);
+
   return (
     <PanelCard
       icon="volumeHigh"
@@ -61,7 +69,10 @@ export default function CyberSoundControls() {
           onClick={() => {
             const next = !on;
             setCyberSoundOn(next);
-            if (next) playCyberSound("ding", { force: true, interrupt: true });
+            if (next) {
+              preloadCyberScheme(scheme, true);
+              playCyberSound("ding", { force: true, interrupt: true });
+            }
           }}
         >
           <span className="knob" aria-hidden="true" />
@@ -74,6 +85,7 @@ export default function CyberSoundControls() {
         options={options}
         onPick={(next) => {
           setCyberSoundScheme(next);
+          preloadCyberScheme(next, true);
           if (on) playCyberSound("ding", { force: true, scheme: next, interrupt: true });
         }}
         label={t.variant}

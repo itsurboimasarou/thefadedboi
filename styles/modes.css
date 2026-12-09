@@ -503,17 +503,20 @@ body:has(.statusbar--bottom) .backdrop-tools {
 :where(html:not(.compact)) .hubar--left .lang-switch .knob,
 :where(html:not(.compact)) .hubar--right .lang-switch .knob {
   top: var(--pad);
+  left: var(--pad);
   right: var(--pad);
   bottom: auto;
-  width: auto;
+  width: calc(100% - var(--pad) * 2);
   height: calc(50% - var(--pad));
   aspect-ratio: auto;
+  transform: translate3d(0, 0, 0);
 }
 :where(html:not(.compact)) .hubar--left .lang-switch[aria-checked="true"] .knob,
 :where(html:not(.compact)) .hubar--right .lang-switch[aria-checked="true"] .knob {
-  top: 50%;
+  top: var(--pad);
   left: var(--pad);
   translate: none;
+  transform: translate3d(0, 100%, 0);
 }
 
 /* Left/Right: the 62px vertical capsule has no room for a marquee title

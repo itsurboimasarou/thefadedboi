@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { findTheme } from "./configs/themes.config";
+import { preloadCyberScheme } from "@/components/themes/cyber/sound";
 
 const THEME_FONT_URLS: Record<string, string> = {
   bloom:
@@ -38,6 +39,7 @@ async function runLoader(id: string): Promise<void> {
       await import("@/components/themes/space/space.css");
       break;
     case "cyber": {
+      preloadCyberScheme();
       const [, iconsMod] = await Promise.all([
         import("@/components/themes/cyber/cyber.css"),
         import("@/components/themes/cyber/win7-icons"),

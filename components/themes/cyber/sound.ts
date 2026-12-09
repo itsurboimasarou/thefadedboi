@@ -3,6 +3,8 @@ import { getLook } from "@/lib/look";
 
 export type CyberSoundKind = "ding" | "shutdown" | "logon" | "exclamation" | "error";
 
+const ALL_KINDS: readonly CyberSoundKind[] = ["logon", "ding", "exclamation", "error", "shutdown"];
+
 export const CYBER_SOUND_SCHEMES = [
   { key: "default", en: "Windows Default", vi: "Mặc định Windows" },
   { key: "afternoon", en: "Afternoon", vi: "Afternoon" },
@@ -51,17 +53,27 @@ const getCyberSoundScheme = soundSchemeSetting.get;
 export const setCyberSoundScheme = soundSchemeSetting.set;
 export const useCyberSoundScheme = soundSchemeSetting.use;
 
+const VOLUME = 0.72;
+
 function cyberSoundUrl(kind: CyberSoundKind, scheme: CyberSoundScheme = getCyberSoundScheme()): string {
   const folder = kind === "shutdown" ? "default" : scheme;
   return `/themes/cyber/sounds/${folder}/${kind}.mp3`;
 }
 
-let activePreview: HTMLAudioElement | null = null;
+// ── Zero-latency Web Audio API buffer engine ────────────────────────────────
+let audioCtx: AudioContext | null = null;
+let masterGain: GainNode | null = null;
+let unlockBound = false;
+let hasGesture = false;
+
+const rawCache = new Map<string, Promise<ArrayBuffer | null>>();
+const bufferCache = new Map<string, AudioBuffer>();
+const decodeInflight = new Map<string, Promise<AudioBuffer | null>>();
+
+let activeSource: AudioBufferSourceNode | null = null;
+let activeFallback: HTMLAudioElement | null = null;
 let pendingUnlockCleanup: (() => void) | null = null;
-let audioUnlocked = false;
 let lastDeferredAt = 0;
-const preloadCache = new Map<string, HTMLAudioElement>();
-const playGen = new WeakMap<HTMLAudioElement, number>();
 
 export const justPlayedDeferredSound = () => performance.now() - lastDeferredAt < 150;
 
@@ -71,134 +83,298 @@ function clearPendingUnlock() {
   pendingUnlockCleanup = null;
 }
 
-function createAudio(kind: CyberSoundKind, scheme?: CyberSoundScheme): HTMLAudioElement {
-  const url = cyberSoundUrl(kind, scheme);
-  const cached = preloadCache.get(url);
-  if (cached && cached.paused) {
-    playGen.set(cached, (playGen.get(cached) ?? 0) + 1);
-    cached.muted = false;
-    cached.currentTime = 0;
-    cached.volume = 0.72;
-    return cached;
-  }
-  const audio = new Audio(url);
-  audio.preload = "auto";
-  audio.volume = 0.72;
-  return audio;
-}
-
-function primeAudio(audio: HTMLAudioElement) {
-  if (audioUnlocked) return;
-  const gen = (playGen.get(audio) ?? 0) + 1;
-  playGen.set(audio, gen);
-  audio.muted = true;
-  try {
-    const p = audio.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        audioUnlocked = true;
-        if (playGen.get(audio) !== gen) return;
-        audio.pause();
-        audio.currentTime = 0;
-        audio.muted = false;
-      }).catch(() => {
-        if (playGen.get(audio) === gen) audio.muted = false;
-      });
-    } else {
-      if (playGen.get(audio) === gen) {
-        audio.pause();
-        audio.currentTime = 0;
-        audio.muted = false;
-      }
+function userHasInteracted(): boolean {
+  if (hasGesture) return true;
+  if (typeof navigator !== "undefined") {
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } }).userActivation;
+    if (ua?.hasBeenActive) {
+      hasGesture = true;
+      return true;
     }
+  }
+  return false;
+}
+
+function getAudioCtx(allowCreate = false): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  if (audioCtx) return audioCtx;
+  if (!allowCreate && !userHasInteracted()) return null;
+  const Ctor =
+    window.AudioContext ||
+    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  try {
+    audioCtx = new Ctor({ latencyHint: "interactive" });
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = VOLUME;
+    masterGain.connect(audioCtx.destination);
+    return audioCtx;
   } catch {
-    if (playGen.get(audio) === gen) audio.muted = false;
+    return null;
   }
 }
 
+function decodeAllFetched() {
+  if (!audioCtx) return;
+  for (const url of rawCache.keys()) {
+    if (!bufferCache.has(url)) void loadBuffer(url);
+  }
+}
+
+function unlockFromGesture() {
+  hasGesture = true;
+  const ctx = getAudioCtx(true);
+  if (ctx && ctx.state === "suspended") {
+    void ctx.resume().catch(() => {});
+  }
+  decodeAllFetched();
+}
+
+function ensureGestureUnlock() {
+  if (typeof window === "undefined" || unlockBound) return;
+  unlockBound = true;
+  const onGesture = () => {
+    unlockFromGesture();
+    if (audioCtx?.state === "running") {
+      window.removeEventListener("pointerdown", onGesture, true);
+      window.removeEventListener("keydown", onGesture, true);
+      window.removeEventListener("touchstart", onGesture, true);
+    }
+  };
+  window.addEventListener("pointerdown", onGesture, { capture: true, passive: true });
+  window.addEventListener("keydown", onGesture, { capture: true, passive: true });
+  window.addEventListener("touchstart", onGesture, { capture: true, passive: true });
+}
+
+function fetchRaw(url: string): Promise<ArrayBuffer | null> {
+  let req = rawCache.get(url);
+  if (!req) {
+    req = fetch(url, { cache: "force-cache" })
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .catch(() => null);
+    rawCache.set(url, req);
+    req.then((buf) => {
+      if (!buf) rawCache.delete(url);
+    });
+  }
+  return req;
+}
+
+function loadBuffer(url: string, allowCreateCtx = false): Promise<AudioBuffer | null> {
+  const ready = bufferCache.get(url);
+  if (ready) return Promise.resolve(ready);
+
+  let task = decodeInflight.get(url);
+  if (!task) {
+    task = (async () => {
+      const raw = await fetchRaw(url);
+      if (!raw) return null;
+      const ctx = getAudioCtx(allowCreateCtx);
+      if (!ctx) return null;
+      try {
+        // Slice so the cached ArrayBuffer remains reusable if decodeAudioData detaches it.
+        const decoded = await ctx.decodeAudioData(raw.slice(0));
+        bufferCache.set(url, decoded);
+        return decoded;
+      } catch {
+        return null;
+      }
+    })().finally(() => {
+      decodeInflight.delete(url);
+    });
+    decodeInflight.set(url, task);
+  }
+  return task;
+}
+
+function stopActivePreview() {
+  if (activeSource) {
+    try {
+      activeSource.stop();
+    } catch {}
+    activeSource = null;
+  }
+  if (activeFallback) {
+    try {
+      activeFallback.pause();
+      activeFallback.currentTime = 0;
+    } catch {}
+    activeFallback = null;
+  }
+}
+
+function startBuffer(
+  buf: AudioBuffer,
+  opts?: { interrupt?: boolean; onEnded?: () => void }
+): AudioBufferSourceNode | null {
+  const ctx = getAudioCtx();
+  if (!ctx || !masterGain) return null;
+  if (opts?.interrupt) stopActivePreview();
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.connect(masterGain);
+  if (opts?.interrupt) activeSource = src;
+  src.onended = () => {
+    if (activeSource === src) activeSource = null;
+    opts?.onEnded?.();
+  };
+  src.start(0);
+  return src;
+}
+
+function playFallbackAudio(
+  url: string,
+  opts?: { interrupt?: boolean; onEnded?: () => void; onBlocked?: () => void }
+): HTMLAudioElement | null {
+  try {
+    if (opts?.interrupt) stopActivePreview();
+    const audio = new Audio(url);
+    audio.preload = "auto";
+    audio.volume = VOLUME;
+    if (opts?.interrupt) activeFallback = audio;
+    if (opts?.onEnded) {
+      audio.addEventListener("ended", opts.onEnded, { once: true });
+      audio.addEventListener("error", opts.onEnded, { once: true });
+    }
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch((err: unknown) => {
+        const name = err instanceof DOMException ? err.name : "";
+        if (name === "NotAllowedError" && opts?.onBlocked) {
+          opts.onBlocked();
+        } else {
+          opts?.onEnded?.();
+        }
+      });
+    }
+    return audio;
+  } catch {
+    opts?.onEnded?.();
+    return null;
+  }
+}
+
+function deferUntilGesture(kind: CyberSoundKind, opts?: { force?: boolean; scheme?: CyberSoundScheme; interrupt?: boolean }) {
+  clearPendingUnlock();
+  const onGesture = () => {
+    clearPendingUnlock();
+    unlockFromGesture();
+    lastDeferredAt = performance.now();
+    if (!opts?.force && (getLook() !== "cyber" || !getCyberSoundOn())) return;
+    playCyberSound(kind, { ...opts, retryOnGesture: false });
+  };
+  const expire = setTimeout(clearPendingUnlock, 20000);
+  window.addEventListener("pointerdown", onGesture, { once: true, capture: true });
+  window.addEventListener("keydown", onGesture, { once: true, capture: true });
+  pendingUnlockCleanup = () => {
+    clearTimeout(expire);
+    window.removeEventListener("pointerdown", onGesture, true);
+    window.removeEventListener("keydown", onGesture, true);
+  };
+}
+
+/** Pre-fetch (and decode once AudioContext is unlocked by a user gesture) a single Cyber sound. */
 export function preloadCyberSound(kind: CyberSoundKind, scheme?: CyberSoundScheme, fromGesture = false) {
   if (typeof window === "undefined") return;
   if (getLook() !== "cyber" || !getCyberSoundOn()) return;
+  ensureGestureUnlock();
   const url = cyberSoundUrl(kind, scheme);
-  let audio = preloadCache.get(url);
-  if (!audio) {
-    audio = new Audio(url);
-    audio.preload = "auto";
-    audio.volume = 0.72;
-    try {
-      audio.load();
-    } catch {}
-    preloadCache.set(url, audio);
+  if (fromGesture) {
+    unlockFromGesture();
+    void loadBuffer(url, true);
+  } else if (audioCtx) {
+    void loadBuffer(url);
+  } else {
+    void fetchRaw(url);
   }
-  if (fromGesture) primeAudio(audio);
-  if (!audioUnlocked) {
-    const target = audio;
-    const unlock = () => {
-      window.removeEventListener("pointerdown", unlock, true);
-      window.removeEventListener("keydown", unlock, true);
-      primeAudio(target);
-    };
-    window.addEventListener("pointerdown", unlock, { once: true, capture: true });
-    window.addEventListener("keydown", unlock, { once: true, capture: true });
+}
+
+/** Pre-fetch all 5 sounds of the active (or given) scheme; decodes automatically once a gesture unlocks AudioContext. */
+export function preloadCyberScheme(scheme: CyberSoundScheme = getCyberSoundScheme(), force = false) {
+  if (typeof window === "undefined") return;
+  if (!force && !getCyberSoundOn()) return;
+  ensureGestureUnlock();
+  for (const kind of ALL_KINDS) {
+    const url = cyberSoundUrl(kind, scheme);
+    if (audioCtx) void loadBuffer(url);
+    else void fetchRaw(url);
+  }
+}
+
+/** Gently pre-fetch every scheme's `ding.mp3` when the sound picker opens for 0 ms variant previewing. */
+export function preloadAllSchemeDings() {
+  if (typeof window === "undefined") return;
+  ensureGestureUnlock();
+  for (const s of CYBER_SOUND_SCHEMES) {
+    const url = cyberSoundUrl("ding", s.key);
+    if (audioCtx) void loadBuffer(url);
+    else void fetchRaw(url);
   }
 }
 
 export function playCyberSound(
   kind: CyberSoundKind = "ding",
   opts?: { force?: boolean; scheme?: CyberSoundScheme; interrupt?: boolean; retryOnGesture?: boolean }
-): HTMLAudioElement | null {
-  if (typeof window === "undefined") return null;
-  if (!opts?.force && getLook() !== "cyber") return null;
-  if (!opts?.force && !getCyberSoundOn()) return null;
+): void {
+  if (typeof window === "undefined") return;
+  if (!opts?.force && getLook() !== "cyber") return;
+  if (!opts?.force && !getCyberSoundOn()) return;
 
+  ensureGestureUnlock();
   clearPendingUnlock();
 
-  try {
-    if (opts?.interrupt && activePreview) {
-      activePreview.pause();
-      activePreview.currentTime = 0;
+  const url = cyberSoundUrl(kind, opts?.scheme);
+
+  // Never create or start an AudioContext before the browser has seen a user gesture.
+  if (!userHasInteracted()) {
+    void fetchRaw(url);
+    if (opts?.retryOnGesture) deferUntilGesture(kind, opts);
+    return;
+  }
+
+  const ctx = getAudioCtx(true);
+
+  const playReadyBuffer = (buf: AudioBuffer) => {
+    if (!ctx) {
+      playFallbackAudio(url, {
+        interrupt: opts?.interrupt,
+        onBlocked: opts?.retryOnGesture ? () => deferUntilGesture(kind, opts) : undefined,
+      });
+      return;
     }
-    const audio = createAudio(kind, opts?.scheme);
-    if (opts?.interrupt) activePreview = audio;
-    const p = audio.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        audioUnlocked = true;
-      }).catch((err: unknown) => {
-        const name = err instanceof DOMException ? err.name : "";
-        if (name !== "NotAllowedError") {
-          try {
-            const fresh = new Audio(cyberSoundUrl(kind, opts?.scheme));
-            fresh.volume = 0.72;
-            fresh.play().catch(() => {});
-          } catch {}
-          return;
-        }
-        if (!opts?.retryOnGesture) return;
-        const onGesture = () => {
-          clearPendingUnlock();
-          audioUnlocked = true;
-          lastDeferredAt = performance.now();
-          if (!opts?.force && (getLook() !== "cyber" || !getCyberSoundOn())) return;
-          try {
-            const retry = createAudio(kind, opts?.scheme);
-            retry.play().catch(() => {});
-          } catch {}
-        };
-        const expire = setTimeout(clearPendingUnlock, 20000);
-        window.addEventListener("pointerdown", onGesture, { once: true, capture: true });
-        window.addEventListener("keydown", onGesture, { once: true, capture: true });
-        pendingUnlockCleanup = () => {
-          clearTimeout(expire);
-          window.removeEventListener("pointerdown", onGesture, true);
-          window.removeEventListener("keydown", onGesture, true);
-        };
+    if (ctx.state === "running") {
+      startBuffer(buf, { interrupt: opts?.interrupt });
+      return;
+    }
+    ctx
+      .resume()
+      .then(() => {
+        if (ctx.state === "running") startBuffer(buf, { interrupt: opts?.interrupt });
+        else if (opts?.retryOnGesture) deferUntilGesture(kind, opts);
+      })
+      .catch(() => {
+        if (opts?.retryOnGesture) deferUntilGesture(kind, opts);
+      });
+  };
+
+  // Fast path: buffer already decoded in RAM -> instant (< 3 ms) playback.
+  const cached = bufferCache.get(url);
+  if (cached) {
+    playReadyBuffer(cached);
+    return;
+  }
+
+  // Decode path: bytes are usually already in rawCache -> decodes in a few ms.
+  void loadBuffer(url, true).then((buf) => {
+    if (buf) {
+      playReadyBuffer(buf);
+    } else {
+      playFallbackAudio(url, {
+        interrupt: opts?.interrupt,
+        onBlocked: opts?.retryOnGesture ? () => deferUntilGesture(kind, opts) : undefined,
       });
     }
-    return audio;
-  } catch {
-    return null;
-  }
+  });
 }
 
 export function playCyberSoundAndWait(
@@ -209,8 +385,12 @@ export function playCyberSoundAndWait(
   if (typeof window === "undefined") return Promise.resolve();
   if (!opts?.force && getLook() !== "cyber") return Promise.resolve();
   if (!opts?.force && !getCyberSoundOn()) return Promise.resolve();
+  if (!userHasInteracted()) return Promise.resolve();
 
+  ensureGestureUnlock();
   clearPendingUnlock();
+
+  const url = cyberSoundUrl(kind, opts?.scheme);
 
   return new Promise((resolve) => {
     let settled = false;
@@ -222,14 +402,31 @@ export function playCyberSoundAndWait(
     };
     const timer = setTimeout(finish, maxWaitMs);
 
-    try {
-      const audio = createAudio(kind, opts?.scheme);
-      audio.addEventListener("ended", finish, { once: true });
-      audio.addEventListener("error", finish, { once: true });
-      const p = audio.play();
-      if (p && typeof p.catch === "function") p.catch(finish);
-    } catch {
-      finish();
+    const runWithBuffer = (buf: AudioBuffer) => {
+      const ctx = getAudioCtx(true);
+      if (!ctx) {
+        playFallbackAudio(url, { onEnded: finish });
+        return;
+      }
+      const go = () => {
+        if (settled) return;
+        if (ctx.state === "running") startBuffer(buf, { onEnded: finish });
+        else finish();
+      };
+      if (ctx.state === "running") go();
+      else ctx.resume().then(go).catch(finish);
+    };
+
+    const cached = bufferCache.get(url);
+    if (cached) {
+      runWithBuffer(cached);
+      return;
     }
+
+    void loadBuffer(url, true).then((buf) => {
+      if (settled) return;
+      if (buf) runWithBuffer(buf);
+      else playFallbackAudio(url, { onEnded: finish });
+    });
   });
 }

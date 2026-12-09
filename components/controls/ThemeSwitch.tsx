@@ -140,6 +140,25 @@ export function ThemePreview({ draft }: { draft: string }) {
   const scheme = variant?.scheme ?? theme.scheme ?? wanted;
   const shot = variant?.preview?.[scheme] ?? variant?.preview?.dark ?? theme.preview?.[scheme] ?? theme.preview?.dark;
 
+  useEffect(() => {
+    const urls = new Set<string>();
+    for (const th of themes) {
+      const s = th.scheme ?? wanted;
+      const u = th.preview?.[s] ?? th.preview?.dark;
+      if (u) urls.add(u);
+      for (const p of th.palettes ?? []) {
+        const ps = p.scheme ?? th.scheme ?? wanted;
+        const pu = p.preview?.[ps] ?? p.preview?.dark;
+        if (pu) urls.add(pu);
+      }
+    }
+    for (const u of urls) {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = u;
+    }
+  }, [wanted]);
+
   return (
     <div className="theme-preview">
       {shot ? (
@@ -148,7 +167,10 @@ export function ThemePreview({ draft }: { draft: string }) {
           className="theme-preview-img"
           src={shot}
           alt={`${t.preview}: ${theme.name}`}
+          width={640}
+          height={400}
           decoding="async"
+          fetchPriority="high"
         />
       ) : (
         <span className="theme-preview-empty">{t.noPreview}</span>
