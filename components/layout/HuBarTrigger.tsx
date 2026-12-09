@@ -1,4 +1,5 @@
 import { toggleLauncher, usePanelView } from "@/lib/panels";
+import { preloadLauncher } from "@/lib/preload";
 import { siteName } from "@/lib/configs/site.config";
 import { useLocalized } from "@/lib/i18n";
 import { hubarTriggerUi as ui } from "@/lib/ui-strings";
@@ -12,6 +13,9 @@ export default function HuBarTrigger() {
     <button
       type="button"
       className={`hubar-trigger${open ? " hubar-trigger--open" : ""}`}
+      onPointerEnter={() => void preloadLauncher()}
+      onTouchStart={() => void preloadLauncher()}
+      onFocus={() => void preloadLauncher()}
       onClick={() => toggleLauncher()}
       aria-expanded={open}
       aria-controls="launcher-panel"

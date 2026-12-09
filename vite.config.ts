@@ -26,6 +26,7 @@ const appStack = [
   .map(([name, ver]) => (ver ? `${name} ${ver}` : name))
   .join(" · ");
 const hasPhotograph = existsSync(path.join(rootDir, "node_modules/@thefadedboi/photograph/package.json"));
+const hasFirebase = existsSync(path.join(rootDir, "node_modules/firebase/package.json"));
 const localServicesDir = path.resolve(rootDir, "../services");
 const localServicesSrc = path.join(localServicesDir, "src");
 const localServicesApi = path.join(localServicesSrc, "api/index.ts");
@@ -195,6 +196,14 @@ export default defineConfig(({ mode }) => {
       jsxImportSource: "preact",
     },
     optimizeDeps: {
+      include: [
+        "preact",
+        "preact/compat",
+        "preact/hooks",
+        "preact/jsx-runtime",
+        "preact/jsx-dev-runtime",
+        ...(hasFirebase ? ["firebase/app", "firebase/auth", "firebase/app-check"] : []),
+      ],
       exclude: ["@thefadedboi/photograph"],
       esbuildOptions: {
         jsx: "automatic",

@@ -1,5 +1,5 @@
 import { render } from "preact";
-import { setupRoutes } from "./routes";
+import { scheduleIdlePrefetch, setupRoutes } from "./routes";
 import { initRouter } from "@/lib/router";
 import { getLook } from "@/lib/look";
 import { loadThemeAssets } from "@/lib/themeAssets";
@@ -10,4 +10,5 @@ setupRoutes();
 const root = document.getElementById("root")!;
 void Promise.all([loadThemeAssets(getLook()), initRouter()]).finally(() => {
   render(<App />, root);
+  scheduleIdlePrefetch();
 });

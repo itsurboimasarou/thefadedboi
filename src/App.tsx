@@ -35,13 +35,14 @@ import { inSeasonNow, useLookTheme } from "@/lib/look";
 import { useThemeAssets } from "@/lib/themeAssets";
 import { useBackdropChoice } from "@/lib/backdrop";
 import { PERF_DIALOG_EVT } from "@/lib/perf";
+import { preloadAboutApp, preloadPerfDialog, preloadSetupWizard } from "@/lib/preload";
 
 const SeasonBulletin = lazy(() => import("@/components/controls/SeasonBulletin"));
-const PerfDialog = lazy(() => import("@/components/content/PerfDialog"));
+const PerfDialog = lazy(() => preloadPerfDialog() as Promise<{ default: typeof import("@/components/content/PerfDialog").default }>);
 const ShootingStars = lazy(() => import("@/components/layout/ShootingStars"));
 const LuminatedBackdrop = lazy(() => import("@/components/layout/LuminatedBackdrop"));
-const SetupWizard = lazy(() => import("@/components/content/SetupWizard"));
-const AboutApp = lazy(() => import("@/components/content/AboutApp"));
+const SetupWizard = lazy(() => preloadSetupWizard() as Promise<{ default: typeof import("@/components/content/SetupWizard").default }>);
+const AboutApp = lazy(() => preloadAboutApp() as Promise<{ default: typeof import("@/components/content/AboutApp").default }>);
 
 function ActiveScene() {
   const { scene: Scene } = useLookTheme();

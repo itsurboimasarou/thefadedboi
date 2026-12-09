@@ -15,12 +15,14 @@ import { FLOW_KEYS } from "../themes/elegant/flow-settings";
 import { CYBER_SOUND_KEYS, playCyberSoundAndWait } from "../themes/cyber/sound";
 import { readSavedTrack } from "@/lib/musicState";
 import { PERF_MEASURE_KEY } from "@/lib/perf";
+import { isLowRamDevice } from "@/lib/lowRam";
+import { preloadCustomPanel, preloadLauncher, preloadMusicPlayer } from "@/lib/preload";
 
 const ChangelogDialog = lazy(() => import("../content/ChangelogDialog"));
 const ConfirmDialog = lazy(() => import("../content/ConfirmDialog"));
-const MusicPlayer = lazy(() => import("../widgets/MusicPlayer"));
-const CustomPanel = lazy(() => import("./CustomPanel"));
-const Launcher = lazy(() => import("./Launcher"));
+const MusicPlayer = lazy(() => preloadMusicPlayer() as Promise<{ default: typeof import("../widgets/MusicPlayer").default }>);
+const CustomPanel = lazy(() => preloadCustomPanel() as Promise<{ default: typeof import("./CustomPanel").default }>);
+const Launcher = lazy(() => preloadLauncher() as Promise<{ default: typeof import("./Launcher").default }>);
 
 const XMAS_KEYS = ["snowy-xmas", "snowy-xmas-media"];
 const SEASON_OFF_KEY = "season-bulletin-off";
@@ -87,10 +89,6 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const visiblePanelRef = useRef<PanelView>("none");
   useEffect(() => { visiblePanelRef.current = visiblePanel; }, [visiblePanel]);
 
-  const navigateTo = (next: PanelView) => {
-    setVisiblePanel(next);
-  };
-
   const [logOpen, setLogOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [everCustom, setEverCustom] = useState(false);
@@ -102,14 +100,26 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const compact = useCompact();
 
-  useEffect(() => {
-    if (customOpen) setEverCustom(true);
-    if (launcherOpen) setEverLauncher(true);
-    if (playerOpen || (open && compact)) setEverPlayer(true);
-  }, [customOpen, launcherOpen, playerOpen, open, compact]);
+  const navigateTo = useCallback((next: PanelView) => {
+    if (next === "customize") setEverCustom(true);
+    else if (next === "launcher") setEverLauncher(true);
+    else if (next === "player" || (next === "controls" && isCompact())) setEverPlayer(true);
+    setVisiblePanel(next);
+  }, []);
 
   useEffect(() => {
     if (readSavedTrack()) setEverPlayer(true);
+    if (isLowRamDevice() || document.documentElement.classList.contains("lite-mode")) return;
+    const warm = () => {
+      void preloadLauncher().then(() => setEverLauncher(true));
+      void preloadCustomPanel().then(() => setEverCustom(true));
+    };
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 600 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(warm, 250);
+    return () => clearTimeout(t);
   }, []);
 
   useInert(panelRef, !open);
