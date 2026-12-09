@@ -71,7 +71,8 @@ function detect(): GpuInfo {
     const gl2 = canvas.getContext("webgl2");
     const gl = (gl2 ?? canvas.getContext("webgl") ?? canvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
     if (!gl) return { tier: "low", name: null, renderer: null, tiered: true };
-    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const isFirefox = /Firefox\//i.test(navigator.userAgent);
+    const ext = isFirefox ? null : gl.getExtension("WEBGL_debug_renderer_info");
     const reported = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
     const generalized = /,\s*or similar\s*$/i.test(reported);
     const raw = reported.replace(/,\s*or similar\s*$/i, "");
