@@ -10,6 +10,7 @@ import { findTheme, themes } from "@/lib/configs/themes.config";
 import { getLook, inSeason, setLook, setPageColors, setPalette, useLook, usePalette } from "@/lib/look";
 import { loadThemeAssets } from "@/lib/themeAssets";
 import { playCyberSound } from "../themes/cyber/sound";
+import { preloadThemePreviews } from "@/lib/imagePreload";
 import { useLang, type Lang } from "./LangSwitch";
 import type { ThemeDef } from "@/lib/types";
 
@@ -141,22 +142,7 @@ export function ThemePreview({ draft }: { draft: string }) {
   const shot = variant?.preview?.[scheme] ?? variant?.preview?.dark ?? theme.preview?.[scheme] ?? theme.preview?.dark;
 
   useEffect(() => {
-    const urls = new Set<string>();
-    for (const th of themes) {
-      const s = th.scheme ?? wanted;
-      const u = th.preview?.[s] ?? th.preview?.dark;
-      if (u) urls.add(u);
-      for (const p of th.palettes ?? []) {
-        const ps = p.scheme ?? th.scheme ?? wanted;
-        const pu = p.preview?.[ps] ?? p.preview?.dark;
-        if (pu) urls.add(pu);
-      }
-    }
-    for (const u of urls) {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = u;
-    }
+    preloadThemePreviews(wanted, true);
   }, [wanted]);
 
   return (
@@ -169,7 +155,8 @@ export function ThemePreview({ draft }: { draft: string }) {
           alt={`${t.preview}: ${theme.name}`}
           width={640}
           height={400}
-          decoding="async"
+          loading="eager"
+          decoding="sync"
           fetchPriority="high"
         />
       ) : (

@@ -35,14 +35,14 @@ import { inSeasonNow, useLookTheme } from "@/lib/look";
 import { useThemeAssets } from "@/lib/themeAssets";
 import { useBackdropChoice } from "@/lib/backdrop";
 import { PERF_DIALOG_EVT } from "@/lib/perf";
-import { preloadAboutApp, preloadPerfDialog, preloadSetupWizard } from "@/lib/preload";
+import { peekChangelog, preloadChangelog, preloadUiShell } from "@/lib/preload";
+import PerfDialog from "@/components/content/PerfDialog";
+import SetupWizard from "@/components/content/SetupWizard";
+import AboutApp from "@/components/content/AboutApp";
 
 const SeasonBulletin = lazy(() => import("@/components/controls/SeasonBulletin"));
-const PerfDialog = lazy(() => preloadPerfDialog() as Promise<{ default: typeof import("@/components/content/PerfDialog").default }>);
 const ShootingStars = lazy(() => import("@/components/layout/ShootingStars"));
 const LuminatedBackdrop = lazy(() => import("@/components/layout/LuminatedBackdrop"));
-const SetupWizard = lazy(() => preloadSetupWizard() as Promise<{ default: typeof import("@/components/content/SetupWizard").default }>);
-const AboutApp = lazy(() => preloadAboutApp() as Promise<{ default: typeof import("@/components/content/AboutApp").default }>);
 
 function ActiveScene() {
   const { scene: Scene } = useLookTheme();
@@ -87,12 +87,16 @@ function AppShell() {
   const lite = useLiteMode();
   const backdropChoice = useBackdropChoice();
   const starsOn = useStars();
-  const [changelog, setChangelog] = useState("");
+  const [changelog, setChangelog] = useState(() => peekChangelog());
   const setupOpen = useSysOpen("setup");
   const aboutOpen = useSysOpen("about");
   const [perfEver, setPerfEver] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
   const hasSeason = themes.some(inSeasonNow);
+
+  useEffect(() => {
+    preloadUiShell();
+  }, []);
 
   useEffect(() => {
     let seen = true;
@@ -117,12 +121,9 @@ function AppShell() {
 
   useEffect(() => {
     let live = true;
-    fetch("/changelog.md")
-      .then((r) => (r.ok ? r.text() : ""))
-      .then((text) => {
-        if (live && text) setChangelog(text);
-      })
-      .catch(() => {});
+    void preloadChangelog().then((text) => {
+      if (live && text) setChangelog(text);
+    });
     return () => {
       live = false;
     };
@@ -179,21 +180,9 @@ function AppShell() {
           <SeasonBulletin />
         </Suspense>
       )}
-      {setupOpen && (
-        <Suspense fallback={null}>
-          <SetupWizard />
-        </Suspense>
-      )}
-      {aboutOpen && (
-        <Suspense fallback={null}>
-          <AboutApp />
-        </Suspense>
-      )}
-      {perfEver && (
-        <Suspense fallback={null}>
-          <PerfDialog initialOpen />
-        </Suspense>
-      )}
+      {setupOpen && <SetupWizard />}
+      {aboutOpen && <AboutApp />}
+      {perfEver && <PerfDialog initialOpen />}
     </div>
   );
 }

@@ -187,7 +187,7 @@ export default function Icon({ name, size = 20, className = "", weight, plain }:
   let svg: ReactElement;
   if (art) {
     const small = typeof size === "number" && size <= 18;
-    svg = <img src={small ? art.small : art.large} alt="" aria-hidden="true" draggable={false} decoding="async" />;
+    svg = <img src={small ? art.small : art.large} alt="" aria-hidden="true" draggable={false} loading="eager" decoding="sync" />;
   } else if (themedSprite && themedSpriteEntry) {
     const symId = Array.isArray(themedSpriteEntry)
       ? themedSpriteEntry[(weight ?? themed?.weight) === "Filled" ? 1 : 0]

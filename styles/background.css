@@ -318,11 +318,11 @@ body:has(.hubar--bottom) .backdrop-tools {
 }
 
 html[data-theme="light"] .logo-mark {
-  background-image: var(--logo-custom, url("../public/logo-dark.png"));
+  background-image: var(--logo-custom, url("/logo-dark.png"));
 }
 
 html.has-bg-video[data-theme="light"] .logo-mark {
-  background-image: var(--logo-custom, url("../public/logo-light.png"));
+  background-image: var(--logo-custom, url("/logo-light.png"));
 }
 
 html.has-bg-video .desktop-icons {

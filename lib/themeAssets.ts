@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { findTheme } from "./configs/themes.config";
 import { preloadCyberScheme } from "@/components/themes/cyber/sound";
+import { preloadCyberImages } from "./imagePreload";
 
 const THEME_FONT_URLS: Record<string, string> = {
   bloom:
@@ -40,12 +41,14 @@ async function runLoader(id: string): Promise<void> {
       break;
     case "cyber": {
       preloadCyberScheme();
+      preloadCyberImages();
       const [, iconsMod] = await Promise.all([
         import("@/components/themes/cyber/cyber.css"),
         import("@/components/themes/cyber/win7-icons"),
       ]);
       const theme = findTheme("cyber");
       theme.icons = { ...theme.icons, images: iconsMod.win7Icons };
+      preloadCyberImages(iconsMod.win7Icons);
       break;
     }
     case "mono":
