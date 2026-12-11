@@ -206,7 +206,9 @@ function AboutWindow() {
           alt={siteName}
           width={180}
           height={180}
-          decoding="async"
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
           draggable={false}
         />
 

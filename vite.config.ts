@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer, defineConfig, loadEnv, type Plugin, type ViteDevServer } from "vite";
@@ -25,6 +25,17 @@ const appStack = [
 ]
   .map(([name, ver]) => (ver ? `${name} ${ver}` : name))
   .join(" · ");
+const LOGO_EXTS = new Set([".png", ".webp", ".gif", ".svg", ".jpg", ".jpeg"]);
+const LOGO_EXCLUDED = new Set(["logo-dark", "logo-light"]);
+const logoFiles = (() => {
+  try {
+    return readdirSync(path.join(rootDir, "public", "logos"))
+      .filter((f) => LOGO_EXTS.has(path.extname(f).toLowerCase()) && !LOGO_EXCLUDED.has(path.parse(f).name) && !/\s/.test(f))
+      .sort();
+  } catch {
+    return [] as string[];
+  }
+})();
 const hasPhotograph = existsSync(path.join(rootDir, "node_modules/@thefadedboi/photograph/package.json"));
 const hasFirebase = existsSync(path.join(rootDir, "node_modules/firebase/package.json"));
 const localServicesDir = path.resolve(rootDir, "../services");
@@ -213,6 +224,7 @@ export default defineConfig(({ mode }) => {
     },
     define: {
       __APP_STACK__: JSON.stringify(appStack),
+      __LOGO_FILES__: JSON.stringify(logoFiles),
       "process.env.NODE_ENV": JSON.stringify(mode === "production" ? "production" : "development"),
       "process.env.PHOTOGRAPH": JSON.stringify(hasPhotograph || hasLocalServices ? "on" : ""),
       "process.env.NEXT_PUBLIC_FIREBASE_API_KEY": JSON.stringify(env.NEXT_PUBLIC_FIREBASE_API_KEY ?? ""),

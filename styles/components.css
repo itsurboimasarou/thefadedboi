@@ -2247,13 +2247,13 @@ html.lite-mode .search-pill-input { transition: none; }
 
 .logo-option-swatch--default {
   border-radius: 50%;
-  background-image: url("../public/logo-light.png");
+  background-image: url("/logo-light.png");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
 }
 html[data-theme="light"] .logo-option-swatch--default {
-  background-image: url("../public/logo-dark.png");
+  background-image: url("/logo-dark.png");
 }
 
 .logo-grid-empty {

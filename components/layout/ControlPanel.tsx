@@ -17,9 +17,10 @@ import { readSavedTrack } from "@/lib/musicState";
 import { PERF_MEASURE_KEY } from "@/lib/perf";
 import { isLowRamDevice } from "@/lib/lowRam";
 import { preloadCustomPanel, preloadLauncher, preloadMusicPlayer } from "@/lib/preload";
+import { preloadLogos } from "@/lib/imagePreload";
+import ChangelogDialog from "../content/ChangelogDialog";
+import ConfirmDialog from "../content/ConfirmDialog";
 
-const ChangelogDialog = lazy(() => import("../content/ChangelogDialog"));
-const ConfirmDialog = lazy(() => import("../content/ConfirmDialog"));
 const MusicPlayer = lazy(() => preloadMusicPlayer() as Promise<{ default: typeof import("../widgets/MusicPlayer").default }>);
 const CustomPanel = lazy(() => preloadCustomPanel() as Promise<{ default: typeof import("./CustomPanel").default }>);
 const Launcher = lazy(() => preloadLauncher() as Promise<{ default: typeof import("./Launcher").default }>);
@@ -101,8 +102,10 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
   const compact = useCompact();
 
   const navigateTo = useCallback((next: PanelView) => {
-    if (next === "customize") setEverCustom(true);
-    else if (next === "launcher") setEverLauncher(true);
+    if (next === "customize") {
+      setEverCustom(true);
+      preloadLogos(true);
+    } else if (next === "launcher") setEverLauncher(true);
     else if (next === "player" || (next === "controls" && isCompact())) setEverPlayer(true);
     setVisiblePanel(next);
   }, []);
@@ -471,27 +474,23 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
       )}
 
       {logOpen && (
-        <Suspense fallback={null}>
-          <ChangelogDialog
-            open={logOpen}
-            onClose={() => setLogOpen(false)}
-            changelog={changelog}
-          />
-        </Suspense>
+        <ChangelogDialog
+          open={logOpen}
+          onClose={() => setLogOpen(false)}
+          changelog={changelog}
+        />
       )}
 
       {resetOpen && (
-        <Suspense fallback={null}>
-          <ConfirmDialog
-            open={resetOpen}
-            title={t.resetTitle}
-            message={t.resetWarning}
-            confirmLabel={t.resetConfirm}
-            cancelLabel={t.cancel}
-            onConfirm={resetAllToDefault}
-            onClose={closeReset}
-          />
-        </Suspense>
+        <ConfirmDialog
+          open={resetOpen}
+          title={t.resetTitle}
+          message={t.resetWarning}
+          confirmLabel={t.resetConfirm}
+          cancelLabel={t.cancel}
+          onConfirm={resetAllToDefault}
+          onClose={closeReset}
+        />
       )}
 
       {everPlayer && (

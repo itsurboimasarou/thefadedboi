@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocalized } from "@/lib/i18n";
 import { logoUi as ui } from "@/lib/ui-strings";
 import { createSetting } from "@/lib/setting";
+import { getLogoList, peekLogoList, preloadImage, preloadLogos } from "@/lib/imagePreload";
 
 const EVT = "logo-change";
 const KEY = "logo-custom";
@@ -15,6 +16,7 @@ const logoSetting = createSetting<string | null>({
   apply: (file) => {
     const root = document.documentElement;
     if (file) {
+      preloadImage(`/logos/${file}`, "high");
       root.style.setProperty("--logo-custom", `url(/logos/${file})`);
       root.dataset.customLogo = "1";
     } else {
@@ -35,13 +37,18 @@ function nameOf(file: string) {
 export default function LogoSwitch() {
   const t = useLocalized(ui);
   const active = useLogo();
-  const [files, setFiles] = useState<string[]>([]);
+  const [files, setFiles] = useState<string[]>(() => peekLogoList() ?? []);
 
   useEffect(() => {
-    fetch("/api/logos")
-      .then((r) => r.json())
-      .then((list: string[]) => setFiles(list))
-      .catch(() => setFiles([]));
+    preloadLogos(true);
+    if (peekLogoList()) return;
+    let live = true;
+    void getLogoList().then((list) => {
+      if (live) setFiles(list);
+    });
+    return () => {
+      live = false;
+    };
   }, []);
 
   return (
@@ -63,7 +70,7 @@ export default function LogoSwitch() {
           aria-pressed={active === f}
           onClick={() => setLogo(f)}
         >
-          <img src={`/logos/${f}`} alt="" className="logo-option-swatch" width={36} height={36} loading="lazy" decoding="async" />
+          <img src={`/logos/${f}`} alt="" className="logo-option-swatch" width={36} height={36} loading="eager" decoding="sync" />
           <span>{nameOf(f)}</span>
         </button>
       ))}

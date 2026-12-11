@@ -13,7 +13,8 @@ import { siteName } from "@/lib/configs/site.config";
 import { useServerApps } from "@/lib/functions/useServerApps";
 import { openSys } from "@/lib/sysWindows";
 import { toggleControlPanel, toggleCustomPanel, toggleMusicPlayer } from "@/lib/panels";
-import { preloadAboutApp, preloadCustomPanel, preloadMusicPlayer } from "@/lib/preload";
+import { preloadCustomPanel, preloadMusicPlayer } from "@/lib/preload";
+import { preloadLogos } from "@/lib/imagePreload";
 import { prefetchRoute } from "@/lib/router";
 import { useInert } from "@/lib/functions/useInert";
 import { playCyberSoundAndWait } from "../themes/cyber/sound";
@@ -95,7 +96,16 @@ export default function Launcher({
 
   const tools: ActionEntry[] = [
     { key: "music", icon: "music", label: d.music, run: () => toggleMusicPlayer(), warm: preloadMusicPlayer },
-    { key: "customize", icon: "wallBrush", label: d.customize, run: () => toggleCustomPanel(), warm: preloadCustomPanel },
+    {
+      key: "customize",
+      icon: "wallBrush",
+      label: d.customize,
+      run: () => toggleCustomPanel(),
+      warm: () => {
+        void preloadCustomPanel();
+        preloadLogos(true);
+      },
+    },
     { key: "controls", icon: "gear", label: d.controls, run: () => toggleControlPanel() },
     {
       key: "about",
@@ -105,7 +115,6 @@ export default function Launcher({
         onClose();
         openSys("about");
       },
-      warm: preloadAboutApp,
     },
   ];
 

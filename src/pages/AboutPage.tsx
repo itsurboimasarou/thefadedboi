@@ -39,7 +39,9 @@ export default function AboutPage() {
           className="avatar"
           width={336}
           height={336}
-          decoding="async"
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
         />
       }
     >

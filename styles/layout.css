@@ -135,7 +135,7 @@ html.stack-swiping.no-scroll .main {
   display: block;
   width: 90.9%;
   height: 90.9%;
-  background-image: var(--logo-custom, url("../public/logo-light.png"));
+  background-image: var(--logo-custom, url("/logo-light.png"));
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
