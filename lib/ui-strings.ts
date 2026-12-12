@@ -1647,6 +1647,7 @@ export const portfolioPageUi: Localized<{
   projects: string;
   workJourney: string;
   photosToBeAdded: string;
+  projectsToBeAdded: string;
 }> = {
   en: {
     heading: "Highlights",
@@ -1654,6 +1655,7 @@ export const portfolioPageUi: Localized<{
     projects: "Projects",
     workJourney: "Work journey",
     photosToBeAdded: "Photos to be added.",
+    projectsToBeAdded: "Projects to be added.",
   },
   vi: {
     heading: "Điểm nhấn",
@@ -1661,6 +1663,7 @@ export const portfolioPageUi: Localized<{
     projects: "Dự án",
     workJourney: "Work journey",
     photosToBeAdded: "Ảnh sẽ được thêm sau.",
+    projectsToBeAdded: "Dự án sẽ được thêm sau.",
   },
 };
 

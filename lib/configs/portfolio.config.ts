@@ -1,35 +1,11 @@
-import type { Project, JourneyStop } from "../types";
+import type { JourneyStop } from "../types";
 import type { Localized } from "../i18n";
 
 export interface PortfolioContent {
-  projects: Project[];
   journey: JourneyStop[];
 }
 
 const en: PortfolioContent = {
-  projects: [
-    {
-      title: "Seven Star Rising (SSR)",
-      description: "A community of HoYoverse games in Vietnam",
-      tags: ["Community"],
-      visibility: "public",
-      href: "https://www.facebook.com/7starsrising",
-    },
-    {
-      title: "masarouBlog",
-      description: "A personal blog (on Notion) where I type anything I want to say",
-      tags: ["Blog"],
-      visibility: "private",
-      href: "/",
-    },
-    {
-      title: "Coming Soon...",
-      description: "TBD",
-      tags: [],
-      visibility: "none",
-      href: "#",
-    },
-  ] as Project[],
   journey: [
     {
       period: "2026 - now",
@@ -65,29 +41,6 @@ const en: PortfolioContent = {
 };
 
 const vi: PortfolioContent = {
-  projects: [
-    {
-      title: "Seven Star Rising (SSR)",
-      description: "A community of HoYoverse games in Vietnam",
-      tags: ["Community"],
-      visibility: "public",
-      href: "https://www.facebook.com/7starsrising",
-    },
-    {
-      title: "masarouBlog",
-      description: "A personal blog (on Notion) where I type anything I want to say",
-      tags: ["Blog"],
-      visibility: "private",
-      href: "/",
-    },
-    {
-      title: "Coming Soon...",
-      description: "TBD",
-      tags: [],
-      visibility: "none",
-      href: "#",
-    },
-  ] as Project[],
   journey: [
     {
       period: "2026 - now",
