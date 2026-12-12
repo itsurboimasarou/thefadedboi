@@ -20,22 +20,6 @@
     "paths": {
       "@/*": [
         "./*"
-      ],
-      "@thefadedboi/photograph": [
-        "./node_modules/@thefadedboi/photograph/src/index.ts",
-        "./lib/services-absent/index.tsx"
-      ],
-      "@thefadedboi/photograph/api": [
-        "./node_modules/@thefadedboi/photograph/src/api/index.ts",
-        "./lib/services-absent/api.ts"
-      ],
-      "@thefadedboi/photograph/apps": [
-        "./node_modules/@thefadedboi/photograph/src/apps.tsx",
-        "./lib/services-absent/apps.tsx"
-      ],
-      "@thefadedboi/photograph/server": [
-        "./node_modules/@thefadedboi/photograph/src/server/index.ts",
-        "./lib/services-absent/server.ts"
       ]
     },
     "allowJs": true
@@ -47,7 +31,6 @@
     "components/**/*.tsx",
     "lib/**/*.ts",
     "lib/**/*.tsx",
-    "api/**/*.ts",
     "vite.config.ts"
   ],
   "exclude": [

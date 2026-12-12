@@ -1,5 +1,5 @@
 import { registerRouteResolver, type ResolvedRoute } from "@/lib/router";
-import type { ServerApp } from "@/lib/functions/useServerApps";
+import { wellFormedApp } from "@/lib/functions/useServerApps";
 import { isLowRamDevice } from "@/lib/lowRam";
 import { preloadUiShell } from "@/lib/preload";
 import HomePage from "./pages/HomePage";
@@ -8,8 +8,6 @@ import NotFoundPage from "./pages/NotFoundPage";
 const dataCache = new Map<string, Promise<Record<string, unknown>>>();
 const resolvedCache = new Map<string, ResolvedRoute>();
 const inflightRoutes = new Map<string, Promise<ResolvedRoute>>();
-
-const hasPhotograph = process.env.PHOTOGRAPH === "on";
 
 function cleanPath(asPath: string): string {
   const raw = asPath.split(/[?#]/)[0] || "/";
@@ -61,10 +59,6 @@ async function loadKnownRoute(path: string): Promise<ResolvedRoute | null> {
     ]);
     return { Component: mod.default, pageProps: data };
   }
-  if (path === "/photograph" && hasPhotograph) {
-    const mod = await import("./pages/PhotographPage");
-    return { Component: mod.default, pageProps: {} };
-  }
   return null;
 }
 
@@ -85,12 +79,12 @@ function resolveRoute(asPath: string): Promise<ResolvedRoute> {
 
     const slug = path.slice(1);
     if (slug && !slug.includes("/")) {
-      const res = await fetchJson(`/api/data/server-apps?slug=${encodeURIComponent(slug)}`, false).catch(() => ({
+      const res = await fetchJson(`/api/apps?slug=${encodeURIComponent(slug)}`, false).catch(() => ({
         app: null,
         apps: [],
       }));
-      const app = res.app as ServerApp | null;
-      const serverApps = (res.apps as ServerApp[] | undefined) ?? [];
+      const app = wellFormedApp(res.app);
+      const serverApps = Array.isArray(res.apps) ? res.apps : [];
       if (app) {
         const mod = await import("./pages/ServerAppPage");
         return { Component: mod.default, pageProps: { app, serverApps } };
@@ -115,7 +109,7 @@ function peekRoute(asPath: string): ResolvedRoute | null {
 function prefetchPath(asPath: string): void {
   const path = cleanPath(asPath);
   if (path === "/" || resolvedCache.has(path) || inflightRoutes.has(path)) return;
-  if (path === "/about" || path === "/contacts" || path === "/portfolio" || path === "/devices" || path === "/gallery" || (path === "/photograph" && hasPhotograph)) {
+  if (path === "/about" || path === "/contacts" || path === "/portfolio" || path === "/devices" || path === "/gallery") {
     void resolveRoute(path).catch(() => {});
   }
 }

@@ -9,7 +9,6 @@ import "@/styles/components.css";
 import "@/styles/pages.css";
 import "@/styles/app.css";
 import "@/styles/modes.css";
-import "@thefadedboi/photograph/styles.css";
 
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useRouteMatch } from "@/lib/router";

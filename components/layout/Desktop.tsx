@@ -1,11 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import Icon from "../ui/Icons";
 import StackLink from "./StackLink";
 import VideoBackground from "./VideoBackground";
 import Fireworks from "./Fireworks";
 import { useWindows } from "./WindowManager";
 import { useLang } from "../controls/LangSwitch";
-import { navItems } from "@/lib/configs/nav.config";
+import { useNavItems } from "@/lib/functions/useServerApps";
 import { siteName } from "@/lib/configs/site.config";
 import { useLocalized } from "@/lib/i18n";
 import { desktopUi } from "@/lib/ui-strings";
@@ -13,7 +13,6 @@ import { useWindowed } from "@/lib/functions/useWindowed";
 import { justPlayedDeferredSound, playCyberSound } from "../themes/cyber/sound";
 
 const HOME = "/";
-const apps = navItems.filter((i) => i.href !== HOME);
 
 export default function Desktop() {
   const wm = useWindows();
@@ -22,6 +21,8 @@ export default function Desktop() {
   const full = !useWindowed();
   const lang = useLang();
   const t = useLocalized(desktopUi);
+  const nav = useNavItems();
+  const apps = useMemo(() => nav.filter((i) => i.href !== HOME), [nav]);
 
   useEffect(() => {
     if (!active) return;

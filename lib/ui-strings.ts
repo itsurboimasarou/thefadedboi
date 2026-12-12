@@ -1668,18 +1668,15 @@ export const portfolioPageUi: Localized<{
 };
 
 /* pages/services.tsx */
-export const servicesPageUi: Localized<{ heading: string }> = {
-  en: { heading: "Book a shoot" },
-  vi: { heading: "Đặt lịch chụp" },
-};
-
-/* pages/[app].tsx (server apps from the services package) */
-export const serverAppUi: Localized<{ desktopOnlyTitle: string; desktopOnly: string }> = {
+/* src/pages/ServerAppPage.tsx (apps the server lists: module apps and back-end apps) */
+export const serverAppUi: Localized<{ desktopOnlyTitle: string; desktopOnly: string; loadFailed: string }> = {
   en: {
+    loadFailed: "This app didn't load. The server may be restarting: try again in a moment.",
     desktopOnlyTitle: "Desktop only",
     desktopOnly: "This app runs on the desktop layout only. Open it from the nav block on a computer, with a window wide enough for the desktop.",
   },
   vi: {
+    loadFailed: "Không tải được ứng dụng này. Máy chủ có thể đang khởi động lại: thử lại sau giây lát.",
     desktopOnlyTitle: "Chỉ dành cho máy tính",
     desktopOnly: "Ứng dụng này chỉ chạy trên giao diện máy tính. Hãy mở từ thanh điều hướng trên máy tính, với cửa sổ đủ rộng cho giao diện desktop.",
   },
