@@ -8,9 +8,8 @@ import { useForcedScheme, useLook } from "@/lib/look";
 import { useLang } from "../controls/LangSwitch";
 import { useLocalized } from "@/lib/i18n";
 import { desktopUi, launcherUi as ui } from "@/lib/ui-strings";
-import { navItems } from "@/lib/configs/nav.config";
 import { siteName } from "@/lib/configs/site.config";
-import { useServerApps } from "@/lib/functions/useServerApps";
+import { useNavItems, useServerApps } from "@/lib/functions/useServerApps";
 import { openSys } from "@/lib/sysWindows";
 import { toggleControlPanel, toggleCustomPanel, toggleMusicPlayer } from "@/lib/panels";
 import { preloadCustomPanel, preloadMusicPlayer } from "@/lib/preload";
@@ -19,7 +18,6 @@ import { prefetchRoute } from "@/lib/router";
 import { useInert } from "@/lib/functions/useInert";
 import { playCyberSoundAndWait } from "../themes/cyber/sound";
 
-const PINNED_APPS = navItems.filter((i) => i.href !== "/");
 
 interface ActionEntry {
   key: string;
@@ -49,6 +47,7 @@ export default function Launcher({
   const isCyber = look === "cyber";
   const wm = useWindows();
   const serverApps = useServerApps();
+  const nav = useNavItems();
   const light = useResolvedTheme() === "light";
   const lite = useLiteMode();
   const schemeLocked = !!useForcedScheme();
@@ -160,7 +159,7 @@ export default function Launcher({
   ];
 
   const startApps: ActionEntry[] = useMemo(() => {
-    const all = [...PINNED_APPS, ...serverApps];
+    const all = [...nav.filter((i) => i.href !== "/"), ...serverApps];
     return all.map((item) => ({
       key: `app:${item.href}`,
       href: item.href,
@@ -172,7 +171,7 @@ export default function Launcher({
         wm.launch(item.href, { from: el });
       },
     }));
-  }, [lang, onClose, serverApps, wm]);
+  }, [lang, nav, onClose, serverApps, wm]);
 
   const trimmedQuery = query.trim().toLowerCase();
   const searchResults = useMemo(() => {

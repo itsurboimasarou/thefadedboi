@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import Icon from "../ui/Icons";
 import StatusClock from "../widgets/StatusClock";
 import StatusBadge from "../widgets/StatusBadge";
@@ -15,16 +15,15 @@ import useHuBarAutoHide from "@/lib/functions/useHuBarAutoHide";
 import { useCompact, useHuBarFit } from "@/lib/functions/useHuBarFit";
 import useHuBarIndicator from "@/lib/functions/useHuBarIndicator";
 import useBarGestures from "@/lib/functions/useBarGestures";
-import { useServerApps } from "@/lib/functions/useServerApps";
+import { useNavItems, useServerApps } from "@/lib/functions/useServerApps";
 import { useLocalized } from "@/lib/i18n";
 import { launcherUi } from "@/lib/ui-strings";
-import { navItems, type NavItem } from "@/lib/configs/nav.config";
+import type { NavItem } from "@/lib/configs/nav.config";
 import { useLook } from "@/lib/look";
 import { motionMode } from "@/lib/motion";
 import StackLink from "./StackLink";
 import { useActiveApp, useWindows } from "./WindowManager";
 
-const itemsByHref = new Map(navItems.filter((i) => i.href !== "/").map((i) => [i.href, i]));
 const AERO_PEEK_DELAY = 380;
 
 export default function HuBar({ split = false }: { split?: boolean }) {
@@ -44,6 +43,8 @@ export default function HuBar({ split = false }: { split?: boolean }) {
 
   const vertical = effectiveDock === "left" || effectiveDock === "right";
 
+  const nav = useNavItems();
+  const itemsByHref = useMemo(() => new Map(nav.filter((i) => i.href !== "/").map((i) => [i.href, i])), [nav]);
   const openItems = wins
     .filter((w) => !w.closing)
     .map((w) => itemsByHref.get(w.href))
