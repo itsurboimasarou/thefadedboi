@@ -16,10 +16,10 @@ export interface StatusConfig {
 export interface LinkItem { label: string; value: string; href: string }
 export interface Project {
   title: string;
-  description: string;
+  description: Localized<string>;
   tags: string[];
   href?: string;
-  visibility: "public" | "private";
+  visibility: "public" | "private" | "none";
 }
 export interface JourneyStop { period: string; role: string; org: string; note: string }
 export interface Like { label: string; text: string }

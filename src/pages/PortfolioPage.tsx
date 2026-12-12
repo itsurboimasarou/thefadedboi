@@ -1,18 +1,22 @@
 import { portfolio as portfolioConfig } from "@/lib/configs/portfolio.config";
 import { useLocalized } from "@/lib/i18n";
 import { portfolioPageUi as ui } from "@/lib/ui-strings";
+import { useLang } from "@/components/controls/LangSwitch";
 import AchievementGrid from "@/components/content/AchievementGrid";
 import Box from "@/components/layout/Box";
 import AppWindow from "@/components/layout/AppWindow";
-import type { GalleryImage } from "@/lib/types";
+import type { GalleryImage, Project } from "@/lib/types";
 
 export default function PortfolioPage({
   achievements = [],
+  projects = [],
 }: {
   achievements?: GalleryImage[];
+  projects?: Project[];
 }) {
   const portfolio = useLocalized(portfolioConfig);
   const t = useLocalized(ui);
+  const lang = useLang();
   return (
     <AppWindow app="/portfolio" heading={t.heading}>
       <Box icon="trophy" title={t.achievements}>
@@ -24,39 +28,46 @@ export default function PortfolioPage({
       </Box>
 
       <Box variant="section" icon="briefcase" title={t.projects}>
-        <div className="grid grid--2">
-          {portfolio.projects.map((p) => {
-            const isPrivate = p.visibility === "private";
+        {projects.length > 0 ? (
+          <div className="grid grid--2">
+            {projects.map((p) => {
+              const linked = p.visibility !== "private" && !!p.href;
 
-            const body = (
-              <>
-                <h3 style={{ color: "var(--ink)", marginBottom: 8 }}>{p.title}</h3>
-                <p style={{ marginBottom: 14 }}>{p.description}</p>
-                <div>
-                  <span className={`vis-tag vis-tag--${p.visibility}`}>{p.visibility}</span>
-                  {p.tags.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
+              const body = (
+                <>
+                  <h3 style={{ color: "var(--ink)", marginBottom: 8 }}>{p.title}</h3>
+                  <p style={{ marginBottom: 14 }}>{p.description[lang]}</p>
+                  <div>
+                    <span className={`vis-tag vis-tag--${p.visibility}`}>{p.visibility}</span>
+                    {p.tags.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
+                  </div>
+                </>
+              );
+
+              return linked ? (
+                <a
+                  key={p.title}
+                  href={p.href}
+                  className="glass glass--hover project-card"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: "block" }}
+                >
+                  {body}
+                </a>
+              ) : (
+                <div
+                  key={p.title}
+                  className={`glass project-card${p.visibility === "private" ? " project-card--private" : ""}`}
+                >
+                  {body}
                 </div>
-              </>
-            );
-
-            return isPrivate ? (
-              <div key={p.title} className="glass project-card project-card--private">
-                {body}
-              </div>
-            ) : (
-              <a
-                key={p.title}
-                href={p.href}
-                className="glass glass--hover project-card"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ display: "block" }}
-              >
-                {body}
-              </a>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="album-empty">{t.projectsToBeAdded}</p>
+        )}
       </Box>
 
       <Box variant="section" icon="notebook" title={t.workJourney}>
