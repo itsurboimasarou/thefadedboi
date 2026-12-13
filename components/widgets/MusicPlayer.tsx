@@ -565,7 +565,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
               aria-label={t.back}
             >
               <Icon name="chevronLeft" size={14} />
-              {t.back}
+              <span className="btn-label">{t.back}</span>
             </button>
           ) : (
             <button

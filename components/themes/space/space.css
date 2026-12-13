@@ -216,7 +216,8 @@
     .shape-toggle:not(.shape-toggle--on),
     .logo-option:not(.logo-option--on),
     .player-album-trigger,
-    .motion-arrow
+    .motion-arrow,
+    .launcher-desktop:not(.launcher-shutdown)
   ):is(:hover, :focus-visible),
   .accent-swatch--reset:hover:not(:disabled),
   .player-search:is(:hover, :focus-within),
