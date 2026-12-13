@@ -1752,35 +1752,40 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   padding: 7px 12px;
   border: 1px solid var(--glass-border);
   border-radius: 10px;
-  background: none;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--ink);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
-.launcher-desktop:hover { border-color: var(--accent); color: var(--accent); }
+.launcher-desktop:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  color: var(--accent);
+}
 .launcher-desktop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .launcher-shutdown {
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 .launcher-shutdown:is(:hover, :focus-visible) {
   border-color: #ef4444;
-  background: color-mix(in srgb, #ef4444 16%, transparent);
-  color: #ff6b6b;
-  box-shadow: 0 0 14px rgb(239 68 68 / 0.45), inset 0 0 8px rgb(239 68 68 / 0.18);
+  background: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgb(239 68 68 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.22);
 }
 html[data-theme="light"] .launcher-shutdown:is(:hover, :focus-visible) {
   border-color: #dc2626;
-  background: color-mix(in srgb, #ef4444 12%, transparent);
-  color: #dc2626;
-  box-shadow: 0 0 12px rgb(220 38 38 / 0.34), inset 0 0 6px rgb(239 68 68 / 0.12);
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgb(220 38 38 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.22);
 }
 .launcher-shutdown:active {
-  border-color: #dc2626;
-  background: color-mix(in srgb, #ef4444 24%, transparent);
-  box-shadow: 0 0 8px rgb(239 68 68 / 0.35);
+  border-color: #b91c1c;
+  background: #b91c1c;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgb(220 38 38 / 0.4);
 }
 .launcher-keys {
   min-width: 0;

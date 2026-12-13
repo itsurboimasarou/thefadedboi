@@ -865,7 +865,7 @@ html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .pan
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   border-radius: inherit;
   pointer-events: none;
   background:
@@ -888,7 +888,8 @@ html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .per
   color: #ffffff;
   text-shadow: 0 1px 1px rgb(0 0 0 / 0.8);
 }
-html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill > .icn {
+html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill > .icn,
+html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn > .icn {
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.72));
 }
 html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:is(:hover, :focus-visible),
@@ -3059,7 +3060,7 @@ html[data-look="cyber"] .notice-backdrop > .glass > .dialog-scroll {
   color: var(--ink);
 }
 html[data-look="cyber"] .perf-dialog-head {
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--w7-rule);
 }
 html[data-look="cyber"] .perf-dialog-head h2 {
@@ -3067,19 +3068,17 @@ html[data-look="cyber"] .perf-dialog-head h2 {
   font-weight: 400;
   color: var(--w7-heading);
 }
-html[data-look="cyber"] .perf-toggle {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--w7-frame-line);
+html[data-look="cyber"] :is(.perf-hero, .perf-card) {
   border-radius: 3px;
+  border-color: var(--w7-frame-line);
   background: var(--w7-frame-bg);
 }
-html[data-look="cyber"] .perf-info {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--w7-frame-line);
+html[data-look="cyber"] .perf-hero-badge,
+html[data-look="cyber"] .perf-fact,
+html[data-look="cyber"] .perf-legend-item,
+html[data-look="cyber"] .perf-callout,
+html[data-look="cyber"] .perf-empty {
   border-radius: 3px;
-  background: var(--w7-frame-bg);
 }
 html[data-look="cyber"] .perf-facts dd {
   font-family: var(--font-body);
@@ -3112,12 +3111,14 @@ html[data-look="cyber"] .notice-section + .notice-section,
 html[data-look="cyber"] .perf-dialog .notice-section {
   border-top-color: var(--w7-rule);
 }
-html[data-look="cyber"] .perf-dialog .perf-actions,
+html[data-look="cyber"] .perf-dialog .perf-foot,
 html[data-look="cyber"] .notice-backdrop > .glass > .dialog-scroll > .notice-actions {
-  margin: 16px -18px 0;
+  margin: 8px -18px 0;
   padding: 10px 18px;
   border-top: 1px solid var(--w7-frame-line);
   background: var(--w7-dialog-foot);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Changelog dialog: Aero Glass titlebar + glossy WMP tab strip + recessed client pane + Win7 Close button. */
