@@ -98,6 +98,8 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
   const lastPlayedRef = useRef(0);
   const posRef = useRef(0);
   const resumeRef = useRef(false);
+  const wantPlayRef = useRef(false);
+  const lastRefreshRef = useRef(0);
   useEffect(() => { durationRef.current = duration; }, [duration]);
 
   useInert(panelRef, !open);
@@ -245,6 +247,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
 
   const clearTrack = () => {
     posRef.current = 0;
+    wantPlayRef.current = false;
     setNow(null);
     setPlaying(false);
     setDuration(0);
@@ -331,6 +334,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
     const folder = playlists?.[item.playlistIdx]?.folder;
     if (folder === undefined) return;
     if (!now || now.folder !== folder || now.file !== item.file) posRef.current = 0;
+    wantPlayRef.current = true;
     setNow({ folder, file: item.file, all });
     setPlaying(true);
   };
@@ -364,11 +368,28 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
 
   const handleError = () => {
     if (!current) return;
+    const shouldResume = playing || wantPlayRef.current;
     setPlaying(false);
-    fetch("/api/music", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => setPlaylists(data.playlists ?? []))
-      .catch(() => {});
+    const nowMs = Date.now();
+    if (nowMs - lastRefreshRef.current < 10_000) {
+      wantPlayRef.current = false;
+      return;
+    }
+    lastRefreshRef.current = nowMs;
+    fetch("/api/music", { credentials: "same-origin", cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { playlists?: unknown } | null;
+        if (!data || !Array.isArray(data.playlists)) return;
+        setPlaylists(data.playlists as ScannedPlaylist[]);
+        if (shouldResume) {
+          wantPlayRef.current = true;
+          setPlaying(true);
+        }
+      })
+      .catch(() => {
+        wantPlayRef.current = false;
+      });
   };
 
   const togglePlay = () => {
@@ -376,7 +397,10 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
       if (queueItems.length) playItem(queueItems[0], queueMode === "all");
       return;
     }
-    setPlaying((v) => !v);
+    setPlaying((v) => {
+      wantPlayRef.current = !v;
+      return !v;
+    });
   };
 
   const selectQueue = (mode: QueueMode) => {
