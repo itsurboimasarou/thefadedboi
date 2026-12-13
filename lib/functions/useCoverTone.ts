@@ -35,16 +35,17 @@ export function useCoverTone(src: string | undefined, enabled: boolean): CoverAm
   useEffect(() => {
     if (!src || !enabled) return;
     let cancelled = false;
+    const sameOrigin = src.startsWith("/");
     const load = (cors: boolean) => {
       const img = new Image();
-      if (cors) img.crossOrigin = "anonymous";
+      if (cors && !sameOrigin) img.crossOrigin = "anonymous";
       img.onload = () => {
-        if (!cancelled) setLoaded({ src, tone: cors ? toneOf(img) : "dark" });
+        if (!cancelled) setLoaded({ src, tone: cors || sameOrigin ? toneOf(img) : "dark" });
       };
-      img.onerror = () => { if (!cancelled && cors) load(false); };
+      img.onerror = () => { if (!cancelled && cors && !sameOrigin) load(false); };
       img.src = src;
     };
-    load(true);
+    load(!sameOrigin);
     return () => { cancelled = true; };
   }, [src, enabled]);
 

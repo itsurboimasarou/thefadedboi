@@ -16,6 +16,8 @@ const HOP_BY_HOP = [
   "upgrade",
   "x-site-proxy-secret",
   "x-site-client-ip",
+  "x-site-fetch-site",
+  "x-site-fetch-dest",
 ];
 
 function jsonError(status: number, error: string): Response {
@@ -63,6 +65,11 @@ export default async function handler(req: Request): Promise<Response> {
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     req.headers.get("x-real-ip")?.trim();
   if (clientIp) headers.set("x-site-client-ip", clientIp);
+
+  const fetchSite = req.headers.get("sec-fetch-site")?.trim();
+  const fetchDest = req.headers.get("sec-fetch-dest")?.trim();
+  if (fetchSite) headers.set("x-site-fetch-site", fetchSite);
+  if (fetchDest) headers.set("x-site-fetch-dest", fetchDest);
 
   const hasBody = req.method !== "GET" && req.method !== "HEAD";
   if (!hasBody) headers.delete("content-length");
