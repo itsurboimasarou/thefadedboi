@@ -1305,8 +1305,8 @@ html[data-look="cyber"] :is(.hubar--left, .hubar--right) .hubar-desktop:is(:acti
    crystal-clear sheets of glass (no blur, translucent diagonal glass sheen +
    crisp white/dark Aero outline) while fading their contents cleanly away so
    the desktop wallpaper and icons show straight through. */
-html.windowed[data-look="cyber"] .app-window > :is(.app-bar, .app-body, .app-overlay),
-html[data-look="cyber"] .sys-window > :is(.app-bar, .sys-body, .sys-foot) {
+html.windowed[data-look="cyber"] .app-window > :is(.app-bar, .app-body, .app-overlay, .w7-sb),
+html[data-look="cyber"] .sys-window > :is(.app-bar, .sys-body, .sys-foot, .w7-sb) {
   transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 html.aero-peek.windowed[data-look="cyber"] .app-window:not(.app-window--minimized):not(.app-window--closing),
@@ -1321,10 +1321,10 @@ html.aero-peek[data-look="cyber"] .sys-window {
   pointer-events: none;
   transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-html.aero-peek.windowed[data-look="cyber"] .app-window:not(.app-window--minimized):not(.app-window--closing) > :is(.app-bar, .app-body, .app-overlay),
-html.aero-peek[data-look="cyber"] .sys-window > :is(.app-bar, .sys-body, .sys-foot) {
+html.aero-peek.windowed[data-look="cyber"] .app-window:not(.app-window--minimized):not(.app-window--closing) > :is(.app-bar, .app-body, .app-overlay, .w7-sb),
+html.aero-peek[data-look="cyber"] .sys-window > :is(.app-bar, .sys-body, .sys-foot, .w7-sb) {
   opacity: 0;
-  pointer-events: none;
+  pointer-events: none !important;
 }
 
 /* Windows 7 Start Orb: authentic 3-state sprite with smooth DWM slow fade-in
