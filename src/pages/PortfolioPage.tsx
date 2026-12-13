@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { portfolio as portfolioConfig } from "@/lib/configs/portfolio.config";
 import { useLocalized } from "@/lib/i18n";
 import { portfolioPageUi as ui } from "@/lib/ui-strings";
@@ -6,14 +7,39 @@ import AchievementGrid from "@/components/content/AchievementGrid";
 import Box from "@/components/layout/Box";
 import AppWindow from "@/components/layout/AppWindow";
 import type { GalleryImage, Project } from "@/lib/types";
+import { loadPortfolioData, peekPortfolioData } from "@/src/routes";
 
 export default function PortfolioPage({
-  achievements = [],
-  projects = [],
+  achievements: initialAchievements,
+  projects: initialProjects,
 }: {
   achievements?: GalleryImage[];
   projects?: Project[];
 }) {
+  const [data, setData] = useState(() => {
+    const cached = peekPortfolioData();
+    return {
+      achievements: initialAchievements ?? cached?.achievements ?? [],
+      projects: initialProjects ?? cached?.projects ?? [],
+    };
+  });
+
+  useEffect(() => {
+    if (initialAchievements !== undefined && initialProjects !== undefined) return;
+    let live = true;
+    void loadPortfolioData().then((next) => {
+      if (!live) return;
+      setData({
+        achievements: initialAchievements ?? next.achievements,
+        projects: initialProjects ?? next.projects,
+      });
+    });
+    return () => {
+      live = false;
+    };
+  }, [initialAchievements, initialProjects]);
+
+  const { achievements, projects } = data;
   const portfolio = useLocalized(portfolioConfig);
   const t = useLocalized(ui);
   const lang = useLang();

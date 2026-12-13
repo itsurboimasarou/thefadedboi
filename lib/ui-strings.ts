@@ -1669,6 +1669,23 @@ export const portfolioPageUi: Localized<{
 
 /* pages/services.tsx */
 /* src/pages/ServerAppPage.tsx (apps the server lists: module apps and back-end apps) */
+/* components/ui/AppLoadError.tsx */
+export const appLoadErrorUi: Localized<{ title: string; body: string; tryAgain: string; retrying: string }> = {
+  en: {
+    title: "This app couldn't load",
+    body: "Couldn't reach the server. Check your connection or try again in a moment.",
+    tryAgain: "Try again",
+    retrying: "Trying again…",
+  },
+  vi: {
+    title: "Không thể tải ứng dụng này",
+    body: "Không kết nối được tới máy chủ. Kiểm tra lại kết nối hoặc thử lại sau giây lát.",
+    tryAgain: "Thử lại",
+    retrying: "Đang thử lại…",
+  },
+};
+
+/* src/pages/ServerAppPage.tsx */
 export const serverAppUi: Localized<{ desktopOnlyTitle: string; desktopOnly: string; loadFailed: string }> = {
   en: {
     loadFailed: "This app didn't load. The server may be restarting: try again in a moment.",

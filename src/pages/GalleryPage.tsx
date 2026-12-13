@@ -6,7 +6,9 @@ import type { ListBy } from "@/components/gallery/ListBySelect";
 import type { SortBy } from "@/components/gallery/SortBySelect";
 import GalleryModeSwitch, { type GalleryMode } from "@/components/gallery/GalleryModeSwitch";
 import AppWindow from "@/components/layout/AppWindow";
+import AppLoadError from "@/components/ui/AppLoadError";
 import type { GalleryImage, ScannedGalleryAlbum, ScannedVideoAlbum } from "@/lib/types";
+import { cacheGalleryData, fetchGalleryData } from "@/src/routes";
 import { useLocalized, type Localized } from "@/lib/i18n";
 import { galleryPageUi as ui, listBySelectUi } from "@/lib/ui-strings";
 import { albumGenres, galleryQuotes } from "@/lib/configs/gallery.config";
@@ -46,12 +48,41 @@ function hasAlbums(folder: string): boolean {
 }
 
 export default function GalleryPage({
-  albums = [],
-  videoAlbums = [],
+  albums: initialAlbums = [],
+  videoAlbums: initialVideoAlbums = [],
+  loadError: initialLoadError = false,
 }: {
   albums?: ScannedGalleryAlbum[];
   videoAlbums?: ScannedVideoAlbum[];
+  loadError?: boolean;
 }) {
+  const [albums, setAlbums] = useState(initialAlbums);
+  const [videoAlbums, setVideoAlbums] = useState(initialVideoAlbums);
+  const [loadError, setLoadError] = useState(initialLoadError);
+  const [retrying, setRetrying] = useState(false);
+
+  useEffect(() => {
+    setAlbums(initialAlbums);
+    setVideoAlbums(initialVideoAlbums);
+    setLoadError(initialLoadError);
+  }, [initialAlbums, initialVideoAlbums, initialLoadError]);
+
+  const retryLoad = () => {
+    if (retrying) return;
+    setRetrying(true);
+    void fetchGalleryData().then((next) => {
+      setRetrying(false);
+      if (!next) {
+        setLoadError(true);
+        return;
+      }
+      setAlbums(next.albums);
+      setVideoAlbums(next.videoAlbums);
+      setLoadError(false);
+      void cacheGalleryData(next);
+    });
+  };
+
   const t = useLocalized(ui);
   const tList = useLocalized(listBySelectUi);
   const [listBy, setListBy] = useState<ListBy>("genre");
@@ -326,43 +357,49 @@ export default function GalleryPage({
           </p>
         )
       }
-      menu={<GalleryModeSwitch mode={mode} onChange={setMode} />}
+      menu={loadError ? undefined : <GalleryModeSwitch mode={mode} onChange={setMode} />}
     >
-      {view === "still" && (
-        <AlbumPillBar
-          chips={chips}
-          active={active}
-          onSelect={setActive}
-          years={years}
-          year={year}
-          onYearChange={setYear}
-          listBy={listBy}
-          onListByChange={changeListBy}
-          sortBy={sortBy}
-          onSortByChange={(v) => setSorts((s) => ({ ...s, [listBy]: v }))}
-          sortDisabled={!!activeGroup}
-          query={query}
-          onQueryChange={setQuery}
-        />
-      )}
-
-      {view === "motion" ? (
-        <MotionSection
-          videos={shownVideos}
-          chips={chips}
-          active={active}
-          onSelect={setActive}
-          years={years}
-          year={year}
-          onYearChange={setYear}
-          query={query}
-          onQueryChange={setQuery}
-          empty={match ? t.noVideoMatches : undefined}
-        />
-      ) : shownImages.length === 0 ? (
-        <p className="album-empty">{match ? t.noPhotoMatches : t.photosToBeAdded}</p>
+      {loadError ? (
+        <AppLoadError onRetry={retryLoad} retrying={retrying} />
       ) : (
-        <AlbumGrid images={shownImages} title={gridTitle} sections={sections} />
+        <>
+          {view === "still" && (
+            <AlbumPillBar
+              chips={chips}
+              active={active}
+              onSelect={setActive}
+              years={years}
+              year={year}
+              onYearChange={setYear}
+              listBy={listBy}
+              onListByChange={changeListBy}
+              sortBy={sortBy}
+              onSortByChange={(v) => setSorts((s) => ({ ...s, [listBy]: v }))}
+              sortDisabled={!!activeGroup}
+              query={query}
+              onQueryChange={setQuery}
+            />
+          )}
+
+          {view === "motion" ? (
+            <MotionSection
+              videos={shownVideos}
+              chips={chips}
+              active={active}
+              onSelect={setActive}
+              years={years}
+              year={year}
+              onYearChange={setYear}
+              query={query}
+              onQueryChange={setQuery}
+              empty={match ? t.noVideoMatches : undefined}
+            />
+          ) : shownImages.length === 0 ? (
+            <p className="album-empty">{match ? t.noPhotoMatches : t.photosToBeAdded}</p>
+          ) : (
+            <AlbumGrid images={shownImages} title={gridTitle} sections={sections} />
+          )}
+        </>
       )}
     </AppWindow>
   );

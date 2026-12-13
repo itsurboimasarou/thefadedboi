@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Icon from "../ui/Icons";
+import AppLoadError from "../ui/AppLoadError";
 import type { ScannedPlaylist, Track } from "@/lib/types";
 import { displayZoom, usePanelFit } from "@/lib/functions/usePanelFit";
 import { registerAudio } from "@/lib/musicAnalyser";
@@ -63,6 +64,8 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
   const isCyber = useLookTheme().id === "cyber";
   const [playlists, setPlaylists] = useState<ScannedPlaylist[] | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [listOpen, setListOpen] = useState(false);
   const [volOpen, setVolOpen] = useState(false);
   const [sliding, setSliding] = useState(false);
@@ -116,14 +119,43 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
   useEffect(() => {
     if ((!open && !now) || playlists !== null) return;
     let cancelled = false;
-    fetch("/api/music")
-      .then((res) => res.json())
-      .then((data) => { if (!cancelled) setPlaylists(data.playlists ?? []); })
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 8000);
+    fetch("/api/music", { credentials: "same-origin", cache: "no-store", signal: ac.signal })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { playlists?: unknown } | null;
+        if (!data || !Array.isArray(data.playlists)) throw new Error("Invalid music payload");
+        return data.playlists as ScannedPlaylist[];
+      })
+      .then((list) => {
+        if (!cancelled) {
+          setPlaylists(list);
+          setLoadError(false);
+          setRetrying(false);
+        }
+      })
       .catch(() => {
-        if (!cancelled) { setPlaylists([]); setLoadError(true); }
-      });
-    return () => { cancelled = true; };
-  }, [open, now, playlists]);
+        if (!cancelled) {
+          setPlaylists([]);
+          setLoadError(true);
+          setRetrying(false);
+        }
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      ac.abort();
+    };
+  }, [open, now, playlists, loadAttempt]);
+
+  const retryLoad = () => {
+    if (retrying) return;
+    setRetrying(true);
+    setPlaylists(null);
+    setLoadAttempt((n) => n + 1);
+  };
 
   const totalTracks = playlists?.reduce((n, p) => n + p.tracks.length, 0) ?? 0;
 
@@ -487,7 +519,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
           <span className="panel-title-text">{t.music}</span>
         </h2>
         <div className="panel-head-actions">
-          {!isCyber && (
+          {!loadError && !isCyber && (
           <div className="player-header-volume">
             <button
               type="button"
@@ -525,7 +557,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
             </div>
           </div>
           )}
-          {listOpen ? (
+          {!loadError && (listOpen ? (
             <button
               type="button"
               className="panel-back-btn"
@@ -545,7 +577,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
             >
               <Icon name="list" size={16} />
             </button>
-          )}
+          ))}
           <button
             type="button"
             className="panel-icon-btn player-close-btn"
@@ -559,7 +591,9 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
       </div>
 
       <div className={`panel-views${sliding ? " panel-views--sliding" : ""}`} ref={viewsRef}>
-        {playlists === null ? (
+        {loadError ? (
+          <AppLoadError compact onRetry={retryLoad} retrying={retrying} />
+        ) : playlists === null ? (
           <p className="album-empty">{t.loading}</p>
         ) : (
         <>

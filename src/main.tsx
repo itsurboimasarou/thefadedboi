@@ -12,7 +12,7 @@ preloadCoreImages();
 void preloadChangelog();
 
 const root = document.getElementById("root")!;
-void Promise.all([loadThemeAssets(getLook()), initRouter()]).finally(() => {
+void Promise.allSettled([loadThemeAssets(getLook()), initRouter()]).finally(() => {
   render(<App />, root);
   scheduleIdlePrefetch();
   preloadLogos();
