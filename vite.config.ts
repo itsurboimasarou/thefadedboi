@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer, defineConfig, loadEnv, type Plugin, type ViteDevServer } from "vite";
 import preact from "@preact/preset-vite";
+import { SERVER_ORIGIN, SERVER_PATHS } from "./lib/configs/server.config";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -35,10 +36,31 @@ const logoFiles = (() => {
     return [] as string[];
   }
 })();
-const SERVER_PATHS = ["/api", "/__/auth", "/modules", "/server-apps"];
 
-function serverProxy(origin: string) {
-    return Object.fromEntries(SERVER_PATHS.map((p) => [p, { target: origin, changeOrigin: false, xfwd: true }]));
+function assertServerRewrites() {
+  const config = JSON.parse(readFileSync(path.join(rootDir, "vercel.json"), "utf8")) as {
+    rewrites?: { source?: string; destination?: string }[];
+  };
+  const rewrites = config.rewrites ?? [];
+  const external = rewrites.filter((r) => /^[a-z][a-z0-9+.-]*:/i.test(r.destination ?? "") || (r.destination ?? "").startsWith("//"));
+  const problems = [
+    ...external
+      .filter((r) => !(r.destination ?? "").startsWith(`${SERVER_ORIGIN}/`))
+      .map((r) => `"${r.source}" goes to ${r.destination}`),
+    ...SERVER_PATHS.filter(
+      (p) => !rewrites.some((r) => r.source === `${p}/:match*` && r.destination === `/api/proxy?__p=${p}/:match*`)
+    ).map((p) => `${p}/* is not sent through /api/proxy`),
+  ];
+  if (problems.length) {
+    throw new Error(`vercel.json must route server paths through /api/proxy to ${SERVER_ORIGIN} only:\n  - ${problems.join("\n  - ")}`);
+  }
+}
+
+function serverProxy(origin: string, secret?: string) {
+  const headers = secret ? { "x-site-proxy-secret": secret } : undefined;
+  return Object.fromEntries(
+    SERVER_PATHS.map((p) => [p, { target: origin, changeOrigin: true, xfwd: true, ...(headers ? { headers } : {}) }])
+  );
 }
 
 const sharedAliases = [{ find: /^@\//, replacement: `${rootDir.replace(/\\/g, "/")}/` }];
@@ -87,12 +109,14 @@ function bootHtmlPlugin(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
+  if (command === "build" && mode === "production") assertServerRewrites();
   const env = loadEnv(mode, rootDir, "");
   for (const [k, v] of Object.entries(env)) {
     if (process.env[k] === undefined) process.env[k] = v;
   }
   const apiOrigin = (process.env.API_ORIGIN || "http://127.0.0.1:4000").replace(/\/+$/, "");
+  const proxySecret = process.env.SITE_PROXY_SECRET?.trim();
 
   return {
     plugins: [preact(), bootHtmlPlugin()],
@@ -119,11 +143,11 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 3000,
-      proxy: serverProxy(apiOrigin),
+      proxy: serverProxy(apiOrigin, proxySecret),
     },
     preview: {
       port: 3000,
-      proxy: serverProxy(apiOrigin),
+      proxy: serverProxy(apiOrigin, proxySecret),
     },
     build: {
       outDir: "dist",

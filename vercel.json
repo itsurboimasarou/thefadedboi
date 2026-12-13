@@ -14,6 +14,7 @@
     {
       "source": "/(.*)",
       "headers": [
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" }
@@ -58,10 +59,10 @@
     }
   ],
   "rewrites": [
-    { "source": "/api/:match*", "destination": "https://api.thefadedboi.me/api/:match*" },
-    { "source": "/__/auth/:match*", "destination": "https://api.thefadedboi.me/__/auth/:match*" },
-    { "source": "/modules/:match*", "destination": "https://api.thefadedboi.me/modules/:match*" },
-    { "source": "/server-apps/:match*", "destination": "https://api.thefadedboi.me/server-apps/:match*" },
+    { "source": "/api/:match*", "destination": "/api/proxy?__p=/api/:match*" },
+    { "source": "/__/auth/:match*", "destination": "/api/proxy?__p=/__/auth/:match*" },
+    { "source": "/modules/:match*", "destination": "/api/proxy?__p=/modules/:match*" },
+    { "source": "/server-apps/:match*", "destination": "/api/proxy?__p=/server-apps/:match*" },
     { "source": "/((?!api/|__/auth/|modules/|server-apps/).*)", "destination": "/index.html" }
   ]
 }

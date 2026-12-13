@@ -2,12 +2,108 @@ import { registerRouteResolver, type ResolvedRoute } from "@/lib/router";
 import { wellFormedApp } from "@/lib/functions/useServerApps";
 import { isLowRamDevice } from "@/lib/lowRam";
 import { preloadUiShell } from "@/lib/preload";
+import type { DeviceSection, GalleryImage, Project, ScannedGalleryAlbum, ScannedVideoAlbum } from "@/lib/types";
 import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
+
+export interface PortfolioData {
+  achievements: GalleryImage[];
+  projects: Project[];
+}
+
+export interface GalleryData {
+  albums: ScannedGalleryAlbum[];
+  videoAlbums: ScannedVideoAlbum[];
+}
 
 const dataCache = new Map<string, Promise<Record<string, unknown>>>();
 const resolvedCache = new Map<string, ResolvedRoute>();
 const inflightRoutes = new Map<string, Promise<ResolvedRoute>>();
+
+let cachedPortfolio: PortfolioData | null = null;
+let portfolioPromise: Promise<PortfolioData> | null = null;
+
+export const peekPortfolioData = () => cachedPortfolio;
+
+export function loadPortfolioData(): Promise<PortfolioData> {
+  if (cachedPortfolio) return Promise.resolve(cachedPortfolio);
+  if (!portfolioPromise) {
+    portfolioPromise = fetchJson("/api/data/portfolio")
+      .then((data) => {
+        const result: PortfolioData = {
+          achievements: Array.isArray(data.achievements) ? (data.achievements as GalleryImage[]) : [],
+          projects: Array.isArray(data.projects) ? (data.projects as Project[]) : [],
+        };
+        cachedPortfolio = result;
+        return result;
+      })
+      .catch(() => {
+        portfolioPromise = null;
+        return { achievements: [], projects: [] };
+      });
+  }
+  return portfolioPromise;
+}
+
+export async function fetchGalleryData(): Promise<GalleryData | null> {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 8000);
+  try {
+    const res = await fetch("/api/data/gallery", {
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: ac.signal,
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { albums?: unknown; videoAlbums?: unknown } | null;
+    if (!data || !Array.isArray(data.albums) || !Array.isArray(data.videoAlbums)) return null;
+    return {
+      albums: data.albums as ScannedGalleryAlbum[],
+      videoAlbums: data.videoAlbums as ScannedVideoAlbum[],
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function cacheGalleryData(data: GalleryData): Promise<void> {
+  const mod = await import("./pages/GalleryPage");
+  resolvedCache.set("/gallery", {
+    Component: mod.default,
+    pageProps: { ...data, loadError: false },
+  });
+}
+
+/** Fetches devices from site-assets via the server; returns null on network/origin/payload errors. */
+export async function fetchDevicesData(): Promise<DeviceSection[] | null> {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 8000);
+  try {
+    const res = await fetch("/api/data/devices", {
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: ac.signal,
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { devices?: unknown } | null;
+    if (!data || !Array.isArray(data.devices)) return null;
+    return data.devices as DeviceSection[];
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function cacheDevicesData(devices: DeviceSection[]): Promise<void> {
+  const mod = await import("./pages/DevicesPage");
+  resolvedCache.set("/devices", {
+    Component: mod.default,
+    pageProps: { devices, loadError: false },
+  });
+}
 
 function cleanPath(asPath: string): string {
   const raw = asPath.split(/[?#]/)[0] || "/";
@@ -30,34 +126,44 @@ function fetchJson(url: string, cacheable = true): Promise<Record<string, unknow
   return req;
 }
 
-async function loadKnownRoute(path: string): Promise<ResolvedRoute | null> {
+async function loadKnownRoute(path: string): Promise<{ route: ResolvedRoute; cacheable: boolean } | null> {
   if (path === "/") {
-    return { Component: HomePage, pageProps: {} };
+    return { route: { Component: HomePage, pageProps: {} }, cacheable: true };
   }
   if (path === "/about" || path === "/contacts") {
     const mod = await import("./pages/AboutPage");
-    return { Component: mod.default, pageProps: {} };
+    return { route: { Component: mod.default, pageProps: {} }, cacheable: true };
   }
   if (path === "/portfolio") {
-    const [mod, data] = await Promise.all([
-      import("./pages/PortfolioPage"),
-      fetchJson("/api/data/portfolio"),
-    ]);
-    return { Component: mod.default, pageProps: data };
+    void loadPortfolioData();
+    const mod = await import("./pages/PortfolioPage");
+    return { route: { Component: mod.default, pageProps: {} }, cacheable: true };
   }
   if (path === "/devices") {
-    const [mod, data] = await Promise.all([
+    const [mod, devices] = await Promise.all([
       import("./pages/DevicesPage"),
-      fetchJson("/api/data/devices"),
+      fetchDevicesData(),
     ]);
-    return { Component: mod.default, pageProps: data };
+    return {
+      route: {
+        Component: mod.default,
+        pageProps: devices ? { devices, loadError: false } : { devices: [], loadError: true },
+      },
+      cacheable: devices !== null,
+    };
   }
   if (path === "/gallery") {
     const [mod, data] = await Promise.all([
       import("./pages/GalleryPage"),
-      fetchJson("/api/data/gallery"),
+      fetchGalleryData(),
     ]);
-    return { Component: mod.default, pageProps: data };
+    return {
+      route: {
+        Component: mod.default,
+        pageProps: data ? { ...data, loadError: false } : { albums: [], videoAlbums: [], loadError: true },
+      },
+      cacheable: data !== null,
+    };
   }
   return null;
 }
@@ -73,8 +179,8 @@ function resolveRoute(asPath: string): Promise<ResolvedRoute> {
   const task = (async (): Promise<ResolvedRoute> => {
     const known = await loadKnownRoute(path);
     if (known) {
-      resolvedCache.set(path, known);
-      return known;
+      if (known.cacheable) resolvedCache.set(path, known.route);
+      return known.route;
     }
 
     const slug = path.slice(1);
