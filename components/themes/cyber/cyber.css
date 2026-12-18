@@ -329,13 +329,17 @@ html[data-look="cyber"] :is(
 html[data-look="cyber"] :is(.box > .box-head > .box-title, .box-heading > .box-title) {
   font-size: 1.05em;
 }
-html[data-look="cyber"] .app-body a:not(.btn):not(.social-link):not(.box-menu-item):not(.gear-card):not(.album-thumb) {
+html[data-look="cyber"] .app-body a:not(.btn):not(.social-link):not(.box-menu-item):not(.gear-card):not(.album-thumb):not(.project-card) {
   color: var(--w7-link);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-html[data-look="cyber"] .app-body a:not(.btn):not(.social-link):not(.box-menu-item):not(.gear-card):not(.album-thumb):hover {
+html[data-look="cyber"] .app-body a:not(.btn):not(.social-link):not(.box-menu-item):not(.gear-card):not(.album-thumb):not(.project-card):hover {
   color: var(--w7-link-hot);
+}
+html[data-look="cyber"] .app-body a.project-card:is(:hover, :focus-visible) h3 {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* ── Unified Windows 7 Aero Glass Shell (Apps, System Windows, Panels & Dialogs) ── */
