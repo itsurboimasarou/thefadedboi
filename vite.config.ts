@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer, defineConfig, loadEnv, type Plugin, type ViteDevServer } from "vite";
 import preact from "@preact/preset-vite";
-import { SERVER_ORIGIN, SERVER_PATHS } from "./lib/configs/server.config";
+import { SERVER_ORIGIN, SERVER_PATHS } from "./lib/configs/server.config.ts";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -124,16 +124,21 @@ export default defineConfig(({ command, mode }) => {
     resolve: {
       alias: sharedAliases,
     },
-    esbuild: {
-      jsx: "automatic",
-      jsxImportSource: "preact",
-      drop: mode === "production" ? ["console", "debugger"] : [],
+    oxc: {
+      jsx: {
+        runtime: "automatic",
+        importSource: "preact",
+      },
     },
     optimizeDeps: {
       include: ["preact", "preact/compat", "preact/hooks", "preact/jsx-runtime", "preact/jsx-dev-runtime"],
-      esbuildOptions: {
-        jsx: "automatic",
-        jsxImportSource: "preact",
+      rolldownOptions: {
+        transform: {
+          jsx: {
+            runtime: "automatic",
+            importSource: "preact",
+          },
+        },
       },
     },
     define: {
@@ -152,10 +157,25 @@ export default defineConfig(({ command, mode }) => {
     build: {
       outDir: "dist",
       target: "es2020",
-      rollupOptions: {
+      rolldownOptions: {
         output: {
-          manualChunks(id) {
-            if (id.includes("node_modules/preact")) return "preact";
+          ...(mode === "production"
+            ? {
+                minify: {
+                  compress: {
+                    dropConsole: true,
+                    dropDebugger: true,
+                  },
+                },
+              }
+            : {}),
+          codeSplitting: {
+            groups: [
+              {
+                name: "preact",
+                test: /node_modules[\\/]preact/,
+              },
+            ],
           },
         },
       },
