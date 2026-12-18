@@ -68,6 +68,10 @@ async function resetAllToDefault() {
   ];
   try {
     for (const k of keys) localStorage.removeItem(k);
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith("app-max:") || k.startsWith("app-rect:"))) localStorage.removeItem(k);
+    }
   } catch {}
   window.location.reload();
 }
