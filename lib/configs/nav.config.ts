@@ -10,19 +10,20 @@ export interface NavItem {
 
 export const navItems: NavItem[] = [
   { href: "/", label: { en: "Home", vi: "Trang chủ" }, icon: "home" },
-  { href: "/about", label: { en: "Details", vi: "Chi tiết" }, icon: "user" },
-  { href: "/portfolio", label: { en: "Portfolio", vi: "Portfolio" }, icon: "portfolio" },
+  { href: "/about", label: { en: "Details", vi: "Chi tiết" }, icon: "user", expandable: false },
+  { href: "/portfolio", label: { en: "Portfolio", vi: "Portfolio" }, icon: "portfolio", expandable: true },
   { href: "/gallery", label: { en: "Gallery", vi: "Thư viện" }, icon: "image", expandable: true, wide: true },
   {
     href: "/devices",
     label: { en: "Devices & Equipment", vi: "Thiết bị & Dụng cụ" },
     icon: "devices",
+    expandable: true,
   },
 ];
 
 export const navOrder: string[] = navItems.map((i) => i.href);
 
-export const expandableApps: string[] = navItems.filter((i) => i.expandable).map((i) => i.href);
+export const expandableApps: string[] = navItems.filter((i) => i.href !== "/" && i.expandable !== false).map((i) => i.href);
 
 export function findApp(href: string): NavItem | undefined {
   return navItems.find((i) => i.href === href);

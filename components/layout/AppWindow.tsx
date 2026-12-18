@@ -133,7 +133,7 @@ export default function AppWindow({
   const served = useServedApps();
   const meta: NavItem | undefined = findApp(app) ?? served.find((a) => a.href === app);
   const name = meta?.label[lang] ?? "";
-  const expandable = expandableProp ?? !!meta?.expandable;
+  const expandable = expandableProp ?? meta?.expandable ?? true;
   const roomy = wide ?? !!meta?.wide;
 
   const focused = slot?.focused ?? true;
