@@ -39,7 +39,7 @@
       ]
     },
     {
-      "source": "/(profile\\.jpg|logo-dark\\.png|logo-light\\.png|avatar\\.ico)",
+      "source": "/(profile\\.png|logo-dark\\.png|logo-light\\.png|avatar\\.ico)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }
       ]

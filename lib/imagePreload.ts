@@ -1,5 +1,6 @@
 import type { ThemeIconArt } from "./types";
 import { themes } from "./configs/themes.config";
+import { detailsAvatar } from "./configs/details.config";
 import { isLowRamDevice } from "./lowRam";
 
 const decodedImages = new Map<string, HTMLImageElement>();
@@ -64,7 +65,7 @@ export function preloadCoreImages() {
   if (typeof window === "undefined") return;
   preloadImage("/logo-dark.png", "high");
   preloadImage("/logo-light.png", "high");
-  preloadImage("/profile.jpg", "low");
+  preloadImage(detailsAvatar, "high");
   try {
     const customLogo = localStorage.getItem("logo-custom");
     if (customLogo) preloadImage(`/logos/${customLogo}`, "high");
