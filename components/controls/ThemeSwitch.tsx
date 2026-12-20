@@ -80,6 +80,16 @@ export function ThemeLooks({ active, draft, pick, apply }: ThemeDraft) {
       <SetSelect value={draft} options={options} onPick={pick} label={t.looks} />
       <p className="cz-note cz-note--foot">
         {description}
+        {theme.backgroundCredit && (
+          <>
+            <br />
+            {t.backgroundCredit.replace("{author}", theme.backgroundCredit.author)} (
+            <a href={theme.backgroundCredit.url} target="_blank" rel="noopener noreferrer">
+              {theme.backgroundCredit.site}
+            </a>
+            ).
+          </>
+        )}
         {theme.season && <><br />{t.season.replace("{range}", seasonRange(theme.season, lang))}</>}
       </p>
       <div className="cz-row cz-row--end">

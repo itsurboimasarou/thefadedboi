@@ -103,6 +103,7 @@ export default function CustomPanel({
   const forcedShape = !!useLookTheme().shape;
   const entranceLocked = useLookTheme().id === "cyber";
   const glassLocked = useLookTheme().id === "cyber";
+  const shapesLocked = useLookTheme().id === "cyber";
   const ThemeBackdropControls = useLookTheme().backdropControls;
   const ThemeControls = useLookTheme().themeControls;
   const ownAccent = !!useThemeAccent();
@@ -145,6 +146,10 @@ export default function CustomPanel({
   const bodyRef = useRef<HTMLDivElement>(null);
   useInert(panelRef, !open);
   usePanelFit(panelRef, bodyRef, MIN_HEIGHT, displayZoom, open);
+
+  useEffect(() => {
+    if (shapesLocked && tab === "identity") setTab("look");
+  }, [shapesLocked, tab]);
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
@@ -210,21 +215,28 @@ export default function CustomPanel({
         aria-label={ct.title}
         style={{ "--cz-tab": tabIndex, "--cz-tabs": TABS.length } as CSSProperties}
       >
-        {TABS.map(({ key, icon }) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            id={`cz-tab-${key}`}
-            aria-selected={tab === key}
-            aria-controls="cz-body"
-            className={`cz-tab${tab === key ? " cz-tab--on" : ""}`}
-            onClick={() => setTab(key)}
-          >
-            <Icon name={icon} size={15} />
-            <span className="cz-tab-label">{tabLabels[key]}</span>
-          </button>
-        ))}
+        {TABS.map(({ key, icon }) => {
+          const disabled = key === "identity" && shapesLocked;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`cz-tab-${key}`}
+              aria-selected={tab === key}
+              aria-controls="cz-body"
+              aria-disabled={disabled || undefined}
+              disabled={disabled}
+              className={`cz-tab${tab === key ? " cz-tab--on" : ""}`}
+              onClick={() => {
+                if (!disabled) setTab(key);
+              }}
+            >
+              <Icon name={icon} size={15} />
+              <span className="cz-tab-label">{tabLabels[key]}</span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="cz-body" id="cz-body" ref={bodyRef} role="tabpanel" aria-labelledby={`cz-tab-${tab}`}>
@@ -439,7 +451,7 @@ export default function CustomPanel({
             </>
           )}
 
-          {tab === "identity" && (
+          {tab === "identity" && !shapesLocked && (
             <>
               <Card
                 icon="shapeRounded"

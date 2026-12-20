@@ -2682,9 +2682,13 @@ html[data-theme="light"] .logo-option-swatch--default {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cz-tab:hover { color: var(--ink); }
+.cz-tab:hover:not(:disabled) { color: var(--ink); }
+.cz-tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .cz-tab--on,
-.cz-tab--on:hover { color: var(--accent-contrast); }
+.cz-tab--on:hover:not(:disabled) { color: var(--accent-contrast); }
 .cz-tab:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -2781,6 +2785,10 @@ html[data-theme="light"] .logo-option-swatch--default {
   font-size: 0.78rem;
   line-height: 1.4;
   color: var(--ink-dim);
+}
+.cz-note a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .cz-stack > .cz-note { margin: 2px 4px 0; }
 .cz-note--foot { margin: 12px 0 0; }

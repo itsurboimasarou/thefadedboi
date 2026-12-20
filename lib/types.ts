@@ -199,6 +199,7 @@ export interface ThemeDef {
   id: string;
   name: string;
   description: Localized<string>;
+  backgroundCredit?: { author: string; site: string; url: string };
   preview?: { dark: string; light?: string };
   backdrop?: boolean;
   season?: { from: [number, number]; to: [number, number] };

@@ -12,6 +12,11 @@ const cyber: ThemeDef = {
     en: "Windows 7–inspired Aero glass, sounds, and motion; turns solid in Basic mode.",
     vi: "Lấy cảm hứng từ Windows 7 với kính Aero, âm thanh và hiệu ứng; hoá đặc ở chế độ Cơ bản.",
   },
+  backgroundCredit: {
+    author: "Daniele",
+    site: "frutigeraeroarchive.org",
+    url: "https://frutigeraeroarchive.org",
+  },
   preview: { dark: previewDark, light: previewLight },
   backdrop: true,
   shape: "rounded",

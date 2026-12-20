@@ -5,6 +5,7 @@ import { isLowRamDevice } from "./lowRam";
 const decodedImages = new Map<string, HTMLImageElement>();
 
 export const CYBER_CHROME_IMAGES: readonly string[] = [
+  "/themes/cyber/wallpaper.jpg",
   "/themes/cyber/orb.png",
   "/themes/cyber/pfp-normal.png",
   "/themes/cyber/pfp-hover.png",

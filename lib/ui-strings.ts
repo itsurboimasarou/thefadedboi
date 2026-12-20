@@ -1143,7 +1143,7 @@ export const customPanelUi: Localized<{
     tabTheme: "Interface",
     tabBackdrop: "Backdrop",
     tabEffects: "Effects",
-    tabIdentity: "Shape & logo",
+    tabIdentity: "Shapes",
     liteNote: "Lite mode is on, so these effects are switched off. Turn it off in Controls to use them.",
   },
   vi: {
@@ -1152,7 +1152,7 @@ export const customPanelUi: Localized<{
     tabTheme: "Giao diện",
     tabBackdrop: "Kiểu nền",
     tabEffects: "Hiệu ứng",
-    tabIdentity: "Kiểu & logo",
+    tabIdentity: "Kiểu dáng",
     liteNote: "Chế độ Lite đang bật nên các hiệu ứng này bị tắt. Tắt nó trong Điều khiển để dùng.",
   },
 };
@@ -1170,6 +1170,7 @@ export const lookUi: Localized<{
   byThemeVariantsNote: string;
   schemeNote: string;
   shapeNote: string;
+  backgroundCredit: string;
   season: string;
   limited: string;
   looks: string;
@@ -1190,6 +1191,7 @@ export const lookUi: Localized<{
     byThemeVariantsNote: "The theme picks the colors, and its variant is in the Theme tab. Choose a set to pick your own accent.",
     schemeNote: "This theme only comes in dark, so light mode is off while it is on.",
     shapeNote: "This theme keeps its own bar style while it is on.",
+    backgroundCredit: "Background by {author}",
     season: "Seasonal: available {range}.",
     limited: "(limited time)",
     looks: "Looks",
@@ -1210,6 +1212,7 @@ export const lookUi: Localized<{
     byThemeVariantsNote: "Chủ đề tự chọn màu, biến thể nằm ở thẻ Chủ đề. Chọn một bộ màu để tự chọn màu nhấn.",
     schemeNote: "Chủ đề này chỉ có giao diện tối nên chế độ sáng tạm tắt khi đang dùng.",
     shapeNote: "Chủ đề này giữ kiểu thanh riêng khi đang dùng.",
+    backgroundCredit: "Hình nền bởi {author}",
     season: "Theo mùa: có từ {range}.",
     limited: "(có thời hạn)",
     looks: "Phong cách",
