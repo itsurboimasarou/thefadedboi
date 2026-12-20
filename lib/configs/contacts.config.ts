@@ -3,11 +3,8 @@ import type { LinkItem } from "../types";
 export const contacts = {
   email: "itsurboimasarou@gmail.com",
   donateUrl: "https://me.momo.vn/masarou",
-  direct: [
-    { label: "GitHub", value: "@itsurboimasarou", href: "https://github.com/itsurboimasarou" },
-    { label: "LinkedIn", value: "???", href: "https://linkedin.com/in/#" },
-  ] as LinkItem[],
   socials: [
+    { label: "GitHub", value: "@itsurboimasarou", href: "https://github.com/itsurboimasarou" },
     { label: "Facebook", value: "Lê Nhật Lâm", href: "https://facebook.com/masarou.2004" },
     { label: "YouTube", value: "@itsurboimasarou", href: "https://youtube.com/@itsurboimasarou" },
     { label: "Instagram", value: "@itsurboimasarou", href: "https://instagram.com/itsurboimasarou" },

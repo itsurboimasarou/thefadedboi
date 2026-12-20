@@ -21,7 +21,7 @@ import {
   useMediaBackdrop,
 } from "./backdrop";
 
-export { readGpu, useGpu, type GpuInfo, type GpuTier } from "./gpu";
+export { gpuHiddenByBrowser, readGpu, useGpu, type GpuInfo, type GpuTier } from "./gpu";
 
 export const PERF_DIALOG_EVT = "perf-dialog-open";
 
@@ -136,7 +136,7 @@ export function usePerf(): Perf {
 
   const load = costs.reduce((sum, [, c]) => sum + c, 0);
   const [good, fine] = BUDGET[info.tier];
-  const status: PerfStatus = !measure ? "off" : info.unmeasured ? "unmeasured" : load <= good ? "good" : load <= fine ? "fine" : "overloaded";
+  const status: PerfStatus = info.unmeasured ? "unmeasured" : !measure ? "off" : load <= good ? "good" : load <= fine ? "fine" : "overloaded";
 
   let over = load - good;
   const items = costs.map(([key, cost]) => {

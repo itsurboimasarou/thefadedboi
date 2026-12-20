@@ -7,7 +7,7 @@ export interface GpuInfo {
   name: string | null;
   renderer: string | null;
   tiered: boolean;
-  unmeasured?: "intelMac" | "software";
+  unmeasured?: "intelMac" | "software" | "firefox";
   generic?: boolean;
   generalized?: boolean;
 }
@@ -87,12 +87,17 @@ function detect(): GpuInfo {
     if (SOFTWARE.test(key)) return { tier: "low", name: tidy(raw) || null, renderer, tiered: false, unmeasured: "software" };
     const tier: GpuTier = appleA(key) ?? (LOW.some((r) => r.test(key)) ? "low" : ENTRY.test(key) ? "mid" : HIGH.test(key) || MOBILE_HIGH.test(key) ? "high" : "mid");
     const apple = raw.match(/Apple [AM]\d+[XZ]?(?: (?:Pro|Max|Ultra|Bionic))?/);
-    if (apple) return { tier, name: apple[0], renderer, tiered: true, generalized };
-    return { tier, name: tidy(raw) || null, renderer, tiered: true, generalized };
+    const name = apple ? apple[0] : tidy(raw) || null;
+    if (generalized) return { tier, name, renderer, tiered: false, unmeasured: "firefox", generalized: true };
+    return { tier, name, renderer, tiered: true };
   } catch {
     return UNKNOWN;
   }
 }
+
+/** True when the browser masks or omits the real GPU, disabling hardware-based measurement and recommendations. */
+export const gpuHiddenByBrowser = (g: GpuInfo): boolean =>
+  g.unmeasured === "firefox" || g.unmeasured === "intelMac";
 
 const noop = () => () => {};
 /* Detected once: a WebGL context is made, read and thrown away. */

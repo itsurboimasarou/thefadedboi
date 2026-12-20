@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { createSetting } from "./setting";
-import { readGpu, type GpuInfo } from "./gpu";
+import { gpuHiddenByBrowser, readGpu, useGpu, type GpuInfo } from "./gpu";
 
 export type MotionLevel = "fluid" | "balanced" | "basic";
 export type MotionMode = MotionLevel | "off";
@@ -28,6 +28,7 @@ export function suggestMotion(gpu: GpuInfo): MotionLevel {
   if (gpu.unmeasured === "software" || memory <= 2 || cores <= 2) return "basic";
   if (!gpu.tiered && !gpu.unmeasured) return "fluid";
   const desk = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (gpuHiddenByBrowser(gpu)) return desk ? "fluid" : "balanced";
   const level: MotionLevel =
     gpu.tier === "high" ? "fluid" : gpu.tier === "mid" ? (desk ? "fluid" : "balanced") : desk ? "balanced" : "basic";
   return level === "fluid" && (memory <= 4 || cores <= 4) ? "balanced" : level;
@@ -45,10 +46,11 @@ export function motionMode(): MotionMode {
 
 const noop = () => () => {};
 
-export function useMotionLevel(): { level: MotionLevel; suggested: MotionLevel; stored: MotionLevel | null } {
+export function useMotionLevel(): { level: MotionLevel; suggested: MotionLevel | null; stored: MotionLevel | null } {
   const stored = chosen.use();
+  const gpu = useGpu();
   const guess = useSyncExternalStore(noop, suggestedMotion, () => "fluid" as MotionLevel);
-  return { level: stored ?? guess, suggested: guess, stored };
+  return { level: stored ?? guess, suggested: gpuHiddenByBrowser(gpu) ? null : guess, stored };
 }
 
 function reflectMotion() {

@@ -1798,6 +1798,10 @@ html[data-theme="light"] .perf-bars[data-level="5"] .perf-bar--on { background: 
   color: var(--ink-dim);
   cursor: pointer;
 }
+.perf-toggle:has(button:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .perf-actions {
   display: inline-flex;
   align-items: center;

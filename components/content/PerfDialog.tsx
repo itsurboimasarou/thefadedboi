@@ -69,7 +69,12 @@ export default function PerfDialog({ initialOpen = false }: { initialOpen?: bool
     good: t.sumGood,
     fine: t.sumFine,
     overloaded: t.sumOver,
-    unmeasured: gpu.unmeasured === "software" ? t.sumUnmeasuredSoftware : t.sumUnmeasuredMac,
+    unmeasured:
+      gpu.unmeasured === "software"
+        ? t.sumUnmeasuredSoftware
+        : gpu.unmeasured === "firefox"
+          ? t.sumFirefox
+          : t.sumUnmeasuredMac,
     off: t.sumOff,
   };
   const tiers: Record<GpuTier, string> = { high: t.tierHigh, mid: t.tierMid, low: t.tierLow };
@@ -172,10 +177,10 @@ export default function PerfDialog({ initialOpen = false }: { initialOpen?: bool
               </ul>
             )}
 
-            {(gpu.generic || gpu.generalized) && (
+            {gpu.generic && (
               <div className="perf-callout">
                 <Icon name="info" size={14} />
-                <p>{gpu.generic ? t.sumGenericMac : t.sumFirefox}</p>
+                <p>{t.sumGenericMac}</p>
               </div>
             )}
           </section>
@@ -237,9 +242,10 @@ export default function PerfDialog({ initialOpen = false }: { initialOpen?: bool
               <button
                 type="button"
                 role="switch"
-                aria-checked={measuring}
+                aria-checked={gpu.unmeasured ? false : measuring}
                 aria-label={t.measure}
                 className="theme-switch lite-switch"
+                disabled={!!gpu.unmeasured}
                 onClick={() => setPerfMeasure(!measuring)}
               >
                 <span className="knob" aria-hidden="true" />

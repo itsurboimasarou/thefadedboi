@@ -9,7 +9,7 @@ import { MotionLevelChoice } from "../controls/MotionLevel";
 import { setLiteMode, useLiteMode } from "../controls/LiteMode";
 import { site as siteConfig, siteName } from "@/lib/configs/site.config";
 import { homeEyebrow } from "@/lib/configs/home.config";
-import { useGpu, type GpuTier } from "@/lib/perf";
+import { gpuHiddenByBrowser, useGpu, type GpuTier } from "@/lib/perf";
 import { useLocalized } from "@/lib/i18n";
 import { homePageUi, motionLevelUi, noticeUi, setupUi as ui } from "@/lib/ui-strings";
 import { SETUP_KEY, closeSys, openSys, useSysOpen } from "@/lib/sysWindows";
@@ -214,6 +214,7 @@ function Motion() {
   const [linux, setLinux] = useState(false);
   useEffect(() => setLinux(isLinuxDesktop()), []);
   const recs: Record<GpuTier, string> = { high: n.recHigh, mid: n.recMid, low: n.recLow };
+  const showRec = !gpuHiddenByBrowser(gpu);
   const wantsLite = gpu.tier === "low";
 
   const choose = (reduce: boolean) => {
@@ -224,13 +225,15 @@ function Motion() {
   return (
     <>
       <StepHead icon="leaf" title={n.motionHeading} body={n.motionBody} />
-      <p className={`notice-rec notice-rec--${wantsLite ? "lite" : "default"}`}>
-        <Icon name={wantsLite ? "caution" : "leaf"} size={16} />
-        <span>
-          {recs[gpu.tier]}
-          {gpu.name && <span className="notice-rec-gpu"> ({gpu.name})</span>}
-        </span>
-      </p>
+      {showRec && (
+        <p className={`notice-rec notice-rec--${wantsLite ? "lite" : "default"}`}>
+          <Icon name={wantsLite ? "caution" : "leaf"} size={16} />
+          <span>
+            {recs[gpu.tier]}
+            {gpu.name && <span className="notice-rec-gpu"> ({gpu.name})</span>}
+          </span>
+        </p>
+      )}
       <div className="setup-choice" role="radiogroup" aria-label={n.motionHeading}>
         <button type="button" role="radio" aria-checked={!lite} className="setup-option" onClick={() => choose(false)}>
           <Icon name="spark" size={18} />

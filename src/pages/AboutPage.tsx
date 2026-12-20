@@ -13,7 +13,6 @@ import { ContactIcon } from "@/components/contact/ContactIcon";
 
 const socials: LinkItem[] = [
   { label: "Email", value: contacts.email, href: `mailto:${contacts.email}` },
-  ...contacts.direct,
   ...contacts.socials,
 ];
 
