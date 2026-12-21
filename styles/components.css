@@ -145,6 +145,33 @@
   translate: 100% 0;
 }
 
+.lang-indicator {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-lang), monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.lang-indicator:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.lang-indicator:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Unified borderless tonal switch style for Space & themes based on it */
 :root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) :is(.theme-switch, .tri-switch) {
   --sw-bd: 0px;
@@ -466,8 +493,7 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.btn:not(.btn--ghost):not(:disabled):hover,
-.btn:not(.btn--ghost):not(:disabled):active {
+.btn:where(:not(.btn--ghost):not(:disabled)):is(:hover, :active) {
   background: var(--accent-soft);
 }
 
@@ -476,8 +502,7 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   color: var(--ink);
   border: 1px solid var(--glass-border);
 }
-.btn--ghost:not(:disabled):hover,
-.btn--ghost:not(:disabled):active {
+.btn--ghost:where(:not(:disabled)):is(:hover, :active) {
   background: color-mix(in srgb, var(--ink) 15%, transparent);
 }
 

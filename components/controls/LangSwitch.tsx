@@ -34,9 +34,25 @@ export function useLang(): Lang {
   return useContext(LangCtx);
 }
 
-export default function LangSwitch() {
+export default function LangSwitch({ variant = "switch" }: { variant?: "switch" | "indicator" }) {
   const lang = useLang();
   const checked = lang === "vi";
+  const next: Lang = checked ? "en" : "vi";
+
+  if (variant === "indicator") {
+    const label = checked ? "Tiếng Việt" : "English";
+    return (
+      <button
+        type="button"
+        className="lang-indicator"
+        aria-label={`Language: ${label}`}
+        data-tip={label}
+        onClick={() => setLang(next)}
+      >
+        {checked ? "VI" : "EN"}
+      </button>
+    );
+  }
 
   return (
     <button
@@ -45,7 +61,7 @@ export default function LangSwitch() {
       aria-checked={checked}
       aria-label="Language"
       className="theme-switch lang-switch"
-      onClick={() => setLang(checked ? "en" : "vi")}
+      onClick={() => setLang(next)}
     >
       <span className="knob" aria-hidden="true" />
       <span className="track-icon track-icon--left" aria-hidden="true">EN</span>

@@ -165,10 +165,11 @@ export default function HuBar({ split = false }: { split?: boolean }) {
         </div>
         <div className={`hubar-group hubar-group--end${dual ? " hubar-block hubar-block--end" : ""}`}>
           <StatusBadge tip={vertical} />
+          {cyberBar && <LangSwitch variant="indicator" />}
           <PerfIndicator variant="icon" />
           <NowPlaying />
           <StatusClock />
-          <LangSwitch />
+          {!cyberBar && <LangSwitch />}
           <button
             type="button"
             className="hubar-desktop"

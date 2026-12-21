@@ -35,11 +35,11 @@ const en: DetailsContent = {
     },
     {
       label: "Play games",
-      text: "Not much these days but I usually like gacha games; Genshin Impact, Zenless Zone Zero, Wuthering Waves & Arknights: Endfield.",
+      text: "Not much these days but I usually like gacha games like Wuthering Waves, Silver Palace or Arknights: Endfield. I also play some life simulation games including Petit Planet & Animal Crossing: New Horizon (when free).",
     },
     {
       label: "Play the piano",
-      text: "I do kinda know how to play the piano, but till now I haven't played much. I do love to play some anime OSTs, or some random songs that I like.",
+      text: "I do kinda know how to play the piano, but till now I haven't played much. I do love to play some anime OSTs, or some random songs that I like. You can request a song through email or at Instagram, I will play it whenever I like to.",
     },
   ],
 };
@@ -48,7 +48,7 @@ const vi: DetailsContent = {
   aboutMe: [
     "Mình là Lê Nhật Lâm (nickname là masarou). Mình đang là 1 photophone (một chút), cosplayer & freelance developer.",
     "Bản thân mình là một người hướng nội nên mình không có nhiều thứ để giới thiệu ở đây, nhưng khi bạn đọc được những dòng này, điều duy nhất mình muốn nói với bạn là: hãy cứ tận hưởng khu playground này nhen.",
-    "Mình làm nhiều thứ, theo ngẫu hứng, nhưng đều với một tiêu chí là: giữ mọi thứ thật đơn giản, nhưng vẫn phải có cái hồn của nó. Mình tin rằng một chi tiết nhỏ cũng có thể làm nên một thay đổi lớn, và tiến tới việc tạo nên một trải nghiệm không chỉ dừng lại ở việc \"chạy được\" mà còn phải có sự thú vị.",
+    "Mình làm nhiều thứ, theo ngẫu hứng, nhưng đều với một tiêu chí là: giữ mọi thứ thật đơn giản mà vẫn phải có cái hồn của nó. Mình tin rằng một chi tiết nhỏ cũng có thể làm nên một thay đổi lớn, và tiến tới việc tạo nên một trải nghiệm không chỉ dừng lại ở việc \"chạy được\" mà còn phải có sự thú vị.",
   ],
   facts: {
     currently: "Đang tìm việc",
@@ -57,15 +57,15 @@ const vi: DetailsContent = {
   likes: [
     {
       label: "Chụp ảnh",
-      text: "Mình chủ yếu thích chụp cosplay, hoặc thỉnh thoảng chụp street. Mình thích cái nghệ thuật những khoảnh khắc chụp, nhất là khi một tấm chân dung có thể kể 1 câu chuyện đẹp đẽ nhất mà nó có",
+      text: "Mình chủ yếu thích chụp cosplay, hoặc thỉnh thoảng chụp street. Mình thích cái nghệ thuật trong những khoảnh khắc chụp, nhất là khi một tấm chân dung có thể kể một câu chuyện đẹp đẽ nhất mà nó có.",
     },
     {
       label: "Chơi game",
-      text: "Lúc này thì không nhiều nhưng mình thường thích chơi mấy game gacha kiểu như: Genshin Impact, Zenless Zone Zero, Wuthering Waves & Arknights: Endfield.",
+      text: "Lúc này thì không nhiều nhưng mình thường thích chơi mấy game gacha kiểu như: Wuthering Waves, Silver Palace hay Arknights: Endfield. Ngoài ra còn những game life simulator khác như Petit Platnet hay Animal Crossing: New Horizon (khi rảnh).",
     },
     {
       label: "Chơi piano",
-      text: "Mình là người rất thích chơi piano nhưng đến hiện tại thì mình cũng không chơi nhiều, thường mình chơi 1 số bài ngẫu nhiên mình thích hoặc vài OST trong anime.",
+      text: "Mình là người rất thích chơi piano nhưng đến hiện tại thì mình cũng không chơi nhiều, thường mình chơi 1 số bài ngẫu nhiên mình thích hoặc vài OST trong anime. Bạn có thể request qua email hoặc Instagram, mình sẽ chơi nếu có hứng.",
     },
   ],
 };

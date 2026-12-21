@@ -1192,6 +1192,7 @@ html[data-look="cyber"] :is(.hubar--left, .hubar--right) .hubar-divider {
 /* Status tray items (Status badge, Performance, Music now-playing, Clock/Controls):
    compact Windows 7 notification area styling with smooth glass hover bevel. */
 html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive),
+html[data-look="cyber"] .hubar .lang-indicator,
 html[data-look="cyber"] .hubar button.perf--icon,
 html[data-look="cyber"] .hubar .hubar-status:not(.hubar-status--expanded),
 html[data-look="cyber"] .hubar-nowplaying {
@@ -1211,22 +1212,30 @@ html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar:is(.hubar--top, .hu
   align-items: center;
   line-height: 1;
 }
-html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar:is(.hubar--top, .hubar--bottom) .hubar-group--end > button.perf--icon {
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar:is(.hubar--top, .hubar--bottom) .hubar-group--end > button.perf--icon,
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar:is(.hubar--top, .hubar--bottom) .hubar-group--end > .lang-indicator {
   width: 30px;
+  min-width: 30px;
   height: 34px;
+  padding: 0;
 }
-html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar:is(.hubar--top, .hubar--bottom) .hubar-group--end .lang-switch {
-  margin-inline: 2px;
+html[data-look="cyber"] .hubar .lang-indicator {
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 html[data-look="cyber"] .hubar .status-clock,
 html[data-look="cyber"] .hubar .status-clock-time,
 html[data-look="cyber"] .hubar .status-clock--open .status-clock-time,
+html[data-look="cyber"] .hubar .lang-indicator,
 html[data-look="cyber"] .hubar .hubar-status-label,
 html[data-look="cyber"] .hubar-nowplaying-title {
   color: #ffffff;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.85), 0 0 6px rgb(0 0 0 / 0.55);
 }
 html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive):is(:hover, :focus-visible, .status-clock--open),
+html[data-look="cyber"] .hubar .lang-indicator:is(:hover, :focus-visible),
 html[data-look="cyber"] .hubar button.perf--icon:is(:hover, :focus-visible),
 html[data-look="cyber"] .hubar .hubar-status:not(.hubar-status--expanded):is(:hover, :focus-visible),
 html[data-look="cyber"] .hubar-nowplaying:is(:hover, :focus-visible) {
@@ -1236,7 +1245,11 @@ html[data-look="cyber"] .hubar-nowplaying:is(:hover, :focus-visible) {
   box-shadow: inset 0 0 0 1px var(--aero-rim), var(--aero-hover-glow);
   outline: none;
 }
+html[data-look="cyber"] .hubar .lang-indicator:is(:hover, :focus-visible) {
+  color: #ffffff;
+}
 html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive):active,
+html[data-look="cyber"] .hubar .lang-indicator:active,
 html[data-look="cyber"] .hubar button.perf--icon:active,
 html[data-look="cyber"] .hubar-nowplaying:active {
   border-color: var(--aero-edge);
@@ -2318,14 +2331,16 @@ html[data-look="cyber"] .btn:not(.btn--ghost) {
   border-color: var(--w7-btn-hot-line);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, #ffffff);
 }
-html[data-look="cyber"] :is(.btn, .btn--ghost):hover {
+html[data-look="cyber"] :is(.btn, .btn--ghost):not(:disabled):hover {
   border-color: var(--w7-btn-hot-line);
   background: var(--w7-btn-hot);
+  color: var(--w7-btn-ink);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), var(--aero-hover-glow);
 }
-html[data-look="cyber"] :is(.btn, .btn--ghost):active {
+html[data-look="cyber"] :is(.btn, .btn--ghost):not(:disabled):active {
   border-color: var(--w7-btn-hot-line);
   background: var(--w7-btn-down);
+  color: var(--w7-btn-ink);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
 }
 html[data-look="cyber"] .btn:disabled {
@@ -4018,7 +4033,7 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
   backdrop-filter: none !important;
 }
 html[data-look="cyber"][data-theme="light"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #launcher-panel.w7-start :is(.w7-start-place, .w7-start-power-main:not(:hover):not(:focus-visible):not(:active), .w7-start-power-more),
-html[data-look="cyber"][data-theme="light"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .hubar :is(.status-clock, .status-clock-time, .hubar-status-label, .hubar-nowplaying-title) {
+html[data-look="cyber"][data-theme="light"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .hubar :is(.status-clock, .status-clock-time, .lang-indicator, .hubar-status-label, .hubar-nowplaying-title) {
   color: var(--w7-basic-btn-ink);
   text-shadow: none;
 }
@@ -4054,6 +4069,7 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
 }
 html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
   .hubar .status-clock:not(.status-clock--passive),
+  .hubar .lang-indicator,
   .hubar button.perf--icon,
   .hubar .hubar-status,
   .hubar-nowplaying,
@@ -4116,6 +4132,7 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
   .hubar-status-label,
   .hubar-nowplaying,
   .hubar .status-clock,
+  .hubar .lang-indicator,
   .hubar button.perf--icon,
   .hubar-trigger,
   .hubar-desktop,
