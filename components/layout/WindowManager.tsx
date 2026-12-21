@@ -16,7 +16,7 @@ import { ServerAppsCtx, useServedApps, useServerAppList, type ServerApp } from "
 import { isWindowed, useWindowed, useWindowedClass } from "@/lib/functions/useWindowed";
 import { useLiteMode } from "@/components/controls/LiteMode";
 import { isLowRamDevice } from "@/lib/lowRam";
-import { prepareLaunch } from "@/lib/functions/morph";
+import { calmMotion, prepareLaunch } from "@/lib/functions/morph";
 import AppWindow from "./AppWindow";
 
 type Point = { x: number; y: number };
@@ -300,7 +300,8 @@ export default function WindowManager({
 
   const close = useCallback(
     (href: string) => {
-      setWins((ws) => ws.map((w) => (w.href === href ? { ...w, closing: true } : w)));
+      const instant = calmMotion();
+      setWins((ws) => (instant ? ws.filter((w) => w.href !== href) : ws.map((w) => (w.href === href ? { ...w, closing: true } : w))));
       dropStash();
       if (focusedRef.current === href) {
         const next = nextFocus(href);
@@ -308,7 +309,7 @@ export default function WindowManager({
         syncOrLoad(next);
       }
       closed.current.add(href);
-      setTimeout(() => setWins((ws) => ws.filter((w) => w.href !== href)), CLOSE_MS);
+      if (!instant) setTimeout(() => setWins((ws) => ws.filter((w) => w.href !== href)), CLOSE_MS);
     },
     [syncOrLoad]
   );
@@ -316,12 +317,13 @@ export default function WindowManager({
   const closeAll = useCallback(() => {
     const alive = winsRef.current.filter((w) => !w.closing).map((w) => w.href);
     if (!alive.length) return;
+    const instant = calmMotion();
     dropStash();
-    setWins((ws) => ws.map((w) => ({ ...w, closing: true })));
+    setWins((ws) => (instant ? ws.filter((w) => !alive.includes(w.href)) : ws.map((w) => ({ ...w, closing: true }))));
     setFocused(null);
     syncUrl(HOME);
     for (const href of alive) closed.current.add(href);
-    setTimeout(() => setWins((ws) => ws.filter((w) => !alive.includes(w.href))), CLOSE_MS);
+    if (!instant) setTimeout(() => setWins((ws) => ws.filter((w) => !alive.includes(w.href))), CLOSE_MS);
   }, []);
 
   const launch = useCallback(

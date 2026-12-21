@@ -13,12 +13,11 @@ export default function MotionLevelControl() {
   const t = useLocalized(ui);
   const { level, suggested } = useMotionLevel();
   const lite = useLiteMode();
-  const shown: MotionLevel = lite ? "basic" : level;
 
   return (
     <div className="shape-control" role="radiogroup" aria-label={t.title}>
       {MOTION_LEVELS.map((o) => {
-        const on = shown === o;
+        const on = !lite && level === o;
         const label = o === suggested ? `${t[o]} · ${t.recommended}` : t[o];
         return (
           <button
@@ -28,7 +27,7 @@ export default function MotionLevelControl() {
             aria-checked={on}
             aria-label={label}
             data-tip={label}
-            disabled={lite && o !== "basic"}
+            disabled={lite}
             className={`shape-toggle${on ? " shape-toggle--on" : ""}`}
             onClick={() => setMotionLevel(o)}
           >

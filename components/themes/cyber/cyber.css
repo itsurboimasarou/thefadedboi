@@ -1177,18 +1177,7 @@ html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item[aria-current="
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.68);
   opacity: 1;
 }
-html[data-look="cyber"] .hubar-divider {
-  height: 28px;
-  margin: 0 3px;
-  background: var(--aero-edge);
-  box-shadow: 1px 0 0 var(--aero-rim);
-}
-html[data-look="cyber"] :is(.hubar--left, .hubar--right) .hubar-divider {
-  width: 38px;
-  height: 1px;
-  margin: 2px 0;
-  box-shadow: 0 1px 0 var(--aero-rim);
-}
+html[data-look="cyber"] .hubar-divider { display: none; }
 /* Status tray items (Status badge, Performance, Music now-playing, Clock/Controls):
    compact Windows 7 notification area styling with smooth glass hover bevel. */
 html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive),
