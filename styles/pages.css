@@ -2004,6 +2004,7 @@ body:has(.hubar--bottom.hubar--hidden) .gallery-pillbar {
 .spec-list dd {
   font-weight: 500;
   margin-top: 2px;
+  white-space: pre-line;
 }
 
 .gear-card {
