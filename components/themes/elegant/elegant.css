@@ -129,6 +129,8 @@
   :is(.control-panel, .hubar) { border-radius: 10px; }
   &:not(.compact) .hubar--dual .hubar-block::before { border-radius: 10px; }
   :is(.set-select-btn, .btn, .chip, .vis-tag, .like-bubble, .contact-icon, .shape-toggle, .panel-icon-btn, .accent-swatch, .cz-card-icon, .theme-switch, .tri-switch, .lang-switch) {
+    --sw-radius: 6px;
+    --sw-knob-radius: 4px;
     border-radius: 6px;
   }
   :is(.theme-switch, .tri-switch, .lang-switch) .knob,

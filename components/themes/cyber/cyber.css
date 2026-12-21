@@ -2250,6 +2250,7 @@ html[data-look="cyber"] :is(.setup-prefs > div, .setup-welcome-lang) {
   border-radius: 3px;
 }
 html[data-look="cyber"] :is(.setup-option, .motion-option) {
+  border: 1px solid transparent;
   border-radius: 3px;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
@@ -2371,7 +2372,11 @@ html[data-look="cyber"] .shape-toggle--on:hover {
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
 }
 
-html[data-look="cyber"] :is(.theme-switch, .tri-switch, .lang-switch) { border-radius: 4px; }
+html[data-look="cyber"] :is(.theme-switch, .tri-switch, .lang-switch) {
+  --sw-radius: 4px;
+  --sw-knob-radius: 3px;
+  border-radius: 4px;
+}
 html[data-look="cyber"] :is(.theme-switch .knob, .tri-switch .knob, .lang-switch .knob) {
   border-radius: 3px;
   background: var(--aero-shine), var(--accent);
@@ -2423,7 +2428,8 @@ html[data-look="cyber"][data-theme="light"] .cz-tabs::before {
    AeroThemePlasma (Windows7Aero.svg) with beveled inner well and Aero hover tint. */
 html[data-look="cyber"] .lite-switch,
 html[data-look="cyber"] .lite-switch[aria-checked="true"] {
-  --pad: 0px;
+  --sw-pad: 0px;
+  --sw-bd: 1px;
   width: 16px;
   height: 16px;
   padding: 0;
@@ -2455,8 +2461,10 @@ html[data-look="cyber"] .lite-switch[aria-checked="true"] .knob {
   inset: 1px;
   left: 1px;
   width: auto;
+  height: auto;
   aspect-ratio: auto;
   translate: none;
+  transform: none;
   border: 0;
   border-radius: 0;
   background: var(--w7-check);

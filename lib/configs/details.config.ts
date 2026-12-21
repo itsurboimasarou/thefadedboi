@@ -12,13 +12,15 @@ export interface DetailsContent {
 
 export const detailsAvatar = "/profile.png";
 
+export const detailsEyebrow = `println!("Hello World! (●'◡'●)")`;
+
 export const detailsFacts = {
   birthday: "2004-07-07",
   alias: "masarou / thefadedboi",
 };
 const en: DetailsContent = {
   aboutMe: [
-    "I'm Lê Nhật Lâm (a.k.a masarou). I'm currently a freelance photophone, cosplayer, (a bit) designer & also a developer.",
+    "I'm Lê Nhật Lâm (a.k.a masarou). I'm currently a photophone (a bit), cosplayer & a developer.",
     "As an introvert, I don't have much things to introduce myself here. But as you read these lines, I just wanna tell you: enjoy this playground paradise.",
     "I do many things, by random, with a purpose: keep everything simple, but still bring out its own unique soul. I do believe that the small details can make a big difference, and I strive to create experiences that are not only functional but also look delightful.",
   ],
@@ -44,7 +46,7 @@ const en: DetailsContent = {
 
 const vi: DetailsContent = {
   aboutMe: [
-    "Mình là Lê Nhật Lâm (nickname là masarou). Mình đang là 1 photophone tự do, cosplayer & freelance developer.",
+    "Mình là Lê Nhật Lâm (nickname là masarou). Mình đang là 1 photophone (một chút), cosplayer & freelance developer.",
     "Bản thân mình là một người hướng nội nên mình không có nhiều thứ để giới thiệu ở đây, nhưng khi bạn đọc được những dòng này, điều duy nhất mình muốn nói với bạn là: hãy cứ tận hưởng khu playground này nhen.",
     "Mình làm nhiều thứ, theo ngẫu hứng, nhưng đều với một tiêu chí là: giữ mọi thứ thật đơn giản, nhưng vẫn phải có cái hồn của nó. Mình tin rằng một chi tiết nhỏ cũng có thể làm nên một thay đổi lớn, và tiến tới việc tạo nên một trải nghiệm không chỉ dừng lại ở việc \"chạy được\" mà còn phải có sự thú vị.",
   ],

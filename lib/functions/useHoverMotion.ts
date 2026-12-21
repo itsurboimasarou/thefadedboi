@@ -11,6 +11,7 @@ export function useHoverMotion<T extends HTMLElement>(motion: IconMotion | undef
     const el = ref.current;
     if (!motion || !el) return;
     const host = el.closest<HTMLElement>(HOST) ?? el;
+    if (host.closest(".app-bar-btn")) return;
     const play = () => {
       if ("play" in el.dataset) return;
       if (motionMode() === "off" || document.documentElement.classList.contains("lite-mode")) return;

@@ -8,7 +8,7 @@ export const contacts = {
     { label: "Facebook", value: "Lê Nhật Lâm", href: "https://facebook.com/masarou.2004" },
     { label: "YouTube", value: "@itsurboimasarou", href: "https://youtube.com/@itsurboimasarou" },
     { label: "Instagram", value: "@itsurboimasarou", href: "https://instagram.com/itsurboimasarou" },
-    { label: "Telegram", value: "@itsurboimasarou", href: "https://t.me/itsurboimasarou" },
+    { label: "Bluesky", value: "@thefadeboi.me", href: "https://bsky.app/profile/thefadedboi.me" },
     { label: "TikTok", value: "@masarou.fake", href: "https://tiktok.com/@masarou.fake" },
     { label: "bilibili", value: "masarou", href: "https://space.bilibili.com/3493093460413289" },
   ] as LinkItem[],

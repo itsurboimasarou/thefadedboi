@@ -8,7 +8,6 @@ import ThemeToggle from "../controls/ThemeToggle";
 import { MotionLevelChoice } from "../controls/MotionLevel";
 import { setLiteMode, useLiteMode } from "../controls/LiteMode";
 import { site as siteConfig, siteName } from "@/lib/configs/site.config";
-import { homeEyebrow } from "@/lib/configs/home.config";
 import { gpuHiddenByBrowser, useGpu, type GpuTier } from "@/lib/perf";
 import { useLocalized } from "@/lib/i18n";
 import { homePageUi, motionLevelUi, noticeUi, setupUi as ui } from "@/lib/ui-strings";
@@ -145,7 +144,6 @@ function Welcome() {
       <div className="setup-mark" aria-hidden="true">
         <EntranceMark />
       </div>
-      <p className="eyebrow setup-eyebrow">{homeEyebrow}</p>
       <h1 className="setup-greeting">
         {home.greeting} <span className="gradient-text">{siteName}</span>
       </h1>
@@ -161,15 +159,12 @@ function Welcome() {
   );
 }
 
-function StepHead({ icon, title, body }: { icon: string; title: string; body?: string }) {
+function StepHead({ title, body }: { title: string; body?: string }) {
   const t = useLocalized(ui);
   const { n, of } = useContext(StepCtx);
   return (
     <header className="setup-head">
-      <p className="setup-kicker">
-        <Icon name={icon} size={15} weight="Filled" />
-        {t.step(n, of)}
-      </p>
+      <p className="setup-kicker">{t.step(n, of)}</p>
       <h2 className="setup-title">{title}</h2>
       {body && <p className="setup-body">{body}</p>}
     </header>
@@ -181,7 +176,7 @@ function Prefs() {
   const m = useLocalized(motionLevelUi);
   return (
     <>
-      <StepHead icon="paintbrush" title={t.prefsTitle} body={t.prefsBody} />
+      <StepHead title={t.prefsTitle} body={t.prefsBody} />
       <dl className="setup-prefs">
         <div>
           <dt>
@@ -224,7 +219,7 @@ function Motion() {
 
   return (
     <>
-      <StepHead icon="leaf" title={n.motionHeading} body={n.motionBody} />
+      <StepHead title={n.motionHeading} body={n.motionBody} />
       {showRec && (
         <p className={`notice-rec notice-rec--${wantsLite ? "lite" : "default"}`}>
           <Icon name={wantsLite ? "caution" : "leaf"} size={16} />
@@ -270,7 +265,7 @@ function Desktop() {
   ];
   return (
     <>
-      <StepHead icon="os" title={t.desktopTitle} body={t.desktopBody} />
+      <StepHead title={t.desktopTitle} body={t.desktopBody} />
       <ul className="setup-tips">
         {tips.map(({ icon, text: [title, body] }) => (
           <li key={title}>

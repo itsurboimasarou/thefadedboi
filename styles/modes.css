@@ -496,27 +496,32 @@ body:has(.statusbar--bottom) .backdrop-tools {
 
 :where(html:not(.compact)) .hubar--left .lang-switch,
 :where(html:not(.compact)) .hubar--right .lang-switch {
+  --sw-w: 32px;
+  --sw-h: 72px;
   flex-direction: column;
-  width: 34px;
-  height: 78px;
+}
+:where(html:not(.compact)) .hubar--left .lang-switch .track-icon,
+:where(html:not(.compact)) .hubar--right .lang-switch .track-icon {
+  flex: 1 1 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
 }
 :where(html:not(.compact)) .hubar--left .lang-switch .knob,
 :where(html:not(.compact)) .hubar--right .lang-switch .knob {
-  top: var(--pad);
-  left: var(--pad);
-  right: var(--pad);
+  top: var(--sw-pad);
+  left: var(--sw-pad);
+  right: var(--sw-pad);
   bottom: auto;
-  width: calc(100% - var(--pad) * 2);
-  height: calc(50% - var(--pad));
+  width: auto;
+  height: calc(50% - var(--sw-pad));
   aspect-ratio: auto;
-  transform: translate3d(0, 0, 0);
 }
 :where(html:not(.compact)) .hubar--left .lang-switch[aria-checked="true"] .knob,
 :where(html:not(.compact)) .hubar--right .lang-switch[aria-checked="true"] .knob {
-  top: var(--pad);
-  left: var(--pad);
-  translate: none;
-  transform: translate3d(0, 100%, 0);
+  top: var(--sw-pad);
+  left: var(--sw-pad);
+  translate: 0 100%;
 }
 
 /* Left/Right: the 62px vertical capsule has no room for a marquee title

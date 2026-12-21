@@ -789,8 +789,9 @@ html.compact body:has(.gallery-page) {
   white-space: nowrap;
   cursor: pointer;
 }
-.year-option:hover { background: var(--glass-strong); color: var(--ink); }
-.year-option--on { background: var(--accent); color: var(--accent-contrast); }
+.year-option:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+.year-option--on,
+.year-option--on:hover { background: var(--accent); color: var(--accent-contrast); }
 
 .gallery-quote {
   margin-top: 12px;
@@ -824,9 +825,8 @@ html.compact body:has(.gallery-page) {
   inset: 3px auto 3px 3px;
   width: calc(50% - 3px);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
-  transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  transition: translate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mode-switch-knob[data-side="motion"] {
   translate: 100% 0;
@@ -1135,20 +1135,22 @@ html.compact body:has(.gallery-page) {
 .vplayer-seek::-webkit-slider-thumb {
   -webkit-appearance: none;
   box-sizing: border-box;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  border: 2px solid rgba(0, 0, 0, 0.5);
+  width: var(--range-knob, 14px);
+  height: var(--range-knob, 14px);
+  margin-top: calc((20px - var(--range-knob, 14px)) / 2);
+  border: 0;
   border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
 }
 .vplayer-seek::-moz-range-thumb {
   box-sizing: border-box;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(0, 0, 0, 0.5);
+  width: var(--range-knob, 14px);
+  height: var(--range-knob, 14px);
+  border: 0;
   border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
 }
 .vplayer-seek:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
@@ -1692,8 +1694,12 @@ body:has(.hubar--bottom.hubar--hidden) .gallery-pillbar {
   cursor: pointer;
   transition: transform 0.2s, border-color 0.2s, background 0.2s, color 0.2s;
 }
-.gallery-pill:hover { border-color: var(--accent); }
-.gallery-pill--on {
+.gallery-pill:not(.gallery-pill--on):hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.gallery-pill--on,
+.gallery-pill--on:hover {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-contrast);

@@ -2,25 +2,37 @@
    Shared components: glass, buttons, chips, switches,
    status, icons, tooltips, dialogs. */
 
-/* ── Theme slider switch (puck slides under fixed icons) ── */
-.theme-switch {
-  --pad: 2px;
+/* ── Unified switches (puck slides under fixed slots) ── */
+.theme-switch,
+.tri-switch {
+  --sw-h: 32px;
+  --sw-pad: 3px;
+  --sw-bd: 1px;
+  --sw-w: 60px;
+  --sw-radius: 999px;
+  --sw-knob-radius: 999px;
   position: relative;
-  display: flex;
+  box-sizing: border-box;
+  display: inline-flex;
   align-items: stretch;
   justify-content: space-between;
-  width: 62px;
-  height: 30px;
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
+  width: var(--sw-w);
+  height: var(--sw-h);
+  padding: var(--sw-pad);
+  border: var(--sw-bd) solid var(--glass-border);
+  border-radius: var(--sw-radius);
   background: var(--glass-strong);
   cursor: pointer;
-  padding: var(--pad);
   flex-shrink: 0;
-  transition: background 0.25s, border-color 0.25s;
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
-.theme-switch:hover {
+.tri-switch {
+  --sw-w: 88px;
+}
+
+.theme-switch:hover,
+.tri-switch:hover {
   border-color: var(--accent);
 }
 
@@ -29,6 +41,8 @@
   z-index: 1;
   display: grid;
   place-items: center;
+  flex: none;
+  height: 100%;
   aspect-ratio: 1;
   color: var(--ink-dim);
   transition: color 0.2s;
@@ -44,37 +58,18 @@
   color: var(--accent-contrast);
 }
 
-.tri-switch {
-  --pad: 2px;
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  width: 92px;
-  height: 30px;
-  padding: var(--pad);
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-strong);
-  flex-shrink: 0;
-  transition: background 0.25s, border-color 0.25s;
-}
-.tri-switch:hover { border-color: var(--accent); }
-
 .theme-switch .knob,
 .tri-switch .knob {
   position: absolute;
-  top: var(--pad);
-  bottom: var(--pad);
-  left: var(--pad);
+  top: var(--sw-pad);
+  bottom: var(--sw-pad);
+  left: var(--sw-pad);
   aspect-ratio: 1;
-  border-radius: 999px;
+  border-radius: var(--sw-knob-radius);
   background: var(--accent);
   z-index: 0;
-  translate: 0 0;
   transition:
     left 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     translate 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tri-switch[data-pos="1"] .knob {
@@ -83,7 +78,7 @@
 }
 .theme-switch[aria-checked="true"] .knob,
 .tri-switch[data-pos="2"] .knob {
-  left: calc(100% - var(--pad));
+  left: calc(100% - var(--sw-pad));
   translate: -100% 0;
 }
 
@@ -96,10 +91,12 @@
   z-index: 1;
   display: grid;
   place-items: center;
+  flex: none;
+  height: 100%;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--sw-knob-radius);
   background: none;
   color: var(--ink-dim);
   cursor: pointer;
@@ -125,14 +122,12 @@
 }
 
 .lang-switch {
-  --pad: 2px;
-  width: 78px;
-  height: 34px;
-  border-radius: 10px;
+  --sw-w: 72px;
 }
 
 .lang-switch .track-icon {
   flex: 1 1 0;
+  height: 100%;
   aspect-ratio: auto;
   font-family: var(--font-lang), monospace;
   font-size: 0.7rem;
@@ -141,19 +136,29 @@
 }
 
 .lang-switch .knob {
-  width: calc(50% - var(--pad));
+  width: calc(50% - var(--sw-pad));
   aspect-ratio: auto;
-  border-radius: 6px;
-  left: var(--pad);
-  translate: none;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  left: var(--sw-pad);
 }
 .lang-switch[aria-checked="true"] .knob {
-  left: var(--pad);
-  translate: none;
-  transform: translate3d(100%, 0, 0);
+  left: var(--sw-pad);
+  translate: 100% 0;
+}
+
+/* Unified borderless tonal switch style for Space & themes based on it */
+:root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) :is(.theme-switch, .tri-switch) {
+  --sw-bd: 0px;
+  --sw-pad: 4px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+:root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) :is(.theme-switch, .tri-switch):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+:root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) .lite-switch[aria-checked="true"] {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+:root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) .lite-switch[aria-checked="true"]:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 /* ── Small square icon toggle (HuBar dock buttons) ──── */
@@ -176,10 +181,11 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.shape-toggle--on {
-  color: var(--accent);
+.shape-toggle--on,
+.shape-toggle--on:hover {
+  color: var(--accent-contrast);
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: var(--accent);
 }
 
 /* ── All-elements glass ─────────────────────────────────*/
@@ -455,20 +461,24 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--accent-contrast);
-  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  background: var(--accent);
   background-origin: border-box;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.btn:active,
-.btn:hover {
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 35%, transparent);
+.btn:not(.btn--ghost):not(:disabled):hover,
+.btn:not(.btn--ghost):not(:disabled):active {
+  background: var(--accent-soft);
 }
 
 .btn--ghost {
-  background: var(--glass);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--ink);
   border: 1px solid var(--glass-border);
+}
+.btn--ghost:not(:disabled):hover,
+.btn--ghost:not(:disabled):active {
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
 }
 
 .btn--small {
@@ -738,7 +748,6 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
 .lite-switch[aria-checked="true"] {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   border-color: var(--accent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .changelog-dialog { max-width: 630px; width: 100%; }
@@ -937,10 +946,10 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
 
 .player-progress {
   position: relative;
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 18%, transparent);
-  border: 1px solid transparent;
+  border: 0;
   cursor: pointer;
   touch-action: none;
 }
@@ -953,11 +962,11 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
 .player-progress-knob {
   position: absolute;
   top: 50%;
-  width: 13px;
-  height: 13px;
+  width: var(--range-knob, 14px);
+  height: var(--range-knob, 14px);
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
   transform: translate(-50%, -50%);
   opacity: 0;
   transition: opacity 0.15s ease, transform 0.1s ease;
@@ -1199,7 +1208,7 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
 .player-album-option:hover,
 .player-album-option:focus-visible {
   color: var(--ink);
-  background: var(--glass);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .player-album-option--active { color: var(--accent); font-weight: 600; }
 .player-album-option-text {
@@ -1526,13 +1535,13 @@ span.perf { cursor: default; }
   position: absolute;
   top: 50%;
   left: var(--load);
-  width: 17px;
-  height: 17px;
-  margin: -8.5px 0 0 -8.5px;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
   border-radius: 50%;
   background: var(--bg);
   border: 3px solid currentColor;
-  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent), 0 2px 6px rgb(0 0 0 / 0.35);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
   transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .perf-meter-labels {
@@ -2237,14 +2246,17 @@ html.accent-bg:not([data-accent-bg-style="linear"]) .grad-preview {
   padding: 9px 14px;
   border-radius: 12px;
   border: 1px solid var(--glass-border);
-  background: var(--glass);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--ink);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background-color 0.2s;
 }
-.set-select-btn:hover { border-color: var(--accent); }
+.set-select-btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
 .set-select-btn > .icn { color: var(--ink-dim); transition: rotate 0.2s; }
 
 .set-select-current {
@@ -2306,7 +2318,7 @@ html.accent-bg:not([data-accent-bg-style="linear"]) .grad-preview {
   text-align: left;
   cursor: pointer;
 }
-.set-option:hover { background: var(--glass-strong); }
+.set-option:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .set-option--on { background: var(--accent); color: var(--accent-contrast); }
 .set-option--on:hover { background: var(--accent); color: var(--accent-contrast); }
 .set-option .icn { color: var(--accent); flex-shrink: 0; }
@@ -2601,7 +2613,7 @@ html[data-theme="light"] .logo-option-swatch--default {
   border: 0;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
   transition: scale 0.1s ease;
 }
 :is(.grad-slider-input, .player-header-volume-slider, .vplayer-volume-slider)::-moz-range-thumb {
@@ -2611,7 +2623,7 @@ html[data-theme="light"] .logo-option-swatch--default {
   border: 0;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
   transition: scale 0.1s ease;
 }
 
@@ -2976,7 +2988,7 @@ body:has(.hubar--top:not(.hubar--hidden)) .season-bulletin {
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
-.season-bulletin-close:hover { color: var(--ink); background: var(--glass-strong); }
+.season-bulletin-close:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent); }
 .season-bulletin-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 560px) {
   .season-bulletin-ask { display: none; }

@@ -166,36 +166,25 @@
   .desktop-icon-tile {
     border-radius: 26px 12px 26px 12px;
     border-color: transparent;
-    background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+    background: color-mix(in srgb, var(--accent) 18%, var(--bg));
     color: var(--accent);
-    box-shadow: 0 6px 14px rgb(60 22 36 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.14);
-    transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
+    box-shadow: 0 4px 12px rgb(60 22 36 / 0.16);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
   }
   &[data-theme="light"] .desktop-icon-tile {
     background: color-mix(in srgb, var(--accent) 13%, #ffffff);
-    box-shadow: 0 6px 12px rgb(120 48 72 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.85);
+    box-shadow: 0 4px 10px rgb(120 48 72 / 0.1);
   }
-  .desktop-icon:hover .desktop-icon-tile {
-    border-color: var(--accent);
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
-      0 0 14px color-mix(in srgb, var(--accent) 34%, transparent),
-      0 6px 14px rgb(60 22 36 / 0.2);
-  }
-  &[data-theme="light"] .desktop-icon:hover .desktop-icon-tile {
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
-      0 0 14px color-mix(in srgb, var(--accent) 30%, transparent),
-      0 6px 12px rgb(120 48 72 / 0.12);
+  .desktop-icon:hover .desktop-icon-tile,
+  &[data-theme="light"] .desktop-icon:hover .desktop-icon-tile,
+  .launcher-app:hover:not(:disabled) .desktop-icon-tile,
+  &[data-theme="light"] .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-contrast);
   }
   .launcher-app .desktop-icon-tile.desktop-icon-tile {
     border-radius: 20px 9px 20px 9px;
-  }
-  .launcher-app:hover:not(:disabled) .desktop-icon-tile {
-    border-color: var(--accent);
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
-      0 0 12px color-mix(in srgb, var(--accent) 32%, transparent);
   }
   .app-bar-icon {
     border-radius: 10px 5px 10px 5px;
@@ -243,9 +232,6 @@
     border-color: transparent;
   }
 
-  :is(.theme-switch, .tri-switch):not(.lite-switch[aria-checked="true"]) {
-    background: color-mix(in srgb, var(--ink) 14%, transparent);
-  }
   :is(
     .shape-toggle:not(.shape-toggle--on),
     .panel-icon-btn:not(.panel-icon-btn--active),
@@ -280,11 +266,10 @@
     background: var(--accent);
     color: var(--accent-contrast);
     box-shadow: none;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    transition: background-color 0.2s ease;
   }
-  .btn:hover {
+  .btn:not(.btn--ghost):not(:disabled):is(:hover, :active) {
     background: var(--accent-soft);
-    transform: translateY(-1px);
   }
 
   .star--petal {
@@ -314,6 +299,6 @@
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--ink);
 }
-:root[data-look="bloom"] .btn--ghost:hover {
+:root[data-look="bloom"] .btn--ghost:not(:disabled):is(:hover, :active) {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }

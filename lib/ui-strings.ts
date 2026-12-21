@@ -741,7 +741,7 @@ export const launcherUi: Localized<{
 }> = {
   en: {
     title: "Menu",
-    actions: "Tools",
+    actions: "Panels",
     quick: "Quick actions",
     lightMode: "Light",
     darkMode: "Dark",
@@ -761,7 +761,7 @@ export const launcherUi: Localized<{
   },
   vi: {
     title: "Menu",
-    actions: "Công cụ",
+    actions: "Bảng",
     quick: "Thao tác nhanh",
     lightMode: "Sáng",
     darkMode: "Tối",

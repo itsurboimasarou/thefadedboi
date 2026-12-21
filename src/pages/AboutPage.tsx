@@ -1,7 +1,6 @@
 import { siteName } from "@/lib/configs/site.config";
-import { details as detailsConfig, detailsAvatar } from "@/lib/configs/details.config";
+import { details as detailsConfig, detailsAvatar, detailsEyebrow } from "@/lib/configs/details.config";
 import { contacts } from "@/lib/configs/contacts.config";
-import { homeEyebrow } from "@/lib/configs/home.config";
 import { useLocalized } from "@/lib/i18n";
 import { aboutPageUi as ui } from "@/lib/ui-strings";
 import type { LinkItem } from "@/lib/types";
@@ -30,11 +29,10 @@ export default function AboutPage() {
     <AppWindow
       app="/about"
       heading={t.heading}
-      description={<p>{homeEyebrow}</p>}
+      description={<p>{detailsEyebrow}</p>}
       media={
         <img
           src={detailsAvatar}
-          alt={`Portrait of ${siteName}`}
           className="avatar"
           width={336}
           height={336}

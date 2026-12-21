@@ -5,8 +5,6 @@ export interface HomeContent {
   statusLabels: Record<StatusState, string>;
 }
 
-export const homeEyebrow = "Designer, developer & photophone";
-
 const en: HomeContent = {
   statusLabels: { online: "Online", away: "Away", busy: "Busy", offline: "Offline" },
 };

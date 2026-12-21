@@ -157,10 +157,6 @@
     border-color: var(--space-line);
   }
 
-  :is(.theme-switch, .tri-switch):not(.lite-switch[aria-checked="true"]) {
-    background: color-mix(in srgb, var(--ink) 14%, transparent);
-  }
-
   :is(
     .shape-toggle:not(.shape-toggle--on),
     .panel-icon-btn:not(.panel-icon-btn--active),
@@ -173,22 +169,8 @@
 
   &:not(.glass-fx--all) .mode-switch { background: var(--space-bar); }
   .mode-switch-knob {
-    box-shadow: none;
-    background: color-mix(in srgb, var(--accent) 24%, transparent);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
-
-  :is(.theme-switch, .tri-switch):not(.lang-switch) .knob {
-    top: -1px;
-    bottom: -1px;
-    left: -1px;
-    border: calc(var(--pad) + 1px) solid transparent;
-    background-clip: padding-box;
-  }
-  .theme-switch:not(.lang-switch)[aria-checked="true"] .knob,
-  .tri-switch[data-pos="2"] .knob {
-    left: calc(100% + 1px);
-  }
-  .tri-switch[data-pos="1"] .knob { left: 50%; }
 
   /* Hover fills with a soft neutral surface, like Space's chips and pills,
      instead of drawing an accent border. */
@@ -196,8 +178,6 @@
     .panel-back-btn,
     .panel-icon-btn:not(.panel-icon-btn--active),
     .set-select-btn,
-    .theme-switch:not(.lite-switch[aria-checked="true"]),
-    .tri-switch,
     .shape-toggle:not(.shape-toggle--on),
     .logo-option:not(.logo-option--on),
     .player-search,
@@ -211,8 +191,6 @@
     .panel-back-btn,
     .panel-icon-btn:not(.panel-icon-btn--active),
     .set-select-btn,
-    .theme-switch:not(.lite-switch[aria-checked="true"]),
-    .tri-switch,
     .shape-toggle:not(.shape-toggle--on),
     .logo-option:not(.logo-option--on),
     .player-album-trigger,
@@ -225,10 +203,6 @@
     border-color: transparent;
     color: var(--ink);
     background-color: color-mix(in srgb, var(--ink) 14%, transparent);
-  }
-  /* Switches already rest at 14%, so they step one shade further. */
-  :is(.theme-switch:not(.lite-switch[aria-checked="true"]), .tri-switch):is(:hover, :focus-visible) {
-    background-color: color-mix(in srgb, var(--ink) 20%, transparent);
   }
 
   /* Seek bar: --glass is white and its border transparent in Space, so the

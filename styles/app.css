@@ -518,6 +518,7 @@ html.lite-mode .app-loading-icon { animation: none; }
 }
 .app-bar-btn[aria-pressed="true"] { color: var(--accent); }
 .app-bar-btn > svg { display: block; }
+.app-bar-btn [data-motion] > svg { animation: none !important; }
 .app-bar-btn--close:hover {
   color: #fff;
   background: var(--app-close);
@@ -803,20 +804,18 @@ html.windowed .app-body {
   height: 56px;
   flex: none;
   border-radius: 17px;
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--glass-border));
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--glass-border));
   background: color-mix(in srgb, var(--accent) 18%, var(--bg));
   box-shadow: var(--tile-shadow);
   color: var(--accent);
   transform: translateZ(0);
   backface-visibility: hidden;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
 }
-.desktop-icon:hover .desktop-icon-tile {
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
-    0 0 14px color-mix(in srgb, var(--accent) 38%, transparent),
-    var(--tile-shadow);
+:root:not([data-look="cyber"]) .desktop-icon:hover .desktop-icon-tile {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
 .desktop-icon:active .desktop-icon-tile { transform: scale(0.95) translateZ(0); }
 .desktop-icon--system .desktop-icon-tile {
@@ -1071,8 +1070,12 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
 .setup-eyebrow { animation-delay: 0.45s !important; margin-bottom: 10px; }
 .setup-greeting {
   --title-wait: 0.6s;
-  font-size: clamp(2.3rem, 8vw, 3.4rem);
-  line-height: 1.1;
+  font-size: clamp(1.5rem, 4.4vw, 2.55rem);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+:root[lang="vi"] .setup-greeting {
+  font-size: clamp(1.2rem, 3.6vw, 2.05rem);
 }
 .setup-tagline {
   max-width: 40ch;
@@ -1172,20 +1175,22 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   justify-content: center;
   gap: 8px;
   padding: 12px;
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  background: var(--glass);
+  border: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--ink);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s;
 }
-.setup-option:hover { border-color: var(--accent); }
+.setup-option:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 .setup-option[aria-checked="true"] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
+}
+.setup-option[aria-checked="true"]:hover {
+  background: color-mix(in srgb, var(--accent) 21%, transparent);
 }
 .setup-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -1200,28 +1205,32 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
 .motion-choice {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 .motion-option {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--glass-border);
+  padding: 12px;
+  border: none;
   border-radius: 12px;
-  background: none;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: background 0.2s, color 0.2s;
 }
-.motion-option:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--glass-border)); }
+.motion-option:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
 .motion-option[aria-checked="true"] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.motion-option[aria-checked="true"]:hover {
+  background: color-mix(in srgb, var(--accent) 21%, transparent);
 }
 .motion-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .motion-option-name {
@@ -1637,11 +1646,10 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   border-radius: 15px;
   box-shadow: none;
 }
-.launcher-app:hover:not(:disabled) .desktop-icon-tile {
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
-    0 0 12px color-mix(in srgb, var(--accent) 36%, transparent);
+:root:not([data-look="cyber"]) .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
 .launcher-tile--system.launcher-tile--system {
   background: color-mix(in srgb, var(--ink) 10%, var(--bg));
@@ -1767,25 +1775,17 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
 }
 .launcher-desktop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .launcher-shutdown {
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 .launcher-shutdown:is(:hover, :focus-visible) {
-  border-color: #ef4444;
-  background: #ef4444;
-  color: #ffffff;
-  box-shadow: 0 0 18px rgb(239 68 68 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.22);
-}
-html[data-theme="light"] .launcher-shutdown:is(:hover, :focus-visible) {
   border-color: #dc2626;
   background: #dc2626;
   color: #ffffff;
-  box-shadow: 0 0 14px rgb(220 38 38 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.22);
 }
 .launcher-shutdown:active {
   border-color: #b91c1c;
   background: #b91c1c;
   color: #ffffff;
-  box-shadow: 0 0 10px rgb(220 38 38 / 0.4);
 }
 .launcher-keys {
   min-width: 0;

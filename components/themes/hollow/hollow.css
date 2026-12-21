@@ -218,9 +218,6 @@
     background-color: var(--glass-strong);
   }
 
-  :is(.theme-switch, .tri-switch):not(.lite-switch[aria-checked="true"]) {
-    background: color-mix(in srgb, var(--ink) 14%, transparent);
-  }
   :is(
     .shape-toggle:not(.shape-toggle--on),
     .panel-icon-btn:not(.panel-icon-btn--active),
@@ -273,7 +270,7 @@
 
   /* The ghost pops in wherever the site would show its logo animation (first
      load, page changes, page loader) or its loading bar, then floats there. */
-  .entrance-mark { visibility: hidden; }
+  :is(.entrance, .stack-veil) .entrance-mark { visibility: hidden; }
   :is(.entrance, .stack-veil:has(.entrance-mark), .page-progress)::before {
     --g: var(--ghost-size, 64px);
     content: "";
@@ -325,6 +322,6 @@
   background: color-mix(in srgb, var(--ink) 10%, transparent);
   color: var(--ink);
 }
-:root[data-look="hollow"] .btn--ghost:hover {
+:root[data-look="hollow"] .btn--ghost:not(:disabled):is(:hover, :active) {
   background: color-mix(in srgb, var(--ink) 18%, transparent);
 }
