@@ -133,7 +133,7 @@ export default function HuBar({ split = false }: { split?: boolean }) {
           ))}
           {hasOpen && (
             <>
-              <span className="hubar-divider" aria-hidden="true" />
+              {!cyberBar && <span className="hubar-divider" aria-hidden="true" />}
               {openItems.map((item) => (
                 <StackLink
                   key={item.href}

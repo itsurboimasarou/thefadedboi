@@ -40,7 +40,7 @@ export const suggestedMotion = (): MotionLevel => (suggested ??= suggestMotion(r
 export function motionMode(): MotionMode {
   if (typeof window === "undefined") return "off";
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "off";
-  if (document.documentElement.classList.contains("lite-mode")) return "basic";
+  if (document.documentElement.classList.contains("lite-mode")) return "off";
   return chosen.get() ?? suggestedMotion();
 }
 
@@ -61,7 +61,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("motion-level-change", reflectMotion);
   window.addEventListener("lite-mode-change", reflectMotion);
   window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", reflectMotion);
-  if (chosen.get() !== null) reflectMotion();
+  if (chosen.get() !== null || document.documentElement.classList.contains("lite-mode")) reflectMotion();
   else {
     const warm = () => {
       void suggestedMotion();

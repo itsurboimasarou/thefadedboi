@@ -1931,7 +1931,14 @@ html:not(.windowed) .app-body .album-section {
 }
 
 /* ── Lite mode / reduced motion ─────────────────────── */
-html.lite-mode .app-window { animation: none; }
+html.lite-mode .app-window,
+html.lite-mode :is(.sys-window, .sys-backdrop, .notice-backdrop > .glass) {
+  animation: none !important;
+}
+html.lite-mode .app-window:is(.app-window--minimized, .app-window--closing) {
+  visibility: hidden !important;
+  transition: none !important;
+}
 html.lite-mode .app-bar,
 html.lite-mode .box--menu {
   -webkit-backdrop-filter: none;
@@ -1942,5 +1949,12 @@ html.lite-mode .box--menu > .box-menu-inner {
   box-shadow: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-window { animation: none; }
+  .app-window,
+  .sys-window,
+  .sys-backdrop,
+  .notice-backdrop > .glass { animation: none !important; }
+  .app-window:is(.app-window--minimized, .app-window--closing) {
+    visibility: hidden !important;
+    transition: none !important;
+  }
 }
