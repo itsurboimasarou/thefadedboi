@@ -45,16 +45,39 @@ export function loadPortfolioData(): Promise<PortfolioData> {
   return portfolioPromise;
 }
 
+async function fetchWithRetry(url: string, timeoutMs = 15_000, retries = 1): Promise<Response | null> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        credentials: "same-origin",
+        cache: "no-store",
+        signal: ac.signal,
+      });
+      if (res.ok) return res;
+      if (attempt < retries && (res.status === 429 || res.status >= 500)) {
+        await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+        continue;
+      }
+      return null;
+    } catch {
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+        continue;
+      }
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
 export async function fetchGalleryData(): Promise<GalleryData | null> {
-  const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 8000);
+  const res = await fetchWithRetry("/api/data/gallery");
+  if (!res) return null;
   try {
-    const res = await fetch("/api/data/gallery", {
-      credentials: "same-origin",
-      cache: "no-store",
-      signal: ac.signal,
-    });
-    if (!res.ok) return null;
     const data = (await res.json()) as { albums?: unknown; videoAlbums?: unknown } | null;
     if (!data || !Array.isArray(data.albums) || !Array.isArray(data.videoAlbums)) return null;
     return {
@@ -63,8 +86,6 @@ export async function fetchGalleryData(): Promise<GalleryData | null> {
     };
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -78,22 +99,14 @@ export async function cacheGalleryData(data: GalleryData): Promise<void> {
 
 /** Fetches devices from site-assets via the server; returns null on network/origin/payload errors. */
 export async function fetchDevicesData(): Promise<DeviceSection[] | null> {
-  const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 8000);
+  const res = await fetchWithRetry("/api/data/devices");
+  if (!res) return null;
   try {
-    const res = await fetch("/api/data/devices", {
-      credentials: "same-origin",
-      cache: "no-store",
-      signal: ac.signal,
-    });
-    if (!res.ok) return null;
     const data = (await res.json()) as { devices?: unknown } | null;
     if (!data || !Array.isArray(data.devices)) return null;
     return data.devices as DeviceSection[];
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -149,7 +162,7 @@ async function loadKnownRoute(path: string): Promise<{ route: ResolvedRoute; cac
         Component: mod.default,
         pageProps: devices ? { devices, loadError: false } : { devices: [], loadError: true },
       },
-      cacheable: devices !== null,
+      cacheable: devices !== null && devices.length > 0,
     };
   }
   if (path === "/gallery") {
@@ -162,7 +175,7 @@ async function loadKnownRoute(path: string): Promise<{ route: ResolvedRoute; cac
         Component: mod.default,
         pageProps: data ? { ...data, loadError: false } : { albums: [], videoAlbums: [], loadError: true },
       },
-      cacheable: data !== null,
+      cacheable: data !== null && (data.albums.length > 0 || data.videoAlbums.length > 0),
     };
   }
   return null;
