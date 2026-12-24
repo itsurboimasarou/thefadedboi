@@ -32,13 +32,6 @@
     color-mix(in srgb, var(--xmas-green) 80%, transparent) 58%,
     color-mix(in srgb, var(--xmas-green) 45%, transparent) 76%,
     color-mix(in srgb, var(--xmas-red) 75%, transparent));
-  --snow-sky:
-    radial-gradient(ellipse 80% 45% at 50% -10%, var(--snow-frost), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 88% 12%, color-mix(in srgb, var(--snow-violet) 13%, transparent), transparent 70%),
-    radial-gradient(ellipse 45% 38% at 8% 10%, color-mix(in srgb, var(--xmas-green) 8%, transparent), transparent 70%),
-    radial-gradient(ellipse 40% 50% at 14% 100%, color-mix(in srgb, var(--xmas-gold) 15%, transparent), transparent 70%),
-    radial-gradient(ellipse 140% 32% at 50% 118%, var(--snow-drift), transparent 70%),
-    var(--bg);
 }
 
 :root[data-look="snowy"][data-xmas][data-theme="light"] {

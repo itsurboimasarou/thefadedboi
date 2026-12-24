@@ -16,33 +16,11 @@
   --snow-frost: rgb(138 205 255 / 0.18);
   --snow-aurora: rgb(156 178 255 / 0.14);
   --snow-flake: #f2f9ff;
-  --snow-sky:
-    radial-gradient(ellipse 72% 42% at 22% 8%, var(--snow-frost), transparent 68%),
-    radial-gradient(ellipse 60% 38% at 84% 14%, var(--snow-aurora), transparent 70%),
-    linear-gradient(180deg, #0b1629 0%, #122440 58%, #183052 100%);
-
-  /* Static winter landscape palette (dark twilight) */
-  --sn-hill-far: #1c3252;
-  --sn-hill-far-low: #142540;
-  --sn-hill-mid: #233e63;
-  --sn-hill-mid-low: #182c4a;
-  --sn-hill-near: #2b4a73;
-  --sn-hill-near-low: #1b3152;
-  --sn-hill-rim: rgb(220 242 255 / 0.24);
-  --sn-pine-mid: #162a47;
-  --sn-pine-near: #102038;
-  --sn-snow-cap: #d9eeff;
-  --sn-moon: #eaf5ff;
-  --sn-sparkle: rgb(225 244 255 / 0.72);
-  --sn-cabin: #132238;
-  --sn-roof: #1b3150;
-  --sn-window: #ffcf75;
-  --sn-puff: rgb(220 238 255 / 0.24);
-  --sn-snowman: #e7f4ff;
-  --sn-scarf: #ff7b72;
-  --sn-carrot: #ff9f43;
-  --sn-coal: #132238;
-  --sn-shadow: rgb(6 14 30 / 0.32);
+  /* Wallpaper shared between .orb-field and Customize's .grad-preview.
+     Credit: Gonjetso Chinyama (vecteezy.com/members/design265). */
+  --snow-wall:
+    linear-gradient(180deg, rgb(8 19 39 / 0.56) 0%, rgb(11 26 50 / 0.46) 55%, rgb(8 19 39 / 0.58) 100%),
+    url("/themes/snowy/wallpaper.svg") center / cover no-repeat;
 }
 
 :root[data-look="snowy"][data-theme="light"] {
@@ -63,33 +41,7 @@
   --snow-frost: rgb(118 190 250 / 0.28);
   --snow-aurora: rgb(168 188 255 / 0.22);
   --snow-flake: #7eb6e6;
-  --snow-sky:
-    radial-gradient(ellipse 75% 45% at 24% 8%, var(--snow-frost), transparent 68%),
-    radial-gradient(ellipse 58% 40% at 84% 12%, var(--snow-aurora), transparent 70%),
-    linear-gradient(180deg, #d7eafc 0%, #eaf4fd 54%, #f5fafe 100%);
-
-  /* Static winter landscape palette (bright crisp snow morning) */
-  --sn-hill-far: #cde2f7;
-  --sn-hill-far-low: #dfeefb;
-  --sn-hill-mid: #ddecfb;
-  --sn-hill-mid-low: #edf5fd;
-  --sn-hill-near: #f2f8fe;
-  --sn-hill-near-low: #ffffff;
-  --sn-hill-rim: rgb(255 255 255 / 0.9);
-  --sn-pine-mid: #7ca8cf;
-  --sn-pine-near: #5585b3;
-  --sn-snow-cap: #ffffff;
-  --sn-moon: #ffffff;
-  --sn-sparkle: rgb(74 134 196 / 0.45);
-  --sn-cabin: #4c749c;
-  --sn-roof: #375b82;
-  --sn-window: #ffb84d;
-  --sn-puff: rgb(255 255 255 / 0.85);
-  --sn-snowman: #ffffff;
-  --sn-scarf: #e85d63;
-  --sn-carrot: #f08a24;
-  --sn-coal: #274463;
-  --sn-shadow: rgb(62 106 155 / 0.16);
+  --snow-wall: url("/themes/snowy/wallpaper.svg") center / cover no-repeat;
 }
 
 @keyframes snow-fall {
@@ -98,42 +50,6 @@
   85% { opacity: var(--flake-alpha, 0.8); }
   100% { transform: translate3d(var(--flake-drift, 0), 108vh, 0) rotate(var(--flake-spin, 180deg)); opacity: 0; }
 }
-
-/* Static winter scene flattened inside .orb-field */
-.snowy-scene {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  contain: strict;
-}
-.snowy-scene svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-:root[data-look="snowy"].has-bg-video .snowy-scene,
-:root[data-look="snowy"].accent-bg .snowy-scene,
-:root[data-look="snowy"][data-backdrop="none"] .snowy-scene {
-  display: none;
-}
-
-.sn-moon { fill: var(--sn-moon); opacity: 0.9; }
-.sn-sparkle { fill: var(--sn-sparkle); }
-.sn-dot { fill: var(--sn-sparkle); opacity: 0.55; }
-.sn-pine-mid { fill: var(--sn-pine-mid); }
-.sn-pine-near { fill: var(--sn-pine-near); }
-.sn-snow-cap { fill: var(--sn-snow-cap); }
-.sn-hill-rim { fill: none; stroke: var(--sn-hill-rim); stroke-width: 2.2px; }
-.sn-cabin { fill: var(--sn-cabin); }
-.sn-roof { fill: var(--sn-roof); }
-.sn-window { fill: var(--sn-window); }
-.sn-puff { fill: var(--sn-puff); }
-.sn-snowman { fill: var(--sn-snowman); }
-.sn-scarf { fill: var(--sn-scarf); }
-.sn-carrot { fill: var(--sn-carrot); }
-.sn-coal { fill: var(--sn-coal); }
-.sn-shadow { fill: var(--sn-shadow); }
 
 :root[data-look="snowy"] {
   --app-line: var(--snow-line);
@@ -146,10 +62,10 @@
   &[data-backdrop="gradient"]:not(.has-bg-video):not(.accent-bg) .orb-field {
     contain: strict;
     transform: translateZ(0);
-    background: var(--snow-sky);
+    background: var(--snow-wall);
   }
   &:not(.accent-bg) .grad-preview {
-    background: var(--snow-sky);
+    background: var(--snow-wall);
   }
 
   /* Structural dividers only — keep cards, panels, and bars borderless and clean */
