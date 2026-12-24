@@ -5,7 +5,6 @@ import { createSetting } from "@/lib/setting";
 import { mediaAvailable, useBackdropAvailability } from "@/lib/backdrop";
 import { useLocalized, type Localized } from "@/lib/i18n";
 import PanelCard from "@/components/layout/PanelCard";
-import SnowyScene from "./scene";
 import XmasArt from "./xmas-art";
 
 const FROM = 12 * 100 + 10;
@@ -110,11 +109,6 @@ export function XmasControls() {
 export default function SnowyXmas() {
   const on = useSyncExternalStore(watchRoot, isXmas, () => false);
   const look = useLook();
-  if (look !== "snowy") return null;
-  return (
-    <>
-      <SnowyScene />
-      {on && <XmasArt />}
-    </>
-  );
+  if (look !== "snowy" || !on) return null;
+  return <XmasArt />;
 }

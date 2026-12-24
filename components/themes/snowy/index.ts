@@ -15,6 +15,11 @@ const snowy: ThemeDef = {
     en: "The Tsaritsa's winter: ice blue, frost and falling snow.",
     vi: "Mùa đông của Nữ Hoàng Băng Giá: xanh băng, sương giá và tuyết rơi.",
   },
+  backgroundCredit: {
+    author: "Gonjetso Chinyama",
+    site: "vecteezy.com",
+    url: "https://www.vecteezy.com/members/design265",
+  },
   preview: { dark: previewDark, light: previewLight },
   backdrop: true,
   season: { from: [12, 1], to: [1, 6] },
