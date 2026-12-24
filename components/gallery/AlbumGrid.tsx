@@ -55,10 +55,13 @@ interface ThumbState {
   ready?: boolean;
   dead?: boolean;
   tries?: number;
+  gen?: number;
   ratio?: number;
 }
 
-const MAX_RETRIES = 2;
+const MAX_RETRIES = 4;
+const RETRY_DELAYS_MS = [1000, 2000, 3500, 5500];
+const STALL_MS = 15_000;
 const MAX_WARMED = 24;
 const NOTHING_SEEN: ReadonlyMap<string, number> = new Map();
 
@@ -105,11 +108,26 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
   const warmed = useRef<{ key: string; img: HTMLImageElement }[]>([]);
   const warmedSrcs = useRef<Set<string>>(new Set());
   const [thumbs, setThumbs] = useState<Record<string, ThumbState>>({});
+  const thumbsRef = useRef<Record<string, ThumbState>>({});
+  thumbsRef.current = thumbs;
   const [seen, setSeen] = useState(NOTHING_SEEN);
+  const seenRef = useRef<ReadonlyMap<string, number>>(NOTHING_SEEN);
+  seenRef.current = seen;
+  const [unlocked, setUnlocked] = useState<Set<string>>(() => new Set());
+  const unlockedRef = useRef<Set<string>>(new Set());
   const tileEls = useRef<Map<string, HTMLImageElement>>(new Map());
+  const buttonEls = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const visibleSet = useRef<Set<string>>(new Set());
+  const activeThumb = useRef<string | null>(null);
+  const stallTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const settled = useRef<WeakSet<HTMLImageElement>>(new WeakSet());
   const [downloadBlocked, setDownloadBlocked] = useState(false);
-  const retryTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const retryTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const leavingRef = useRef(false);
+  leavingRef.current = leaving;
+  const lightboxOpenRef = useRef(false);
+  lightboxOpenRef.current = index !== null;
 
   const items = useMemo(
     () =>
@@ -151,16 +169,21 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
     [runs]
   );
 
-  const patch = (src: string, next: Partial<ThumbState>) =>
-    setThumbs((s) => {
-      const prev = s[src];
-      const unchanged =
-        prev && (Object.keys(next) as (keyof ThumbState)[]).every((k) => prev[k] === next[k]);
-      return unchanged ? s : { ...s, [src]: { ...prev, ...next } };
-    });
+  const patch = useCallback((src: string, next: Partial<ThumbState>) => {
+    const prev = thumbsRef.current[src];
+    const unchanged =
+      prev && (Object.keys(next) as (keyof ThumbState)[]).every((k) => prev[k] === next[k]);
+    if (unchanged) return;
+    thumbsRef.current = { ...thumbsRef.current, [src]: { ...prev, ...next } };
+    setThumbs((s) => ({ ...s, [src]: { ...s[src], ...next } }));
+  }, []);
 
   useEffect(() => setMounted(true), []);
-  useIsoLayoutEffect(() => setSeen(new Map(loadSeen())), []);
+  useIsoLayoutEffect(() => {
+    const map = new Map(loadSeen());
+    seenRef.current = map;
+    setSeen(map);
+  }, []);
   useEffect(() => setDownloadBlocked(false), [index]);
 
   useEffect(() => setIndex(null), [images]);
@@ -195,26 +218,208 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
 
   const swipe = usePhotoSwipe(!zoomed && items.length > 1, step);
 
-  const onThumbError = (src: string) => {
-    const tries = thumbs[src]?.tries ?? 0;
-    if (tries >= MAX_RETRIES) {
-      patch(src, { dead: true });
-      return;
-    }
-    const t = setTimeout(() => patch(src, { tries: tries + 1 }), 600 * (tries + 1));
-    retryTimers.current.push(t);
-  };
+  const itemsRef = useRef<GridItem[]>(items);
+  itemsRef.current = items;
 
-  useEffect(() => () => {
-    retryTimers.current.forEach(clearTimeout);
-    retryTimers.current = [];
+  const clearStall = useCallback(() => {
+    if (stallTimer.current !== null) {
+      clearTimeout(stallTimer.current);
+      stallTimer.current = null;
+    }
   }, []);
 
-  const onThumbLoad = (src: string, el: HTMLImageElement) => {
-    const { naturalWidth: w, naturalHeight: h } = el;
-    const ratio = w && h ? Math.round((w / h) * 1000) / 1000 : undefined;
-    patch(src, ratio ? { ready: true, ratio } : { ready: true });
-    if (ratio) markSeen(src, ratio);
+  const unlockThumb = useCallback((src: string) => {
+    if (unlockedRef.current.has(src)) return;
+    const next = new Set(unlockedRef.current);
+    next.add(src);
+    unlockedRef.current = next;
+    setUnlocked(next);
+  }, []);
+
+  const pumpQueue = useCallback(() => {
+    if (leavingRef.current || lightboxOpenRef.current) return;
+    if (activeThumb.current !== null) return;
+
+    const list = itemsRef.current;
+    const stateMap = thumbsRef.current;
+    const seenMap = seenRef.current;
+    const vis = visibleSet.current;
+    const hasIO = typeof IntersectionObserver !== "undefined";
+
+    const isPending = (src: string) => {
+      const st = stateMap[src];
+      if (st?.ready || st?.dead) return false;
+      if (seenMap.has(src) && !st?.tries) return false;
+      if (unlockedRef.current.has(src)) return false;
+      if (retryTimers.current.has(src)) return false;
+      return true;
+    };
+
+    let nextSrc: string | null = null;
+    for (let i = 0; i < list.length; i++) {
+      const src = list[i].thumb;
+      if ((!hasIO || vis.has(src)) && isPending(src)) {
+        nextSrc = src;
+        break;
+      }
+    }
+
+    if (!nextSrc) return;
+    activeThumb.current = nextSrc;
+    unlockThumb(nextSrc);
+    clearStall();
+    const loadingSrc = nextSrc;
+    stallTimer.current = setTimeout(() => {
+      if (activeThumb.current === loadingSrc) {
+        activeThumb.current = null;
+        stallTimer.current = null;
+        pumpQueue();
+      }
+    }, STALL_MS);
+  }, [clearStall, unlockThumb]);
+
+  const releaseActive = useCallback(
+    (src: string) => {
+      if (activeThumb.current !== src) return;
+      activeThumb.current = null;
+      clearStall();
+      pumpQueue();
+    },
+    [clearStall, pumpQueue]
+  );
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") {
+      pumpQueue();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        let changed = false;
+        for (const entry of entries) {
+          const src = (entry.target as HTMLElement).dataset.thumb;
+          if (!src) continue;
+          if (entry.isIntersecting) {
+            if (!visibleSet.current.has(src)) {
+              visibleSet.current.add(src);
+              changed = true;
+            }
+          } else {
+            visibleSet.current.delete(src);
+          }
+        }
+        if (changed) pumpQueue();
+      },
+      { rootMargin: "320px 0px" }
+    );
+    observerRef.current = io;
+    buttonEls.current.forEach((el) => io.observe(el));
+    pumpQueue();
+    return () => {
+      io.disconnect();
+      observerRef.current = null;
+      visibleSet.current.clear();
+    };
+  }, [items, pumpQueue]);
+
+  useEffect(() => {
+    activeThumb.current = null;
+    clearStall();
+    pumpQueue();
+  }, [items, clearStall, pumpQueue]);
+
+  useEffect(() => {
+    if (index === null) pumpQueue();
+  }, [index, pumpQueue]);
+
+  const onThumbError = useCallback(
+    (src: string, isTile = true) => {
+      const tries = thumbsRef.current[src]?.tries ?? 0;
+      if (isTile) releaseActive(src);
+      if (tries >= MAX_RETRIES) {
+        patch(src, { dead: true });
+        return;
+      }
+      const prevTimer = retryTimers.current.get(src);
+      if (prevTimer) clearTimeout(prevTimer);
+      const delay = RETRY_DELAYS_MS[tries] ?? 5000;
+      const timer = setTimeout(() => {
+        retryTimers.current.delete(src);
+        if (isTile && unlockedRef.current.has(src)) {
+          const next = new Set(unlockedRef.current);
+          next.delete(src);
+          unlockedRef.current = next;
+          setUnlocked(next);
+        }
+        patch(src, { tries: tries + 1, dead: false });
+        if (isTile) pumpQueue();
+      }, delay);
+      retryTimers.current.set(src, timer);
+    },
+    [pumpQueue, releaseActive]
+  );
+
+  const retryTile = useCallback(
+    (src: string) => {
+      const prevTimer = retryTimers.current.get(src);
+      if (prevTimer) {
+        clearTimeout(prevTimer);
+        retryTimers.current.delete(src);
+      }
+      if (unlockedRef.current.has(src)) {
+        const next = new Set(unlockedRef.current);
+        next.delete(src);
+        unlockedRef.current = next;
+        setUnlocked(next);
+      }
+      patch(src, { dead: false, ready: false, tries: 0, gen: (thumbsRef.current[src]?.gen ?? 0) + 1 });
+      visibleSet.current.add(src);
+      pumpQueue();
+    },
+    [patch, pumpQueue]
+  );
+
+  useEffect(() => {
+    const onOnline = () => {
+      let retried = false;
+      for (const [src, st] of Object.entries(thumbsRef.current)) {
+        if (st.dead) {
+          retryTile(src);
+          retried = true;
+        }
+      }
+      if (retried) pumpQueue();
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [pumpQueue, retryTile]);
+
+  useEffect(() => () => {
+    clearStall();
+    retryTimers.current.forEach(clearTimeout);
+    retryTimers.current.clear();
+  }, [clearStall]);
+
+  const onThumbLoad = useCallback(
+    (src: string, el: HTMLImageElement) => {
+      const { naturalWidth: w, naturalHeight: h } = el;
+      const ratio = w && h ? Math.round((w / h) * 1000) / 1000 : undefined;
+      patch(src, ratio ? { ready: true, dead: false, ratio } : { ready: true, dead: false });
+      if (ratio) markSeen(src, ratio);
+      releaseActive(src);
+    },
+    [releaseActive]
+  );
+
+  const bindButton = (src: string) => (el: HTMLButtonElement | null) => {
+    const prev = buttonEls.current.get(src);
+    if (prev && prev !== el) {
+      observerRef.current?.unobserve(prev);
+      buttonEls.current.delete(src);
+    }
+    if (!el) return;
+    buttonEls.current.set(src, el);
+    observerRef.current?.observe(el);
   };
 
   const bindTile = (src: string) => (el: HTMLImageElement | null) => {
@@ -226,18 +431,23 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
     if (!el.complete || settled.current.has(el)) return;
     settled.current.add(el);
     if (el.naturalWidth) onThumbLoad(src, el);
-    else el.src = el.src;
+    else onThumbError(src, true);
   };
 
   const tileState = (img: GridItem) => {
     const state = thumbs[img.thumb];
     const kept = seen.get(img.thumb);
+    const shouldLoad =
+      !state?.dead &&
+      (unlocked.has(img.thumb) || !!state?.ready || (kept !== undefined && !state?.tries));
     return {
       loaded: !!state?.ready,
-      ready: state?.ready ?? (kept !== undefined && !state?.tries),
+      ready: state?.ready ?? (kept !== undefined && !state?.tries && !state?.gen),
       dead: !!state?.dead,
       tries: state?.tries ?? 0,
+      gen: state?.gen ?? 0,
       ratio: state?.ratio ?? img.ratio ?? kept,
+      shouldLoad,
     };
   };
 
@@ -323,7 +533,7 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
               decoding="async"
               fetchPriority="high"
               onLoad={() => setLoadedSrc(current.full)}
-              onError={() => onThumbError(current.full)}
+              onError={() => onThumbError(current.full, false)}
               style={{ opacity: loaded ? 1 : 0, transition: "opacity 0.25s" }}
             />
             {zoomed && (
@@ -430,38 +640,42 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
         {items.slice(from, to).map((img, n) => {
           const i = from + n;
           if (leaving) return <span key={img.full} className="album-thumb" aria-hidden="true" />;
-          const { loaded, ready, dead, tries, ratio } = tileState(img);
+          const { loaded, ready, dead, tries, gen, ratio, shouldLoad } = tileState(img);
           return (
             <button
               key={img.full}
+              ref={bindButton(img.thumb)}
+              data-thumb={img.thumb}
               type="button"
               className="album-thumb"
               style={{ "--ratio": ratio ?? 1 } as CSSProperties}
-              onMouseEnter={() => warm(img)}
-              onTouchStart={() => warm(img)}
-              onClick={() => !dead && setIndex(i)}
+              onMouseEnter={() => { if (loaded) warm(img); }}
+              onTouchStart={() => { if (loaded) warm(img); }}
+              onClick={() => (dead ? retryTile(img.thumb) : setIndex(i))}
               aria-label={t.viewPhotoAria(i + 1, title)}
             >
               {!loaded && !dead && <span className="thumb-loader" aria-hidden="true" />}
               {dead && (
                 <span className="thumb-failed" aria-hidden="true">
-                  <Icon name="image" size={20} />
+                  <Icon name="circleArrow" size={20} />
                 </span>
               )}
-              <img
-                key={`${img.thumb}#${tries}`}
-                ref={bindTile(img.thumb)}
-                sizes={tileSizes(ratio ?? 1.5)}
-                srcSet={thumbSrcSet(img.thumb, TILE_WIDTHS)}
-                src={thumbSrc(img.thumb, TILE_WIDTHS[1])}
-                alt={t.photoAlt(title, i + 1)}
-                decoding="async"
-                loading={i < EAGER_TILES ? "eager" : "lazy"}
-                fetchPriority={i < EAGER_TILES ? "high" : "low"}
-                onLoad={(e) => onThumbLoad(img.thumb, e.currentTarget)}
-                onError={() => onThumbError(img.thumb)}
-                style={{ opacity: ready ? 1 : 0 }}
-              />
+              {shouldLoad && (
+                <img
+                  key={`${img.thumb}#${gen}-${tries}`}
+                  ref={bindTile(img.thumb)}
+                  sizes={tileSizes(ratio ?? 1.5)}
+                  srcSet={thumbSrcSet(img.thumb, TILE_WIDTHS)}
+                  src={thumbSrc(img.thumb, TILE_WIDTHS[1])}
+                  alt={t.photoAlt(title, i + 1)}
+                  decoding="async"
+                  loading="eager"
+                  fetchPriority={i < EAGER_TILES ? "high" : "auto"}
+                  onLoad={(e) => onThumbLoad(img.thumb, e.currentTarget)}
+                  onError={() => onThumbError(img.thumb, true)}
+                  style={{ opacity: ready ? 1 : 0 }}
+                />
+              )}
               {(img.name || img.device) && !dead && (
                 <span className="album-thumb-caption" aria-hidden="true">
                   {img.device && (
