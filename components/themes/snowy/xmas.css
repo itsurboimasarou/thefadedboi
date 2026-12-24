@@ -69,7 +69,7 @@
   background: var(--xmas-ring);
 }
 
-:root[data-look="snowy"][data-xmas] .glass:not(.changelog-dialog, .important-notice, .glass .glass)::after {
+:root[data-look="snowy"][data-xmas] .glass:not(.changelog-dialog, .important-notice, .glass .glass, .app-window .glass, .sys-window .glass)::after {
   content: "";
   position: absolute;
   top: -10px;
