@@ -119,14 +119,14 @@ const choiceSetting = createSetting<BackdropChoice>({
 const mediaOnSetting = createSetting<boolean>({
   key: MEDIA_ON_KEY,
   event: "bg-media-on-change",
-  fallback: true,
+  fallback: false,
   parse: (raw) => {
     if (raw === "1" || raw === "0") return raw === "1";
     try {
       const old = localStorage.getItem("bg-backdrop");
-      return old === null || old === "media" || old === "video" || old === "image";
+      return old === "media" || old === "video" || old === "image";
     } catch {
-      return true;
+      return false;
     }
   },
   serialize: (v) => (v ? "1" : "0"),
