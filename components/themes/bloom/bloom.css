@@ -175,13 +175,23 @@
     background: color-mix(in srgb, var(--accent) 13%, #ffffff);
     box-shadow: 0 4px 10px rgb(120 48 72 / 0.1);
   }
-  .desktop-icon:hover .desktop-icon-tile,
-  &[data-theme="light"] .desktop-icon:hover .desktop-icon-tile,
-  .launcher-app:hover:not(:disabled) .desktop-icon-tile,
-  &[data-theme="light"] .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+  .desktop-icon:active .desktop-icon-tile,
+  &[data-theme="light"] .desktop-icon:active .desktop-icon-tile,
+  .launcher-app:active:not(:disabled) .desktop-icon-tile,
+  &[data-theme="light"] .launcher-app:active:not(:disabled) .desktop-icon-tile {
     border-color: transparent;
     background: var(--accent);
     color: var(--accent-contrast);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .desktop-icon:hover .desktop-icon-tile,
+    &[data-theme="light"] .desktop-icon:hover .desktop-icon-tile,
+    .launcher-app:hover:not(:disabled) .desktop-icon-tile,
+    &[data-theme="light"] .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+      border-color: transparent;
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
   }
   .launcher-app .desktop-icon-tile.desktop-icon-tile {
     border-radius: 20px 9px 20px 9px;
@@ -212,11 +222,19 @@
   &[data-theme="light"] :is(.gear-card, .spec-item summary, .social-link) {
     background: var(--bl-item);
   }
-  &[data-theme="light"] :is(.gear-card, .spec-item summary, .social-link):hover {
+  &[data-theme="light"] :is(.spec-item summary, .social-link):active {
     background: var(--bl-item-hover);
   }
-
-  :is(.glass--hover, .gear-card, .spec-item summary):hover {
+  @media (hover: hover) and (pointer: fine) {
+    &[data-theme="light"] :is(.gear-card, .spec-item summary, .social-link):hover {
+      background: var(--bl-item-hover);
+    }
+    :is(.glass--hover, .gear-card, .spec-item summary):hover {
+      border-color: transparent;
+      background-color: var(--glass-strong);
+    }
+  }
+  .spec-item summary:active {
     border-color: transparent;
     background-color: var(--glass-strong);
   }
@@ -227,9 +245,15 @@
     background: color-mix(in srgb, var(--ink) 7%, transparent);
     border-color: transparent;
   }
-  :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):is(:hover, :active) {
+  :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):active {
     background: color-mix(in srgb, var(--accent) 16%, transparent);
     border-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):hover {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      border-color: transparent;
+    }
   }
 
   :is(
@@ -247,18 +271,37 @@
     .panel-icon-btn:not(.panel-icon-btn--active),
     .panel-back-btn,
     .player-album-trigger
-  ):is(:hover, :focus-visible) {
+  ):is(:focus-visible, :active:not(:disabled)),
+  .player-album-trigger[aria-expanded="true"] {
     border-color: transparent;
     background: color-mix(in srgb, var(--ink) 16%, transparent);
     color: var(--ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(
+      .shape-toggle:not(.shape-toggle--on),
+      .panel-icon-btn:not(.panel-icon-btn--active),
+      .panel-back-btn,
+      .player-album-trigger
+    ):hover:not(:disabled) {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--ink) 16%, transparent);
+      color: var(--ink);
+    }
   }
   .player-controls .player-play-btn {
     background: var(--accent);
     color: var(--accent-contrast);
   }
-  .player-controls .player-play-btn:is(:hover, :focus-visible) {
+  .player-controls .player-play-btn:is(:focus-visible, :active) {
     background: var(--accent-soft);
     color: var(--accent-contrast);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .player-controls .player-play-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent-contrast);
+    }
   }
 
   .btn {
@@ -268,8 +311,13 @@
     box-shadow: none;
     transition: background-color 0.2s ease;
   }
-  .btn:not(.btn--ghost):not(:disabled):is(:hover, :active) {
+  .btn:not(.btn--ghost):not(:disabled):active {
     background: var(--accent-soft);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:not(.btn--ghost):not(:disabled):hover {
+      background: var(--accent-soft);
+    }
   }
 
   .star--petal {
@@ -299,6 +347,11 @@
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--ink);
 }
-:root[data-look="bloom"] .btn--ghost:not(:disabled):is(:hover, :active) {
+:root[data-look="bloom"] .btn--ghost:not(:disabled):active {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-look="bloom"] .btn--ghost:not(:disabled):hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
 }

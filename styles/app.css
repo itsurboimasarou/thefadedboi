@@ -512,16 +512,27 @@ html.lite-mode .app-loading-icon { animation: none; }
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
-.app-bar-btn:hover {
+.app-bar-btn:active,
+.app-bar-btn[aria-expanded="true"] {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .app-bar-btn[aria-pressed="true"] { color: var(--accent); }
 .app-bar-btn > svg { display: block; }
 .app-bar-btn [data-motion] > svg { animation: none !important; }
-.app-bar-btn--close:hover {
+.app-bar-btn--close:active {
   color: #fff;
   background: var(--app-close);
+}
+@media (hover: hover) and (pointer: fine) {
+  .app-bar-btn:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+  .app-bar-btn--close:hover {
+    color: #fff;
+    background: var(--app-close);
+  }
 }
 .app-bar-btn:focus-visible {
   outline: 2px solid var(--accent);
@@ -657,9 +668,15 @@ html.windowed .app-body {
   transition: color 0.2s, background 0.2s, border-color 0.2s;
 }
 .box-menu-item > .icn { flex: none; }
-.box-menu-item:hover {
+.box-menu-item:active {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .box-menu-item:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
 }
 .box-menu-item[aria-current] {
   color: var(--accent);
@@ -812,7 +829,14 @@ html.windowed .app-body {
   backface-visibility: hidden;
   transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
 }
-:root:not([data-look="cyber"]) .desktop-icon:hover .desktop-icon-tile {
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-look="cyber"]) .desktop-icon:hover .desktop-icon-tile {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+}
+:root:not([data-look="cyber"]) .desktop-icon:active .desktop-icon-tile {
   border-color: transparent;
   background: var(--accent);
   color: var(--accent-contrast);
@@ -918,10 +942,17 @@ html.compact .desktop-icon-tile {
   box-shadow: 0 0 0 4px var(--tile);
   color: var(--accent);
 }
-.control-panel .panel-close-btn:hover {
+.control-panel .panel-close-btn:active {
   color: #fff;
   border-color: var(--app-close);
   background: var(--app-close);
+}
+@media (hover: hover) and (pointer: fine) {
+  .control-panel .panel-close-btn:hover {
+    color: #fff;
+    border-color: var(--app-close);
+    background: var(--app-close);
+  }
 }
 
 /* ── System windows (SysWindow: About, Setup) ──────────  */
@@ -1008,7 +1039,9 @@ html.windowed .sys-window:not(.sys-window--fixed) > .app-bar { touch-action: non
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
-.sys-more-item:hover {
+.sys-more-item:hover,
+.sys-more-item:focus-visible,
+.sys-more-item:active {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .sys-more-item:focus-visible {
@@ -1184,13 +1217,19 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
-.setup-option:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.setup-option:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 .setup-option[aria-checked="true"] {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
 }
-.setup-option[aria-checked="true"]:hover {
+.setup-option[aria-checked="true"]:active {
   background: color-mix(in srgb, var(--accent) 21%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .setup-option:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  .setup-option[aria-checked="true"]:hover {
+    background: color-mix(in srgb, var(--accent) 21%, transparent);
+  }
 }
 .setup-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -1223,14 +1262,22 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
-.motion-option:hover {
+.motion-option:active {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 .motion-option[aria-checked="true"] {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
-.motion-option[aria-checked="true"]:hover {
+.motion-option[aria-checked="true"]:active {
   background: color-mix(in srgb, var(--accent) 21%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .motion-option:hover {
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  .motion-option[aria-checked="true"]:hover {
+    background: color-mix(in srgb, var(--accent) 21%, transparent);
+  }
 }
 .motion-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .motion-option-name {
@@ -1595,9 +1642,15 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
-.panel-about-btn:hover {
+.panel-about-btn:active {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .panel-about-btn:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
 }
 .panel-about-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
@@ -1646,10 +1699,18 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   border-radius: 15px;
   box-shadow: none;
 }
-:root:not([data-look="cyber"]) .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-look="cyber"]) .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+}
+:root:not([data-look="cyber"]) .launcher-app:active:not(:disabled) .desktop-icon-tile {
   border-color: transparent;
   background: var(--accent);
   color: var(--accent-contrast);
+  transform: scale(0.95) translateZ(0);
 }
 .launcher-tile--system.launcher-tile--system {
   background: color-mix(in srgb, var(--ink) 10%, var(--bg));
@@ -1736,10 +1797,17 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   opacity: 0.7;
   transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
-.shutdown-wake:is(:hover, :focus-visible) {
+.shutdown-wake:is(:focus-visible, :active) {
   opacity: 1;
   background: rgb(255 255 255 / 0.12);
   border-color: rgb(255 255 255 / 0.32);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shutdown-wake:hover {
+    opacity: 1;
+    background: rgb(255 255 255 / 0.12);
+    border-color: rgb(255 255 255 / 0.32);
+  }
 }
 
 .launcher-foot {
@@ -1768,19 +1836,33 @@ html[data-entrance="outline"] .setup-mark .entrance-bar {
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
-.launcher-desktop:hover {
+.launcher-desktop:active {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--ink) 13%, transparent);
   color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .launcher-desktop:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--ink) 13%, transparent);
+    color: var(--accent);
+  }
 }
 .launcher-desktop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .launcher-shutdown {
   transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
-.launcher-shutdown:is(:hover, :focus-visible) {
+.launcher-shutdown:focus-visible {
   border-color: #dc2626;
   background: #dc2626;
   color: #ffffff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .launcher-shutdown:hover {
+    border-color: #dc2626;
+    background: #dc2626;
+    color: #ffffff;
+  }
 }
 .launcher-shutdown:active {
   border-color: #b91c1c;

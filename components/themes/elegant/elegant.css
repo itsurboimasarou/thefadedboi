@@ -120,9 +120,15 @@
     background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px;
     transition: background-size 0.6s var(--el-ease), opacity 0.3s;
   }
-  .text-btn:is(:hover, :focus-visible) {
+  .text-btn:is(:focus-visible, :active) {
     opacity: 1;
     background-size: 100% 1px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .text-btn:hover {
+      opacity: 1;
+      background-size: 100% 1px;
+    }
   }
 
   :is(.cz-card, .gear-card, .spec-item summary, .set-menu, .cz-tabs, .box-switch) { border-radius: 8px; }
@@ -146,16 +152,25 @@
   :is(.glass--hover, .gear-card) {
     transition: transform 0.6s var(--el-ease), border-color 0.6s var(--el-ease), box-shadow 0.6s var(--el-ease);
   }
-  :is(.glass--hover, .gear-card):hover {
-    transform: translateY(-2px);
-    border-color: var(--el-rule);
+  @media (hover: hover) and (pointer: fine) {
+    :is(.glass--hover, .gear-card):hover {
+      transform: translateY(-2px);
+      border-color: var(--el-rule);
+    }
   }
   .box-head { border-bottom-color: var(--el-rule); }
   .social-link { border-radius: 8px; }
-  .social-bar .social-link:is(:hover, :focus-visible) .contact-icon {
+  .social-bar .social-link:is(:focus-visible, :active) .contact-icon {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--bg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .social-bar .social-link:hover .contact-icon {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
   }
   &.narrow .social-bar .contact-icon::before { display: none; }
 
@@ -186,7 +201,7 @@
     letter-spacing: 0.02em;
     transition: letter-spacing 0.6s var(--el-ease), background-size 0.6s var(--el-ease), color 0.45s var(--el-ease);
   }
-  .btn:hover {
+  .btn:not(:disabled):active {
     box-shadow: none;
     letter-spacing: 0.08em;
   }
@@ -194,9 +209,19 @@
     background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / 0% 100%, transparent;
     color: var(--ink);
   }
-  .btn--ghost:hover {
+  .btn--ghost:not(:disabled):active {
     background-size: 100% 100%;
     color: var(--bg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:not(:disabled):hover {
+      box-shadow: none;
+      letter-spacing: 0.08em;
+    }
+    .btn--ghost:not(:disabled):hover {
+      background-size: 100% 100%;
+      color: var(--bg);
+    }
   }
 
   :is(.theme-switch, .tri-switch) .knob {

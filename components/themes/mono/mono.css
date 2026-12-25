@@ -299,18 +299,27 @@
     background: var(--bg);
     box-shadow: var(--shadow);
   }
-  .glass--hover:hover {
-    translate: -2px -2px;
-    box-shadow: 6px 6px 0 0 var(--ink);
+  @media (hover: hover) and (pointer: fine) {
+    .glass--hover:hover {
+      translate: -2px -2px;
+      box-shadow: 6px 6px 0 0 var(--ink);
+    }
   }
   .box-head { border-bottom: 2px solid var(--ink); }
   .box-title { font-family: var(--font-display); }
   .box-toggle svg { stroke-width: 2; stroke-linecap: square; }
   .social-link { border: 2px solid var(--ink); border-radius: 0; }
-  .social-bar .social-link:is(:hover, :focus-visible) .contact-icon {
+  .social-bar .social-link:is(:focus-visible, :active) .contact-icon {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--bg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .social-bar .social-link:hover .contact-icon {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
   }
 
   :is(.gear-card, .spec-item summary, .cz-card, .set-select-btn, .chip, .contact-icon, .mode-switch, .gallery-pillbar, .theme-preview, .cz-tabs, .box-switch) {
@@ -344,11 +353,13 @@
     background: var(--bg);
     box-shadow: var(--shadow);
   }
-  .set-option:hover:not(:disabled) {
+  .set-option:hover:not(:disabled),
+  .set-option:focus-visible:not(:disabled),
+  .set-option:active:not(:disabled) {
     background: var(--ink);
     color: var(--bg);
   }
-  .set-option:hover .icn { color: inherit; }
+  .set-option:is(:hover, :focus-visible, :active) .icn { color: inherit; }
 
   .btn {
     border: 2px solid var(--ink);
@@ -356,12 +367,9 @@
     color: var(--bg);
     box-shadow: 4px 4px 0 0 var(--ink-dim);
   }
-  .btn:hover {
+  .btn:active {
     background: var(--bg);
     color: var(--ink);
-    box-shadow: 4px 4px 0 0 var(--ink);
-  }
-  .btn:active {
     translate: 4px 4px;
     box-shadow: none;
   }
@@ -370,9 +378,20 @@
     color: var(--ink);
     box-shadow: var(--shadow);
   }
-  .btn--ghost:hover {
+  .btn--ghost:active {
     background: var(--ink);
     color: var(--bg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: 4px 4px 0 0 var(--ink);
+    }
+    .btn--ghost:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
   }
 
   :is(.theme-switch, .tri-switch, .shape-toggle, .panel-icon-btn) {
@@ -662,15 +681,27 @@
   .box--menu > .box-menu-inner > .box-heading { border-bottom-width: 2px; }
   :is(.app-bar-icon, .app-bar-btn, .box-menu-item, .desktop-icon, .desktop-icon-tile) { border-radius: 0; }
   .desktop-icon-tile { border: 2px solid var(--ink); background: var(--bg); color: var(--ink); }
-  .desktop-icon:hover .desktop-icon-tile,
-  .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+  .desktop-icon:active .desktop-icon-tile,
+  .launcher-app:active:not(:disabled) .desktop-icon-tile {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--accent-contrast);
     box-shadow: 0 0 0 1px var(--ink), var(--tile-shadow);
   }
-  .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+  .launcher-app:active:not(:disabled) .desktop-icon-tile {
     box-shadow: 0 0 0 1px var(--ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .desktop-icon:hover .desktop-icon-tile,
+    .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      box-shadow: 0 0 0 1px var(--ink), var(--tile-shadow);
+    }
+    .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+      box-shadow: 0 0 0 1px var(--ink);
+    }
   }
   .control-panel .panel-title > .icn { --tile: var(--ink); border-radius: 0; color: var(--bg); }
   .app-bar-icon { background: var(--ink); color: var(--bg); }

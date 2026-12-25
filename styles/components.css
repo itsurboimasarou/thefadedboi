@@ -31,8 +31,14 @@
   --sw-w: 88px;
 }
 
-.theme-switch:hover,
-.tri-switch:hover {
+@media (hover: hover) and (pointer: fine) {
+  .theme-switch:hover,
+  .tri-switch:hover {
+    border-color: var(--accent);
+  }
+}
+.theme-switch:active:not(:disabled),
+.tri-switch:active:not(:disabled) {
   border-color: var(--accent);
 }
 
@@ -103,7 +109,10 @@
   transition: color 0.2s;
 }
 .tri-switch-slot[aria-checked="true"] { color: var(--accent-contrast); }
-.tri-switch-slot:hover:not([aria-checked="true"]) { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .tri-switch-slot:hover:not([aria-checked="true"]) { color: var(--ink); }
+}
+.tri-switch-slot:active:not(:disabled):not([aria-checked="true"]) { color: var(--ink); }
 .tri-switch-slot:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -164,8 +173,13 @@
   flex-shrink: 0;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
-.lang-indicator:hover {
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .lang-indicator:hover {
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+}
+.lang-indicator:active {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .lang-indicator:focus-visible {
   outline: 2px solid var(--accent);
@@ -178,14 +192,22 @@
   --sw-pad: 4px;
   background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
-:root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) :is(.theme-switch, .tri-switch):is(:hover, :focus-visible) {
+:root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) :is(.theme-switch, .tri-switch):is(:focus-visible, :active:not(:disabled)) {
   background: color-mix(in srgb, var(--ink) 20%, transparent);
 }
 :root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) .lite-switch[aria-checked="true"] {
   background: color-mix(in srgb, var(--accent) 24%, transparent);
 }
-:root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) .lite-switch[aria-checked="true"]:is(:hover, :focus-visible) {
+:root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) .lite-switch[aria-checked="true"]:is(:focus-visible, :active:not(:disabled)) {
   background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) :is(.theme-switch, .tri-switch):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  :root:is([data-look="space"], [data-look="bloom"], [data-look="snowy"], [data-look="hollow"]) .lite-switch[aria-checked="true"]:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
 }
 
 /* ── Small square icon toggle (HuBar dock buttons) ──── */
@@ -201,7 +223,10 @@
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
-.shape-toggle:hover { color: var(--accent); border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .shape-toggle:hover { color: var(--accent); border-color: var(--accent); }
+}
+.shape-toggle:active:not(:disabled) { color: var(--accent); border-color: var(--accent); }
 .shape-toggle--text {
   font: inherit;
   font-size: 0.74rem;
@@ -262,8 +287,10 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   transition: transform 0.25s linear, background 0.25s, border-color 0.25s;
 }
 
-.glass--hover:hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .glass--hover:hover {
+    border-color: var(--accent);
+  }
 }
 
 /* ── Boxes ────────────────────────────────────────────── */
@@ -361,7 +388,12 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   cursor: pointer;
   transition: color 0.2s;
 }
-.box-toggle:hover {
+@media (hover: hover) and (pointer: fine) {
+  .box-toggle:hover {
+    color: var(--ink);
+  }
+}
+.box-toggle:active {
   color: var(--ink);
 }
 .box-toggle:focus-visible {
@@ -451,9 +483,13 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   cursor: pointer;
   transition: color 0.2s;
 }
-.box-switch-tab:hover { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .box-switch-tab:hover { color: var(--ink); }
+}
+.box-switch-tab:active { color: var(--ink); }
 .box-switch-tab--on,
-.box-switch-tab--on:hover { color: var(--accent-contrast); }
+.box-switch-tab--on:hover,
+.box-switch-tab--on:active { color: var(--accent-contrast); }
 .box-switch-tab:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -493,7 +529,7 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.btn:where(:not(.btn--ghost):not(:disabled)):is(:hover, :active) {
+.btn:where(:not(.btn--ghost):not(:disabled)):active {
   background: var(--accent-soft);
 }
 
@@ -502,8 +538,16 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   color: var(--ink);
   border: 1px solid var(--glass-border);
 }
-.btn--ghost:where(:not(:disabled)):is(:hover, :active) {
+.btn--ghost:where(:not(:disabled)):active {
   background: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:where(:not(.btn--ghost):not(:disabled)):hover {
+    background: var(--accent-soft);
+  }
+  .btn--ghost:where(:not(:disabled)):hover {
+    background: color-mix(in srgb, var(--ink) 15%, transparent);
+  }
 }
 
 .btn--small {
@@ -1109,10 +1153,15 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   color: var(--ink-dim);
   transition: flex-grow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, color 0.2s;
 }
-.player-search:hover,
 .player-search:focus-within {
   color: var(--ink);
   border-color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .player-search:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
 }
 .player-list-head--search .player-search { flex-grow: 1; }
 .player-search-btn,
@@ -1129,7 +1178,10 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
 .player-search-btn { width: 32px; height: 32px; border-radius: 50%; }
 .player-list-head--search .player-search-btn { cursor: text; }
 .player-search-close { width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; }
-.player-search-close:hover { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .player-search-close:hover { color: var(--accent); }
+}
+.player-search-close:active { color: var(--accent); }
 .player-search-input {
   flex: 1 1 0;
   width: 0;
@@ -1169,10 +1221,17 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
 }
-.player-album-trigger:hover,
-.player-album-trigger:focus-visible {
+.player-album-trigger:focus-visible,
+.player-album-trigger:active,
+.player-album-trigger[aria-expanded="true"] {
   color: var(--ink);
   border-color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .player-album-trigger:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
 }
 .player-album-trigger:focus-visible {
   outline: 2px solid var(--accent);
@@ -1231,7 +1290,8 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   transition: color 0.2s, background 0.2s;
 }
 .player-album-option:hover,
-.player-album-option:focus-visible {
+.player-album-option:focus-visible,
+.player-album-option:active {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
@@ -1263,10 +1323,16 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
-.player-track:hover,
-.player-track:focus-visible {
+.player-track:focus-visible,
+.player-track:active {
   color: var(--ink);
   background: var(--glass);
+}
+@media (hover: hover) and (pointer: fine) {
+  .player-track:hover {
+    color: var(--ink);
+    background: var(--glass);
+  }
 }
 .player-track--active { color: var(--accent); font-weight: 600; }
 .player-track-name {
@@ -1330,9 +1396,14 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
   cursor: pointer;
   transition: background 0.2s;
 }
-.status-clock:hover,
-.status-clock:focus-visible {
+.status-clock:focus-visible,
+.status-clock:active {
   background: var(--glass);
+}
+@media (hover: hover) and (pointer: fine) {
+  .status-clock:hover {
+    background: var(--glass);
+  }
 }
 .status-clock:focus-visible {
   outline: 2px solid var(--accent);
@@ -1424,10 +1495,15 @@ html.has-bg-video :is(.hubar, .statusbar) .perf--overloaded { color: #e74c3c; }
   line-height: 1;
 }
 
-button.perf--icon:hover { background: var(--glass); }
+button.perf--icon:active { background: var(--glass); }
 .perf .perf-glyph--hover,
-button.perf:is(:hover, :focus-visible) .perf-glyph--rest { display: none; }
-button.perf:is(:hover, :focus-visible) .perf-glyph--hover { display: inline-flex; }
+button.perf:focus-visible .perf-glyph--rest { display: none; }
+button.perf:focus-visible .perf-glyph--hover { display: inline-flex; }
+@media (hover: hover) and (pointer: fine) {
+  button.perf--icon:hover { background: var(--glass); }
+  button.perf:hover .perf-glyph--rest { display: none; }
+  button.perf:hover .perf-glyph--hover { display: inline-flex; }
+}
 span.perf { cursor: default; }
 
 /* ── Performance dialog ─────────────────────────────── */
@@ -1462,10 +1538,17 @@ span.perf { cursor: default; }
 .perf-close-btn {
   flex-shrink: 0;
 }
-.perf-close-btn:hover {
+.perf-close-btn:active {
   color: #fff;
   border-color: var(--app-close);
   background: var(--app-close);
+}
+@media (hover: hover) and (pointer: fine) {
+  .perf-close-btn:hover {
+    color: #fff;
+    border-color: var(--app-close);
+    background: var(--app-close);
+  }
 }
 
 /* Hero status card */
@@ -1957,8 +2040,11 @@ html[data-theme="light"] .perf-bars[data-level="5"] .perf-bar--on { background: 
   cursor: pointer;
   transition: opacity 0.2s;
 }
-.text-btn:hover,
-.text-btn:focus-visible { opacity: 0.8; }
+.text-btn:focus-visible,
+.text-btn:active { opacity: 0.8; }
+@media (hover: hover) and (pointer: fine) {
+  .text-btn:hover { opacity: 0.8; }
+}
 .text-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -2070,10 +2156,16 @@ html[data-theme="light"] .perf-bars[data-level="5"] .perf-bar--on { background: 
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
 }
-.panel-icon-btn:hover,
-.panel-icon-btn:focus-visible {
+.panel-icon-btn:focus-visible,
+.panel-icon-btn:active:not(:disabled) {
   color: var(--ink);
   border-color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .panel-icon-btn:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
 }
 .panel-icon-btn:focus-visible {
   outline: 2px solid var(--accent);
@@ -2108,10 +2200,16 @@ html[data-theme="light"] .perf-bars[data-level="5"] .perf-bar--on { background: 
 .panel-back-btn > .icn:first-child { margin-left: -2.7px; }
 .panel-back-btn .btn-label { text-box: trim-both cap alphabetic; }
 .set-select-btn > .icn:last-child { margin-right: -1.6px; }
-.panel-back-btn:hover,
-.panel-back-btn:focus-visible {
+.panel-back-btn:focus-visible,
+.panel-back-btn:active {
   color: var(--ink);
   border-color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .panel-back-btn:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
 }
 .panel-back-btn:focus-visible {
   outline: 2px solid var(--accent);
@@ -2286,9 +2384,16 @@ html.accent-bg:not([data-accent-bg-style="linear"]) .grad-preview {
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
 }
-.set-select-btn:hover {
+.set-select-btn:active,
+.set-select-btn[aria-expanded="true"] {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .set-select-btn:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--ink) 11%, transparent);
+  }
 }
 .set-select-btn > .icn { color: var(--ink-dim); transition: rotate 0.2s; }
 
@@ -2351,9 +2456,13 @@ html.accent-bg:not([data-accent-bg-style="linear"]) .grad-preview {
   text-align: left;
   cursor: pointer;
 }
-.set-option:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
-.set-option--on { background: var(--accent); color: var(--accent-contrast); }
-.set-option--on:hover { background: var(--accent); color: var(--accent-contrast); }
+.set-option:hover:not(:disabled),
+.set-option:focus-visible:not(:disabled),
+.set-option:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.set-option--on,
+.set-option--on:hover,
+.set-option--on:focus-visible,
+.set-option--on:active { background: var(--accent); color: var(--accent-contrast); }
 .set-option .icn { color: var(--accent); flex-shrink: 0; }
 .set-option .set-option-trailing { margin-left: auto; }
 .set-option--on .icn { color: inherit; }
@@ -2379,8 +2488,11 @@ html.accent-bg:not([data-accent-bg-style="linear"]) .grad-preview {
   cursor: pointer;
   transition: transform 0.15s;
 }
-.accent-swatch:hover { transform: scale(1.08); }
-.accent-swatch--on:hover { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .accent-swatch:hover { transform: scale(1.08); }
+  .accent-swatch--on:hover { transform: none; }
+}
+.accent-swatch:active:not(.accent-swatch--on) { transform: scale(0.94); }
 .accent-swatch--on {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--ink);
 }
@@ -2493,12 +2605,18 @@ html.lite-mode .search-pill-input { transition: none; }
   color: var(--ink-dim);
   transition: border-color 0.2s, transform 0.15s, color 0.2s;
 }
-.accent-swatch--reset:hover {
-  transform: none;
-}
-.accent-swatch--reset:hover:not(:disabled) {
+.accent-swatch--reset:active:not(:disabled) {
   color: var(--accent);
   border-color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .accent-swatch--reset:hover {
+    transform: none;
+  }
+  .accent-swatch--reset:hover:not(:disabled) {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
 }
 .accent-swatch--reset:disabled {
   opacity: 0.4;
@@ -2538,7 +2656,10 @@ html.lite-mode .search-pill-input { transition: none; }
   text-align: center;
   transition: border-color 0.2s, color 0.2s;
 }
-.logo-option:hover { border-color: var(--accent); color: var(--ink); }
+.logo-option:active { border-color: var(--accent); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .logo-option:hover { border-color: var(--accent); color: var(--ink); }
+}
 .logo-option--on {
   border-color: var(--accent);
   color: var(--ink);
@@ -2731,13 +2852,17 @@ html[data-theme="light"] .logo-option-swatch--default {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cz-tab:hover:not(:disabled) { color: var(--ink); }
+.cz-tab:active:not(:disabled) { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .cz-tab:hover:not(:disabled) { color: var(--ink); }
+}
 .cz-tab:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 .cz-tab--on,
-.cz-tab--on:hover:not(:disabled) { color: var(--accent-contrast); }
+.cz-tab--on:hover:not(:disabled),
+.cz-tab--on:active:not(:disabled) { color: var(--accent-contrast); }
 .cz-tab:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -3019,7 +3144,10 @@ body:has(.hubar--top:not(.hubar--hidden)) .season-bulletin {
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
-.season-bulletin-close:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.season-bulletin-close:active { color: var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .season-bulletin-close:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent); }
+}
 .season-bulletin-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 560px) {
   .season-bulletin-ask { display: none; }
@@ -3038,4 +3166,7 @@ html.lite-mode :is(.season-bulletin, .season-bulletin-confirm) { animation: none
   color: var(--ink-dim);
   white-space: nowrap;
 }
-.season-bulletin-never:hover { color: var(--ink); }
+.season-bulletin-never:active { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .season-bulletin-never:hover { color: var(--ink); }
+}
