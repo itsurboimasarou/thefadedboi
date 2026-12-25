@@ -213,7 +213,13 @@
     border-color: var(--hollow-line);
   }
 
-  :is(.glass--hover, .gear-card, .spec-item summary):hover {
+  @media (hover: hover) and (pointer: fine) {
+    :is(.glass--hover, .gear-card, .spec-item summary):hover {
+      border-color: transparent;
+      background-color: var(--glass-strong);
+    }
+  }
+  .spec-item summary:active {
     border-color: transparent;
     background-color: var(--glass-strong);
   }
@@ -228,13 +234,13 @@
     border-color: transparent;
     background: color-mix(in srgb, var(--ink) 14%, var(--bg));
   }
-  :is(.theme-switch, .tri-switch):is(:hover, :focus-visible) {
+  :is(.theme-switch, .tri-switch):is(:focus-visible, :active:not(:disabled)) {
     background: color-mix(in srgb, var(--ink) 20%, var(--bg));
   }
   .lite-switch[aria-checked="true"] {
     background: color-mix(in srgb, var(--accent) 28%, var(--bg));
   }
-  .lite-switch[aria-checked="true"]:is(:hover, :focus-visible) {
+  .lite-switch[aria-checked="true"]:is(:focus-visible, :active:not(:disabled)) {
     background: color-mix(in srgb, var(--accent) 36%, var(--bg));
   }
   .mode-switch-knob {
@@ -267,8 +273,9 @@
     .motion-arrow,
     .player-album-trigger,
     .launcher-desktop:not(.launcher-shutdown)
-  ):is(:hover, :focus-visible),
-  .player-search:is(:hover, :focus-within) {
+  ):is(:focus-visible, :active:not(:disabled)),
+  :is(.set-select-btn, .player-album-trigger)[aria-expanded="true"],
+  .player-search:focus-within {
     border-color: transparent;
     background: color-mix(in srgb, var(--ink) 19%, var(--bg));
     color: var(--ink);
@@ -277,7 +284,7 @@
     background: var(--accent);
     color: var(--accent-contrast);
   }
-  .player-controls .player-play-btn:is(:hover, :focus-visible) {
+  .player-controls .player-play-btn:is(:focus-visible, :active) {
     background: var(--accent-soft);
     color: var(--accent-contrast);
   }
@@ -289,13 +296,44 @@
     box-shadow: none;
     transition: background-color 0.18s ease, color 0.18s ease;
   }
-  .btn:not(.btn--ghost):not(:disabled):is(:hover, :active) {
+  .btn:not(.btn--ghost):not(:disabled):active {
     background: var(--accent-soft);
     color: var(--accent-contrast);
   }
-  .btn:hover { animation: hollow-wobble 0.5s ease-in-out; }
-  .hubar-item:hover .icn {
-    animation: hollow-wobble 0.5s ease-in-out;
+  @media (hover: hover) and (pointer: fine) {
+    :is(.theme-switch, .tri-switch):hover:not(:disabled) {
+      background: color-mix(in srgb, var(--ink) 20%, var(--bg));
+    }
+    .lite-switch[aria-checked="true"]:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 36%, var(--bg));
+    }
+    :is(
+      .shape-toggle:not(.shape-toggle--on),
+      .panel-icon-btn:not(.panel-icon-btn--active):not(.perf-close-btn):not(.panel-close-btn):not(.player-close-btn),
+      .panel-back-btn,
+      .set-select-btn,
+      .logo-option:not(.logo-option--on),
+      .motion-arrow,
+      .player-album-trigger,
+      .launcher-desktop:not(.launcher-shutdown)
+    ):hover:not(:disabled),
+    .player-search:hover {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--ink) 19%, var(--bg));
+      color: var(--ink);
+    }
+    .player-controls .player-play-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent-contrast);
+    }
+    .btn:not(.btn--ghost):not(:disabled):hover {
+      background: var(--accent-soft);
+      color: var(--accent-contrast);
+    }
+    .btn:hover { animation: hollow-wobble 0.5s ease-in-out; }
+    .hubar-item:hover .icn {
+      animation: hollow-wobble 0.5s ease-in-out;
+    }
   }
 
   .stack-veil {
@@ -363,6 +401,11 @@
   background: color-mix(in srgb, var(--ink) 12%, var(--bg));
   color: var(--ink);
 }
-:root[data-look="hollow"] .btn--ghost:not(:disabled):is(:hover, :active) {
+:root[data-look="hollow"] .btn--ghost:not(:disabled):active {
   background: color-mix(in srgb, var(--ink) 19%, var(--bg));
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-look="hollow"] .btn--ghost:not(:disabled):hover {
+    background: color-mix(in srgb, var(--ink) 19%, var(--bg));
+  }
 }

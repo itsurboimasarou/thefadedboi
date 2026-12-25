@@ -99,8 +99,13 @@
   :is(.gear-card, .spec-item summary, .social-link) {
     background: var(--space-item);
   }
-  :is(.gear-card, .spec-item summary, .social-link):hover {
+  :is(.spec-item summary, .social-link):active {
     background: var(--space-item-hover);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.gear-card, .spec-item summary, .social-link):hover {
+      background: var(--space-item-hover);
+    }
   }
 }
 
@@ -127,7 +132,13 @@
     border-color: transparent;
   }
 
-  :is(.glass--hover, .gear-card, .spec-item summary):hover {
+  @media (hover: hover) and (pointer: fine) {
+    :is(.glass--hover, .gear-card, .spec-item summary):hover {
+      border-color: transparent;
+      background-color: var(--glass-strong);
+    }
+  }
+  .spec-item summary:active {
     border-color: transparent;
     background-color: var(--glass-strong);
   }
@@ -137,9 +148,15 @@
   .gallery-pill:not(.gallery-pill--on) {
     background: color-mix(in srgb, var(--ink) 8%, transparent);
   }
-  :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):is(:hover, :active) {
+  :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):active {
     border-color: transparent;
     background: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):hover {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--ink) 14%, transparent);
+    }
   }
 
   .hubar-divider,
@@ -196,13 +213,32 @@
     .player-album-trigger,
     .motion-arrow,
     .launcher-desktop:not(.launcher-shutdown)
-  ):is(:hover, :focus-visible),
-  .accent-swatch--reset:hover:not(:disabled),
-  .player-search:is(:hover, :focus-within),
+  ):is(:focus-visible, :active:not(:disabled)),
+  :is(.set-select-btn, .player-album-trigger)[aria-expanded="true"],
+  .accent-swatch--reset:active:not(:disabled),
+  .player-search:focus-within,
   .search-pill:focus-within {
     border-color: transparent;
     color: var(--ink);
     background-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(
+      .panel-back-btn,
+      .panel-icon-btn:not(.panel-icon-btn--active),
+      .set-select-btn,
+      .shape-toggle:not(.shape-toggle--on),
+      .logo-option:not(.logo-option--on),
+      .player-album-trigger,
+      .motion-arrow,
+      .launcher-desktop:not(.launcher-shutdown)
+    ):hover:not(:disabled),
+    .accent-swatch--reset:hover:not(:disabled),
+    .player-search:hover {
+      border-color: transparent;
+      color: var(--ink);
+      background-color: color-mix(in srgb, var(--ink) 14%, transparent);
+    }
   }
 
   /* Seek bar: --glass is white and its border transparent in Space, so the

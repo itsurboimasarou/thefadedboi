@@ -780,10 +780,17 @@ html[data-look="cyber"] .panel-icon-btn {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
   color: var(--w7-btn-ink);
 }
-html[data-look="cyber"] .panel-icon-btn:is(:hover, :focus-visible) {
+html[data-look="cyber"] .panel-icon-btn:is(:focus-visible, :active:not(:disabled)) {
   border-color: var(--w7-btn-hot-line);
   background: var(--w7-btn-hot);
   color: var(--w7-btn-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .panel-icon-btn:hover:not(:disabled) {
+    border-color: var(--w7-btn-hot-line);
+    background: var(--w7-btn-hot);
+    color: var(--w7-btn-ink);
+  }
 }
 /* Merged Windows 7 Aero caption button strip across Controls (Reset | Close),
    Music Player (Track list / Back | Close), and Customization (Performance | Close)
@@ -819,13 +826,23 @@ html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .pane
   scale: 0.82;
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.85));
 }
-html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):is(:hover, :focus-visible) {
+html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):focus-visible {
   border: 0;
   color: #ffffff;
 }
-html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):is(:hover, :focus-visible)::before {
+html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):focus-visible::before {
   opacity: 1;
   transition: opacity 0.28s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):hover {
+    border: 0;
+    color: #ffffff;
+  }
+  html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):hover::before {
+    opacity: 1;
+    transition: opacity 0.28s ease-out;
+  }
 }
 html[data-look="cyber"] :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):active::before {
   opacity: 1;
@@ -887,18 +904,33 @@ html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .per
 html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn > .icn {
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.72));
 }
-html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:is(:hover, :focus-visible),
-html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:is(:hover, :focus-visible) {
+html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:focus-visible,
+html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:focus-visible {
   border-color: rgb(0 0 0 / 0.65);
   outline: none;
 }
-html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:is(:hover, :focus-visible)::before,
-html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:is(:hover, :focus-visible)::before {
+html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:focus-visible::before,
+html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:focus-visible::before {
   opacity: 1;
   transition: opacity 0.28s ease-out;
 }
-html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:is(:hover, :focus-visible) {
+html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:focus-visible {
   color: #ffffff;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:hover,
+  html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:hover {
+    border-color: rgb(0 0 0 / 0.65);
+    outline: none;
+  }
+  html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:hover::before,
+  html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:hover::before {
+    opacity: 1;
+    transition: opacity 0.28s ease-out;
+  }
+  html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:hover {
+    color: #ffffff;
+  }
 }
 html[data-look="cyber"] #custom-panel > .panel-head > .panel-head-actions > .perf--pill:active::before,
 html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .panel-back-btn:active::before {
@@ -948,12 +980,21 @@ html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn) 
   opacity: 0;
   pointer-events: none;
 }
-html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):is(:hover, :focus-visible) {
+html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):focus-visible {
   border: 0;
 }
-html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):is(:hover, :focus-visible)::before {
+html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):focus-visible::before {
   opacity: 1;
   transition: opacity 0.28s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):hover {
+    border: 0;
+  }
+  html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):hover::before {
+    opacity: 1;
+    transition: opacity 0.28s ease-out;
+  }
 }
 html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn):active::before {
   opacity: 1;
@@ -1157,17 +1198,30 @@ html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item[data-running]:
 html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item[data-running]:not([aria-current])::after {
   display: none;
 }
-html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item:hover {
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item:active {
   color: var(--aero-title);
   background: none;
 }
-html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item:hover::before {
+html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item:active::before {
   background:
     linear-gradient(180deg, rgb(255 255 255 / 0.56) 0%, rgb(255 255 255 / 0.2) 48%, rgb(255 255 255 / 0.04) 50%, rgb(255 255 255 / 0.24) 100%),
     var(--aero-hot);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.62);
   opacity: 1;
-  transition: opacity 0.24s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item:hover {
+    color: var(--aero-title);
+    background: none;
+  }
+  html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item:hover::before {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.56) 0%, rgb(255 255 255 / 0.2) 48%, rgb(255 255 255 / 0.04) 50%, rgb(255 255 255 / 0.24) 100%),
+      var(--aero-hot);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.62);
+    opacity: 1;
+    transition: opacity 0.24s ease-out;
+  }
 }
 html[data-look="cyber"]:is(:not(.compact), .windowed) .hubar-item[aria-current="page"] {
   color: var(--aero-title);
@@ -1227,19 +1281,35 @@ html[data-look="cyber"] .hubar-nowplaying-title {
   color: #ffffff;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.85), 0 0 6px rgb(0 0 0 / 0.55);
 }
-html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive):is(:hover, :focus-visible, .status-clock--open),
-html[data-look="cyber"] .hubar .lang-indicator:is(:hover, :focus-visible),
-html[data-look="cyber"] .hubar button.perf--icon:is(:hover, :focus-visible),
-html[data-look="cyber"] .hubar .hubar-status:not(.hubar-status--expanded):is(:hover, :focus-visible),
-html[data-look="cyber"] .hubar-nowplaying:is(:hover, :focus-visible) {
+html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive):is(:focus-visible, .status-clock--open),
+html[data-look="cyber"] .hubar .lang-indicator:focus-visible,
+html[data-look="cyber"] .hubar button.perf--icon:focus-visible,
+html[data-look="cyber"] .hubar .hubar-status:not(.hubar-status--expanded):focus-visible,
+html[data-look="cyber"] .hubar-nowplaying:focus-visible {
   border-color: var(--aero-edge);
   color: var(--aero-title);
   background: var(--aero-gloss), var(--aero-hot);
   box-shadow: inset 0 0 0 1px var(--aero-rim), var(--aero-hover-glow);
   outline: none;
 }
-html[data-look="cyber"] .hubar .lang-indicator:is(:hover, :focus-visible) {
+html[data-look="cyber"] .hubar .lang-indicator:focus-visible {
   color: #ffffff;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive):hover,
+  html[data-look="cyber"] .hubar .lang-indicator:hover,
+  html[data-look="cyber"] .hubar button.perf--icon:hover,
+  html[data-look="cyber"] .hubar .hubar-status:not(.hubar-status--expanded):hover,
+  html[data-look="cyber"] .hubar-nowplaying:hover {
+    border-color: var(--aero-edge);
+    color: var(--aero-title);
+    background: var(--aero-gloss), var(--aero-hot);
+    box-shadow: inset 0 0 0 1px var(--aero-rim), var(--aero-hover-glow);
+    outline: none;
+  }
+  html[data-look="cyber"] .hubar .lang-indicator:hover {
+    color: #ffffff;
+  }
 }
 html[data-look="cyber"] .hubar .status-clock:not(.status-clock--passive):active,
 html[data-look="cyber"] .hubar .lang-indicator:active,
@@ -1386,9 +1456,15 @@ html[data-look="cyber"]:not([data-custom-logo]) .hubar-trigger::before {
   opacity: 0;
   transition: opacity 0.42s ease-out;
 }
-html[data-look="cyber"]:not([data-custom-logo]) .hubar-trigger:is(:hover, :focus-visible, .hubar-trigger--open)::before {
+html[data-look="cyber"]:not([data-custom-logo]) .hubar-trigger:is(:focus-visible, .hubar-trigger--open)::before {
   opacity: 1;
   transition: opacity 0.3s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"]:not([data-custom-logo]) .hubar-trigger:hover::before {
+    opacity: 1;
+    transition: opacity 0.3s ease-out;
+  }
 }
 html[data-look="cyber"]:not([data-custom-logo]) .hubar-trigger::after {
   background: url("/themes/cyber/orb.png") 0 -92px / 46px 138px no-repeat;
@@ -1419,10 +1495,17 @@ html[data-look="cyber"][data-custom-logo] .hubar-trigger {
   transform: translateZ(0);
   transition: box-shadow 0.4s ease-out, filter 0.4s ease-out;
 }
-html[data-look="cyber"][data-custom-logo] .hubar-trigger:is(:hover, :focus-visible, .hubar-trigger--open) {
+html[data-look="cyber"][data-custom-logo] .hubar-trigger:is(:focus-visible, .hubar-trigger--open) {
   filter: brightness(1.16) saturate(1.12);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.52), 0 0 16px color-mix(in srgb, var(--accent) 82%, transparent);
   transition: box-shadow 0.28s ease-out, filter 0.28s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"][data-custom-logo] .hubar-trigger:hover {
+    filter: brightness(1.16) saturate(1.12);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.52), 0 0 16px color-mix(in srgb, var(--accent) 82%, transparent);
+    transition: box-shadow 0.28s ease-out, filter 0.28s ease-out;
+  }
 }
 html[data-look="cyber"][data-custom-logo] .hubar-trigger:active {
   filter: brightness(0.95);
@@ -1624,12 +1707,20 @@ html[data-look="cyber"] .w7-start-prog--sub {
   padding: 5px 8px;
   font-size: 0.8rem;
 }
-html[data-look="cyber"] .w7-start-prog:hover:not(:disabled),
-html[data-look="cyber"] .w7-start-prog:focus-visible {
+html[data-look="cyber"] .w7-start-prog:focus-visible,
+html[data-look="cyber"] .w7-start-prog:active:not(:disabled) {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
   outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .w7-start-prog:hover:not(:disabled) {
+    border-color: var(--w7-hover-line);
+    background: var(--w7-hover-bg);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+    outline: none;
+  }
 }
 html[data-look="cyber"] .w7-start-prog:disabled {
   opacity: 0.42;
@@ -1797,14 +1888,24 @@ html[data-look="cyber"] .w7-start-place {
 html[data-look="cyber"] .w7-start-place--user {
   font-weight: 600;
 }
-html[data-look="cyber"] .w7-start-place:hover:not(:disabled),
-html[data-look="cyber"] .w7-start-place:focus-visible {
+html[data-look="cyber"] .w7-start-place:focus-visible,
+html[data-look="cyber"] .w7-start-place:active:not(:disabled) {
   border-color: rgb(0 0 0 / 0.52);
   background:
     linear-gradient(180deg, rgb(255 255 255 / 0.36) 0%, rgb(255 255 255 / 0.1) 48%, rgb(0 0 0 / 0.1) 50%, rgb(255 255 255 / 0.14) 100%),
     color-mix(in srgb, var(--accent) 26%, rgb(255 255 255 / 0.08));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
   outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .w7-start-place:hover:not(:disabled) {
+    border-color: rgb(0 0 0 / 0.52);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.36) 0%, rgb(255 255 255 / 0.1) 48%, rgb(0 0 0 / 0.1) 50%, rgb(255 255 255 / 0.14) 100%),
+      color-mix(in srgb, var(--accent) 26%, rgb(255 255 255 / 0.08));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+    outline: none;
+  }
 }
 html[data-look="cyber"] .w7-start-place:disabled {
   opacity: 0.48;
@@ -1898,16 +1999,29 @@ html[data-look="cyber"] .w7-start-power-main::before {
   pointer-events: none;
   transition: opacity 0.38s ease-out;
 }
-html[data-look="cyber"] .w7-start-power-main:is(:hover, :focus-visible) {
+html[data-look="cyber"] .w7-start-power-main:focus-visible {
   border-color: rgb(92 16 10 / 0.82);
   box-shadow: inset 0 0 0 1px rgb(255 215 205 / 0.65), 0 0 12px rgb(232 68 42 / 0.72);
   color: #ffffff;
   text-shadow: 0 1px 2px rgb(60 0 0 / 0.85), 0 0 6px rgb(0 0 0 / 0.45);
   outline: none;
 }
-html[data-look="cyber"] .w7-start-power-main:is(:hover, :focus-visible)::before {
+html[data-look="cyber"] .w7-start-power-main:focus-visible::before {
   opacity: 1;
   transition: opacity 0.24s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .w7-start-power-main:hover {
+    border-color: rgb(92 16 10 / 0.82);
+    box-shadow: inset 0 0 0 1px rgb(255 215 205 / 0.65), 0 0 12px rgb(232 68 42 / 0.72);
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgb(60 0 0 / 0.85), 0 0 6px rgb(0 0 0 / 0.45);
+    outline: none;
+  }
+  html[data-look="cyber"] .w7-start-power-main:hover::before {
+    opacity: 1;
+    transition: opacity 0.24s ease-out;
+  }
 }
 html[data-look="cyber"] .w7-start-power-main:active {
   border-color: rgb(72 12 8 / 0.88);
@@ -1919,7 +2033,7 @@ html[data-look="cyber"] .w7-start-power-main:active::before {
   opacity: 0;
   transition: opacity 0.08s ease;
 }
-html[data-look="cyber"] .w7-start-power-more:is(:hover, :focus-visible, [aria-expanded="true"]) {
+html[data-look="cyber"] .w7-start-power-more:is(:focus-visible, [aria-expanded="true"]) {
   border-color: rgb(0 0 0 / 0.68);
   background:
     linear-gradient(180deg, rgb(255 255 255 / 0.56) 0%, rgb(255 255 255 / 0.2) 48%, rgb(255 255 255 / 0.04) 50%, rgb(255 255 255 / 0.2) 100%),
@@ -1927,6 +2041,17 @@ html[data-look="cyber"] .w7-start-power-more:is(:hover, :focus-visible, [aria-ex
     color-mix(in srgb, var(--aero-glass) 56%, transparent);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), var(--aero-hover-glow);
   outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .w7-start-power-more:hover {
+    border-color: rgb(0 0 0 / 0.68);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.56) 0%, rgb(255 255 255 / 0.2) 48%, rgb(255 255 255 / 0.04) 50%, rgb(255 255 255 / 0.2) 100%),
+      radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--accent) 68%, rgb(255 255 255 / 0.55)), transparent 72%),
+      color-mix(in srgb, var(--aero-glass) 56%, transparent);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65), var(--aero-hover-glow);
+    outline: none;
+  }
 }
 html[data-look="cyber"] .w7-start-power-more:active {
   background: var(--aero-press), color-mix(in srgb, var(--aero-glass) 72%, rgb(0 0 0 / 0.2));
@@ -1960,7 +2085,8 @@ html[data-look="cyber"] .w7-start-power-item {
   cursor: var(--w7-cur-hand);
 }
 html[data-look="cyber"] .w7-start-power-item:hover:not(:disabled),
-html[data-look="cyber"] .w7-start-power-item:focus-visible {
+html[data-look="cyber"] .w7-start-power-item:focus-visible,
+html[data-look="cyber"] .w7-start-power-item:active:not(:disabled) {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
   outline: none;
@@ -1976,10 +2102,17 @@ html[data-look="cyber"] .desktop-icon {
   transition: background 0.15s, border-color 0.15s;
 }
 /* The selection rectangle Explorer draws around a hovered icon. */
-html[data-look="cyber"] .desktop-icon:hover {
+html[data-look="cyber"] .desktop-icon:active {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), var(--aero-hover-glow);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .desktop-icon:hover {
+    border-color: var(--w7-hover-line);
+    background: var(--w7-hover-bg);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), var(--aero-hover-glow);
+  }
 }
 html.compact:not(.windowed)[data-look="cyber"] .desktop-icon:hover {
   border-color: transparent;
@@ -2265,9 +2398,15 @@ html[data-look="cyber"] :is(.setup-option, .motion-option) {
   border-radius: 3px;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
-html[data-look="cyber"] :is(.setup-option, .motion-option):hover {
+html[data-look="cyber"] :is(.setup-option, .motion-option):active {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] :is(.setup-option, .motion-option):hover {
+    border-color: var(--w7-hover-line);
+    background: var(--w7-hover-bg);
+  }
 }
 html[data-look="cyber"] :is(.setup-option, .motion-option)[aria-checked="true"] {
   border-color: var(--w7-sel-line);
@@ -2290,10 +2429,22 @@ html[data-look="cyber"] :is(.box-menu-item, .set-option) {
   border: 1px solid transparent;
   border-radius: 3px;
 }
-html[data-look="cyber"] :is(.box-menu-item, .set-option):hover {
+html[data-look="cyber"] .box-menu-item:active {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
   color: var(--ink);
+}
+html[data-look="cyber"] .set-option:is(:hover, :focus-visible, :active):not(:disabled) {
+  border-color: var(--w7-hover-line);
+  background: var(--w7-hover-bg);
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .box-menu-item:hover {
+    border-color: var(--w7-hover-line);
+    background: var(--w7-hover-bg);
+    color: var(--ink);
+  }
 }
 html[data-look="cyber"] :is(.box-menu-item[aria-current], .set-option--on) {
   border-color: var(--w7-sel-line);
@@ -2329,11 +2480,13 @@ html[data-look="cyber"] .btn:not(.btn--ghost) {
   border-color: var(--w7-btn-hot-line);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, #ffffff);
 }
-html[data-look="cyber"] :is(.btn, .btn--ghost):not(:disabled):hover {
-  border-color: var(--w7-btn-hot-line);
-  background: var(--w7-btn-hot);
-  color: var(--w7-btn-ink);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), var(--aero-hover-glow);
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] :is(.btn, .btn--ghost):not(:disabled):hover {
+    border-color: var(--w7-btn-hot-line);
+    background: var(--w7-btn-hot);
+    color: var(--w7-btn-ink);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), var(--aero-hover-glow);
+  }
 }
 html[data-look="cyber"] :is(.btn, .btn--ghost):not(:disabled):active {
   border-color: var(--w7-btn-hot-line);
@@ -2355,9 +2508,15 @@ html[data-look="cyber"] :is(.chip, .like-bubble, .panel-back-btn, .year-select-b
   background: var(--w7-btn);
   color: var(--w7-btn-ink);
 }
-html[data-look="cyber"] :is(.like-bubble, .panel-back-btn, .year-select-btn):is(:hover, :active) {
+html[data-look="cyber"] :is(.like-bubble, .panel-back-btn, .year-select-btn):active {
   border-color: var(--w7-btn-hot-line);
   background: var(--w7-btn-hot);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] :is(.like-bubble, .panel-back-btn, .year-select-btn):hover {
+    border-color: var(--w7-btn-hot-line);
+    background: var(--w7-btn-hot);
+  }
 }
 html[data-look="cyber"] .like-bubble[aria-pressed="true"] {
   border-color: var(--w7-btn-hot-line);
@@ -2372,10 +2531,17 @@ html[data-look="cyber"] .shape-toggle {
   background: var(--w7-btn);
   color: var(--w7-btn-ink);
 }
-html[data-look="cyber"] .shape-toggle:hover {
+html[data-look="cyber"] .shape-toggle:active:not(:disabled) {
   color: var(--w7-btn-ink);
   border-color: var(--w7-btn-hot-line);
   background: var(--w7-btn-hot);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .shape-toggle:hover:not(:disabled) {
+    color: var(--w7-btn-ink);
+    border-color: var(--w7-btn-hot-line);
+    background: var(--w7-btn-hot);
+  }
 }
 html[data-look="cyber"] .shape-toggle--on,
 html[data-look="cyber"] .shape-toggle--on:hover {
@@ -2471,17 +2637,20 @@ html[data-look="cyber"][data-theme="light"] .lite-switch,
 html[data-look="cyber"][data-theme="light"] .lite-switch[aria-checked="true"] {
   box-shadow: inset 0 0 0 1px #ffffff, inset 1px 1px 2px rgb(0 0 0 / 0.14);
 }
-html[data-look="cyber"] .lite-switch:hover:not(:disabled) {
-  border-color: var(--w7-field-hot);
-  background: var(--w7-box-hot);
-  box-shadow: inset 0 0 0 1px rgb(194 228 246 / 0.45), inset 1px 1px 2px rgb(0 0 0 / 0.25);
-}
-html[data-look="cyber"][data-theme="light"] .lite-switch:hover:not(:disabled) {
-  border-color: #3c7fb1;
-  box-shadow: inset 0 0 0 1px #ffffff, inset 1px 1px 2px rgb(60 127 177 / 0.24);
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .lite-switch:hover:not(:disabled) {
+    border-color: var(--w7-field-hot);
+    background: var(--w7-box-hot);
+    box-shadow: inset 0 0 0 1px rgb(194 228 246 / 0.45), inset 1px 1px 2px rgb(0 0 0 / 0.25);
+  }
+  html[data-look="cyber"][data-theme="light"] .lite-switch:hover:not(:disabled) {
+    border-color: #3c7fb1;
+    box-shadow: inset 0 0 0 1px #ffffff, inset 1px 1px 2px rgb(60 127 177 / 0.24);
+  }
 }
 html[data-look="cyber"] .lite-switch:active:not(:disabled) {
   border-color: #2c628b;
+  background: var(--w7-box-hot);
   box-shadow: inset 0 0 0 1px rgb(194 228 246 / 0.65), inset 1px 1px 2px rgb(0 0 0 / 0.3);
 }
 html[data-look="cyber"] .lite-switch .knob,
@@ -2519,9 +2688,15 @@ html[data-look="cyber"] .set-select-btn {
   color: var(--w7-btn-ink);
   font-weight: 400;
 }
-html[data-look="cyber"] .set-select-btn:is(:hover, [aria-expanded="true"]) {
+html[data-look="cyber"] .set-select-btn:is(:active, [aria-expanded="true"]) {
   border-color: var(--w7-btn-hot-line);
   background: var(--w7-btn-hot);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .set-select-btn:hover {
+    border-color: var(--w7-btn-hot-line);
+    background: var(--w7-btn-hot);
+  }
 }
 html[data-look="cyber"] .set-select-btn > .icn svg { color: var(--w7-btn-ink); }
 html[data-look="cyber"] .set-menu {
@@ -2861,9 +3036,15 @@ html[data-look="cyber"] #music-player .player-track {
   border: 1px solid transparent;
   border-radius: 3px;
 }
-html[data-look="cyber"] #music-player .player-track:hover {
+html[data-look="cyber"] #music-player .player-track:active {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] #music-player .player-track:hover {
+    border-color: var(--w7-hover-line);
+    background: var(--w7-hover-bg);
+  }
 }
 html[data-look="cyber"] #music-player .player-track--active {
   border-color: var(--w7-sel-line);
@@ -2877,10 +3058,17 @@ html[data-look="cyber"] #music-player .player-album-trigger {
   color: var(--w7-btn-ink);
   font-weight: 400;
 }
-html[data-look="cyber"] #music-player .player-album-trigger:is(:hover, [aria-expanded="true"]) {
+html[data-look="cyber"] #music-player .player-album-trigger:is(:active, [aria-expanded="true"]) {
   border-color: var(--w7-btn-hot-line);
   background: var(--w7-btn-hot);
   color: var(--w7-btn-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] #music-player .player-album-trigger:hover {
+    border-color: var(--w7-btn-hot-line);
+    background: var(--w7-btn-hot);
+    color: var(--w7-btn-ink);
+  }
 }
 html[data-look="cyber"] #music-player .player-album-menu {
   padding: 2px;
@@ -2894,7 +3082,9 @@ html[data-look="cyber"] #music-player .player-album-option {
   border-radius: 2px;
   font-weight: 400;
 }
-html[data-look="cyber"] #music-player .player-album-option:hover {
+html[data-look="cyber"] #music-player .player-album-option:hover,
+html[data-look="cyber"] #music-player .player-album-option:focus-visible,
+html[data-look="cyber"] #music-player .player-album-option:active {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
 }
@@ -2914,9 +3104,15 @@ html[data-look="cyber"] .player-controls .player-play-btn:is(:hover, :focus-visi
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25), 0 2px 6px rgb(0 0 0 / 0.4);
   color: #ffffff;
 }
-html[data-look="cyber"] .player-controls .player-play-btn:is(:hover, :focus-visible) {
+html[data-look="cyber"] .player-controls .player-play-btn:is(:focus-visible, :active) {
   filter: brightness(1.15);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .player-controls .player-play-btn:hover {
+    filter: brightness(1.15);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
 }
 html[data-look="cyber"] .player-progress {
   border-radius: 3px;
@@ -2956,10 +3152,17 @@ html[data-look="cyber"] :is(.gallery-pill, .mode-switch-side) {
   font-family: var(--font-body);
   text-shadow: var(--aero-title-glow);
 }
-html[data-look="cyber"] .gallery-pill:hover:not(.gallery-pill--on) {
+html[data-look="cyber"] .gallery-pill:active:not(.gallery-pill--on) {
   border-color: var(--aero-edge);
   background: var(--aero-gloss), var(--aero-hot);
   box-shadow: inset 0 0 0 1px var(--aero-rim);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .gallery-pill:hover:not(.gallery-pill--on) {
+    border-color: var(--aero-edge);
+    background: var(--aero-gloss), var(--aero-hot);
+    box-shadow: inset 0 0 0 1px var(--aero-rim);
+  }
 }
 html[data-look="cyber"] .gallery-pill--on {
   border-color: var(--aero-edge);
@@ -2989,11 +3192,19 @@ html[data-look="cyber"] .gallery-filter-btn {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
   color: var(--w7-btn-ink);
 }
-html[data-look="cyber"] .gallery-filter-btn:is(:hover, :focus-visible) {
+html[data-look="cyber"] .gallery-filter-btn:is(:focus-visible, :active) {
   border-color: var(--w7-btn-hot-line);
   background: var(--w7-btn-hot);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), var(--aero-hover-glow);
   color: var(--w7-btn-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .gallery-filter-btn:hover {
+    border-color: var(--w7-btn-hot-line);
+    background: var(--w7-btn-hot);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), var(--aero-hover-glow);
+    color: var(--w7-btn-ink);
+  }
 }
 html[data-look="cyber"] .gallery-filter-btn[aria-expanded="true"] {
   border-color: var(--w7-btn-hot-line);
@@ -3043,6 +3254,8 @@ html[data-look="cyber"] .gallery-filter-year {
   gap: 4px;
 }
 html[data-look="cyber"] .year-option:hover,
+html[data-look="cyber"] .year-option:focus-visible,
+html[data-look="cyber"] .year-option:active,
 html[data-look="cyber"] .gallery-filter-year[aria-expanded="true"] {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
@@ -3073,9 +3286,15 @@ html[data-look="cyber"] .logo-option {
   border-radius: 3px;
   background: none;
 }
-html[data-look="cyber"] .logo-option:hover {
+html[data-look="cyber"] .logo-option:active {
   border-color: var(--w7-hover-line);
   background: var(--w7-hover-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .logo-option:hover {
+    border-color: var(--w7-hover-line);
+    background: var(--w7-hover-bg);
+  }
 }
 html[data-look="cyber"] .logo-option--on,
 html[data-look="cyber"] .logo-option--on:hover {
@@ -3123,10 +3342,17 @@ html[data-look="cyber"] .perf-dialog-head h2 {
   font-weight: 400;
   color: var(--w7-heading);
 }
-html[data-look="cyber"] .perf-close-btn:is(:hover, :focus-visible) {
+html[data-look="cyber"] .perf-close-btn:is(:focus-visible, :active) {
   border-color: #6d1f12;
   background: var(--aero-shine), var(--aero-close-hot);
   color: #ffffff;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .perf-close-btn:hover {
+    border-color: #6d1f12;
+    background: var(--aero-shine), var(--aero-close-hot);
+    color: #ffffff;
+  }
 }
 html[data-look="cyber"] :is(.perf-hero, .perf-card) {
   border-radius: 3px;
@@ -3258,10 +3484,17 @@ html[data-look="cyber"] .shutdown-wake {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
   color: var(--w7-btn-ink);
 }
-html[data-look="cyber"] .shutdown-wake:is(:hover, :focus-visible) {
+html[data-look="cyber"] .shutdown-wake:is(:focus-visible, :active) {
   border-color: var(--w7-btn-hot-line);
   background: var(--w7-btn-hot);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), var(--aero-hover-glow);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .shutdown-wake:hover {
+    border-color: var(--w7-btn-hot-line);
+    background: var(--w7-btn-hot);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5), var(--aero-hover-glow);
+  }
 }
 
 /* Scroll bars with the glossy Windows 7 thumb; the page loader is its green
@@ -3479,13 +3712,23 @@ html.compact.windowed[data-look="cyber"] .statusbar :is(.statusbar-track, .statu
 html.compact.windowed[data-look="cyber"] .statusbar .status-clock {
   padding: 0 2px 0 6px;
 }
-html.compact.windowed[data-look="cyber"] .statusbar :is(.statusbar-track, .statusbar-rest):is(:hover, :focus-visible, .statusbar-track--open, .statusbar-rest--open) {
+html.compact.windowed[data-look="cyber"] .statusbar :is(.statusbar-track, .statusbar-rest):is(:focus-visible, :active, .statusbar-track--open, .statusbar-rest--open) {
   border-color: var(--aero-edge);
   background:
     linear-gradient(180deg, rgb(255 255 255 / 0.36) 0%, rgb(255 255 255 / 0.1) 48%, rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.16) 100%),
     var(--aero-hot);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.44);
   color: var(--aero-title);
+}
+@media (hover: hover) and (pointer: fine) {
+  html.compact.windowed[data-look="cyber"] .statusbar :is(.statusbar-track, .statusbar-rest):hover {
+    border-color: var(--aero-edge);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.36) 0%, rgb(255 255 255 / 0.1) 48%, rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.16) 100%),
+      var(--aero-hot);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.44);
+    color: var(--aero-title);
+  }
 }
 html.compact.windowed[data-look="cyber"] .statusbar .statusbar-rest--open .status-clock-time,
 html.compact.windowed[data-look="cyber"] .statusbar .statusbar-track--open {
@@ -3639,7 +3882,7 @@ html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .app-bar-b
 html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .app-bar-btn + .app-bar-btn {
   border-left: 0;
 }
-html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .app-bar-btn:is(:hover, :active) {
+html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .app-bar-btn:active {
   border-color: var(--w7-btn-hot-line);
   background: linear-gradient(#4e6a88, #354e6b 50%, #1c314a 51%, #26415f);
 }
@@ -3648,9 +3891,19 @@ html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .app-bar-b
   background: var(--aero-shine), var(--aero-close);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24);
 }
-html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .app-bar-btn--close:is(:hover, :active) {
+html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .app-bar-btn--close:active {
   border-color: #6d1f12;
   background: var(--aero-shine), var(--aero-close-hot);
+}
+@media (hover: hover) and (pointer: fine) {
+  html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .app-bar-btn:hover {
+    border-color: var(--w7-btn-hot-line);
+    background: linear-gradient(#4e6a88, #354e6b 50%, #1c314a 51%, #26415f);
+  }
+  html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .app-bar-btn--close:hover {
+    border-color: #6d1f12;
+    background: var(--aero-shine), var(--aero-close-hot);
+  }
 }
 html.compact[data-look="cyber"]:not(.windowed) .app-window > .app-bar .mode-switch {
   border-color: #000000;
@@ -3946,10 +4199,10 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
 ) {
   filter: none;
 }
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .sys-more-wrap > .sys-more-btn:is(:hover, [aria-expanded="true"]),
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):is(:hover, :focus-visible),
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #custom-panel > .panel-head > .panel-head-actions > .perf--pill:is(:hover, :focus-visible),
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #music-player > .panel-head > .panel-head-actions > .panel-back-btn:is(:hover, :focus-visible) {
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .sys-more-wrap > .sys-more-btn[aria-expanded="true"],
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):focus-visible,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #custom-panel > .panel-head > .panel-head-actions > .perf--pill:focus-visible,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #music-player > .panel-head > .panel-head-actions > .panel-back-btn:focus-visible {
   border: 1px solid var(--w7-basic-btn-hot-line);
   border-top: 0;
   border-right: 0;
@@ -3957,6 +4210,20 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
   box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
   color: var(--w7-basic-btn-ink);
   filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .sys-more-wrap > .sys-more-btn:hover,
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):hover,
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #custom-panel > .panel-head > .panel-head-actions > .perf--pill:hover,
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) #music-player > .panel-head > .panel-head-actions > .panel-back-btn:hover {
+    border: 1px solid var(--w7-basic-btn-hot-line);
+    border-top: 0;
+    border-right: 0;
+    background: var(--w7-basic-btn-hot);
+    box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+    color: var(--w7-basic-btn-ink);
+    filter: none;
+  }
 }
 html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .sys-more-wrap > .sys-more-btn:active,
 html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(#control-panel, #music-player) > .panel-head > .panel-head-actions > .panel-icon-btn:not(.panel-close-btn):not(.player-close-btn):active,
@@ -3992,12 +4259,8 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
     url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
     var(--w7-basic-close);
 }
-html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:hover,
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:hover,
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):is(:hover, :focus-visible),
-html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:only-child:hover,
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:only-child:hover,
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):only-child:is(:hover, :focus-visible) {
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):focus-visible,
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):only-child:focus-visible {
   border: 1px solid var(--w7-basic-close-line);
   border-top: 0;
   background:
@@ -4005,6 +4268,22 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
     var(--w7-basic-close-hot);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42);
   filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:hover,
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:hover,
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):hover,
+  html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:only-child:hover,
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:only-child:hover,
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .control-panel :is(.panel-close-btn, .player-close-btn):only-child:hover {
+    border: 1px solid var(--w7-basic-close-line);
+    border-top: 0;
+    background:
+      url("/themes/cyber/glyph-close.png") center 5px / 12px 10px no-repeat,
+      var(--w7-basic-close-hot);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42);
+    filter: none;
+  }
 }
 html.windowed[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .app-window .app-bar-btn--close:active,
 html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .sys-window .app-bar-btn--close:active,
@@ -4072,11 +4351,13 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
   box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
   opacity: 1;
 }
-html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode):is(:not(.compact), .windowed) .hubar-item:hover::before {
-  border-color: var(--w7-basic-btn-hot-line);
-  background: var(--w7-basic-btn-hot);
-  box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode):is(:not(.compact), .windowed) .hubar-item:hover::before {
+    border-color: var(--w7-basic-btn-hot-line);
+    background: var(--w7-basic-btn-hot);
+    box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+    opacity: 1;
+  }
 }
 html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode):is(:not(.compact), .windowed) .hubar-item[aria-current="page"]::before {
   border-color: var(--w7-basic-btn-hot-line);
@@ -4092,10 +4373,25 @@ html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"
   .hubar-nowplaying,
   .statusbar .statusbar-track,
   .statusbar .statusbar-rest
-):is(:hover, :focus-visible, .status-clock--open, .hubar-nowplaying--open, .statusbar-track--open, .statusbar-rest--open) {
+):is(:focus-visible, :active, .status-clock--open, .hubar-nowplaying--open, .statusbar-track--open, .statusbar-rest--open) {
   border-color: var(--w7-basic-btn-hot-line);
   background: var(--w7-basic-btn-hot);
   box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) :is(
+    .hubar .status-clock:not(.status-clock--passive),
+    .hubar .lang-indicator,
+    .hubar button.perf--icon,
+    .hubar .hubar-status,
+    .hubar-nowplaying,
+    .statusbar .statusbar-track,
+    .statusbar .statusbar-rest
+  ):hover {
+    border-color: var(--w7-basic-btn-hot-line);
+    background: var(--w7-basic-btn-hot);
+    box-shadow: inset 0 0 0 1px var(--w7-basic-btn-rim);
+  }
 }
 html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .hubar-trigger {
   filter: none !important;
@@ -4340,7 +4636,7 @@ html[data-look="cyber"] .w7-logon-btn {
   cursor: var(--w7-cur-hand);
   transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
-html[data-look="cyber"] .w7-logon-btn:is(:hover, :focus-visible) {
+html[data-look="cyber"] .w7-logon-btn:focus-visible {
   outline: none;
   border-color: #7cd4ff;
   background:
@@ -4351,6 +4647,20 @@ html[data-look="cyber"] .w7-logon-btn:is(:hover, :focus-visible) {
     inset 0 0 0 1px rgb(255 255 255 / 0.68),
     0 0 16px rgb(90 210 255 / 0.62),
     0 6px 22px rgb(0 16 38 / 0.48);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .w7-logon-btn:hover {
+    outline: none;
+    border-color: #7cd4ff;
+    background:
+      radial-gradient(110% 80% at 50% 100%, rgb(125 235 255 / 0.65), transparent 72%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.56) 0%, rgb(185 232 255 / 0.34) 48%, rgb(24 114 202 / 0.62) 50%, rgb(60 176 244 / 0.58) 100%),
+      linear-gradient(180deg, #4ea9f2 0%, #1d7bd4 50%, #1562b2 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.68),
+      0 0 16px rgb(90 210 255 / 0.62),
+      0 6px 22px rgb(0 16 38 / 0.48);
+  }
 }
 html[data-look="cyber"] .w7-logon-btn:active {
   border-color: #4ea8e8;
@@ -4399,11 +4709,16 @@ html[data-look="cyber"] .entrance--out .entrance-bar {
 html[data-look="cyber"] :is(.box-menu-item, .set-option, .setup-option, .motion-option, .like-bubble, .panel-back-btn, .year-select-btn, .shape-toggle, .set-select-btn, .launcher-desktop) {
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 }
-html[data-look="cyber"] :is(.box-menu-item, .set-option, .setup-option, .motion-option):hover {
+html[data-look="cyber"] .set-option:is(:hover, :focus-visible):not(:disabled) {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), var(--aero-hover-glow);
 }
-html[data-look="cyber"] :is(.like-bubble, .panel-back-btn, .year-select-btn, .shape-toggle, .set-select-btn, .launcher-desktop:not(.launcher-shutdown)):hover:not(:disabled) {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), var(--aero-hover-glow);
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] :is(.box-menu-item, .setup-option, .motion-option):hover {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), var(--aero-hover-glow);
+  }
+  html[data-look="cyber"] :is(.like-bubble, .panel-back-btn, .year-select-btn, .shape-toggle, .set-select-btn, .launcher-desktop:not(.launcher-shutdown)):hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), var(--aero-hover-glow);
+  }
 }
 
 /* ── Windows 7 Media Player 12 (Video playback) ─────── */
@@ -4471,10 +4786,17 @@ html[data-look="cyber"] .vplayer-btn:first-child {
     radial-gradient(circle at 50% 88%, color-mix(in srgb, var(--accent) 60%, #9ff0ff), transparent 55%),
     radial-gradient(circle, color-mix(in srgb, var(--accent) 62%, #1563b5), #0a2f5c);
 }
-html[data-look="cyber"] :is(.vplayer-btn, .vplayer-nav):hover {
+html[data-look="cyber"] :is(.vplayer-btn, .vplayer-nav):active {
   border-color: #66c2ff;
   filter: brightness(1.16);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 0 12px color-mix(in srgb, var(--accent) 72%, #55c4ff);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] :is(.vplayer-btn, .vplayer-nav):hover {
+    border-color: #66c2ff;
+    filter: brightness(1.16);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 0 12px color-mix(in srgb, var(--accent) 72%, #55c4ff);
+  }
 }
 html[data-look="cyber"] .vplayer-seek-wrap {
   height: 7px;
@@ -4556,10 +4878,17 @@ html[data-look="cyber"] :is(.lightbox-nav, .lightbox-download) {
   color: var(--aero-title);
   transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-html[data-look="cyber"] :is(.lightbox-nav, .lightbox-download):hover {
+html[data-look="cyber"] :is(.lightbox-nav, .lightbox-download):active {
   border-color: var(--w7-btn-hot-line);
   background: var(--aero-gloss), var(--aero-hot), color-mix(in srgb, var(--aero-glass) 82%, transparent);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.72), 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] :is(.lightbox-nav, .lightbox-download):hover {
+    border-color: var(--w7-btn-hot-line);
+    background: var(--aero-gloss), var(--aero-hot), color-mix(in srgb, var(--aero-glass) 82%, transparent);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.72), 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
 }
 html[data-look="cyber"] .lightbox-close {
   border-radius: 4px;
@@ -4570,9 +4899,15 @@ html[data-look="cyber"] .lightbox-close {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 3px 10px rgb(0 0 0 / 0.26);
   color: #ffffff;
 }
-html[data-look="cyber"] .lightbox-close:hover {
+html[data-look="cyber"] .lightbox-close:active {
   background: var(--aero-shine), radial-gradient(120% 90% at 50% 100%, rgb(255 190 140 / 0.7), transparent 70%), var(--aero-close-hot);
   box-shadow: inset 0 0 0 1px rgb(255 220 200 / 0.65), 0 0 12px rgb(232 83 47 / 0.65);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .lightbox-close:hover {
+    background: var(--aero-shine), radial-gradient(120% 90% at 50% 100%, rgb(255 190 140 / 0.7), transparent 70%), var(--aero-close-hot);
+    box-shadow: inset 0 0 0 1px rgb(255 220 200 / 0.65), 0 0 12px rgb(232 83 47 / 0.65);
+  }
 }
 html[data-look="cyber"] .lightbox-count {
   padding: 5px 16px;

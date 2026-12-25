@@ -216,8 +216,13 @@ html.glass-fx .hubar {
   transition: color 0.2s, background 0.2s;
 }
 
-.hubar-item:hover {
+.hubar-item:active {
   color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hubar-item:hover {
+    color: var(--ink);
+  }
 }
 
 .hubar-item[aria-current="page"] {
@@ -291,7 +296,10 @@ html.glass-fx .hubar {
   color: var(--ink-dim);
   flex-shrink: 0;
 }
-.hubar-trigger:hover { color: var(--ink); }
+.hubar-trigger:active { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .hubar-trigger:hover { color: var(--ink); }
+}
 .hubar-trigger:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -333,10 +341,16 @@ html.glass-fx .hubar {
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
-.hubar-nowplaying:hover,
-.hubar-nowplaying:focus-visible {
+.hubar-nowplaying:focus-visible,
+.hubar-nowplaying:active {
   color: var(--ink);
   background: var(--glass);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hubar-nowplaying:hover {
+    color: var(--ink);
+    background: var(--glass);
+  }
 }
 .hubar-nowplaying:focus-visible {
   outline: 2px solid var(--accent);

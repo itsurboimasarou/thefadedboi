@@ -98,6 +98,33 @@ function AppShell() {
   }, []);
 
   useEffect(() => {
+    const noop = () => {};
+    const MENU_LIST_EXEMPT =
+      '[aria-haspopup], [aria-expanded="true"], [role="option"], [role="menuitem"], [role="menuitemcheckbox"], .set-option, .player-album-option, .year-option, .sys-more-item, .w7-start-power-item';
+    const onTouchEnd = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return;
+      requestAnimationFrame(() => {
+        const el = document.activeElement;
+        if (
+          el instanceof HTMLElement &&
+          !el.matches(MENU_LIST_EXEMPT) &&
+          el.matches('button, a, summary, [role="button"], [role="switch"], [role="radio"], [role="tab"]')
+        ) {
+          el.blur();
+        }
+      });
+    };
+    document.addEventListener("touchstart", noop, { passive: true });
+    window.addEventListener("pointerup", onTouchEnd, { passive: true });
+    window.addEventListener("pointercancel", onTouchEnd, { passive: true });
+    return () => {
+      document.removeEventListener("touchstart", noop);
+      window.removeEventListener("pointerup", onTouchEnd);
+      window.removeEventListener("pointercancel", onTouchEnd);
+    };
+  }, []);
+
+  useEffect(() => {
     let seen = true;
     try {
       seen = !!localStorage.getItem(SETUP_KEY) || !!localStorage.getItem("important-notice-seen");
