@@ -53,9 +53,9 @@ const getCyberSoundScheme = soundSchemeSetting.get;
 export const setCyberSoundScheme = soundSchemeSetting.set;
 export const useCyberSoundScheme = soundSchemeSetting.use;
 
-const TARGET_PEAK = 0.62;
-const MAX_GAIN = 10;
-const FALLBACK_VOLUME = 0.85;
+const TARGET_PEAK = 0.3;
+const MAX_GAIN = 5;
+const FALLBACK_VOLUME = 0.7;
 
 function cyberSoundUrl(kind: CyberSoundKind, scheme: CyberSoundScheme = getCyberSoundScheme()): string {
   const folder = kind === "shutdown" ? "default" : scheme;

@@ -55,7 +55,6 @@ export default function Launcher({
   const searchRef = useRef<HTMLInputElement>(null);
   useInert(panelRef, !open);
   const [query, setQuery] = useState("");
-  const [powerMenuOpen, setPowerMenuOpen] = useState(false);
   const [shutdownPhase, setShutdownPhase] = useState<"idle" | "closing" | "off">("idle");
   const [fullscreen, setFullscreen] = useState(false);
   const [fsSupported, setFsSupported] = useState(true);
@@ -107,13 +106,11 @@ export default function Launcher({
   useEffect(() => {
     if (!open) {
       setQuery("");
-      setPowerMenuOpen(false);
     }
   }, [open]);
 
   const shutDown = async () => {
     if (shutdownPhase !== "idle") return;
-    setPowerMenuOpen(false);
     onClose();
     wm.closeAll();
     document.querySelectorAll("audio, video").forEach((m) => (m as HTMLMediaElement).pause());
@@ -432,35 +429,6 @@ export default function Launcher({
             </div>
 
             <div className="w7-start-power-wrap">
-              {powerMenuOpen && (
-                <div className="w7-start-power-menu" role="menu">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="w7-start-power-item"
-                    onClick={() => {
-                      setPowerMenuOpen(false);
-                      onClose();
-                      wm.showDesktop();
-                    }}
-                  >
-                    {wm.desktopShown ? t.restoreWindows : t.showDesktop}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="w7-start-power-item"
-                    disabled={openCount === 0}
-                    onClick={() => {
-                      setPowerMenuOpen(false);
-                      onClose();
-                      wm.closeAll();
-                    }}
-                  >
-                    {t.closeAll}
-                  </button>
-                </div>
-              )}
               <div className="w7-start-power">
                 <button
                   type="button"
@@ -469,15 +437,6 @@ export default function Launcher({
                 >
                   <Icon name="power" size={14} plain />
                   <span>{t.shutDown}</span>
-                </button>
-                <button
-                  type="button"
-                  className="w7-start-power-more"
-                  aria-label={t.powerOptions}
-                  aria-expanded={powerMenuOpen}
-                  onClick={() => setPowerMenuOpen((v) => !v)}
-                >
-                  <span className="w7-start-power-arrow" aria-hidden="true" />
                 </button>
               </div>
             </div>
