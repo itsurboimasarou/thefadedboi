@@ -53,7 +53,9 @@ const getCyberSoundScheme = soundSchemeSetting.get;
 export const setCyberSoundScheme = soundSchemeSetting.set;
 export const useCyberSoundScheme = soundSchemeSetting.use;
 
-const VOLUME = 0.72;
+const TARGET_PEAK = 0.92;
+const MAX_GAIN = 16;
+const FALLBACK_VOLUME = 1;
 
 function cyberSoundUrl(kind: CyberSoundKind, scheme: CyberSoundScheme = getCyberSoundScheme()): string {
   const folder = kind === "shutdown" ? "default" : scheme;
@@ -68,7 +70,24 @@ let hasGesture = false;
 
 const rawCache = new Map<string, Promise<ArrayBuffer | null>>();
 const bufferCache = new Map<string, AudioBuffer>();
+const gainCache = new WeakMap<AudioBuffer, number>();
 const decodeInflight = new Map<string, Promise<AudioBuffer | null>>();
+
+function bufferGain(buf: AudioBuffer): number {
+  const cached = gainCache.get(buf);
+  if (cached !== undefined) return cached;
+  let peak = 0;
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+    const data = buf.getChannelData(ch);
+    for (let i = 0; i < data.length; i++) {
+      const a = Math.abs(data[i]);
+      if (a > peak) peak = a;
+    }
+  }
+  const gain = peak > 0.001 ? Math.min(MAX_GAIN, TARGET_PEAK / peak) : 1;
+  gainCache.set(buf, gain);
+  return gain;
+}
 
 let activeSource: AudioBufferSourceNode | null = null;
 let activeFallback: HTMLAudioElement | null = null;
@@ -105,8 +124,19 @@ function getAudioCtx(): AudioContext | null {
   try {
     audioCtx = new Ctor({ latencyHint: "interactive" });
     masterGain = audioCtx.createGain();
-    masterGain.gain.value = VOLUME;
-    masterGain.connect(audioCtx.destination);
+    masterGain.gain.value = 1;
+    if (typeof audioCtx.createDynamicsCompressor === "function") {
+      const limiter = audioCtx.createDynamicsCompressor();
+      limiter.threshold.value = -1;
+      limiter.knee.value = 3;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.08;
+      masterGain.connect(limiter);
+      limiter.connect(audioCtx.destination);
+    } else {
+      masterGain.connect(audioCtx.destination);
+    }
     return audioCtx;
   } catch {
     return null;
@@ -223,7 +253,10 @@ function startBuffer(
   if (opts?.interrupt) stopActivePreview();
   const src = ctx.createBufferSource();
   src.buffer = buf;
-  src.connect(masterGain);
+  const gainNode = ctx.createGain();
+  gainNode.gain.value = bufferGain(buf);
+  src.connect(gainNode);
+  gainNode.connect(masterGain);
   if (opts?.interrupt) activeSource = src;
   src.onended = () => {
     if (activeSource === src) activeSource = null;
@@ -241,7 +274,7 @@ function playFallbackAudio(
     if (opts?.interrupt) stopActivePreview();
     const audio = new Audio(url);
     audio.preload = "auto";
-    audio.volume = VOLUME;
+    audio.volume = FALLBACK_VOLUME;
     if (opts?.interrupt) activeFallback = audio;
     if (opts?.onEnded) {
       audio.addEventListener("ended", opts.onEnded, { once: true });
