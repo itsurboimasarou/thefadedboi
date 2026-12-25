@@ -44,6 +44,7 @@ export function usePanelFit(
       queued = 0;
       if (!panel) return;
       const scroller = scrollRef.current;
+      if (scroller?.classList.contains("panel-views--sliding")) return;
       watch(panel);
       if (scroller) {
         watch(scroller);
