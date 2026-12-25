@@ -309,7 +309,10 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
     playing,
   ]);
 
+  const prevListOpenRef = useRef(listOpen);
   useIsoLayoutEffect(() => {
+    if (prevListOpenRef.current === listOpen) return;
+    prevListOpenRef.current = listOpen;
     setSliding(true);
     const t = setTimeout(() => setSliding(false), 340);
     return () => clearTimeout(t);
@@ -317,18 +320,41 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
 
   useIsoLayoutEffect(() => {
     const wrap = viewsRef.current;
+    const panel = panelRef.current;
     const a = playerViewRef.current;
     const b = listViewRef.current;
-    if (!wrap || !a || !b) return;
+    if (!wrap) return;
+    if (loadError || playlists === null || !a || !b) {
+      wrap.style.removeProperty("height");
+      wrap.removeAttribute("data-capped");
+      return;
+    }
     const sync = () => {
-      wrap.style.height = `${(listOpen ? b : a).scrollHeight}px`;
+      const contentH = (listOpen ? b : a).scrollHeight;
+      if (!contentH) return;
+      let cap = Infinity;
+      if (panel) {
+        const maxPanelH = parseFloat(getComputedStyle(panel).maxHeight);
+        if (Number.isFinite(maxPanelH) && maxPanelH > 0) {
+          const chromeH = panel.offsetHeight - wrap.offsetHeight;
+          const availViewsH = Math.floor(maxPanelH - Math.max(0, chromeH));
+          if (availViewsH > 120) cap = availViewsH;
+        }
+      }
+      const capped = contentH > cap;
+      wrap.toggleAttribute("data-capped", capped);
+      wrap.style.height = `${capped ? cap : contentH}px`;
     };
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(a);
     ro.observe(b);
-    return () => ro.disconnect();
-  }, [listOpen, playlists, queueMode]);
+    window.addEventListener("resize", sync, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", sync);
+    };
+  }, [listOpen, playlists, queueMode, open, loadError]);
 
   const playItem = (item: QueueItem, all: boolean) => {
     const folder = playlists?.[item.playlistIdx]?.folder;
@@ -509,7 +535,7 @@ export default function MusicPlayer({ open, onDismiss }: MusicPlayerProps) {
         ? (playlists[queueMode]?.folder ?? t.none)
         : t.none;
 
-  usePanelFit(panelRef, viewsRef, Infinity, displayZoom, open);
+  usePanelFit(panelRef, viewsRef, 420, displayZoom, open);
 
   return (
     <div

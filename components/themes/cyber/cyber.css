@@ -270,11 +270,12 @@ html[data-look="cyber"] :is(.app-window, .sys-window, .control-panel, .notice-ba
 }
 
 /* ── Type ───────────────────────────────────────────── */
+html[data-look="cyber"],
 html[data-look="cyber"] :is(body, .app-root) {
-  --font-display: "Segoe UI", "Segoe UI Variable Display", system-ui, sans-serif;
-  --font-body: "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
-  --font-lang: "Segoe UI", system-ui, sans-serif;
-  --font-box-title: "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI", sans-serif;
+  --font-body: "Segoe UI", sans-serif;
+  --font-lang: "Segoe UI", sans-serif;
+  --font-box-title: "Segoe UI", sans-serif;
 }
 
 html[data-look="cyber"] :is(
@@ -331,11 +332,10 @@ html[data-look="cyber"] .app-body a.project-card:is(:hover, :focus-visible) h3 {
 }
 
 /* ── Unified Windows 7 Aero Glass Shell (Apps, System Windows, Panels & Dialogs) ── */
-html.windowed[data-look="cyber"] .app-window {
-  transition: none;
-}
 html.windowed[data-look="cyber"] .app-window,
-html[data-look="cyber"] :is(.sys-window, .control-panel, .notice-backdrop > .glass) {
+html[data-look="cyber"] .sys-window,
+html[data-look="cyber"] .control-panel,
+html[data-look="cyber"] .notice-backdrop > .glass {
   border: 1px solid var(--aero-edge);
   border-radius: 8px;
   background: var(--aero-frame);
@@ -343,6 +343,9 @@ html[data-look="cyber"] :is(.sys-window, .control-panel, .notice-backdrop > .gla
   backdrop-filter: var(--aero-blur);
   box-shadow: var(--app-shadow);
   backface-visibility: hidden;
+}
+html.windowed[data-look="cyber"] .app-window {
+  transition: none;
 }
 /* Unified recessed Windows 7 client foreground pane set inside every Aero Glass frame. */
 html[data-look="cyber"] :is(
@@ -909,6 +912,7 @@ html[data-look="cyber"] #music-player > .panel-head > .panel-head-actions > .pan
 /* Joined right-edge SMOD Close button (49x21), highlighted Aero red when panel is open,
    with slow Windows 7 DWM hover glow fade. */
 html[data-look="cyber"] .control-panel :is(.panel-close-btn, .player-close-btn) {
+  display: inline-flex;
   position: relative;
   isolation: isolate;
   width: 49px;
@@ -1609,7 +1613,7 @@ html[data-look="cyber"] .w7-start-prog {
   border-radius: 3px;
   background: transparent;
   color: var(--ink);
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 0.84rem;
   font-weight: 400;
   text-align: left;
@@ -1678,7 +1682,7 @@ html[data-look="cyber"] .w7-start-search-input {
   background: var(--w7-field);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.14);
   color: var(--ink);
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 0.8rem;
   outline: none;
 }
@@ -1783,7 +1787,7 @@ html[data-look="cyber"] .w7-start-place {
   background: transparent;
   color: var(--aero-title);
   text-shadow: var(--aero-title-glow);
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 400;
   text-align: left;
@@ -1844,7 +1848,7 @@ html[data-look="cyber"] .w7-start-power-more {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42);
   color: #ffffff;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.88), 0 0 6px rgb(0 0 0 / 0.55);
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 0.79rem;
   font-weight: 400;
   cursor: var(--w7-cur-hand);
@@ -1950,7 +1954,7 @@ html[data-look="cyber"] .w7-start-power-item {
   border-radius: 2px;
   background: none;
   color: var(--ink);
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 0.8rem;
   text-align: left;
   cursor: var(--w7-cur-hand);
@@ -2402,6 +2406,21 @@ html[data-look="cyber"] .custom-panel .cz-tabs {
   background: var(--w7-wmp-dock);
   box-shadow: 0 0 0 1px var(--aero-rim), inset 0 1px 0 rgb(255 255 255 / 0.24);
 }
+html.small[data-look="cyber"] .custom-panel .cz-tabs {
+  width: 100%;
+  max-width: none;
+  margin: 7px 0 0;
+  justify-content: space-between;
+}
+html.small[data-look="cyber"] .custom-panel .cz-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 9px 6px;
+}
+html.small[data-look="cyber"] .custom-panel .cz-tab--on {
+  flex: 1.8 1 auto;
+  padding-inline: 12px;
+}
 html[data-look="cyber"] .cz-tab {
   border-radius: 3px;
   color: var(--ink);
@@ -2462,13 +2481,14 @@ html[data-look="cyber"] .lite-switch:active:not(:disabled) {
 }
 html[data-look="cyber"] .lite-switch .knob,
 html[data-look="cyber"] .lite-switch[aria-checked="true"] .knob {
-  inset: 1px;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
   left: 1px;
   width: auto;
   height: auto;
   aspect-ratio: auto;
-  translate: none;
-  transform: none;
+  translate: 0 0;
   border: 0;
   border-radius: 0;
   background: var(--w7-check);
@@ -3469,7 +3489,6 @@ html.compact.windowed[data-look="cyber"] .statusbar .statusbar-track--open {
 html.compact:not(.windowed)[data-look="cyber"] {
   --wm-bar: linear-gradient(#5a5d63, #2b2d31 48%, #0b0c0e 52%, #16171a);
   --wm-bar-line: #000000;
-  --wm-hex: polygon(25% 3%, 75% 3%, 99% 50%, 75% 97%, 25% 97%, 1% 50%);
 }
 /* Flush WM 6.5 top and bottom bars trim --chrome-top/--chrome-bottom to their true height. */
 html.compact:not(.windowed)[data-look="cyber"]:has(.statusbar--top) {
@@ -3527,44 +3546,43 @@ html.compact:not(.windowed)[data-look="cyber"] .statusbar {
   backdrop-filter: none;
 }
 
-/* The honeycomb: three icons a row, every other row shifted half an icon. */
+/* Keep all 4 app icons in a single row with classic Windows 7 bare icons (no hexagon). */
 html.compact:not(.windowed)[data-look="cyber"] .desktop-icons {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0;
-  max-width: 380px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 6px;
+  max-width: 440px;
 }
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > * { grid-column-end: span 2; }
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 1) { grid-column-start: 1; }
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 2) { grid-column-start: 3; }
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 3) { grid-column-start: 5; }
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 4) { grid-column-start: 2; }
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n + 5) { grid-column-start: 4; }
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(6n) { grid-column-start: 6; }
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons > :nth-child(n + 4) { margin-top: -12px; }
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon { gap: 4px; padding: 10px 0 4px; border: 0; }
+html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon {
+  gap: 6px;
+  padding: 8px 4px 6px;
+}
 html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-tile {
-  width: 76px;
-  height: 66px;
-}
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  clip-path: var(--wm-hex);
-  background: rgb(255 255 255 / 0.07);
-  transition: background 0.15s;
-}
-html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon:is(:hover, :active, :focus-visible) .desktop-icon-tile::before {
-  background:
-    linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.05) 50%, transparent 51%),
-    radial-gradient(circle at 50% 70%, #5fb6ff, #1a62c8 70%, #0d3f8f);
+  width: 56px;
+  height: 56px;
 }
 html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-tile > .icn {
   width: 44px !important;
   height: 44px !important;
 }
 html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-label { font-size: 0.74rem; }
+
+/* Dock Aero panels cleanly against their respective flush mobile bar (never setting both top & bottom). */
+html.compact:not(.windowed)[data-look="cyber"] .app-root:has(.hubar--bottom) :is(#custom-panel, #launcher-panel) {
+  top: auto;
+  bottom: calc(var(--hubar-h, 54px) + 8px);
+}
+html.compact:not(.windowed)[data-look="cyber"] .app-root:has(.hubar--top) :is(#custom-panel, #launcher-panel) {
+  top: calc(var(--hubar-h, 54px) + 8px);
+  bottom: auto;
+}
+html.compact:not(.windowed)[data-look="cyber"] .app-root:has(.statusbar--top) :is(#control-panel, #music-player) {
+  top: calc(var(--statusbar-h) + 8px);
+  bottom: auto;
+}
+html.compact:not(.windowed)[data-look="cyber"] .app-root:has(.statusbar--bottom) :is(#control-panel, #music-player) {
+  top: auto;
+  bottom: calc(var(--statusbar-h) + 8px);
+}
 
 /* Mobile / tablet full-screen window area: solid WM 6.5 title row (with the bevel
    sized to the row itself rather than stretched over --app-bar-clear), symmetric
