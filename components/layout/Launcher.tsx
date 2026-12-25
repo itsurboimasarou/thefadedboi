@@ -57,7 +57,48 @@ export default function Launcher({
   const [query, setQuery] = useState("");
   const [powerMenuOpen, setPowerMenuOpen] = useState(false);
   const [shutdownPhase, setShutdownPhase] = useState<"idle" | "closing" | "off">("idle");
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fsSupported, setFsSupported] = useState(true);
   const shutdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitFullscreenEnabled?: boolean;
+    };
+    const root = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    setFsSupported(
+      !!((doc.fullscreenEnabled && root.requestFullscreen) || (doc.webkitFullscreenEnabled && root.webkitRequestFullscreen))
+    );
+    const sync = () => setFullscreen(!!(doc.fullscreenElement || doc.webkitFullscreenElement));
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
+    return () => {
+      document.removeEventListener("fullscreenchange", sync);
+      document.removeEventListener("webkitfullscreenchange", sync);
+    };
+  }, []);
+
+  const toggleFullscreen = () => {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const root = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      if (doc.exitFullscreen) void doc.exitFullscreen().catch(() => {});
+      else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+    } else {
+      if (root.requestFullscreen) void root.requestFullscreen().catch(() => {});
+      else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+    }
+    onClose();
+  };
 
   useEffect(() => () => {
     if (shutdownTimerRef.current) clearTimeout(shutdownTimerRef.current);
@@ -133,6 +174,15 @@ export default function Launcher({
       active: lite,
       plain: true,
       run: () => setLiteMode(!lite),
+    },
+    {
+      key: "fullscreen",
+      icon: fullscreen ? "exitFullscreen" : "fullscreen",
+      label: fullscreen ? t.exitFullScreen : t.fullScreen,
+      active: fullscreen,
+      disabled: !fsSupported,
+      plain: true,
+      run: toggleFullscreen,
     },
     {
       key: "desktop",
@@ -337,20 +387,12 @@ export default function Launcher({
           </div>
 
           <div className="w7-start-right">
-            <button
-              type="button"
-              className="w7-start-pfp"
-              aria-label={siteName}
-              onClick={() => {
-                onClose();
-                openSys("about");
-              }}
-            >
-              <span className="w7-start-pfp-avatar" aria-hidden="true">
+            <div className="w7-start-pfp" aria-hidden="true">
+              <span className="w7-start-pfp-avatar">
                 <Icon name="user" size={40} />
               </span>
-              <span className="w7-start-pfp-frame" aria-hidden="true" />
-            </button>
+              <span className="w7-start-pfp-frame" />
+            </div>
 
             <div className="w7-start-places">
               <button

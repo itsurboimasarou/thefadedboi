@@ -726,6 +726,8 @@ export const launcherUi: Localized<{
   lightMode: string;
   darkMode: string;
   liteMode: string;
+  fullScreen: string;
+  exitFullScreen: string;
   changelog: string;
   closeAll: string;
   showDesktop: string;
@@ -746,6 +748,8 @@ export const launcherUi: Localized<{
     lightMode: "Light",
     darkMode: "Dark",
     liteMode: "Lite mode",
+    fullScreen: "Full screen",
+    exitFullScreen: "Exit full screen",
     changelog: "Changelog",
     closeAll: "Close all",
     showDesktop: "Show desktop",
@@ -766,6 +770,8 @@ export const launcherUi: Localized<{
     lightMode: "Sáng",
     darkMode: "Tối",
     liteMode: "Chế độ Lite",
+    fullScreen: "Toàn màn hình",
+    exitFullScreen: "Thoát toàn màn hình",
     changelog: "Nhật ký thay đổi",
     closeAll: "Đóng tất cả",
     showDesktop: "Hiện màn hình chính",

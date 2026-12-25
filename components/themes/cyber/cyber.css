@@ -1821,7 +1821,8 @@ html[data-look="cyber"] .w7-start-pfp {
   padding: 0;
   border: 0;
   background: none;
-  cursor: var(--w7-cur-hand);
+  pointer-events: none;
+  user-select: none;
   flex: none;
 }
 html[data-look="cyber"]:not(.compact) .app-root:has(.hubar--bottom) #launcher-panel.w7-start .w7-start-pfp {
@@ -1846,19 +1847,6 @@ html[data-look="cyber"] .w7-start-pfp-frame {
   background: url("/themes/cyber/pfp-normal.png") center / 100% 100% no-repeat;
   pointer-events: none;
 }
-html[data-look="cyber"] .w7-start-pfp-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/themes/cyber/pfp-hover.png") center / 100% 100% no-repeat;
-  opacity: 0;
-  transition: opacity 0.34s ease-out;
-}
-html[data-look="cyber"] .w7-start-pfp:is(:hover, :focus-visible) .w7-start-pfp-frame::after {
-  opacity: 1;
-  transition: opacity 0.24s ease-out;
-}
-html[data-look="cyber"] .w7-start-pfp:focus-visible { outline: none; }
 
 html[data-look="cyber"] .w7-start-places {
   flex: 1 1 auto;
