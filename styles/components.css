@@ -1459,6 +1459,14 @@ span.perf { cursor: default; }
   font-size: 1.18rem;
   letter-spacing: -0.01em;
 }
+.perf-close-btn {
+  flex-shrink: 0;
+}
+.perf-close-btn:hover {
+  color: #fff;
+  border-color: var(--app-close);
+  background: var(--app-close);
+}
 
 /* Hero status card */
 .perf-hero {
@@ -2966,11 +2974,9 @@ html[data-theme="light"] .logo-option-swatch--default {
   padding: 5px 5px 5px 14px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
-  background: var(--chrome-bg);
-  -webkit-backdrop-filter: var(--chrome-blur);
-  backdrop-filter: var(--chrome-blur);
+  background: var(--hubar-solid, var(--bg));
   box-shadow: var(--shadow);
-  color: var(--ink);
+  color: var(--ink-solid, var(--ink));
   font-size: 0.85rem;
   animation: season-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

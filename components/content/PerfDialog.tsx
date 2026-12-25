@@ -99,6 +99,16 @@ export default function PerfDialog({ initialOpen = false }: { initialOpen?: bool
             <div className="perf-dialog-title">
               <h2>{t.title}</h2>
             </div>
+            <button
+              type="button"
+              className="panel-icon-btn perf-close-btn"
+              onClick={() => setOpen(false)}
+              aria-label={t.close}
+              data-tip={t.close}
+              autoFocus
+            >
+              <Icon name="close" size={16} />
+            </button>
           </header>
 
           <section className={`perf-hero perf--${status}`}>
@@ -251,8 +261,8 @@ export default function PerfDialog({ initialOpen = false }: { initialOpen?: bool
                 <span className="knob" aria-hidden="true" />
               </button>
             </label>
-            <div className="perf-actions">
-              {showUseLite && (
+            {showUseLite && (
+              <div className="perf-actions">
                 <button
                   type="button"
                   className="btn btn--small btn--ghost"
@@ -260,11 +270,8 @@ export default function PerfDialog({ initialOpen = false }: { initialOpen?: bool
                 >
                   {t.useLite}
                 </button>
-              )}
-              <button type="button" className="btn btn--small" onClick={() => setOpen(false)} autoFocus>
-                {t.close}
-              </button>
-            </div>
+              </div>
+            )}
           </footer>
         </div>
       </div>

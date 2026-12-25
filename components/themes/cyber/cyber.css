@@ -2199,6 +2199,11 @@ html[data-look="cyber"] :is(.gear-card, .spec-item summary, .motion-box, .season
   border-radius: 3px;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
+html[data-look="cyber"] .season-bulletin {
+  border-color: var(--w7-frame-line);
+  background: var(--w7-field);
+  color: var(--ink);
+}
 html[data-look="cyber"] .gear-card {
   border-color: var(--w7-rule);
   background: var(--app-solid);
@@ -3117,6 +3122,11 @@ html[data-look="cyber"] .perf-dialog-head h2 {
   font-size: 1.18rem;
   font-weight: 400;
   color: var(--w7-heading);
+}
+html[data-look="cyber"] .perf-close-btn:is(:hover, :focus-visible) {
+  border-color: #6d1f12;
+  background: var(--aero-shine), var(--aero-close-hot);
+  color: #ffffff;
 }
 html[data-look="cyber"] :is(.perf-hero, .perf-card) {
   border-radius: 3px;
