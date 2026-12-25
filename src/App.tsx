@@ -100,7 +100,7 @@ function AppShell() {
   useEffect(() => {
     const noop = () => {};
     const MENU_LIST_EXEMPT =
-      '[aria-haspopup], [aria-expanded="true"], [role="option"], [role="menuitem"], [role="menuitemcheckbox"], .set-option, .player-album-option, .year-option, .sys-more-item, .w7-start-power-item';
+      '[aria-haspopup], [aria-expanded="true"], [role="option"], [role="menuitem"], [role="menuitemcheckbox"], .set-option, .player-album-option, .year-option, .sys-more-item';
     const onTouchEnd = (e: PointerEvent) => {
       if (e.pointerType !== "touch") return;
       requestAnimationFrame(() => {
