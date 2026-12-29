@@ -322,7 +322,7 @@
     }
   }
 
-  :is(.gear-card, .spec-item summary, .cz-card, .set-select-btn, .chip, .contact-icon, .mode-switch, .gallery-pillbar, .theme-preview, .cz-tabs, .box-switch) {
+  :is(.gear-card, .spec-item summary, .cz-card, .set-select-btn, .chip, .contact-icon, .mode-switch, .gallery-pillbar, .gallery-timeline--edge, .theme-preview, .cz-tabs, .box-switch) {
     border: 2px solid var(--ink);
     background-color: var(--bg);
   }
@@ -353,13 +353,11 @@
     background: var(--bg);
     box-shadow: var(--shadow);
   }
-  .set-option:hover:not(:disabled),
-  .set-option:focus-visible:not(:disabled),
-  .set-option:active:not(:disabled) {
+  .set-option:not(.set-option--on):not(:disabled):is(:hover, :focus-visible, :active) {
     background: var(--ink);
     color: var(--bg);
   }
-  .set-option:is(:hover, :focus-visible, :active) .icn { color: inherit; }
+  .set-option:not(.set-option--on):is(:hover, :focus-visible, :active) .icn { color: inherit; }
 
   .btn {
     border: 2px solid var(--ink);

@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useDock } from "../controls/HuBarDock";
+import { useCompact } from "@/lib/functions/useHuBarFit";
 import { useLocalized } from "@/lib/i18n";
 import { galleryTimelineUi as ui } from "@/lib/ui-strings";
-import { appScroller, offsetWithin, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
+import { appScroller, isDocScroller, offsetWithin, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
 import { useAppOverlay } from "../layout/AppWindow";
 
 export interface TimelineMark { id: string; group: string; label: string }
 
 const READ_LINE = 0.35;
-const GAP = 28;
-const MIN_GAP = 12;
-const EDGE_MARGIN = 6;
+const GAP = 24;
+const MIN_GAP = 14;
+const EDGE_MARGIN = 8;
+const EDGE_INSET = 8;
 const LINGER = 1400;
 const DIM_AFTER = 700;
 const WHEEL_BOOST = 3;
 
-interface Place { mode: "gutter" | "edge"; side: "left" | "right"; x: number }
+interface Place { mode: "gutter" | "edge"; side: "left" | "right"; x: number; sb: number }
 
 interface Scrub { id: string; y: number }
 
@@ -28,6 +30,7 @@ interface GalleryTimelineProps {
 export default function GalleryTimeline({ marks, container }: GalleryTimelineProps) {
   const t = useLocalized(ui);
   const dock = useDock();
+  const compact = useCompact();
   const overlay = useAppOverlay();
   const [current, setCurrent] = useState(marks[0]?.id);
   const [place, setPlace] = useState<Place | null>(null);
@@ -37,6 +40,7 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
   const [mounted, setMounted] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLOListElement>(null);
+  const prevModeRef = useRef<Place["mode"] | null>(null);
   const hovered = useRef(false);
   const focused = useRef(false);
   const press = useRef<{ id?: string; moved: boolean } | null>(null);
@@ -69,8 +73,10 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
 
   useEffect(() => {
     if (!mounted || !overlay) return;
+    let live = true;
     let scrollRaf = 0;
     let placeRaf = 0;
+    const side: "left" | "right" = !compact && dock === "left" ? "right" : "left";
     const measureSection = () => {
       scrollRaf = 0;
       const scroller = appScroller(container.current);
@@ -89,16 +95,27 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
       const box = container.current?.getBoundingClientRect();
       const pane = overlay?.getBoundingClientRect();
       if (!box || !pane) return;
-      const side = document.querySelector(".hubar--left") ? "right" : "left";
-      const width = railRef.current?.offsetWidth ?? 0;
-      const room = side === "left" ? box.left - pane.left : pane.right - box.right;
+      const scroller = appScroller(container.current);
+      const sb = !isDocScroller(scroller)
+        ? Math.max(0, Math.round(pane.right - (scroller.getBoundingClientRect().left + scroller.clientWidth)))
+        : 0;
+      const measuredW = Math.ceil(railRef.current?.getBoundingClientRect().width ?? 0);
+      const width = measuredW > 0 ? measuredW : 40;
+      const room = side === "left" ? box.left - pane.left : pane.right - sb - box.right;
       const gap = Math.min(GAP, room - width - EDGE_MARGIN);
       const next: Place =
         gap >= MIN_GAP
-          ? { mode: "gutter", side, x: Math.round((side === "left" ? box.left - gap - width : box.right + gap) - pane.left) }
-          : { mode: "edge", side, x: 0 };
+          ? {
+              mode: "gutter",
+              side,
+              x: Math.round((side === "left" ? box.left - gap - width : box.right + gap) - pane.left),
+              sb,
+            }
+          : { mode: "edge", side, x: 0, sb };
+      if (prevModeRef.current === "gutter" && next.mode === "edge") wake();
+      prevModeRef.current = next.mode;
       setPlace((p) =>
-        p && p.mode === next.mode && p.side === next.side && p.x === next.x ? p : next
+        p && p.mode === next.mode && p.side === next.side && p.x === next.x && p.sb === next.sb ? p : next
       );
     };
     const onResize = () => {
@@ -115,18 +132,29 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
     };
     measurePlace();
     measureSection();
+    const settleRaf = requestAnimationFrame(onResize);
     const offScroll = onAppScroll(onScroll, () => container.current);
     window.addEventListener("resize", onResize);
+    const winEl = overlay.parentElement;
+    winEl?.addEventListener("transitionend", onResize);
     const ro = new ResizeObserver(onResize);
     if (container.current) ro.observe(container.current);
+    ro.observe(overlay);
+    if (railRef.current) ro.observe(railRef.current);
+    document.fonts?.ready.then(() => {
+      if (live) onResize();
+    });
     return () => {
+      live = false;
+      cancelAnimationFrame(settleRaf);
       cancelAnimationFrame(scrollRaf);
       cancelAnimationFrame(placeRaf);
       offScroll();
       ro.disconnect();
+      winEl?.removeEventListener("transitionend", onResize);
       window.removeEventListener("resize", onResize);
     };
-  }, [marks, mounted, dock, overlay]);
+  }, [marks, mounted, dock, compact, overlay]);
 
   useEffect(() => () => {
     clearTimeout(sleepTimer.current);
@@ -171,7 +199,7 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
     };
     nav.addEventListener("wheel", onWheel, { passive: false });
     return () => nav.removeEventListener("wheel", onWheel);
-  }, [mounted]);
+  }, [mounted, overlay]);
 
   useEffect(() => {
     const rail = railRef.current;
@@ -202,7 +230,15 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
         edge && !awake ? " gallery-timeline--asleep" : ""
       }`}
       data-side={place?.side ?? "left"}
-      style={place ? (edge ? undefined : { left: place.x }) : { visibility: "hidden" }}
+      style={
+        place
+          ? edge
+            ? place.side === "right" && place.sb > 0
+              ? { right: place.sb + EDGE_INSET }
+              : undefined
+            : { left: place.x }
+          : { visibility: "hidden" }
+      }
       aria-label={t.timeline}
       onPointerEnter={() => { hovered.current = true; use(); }}
       onPointerLeave={() => { hovered.current = false; use(); }}

@@ -399,7 +399,7 @@ html.compact body:has(.gallery-page) {
   z-index: 20;
   user-select: none;
   -webkit-user-select: none;
-  opacity: 0.45;
+  opacity: 0.56;
   transition: opacity 0.24s ease;
 }
 
@@ -416,8 +416,8 @@ html.compact body:has(.gallery-page) {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 16px;
-  max-height: 64vh;
+  gap: 12px;
+  max-height: 62vh;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -432,28 +432,35 @@ html.compact body:has(.gallery-page) {
 }
 
 .gallery-timeline-label {
-  padding: 3px 0;
+  padding: 2px 0 4px;
   border: none;
   background: none;
   cursor: pointer;
   font-family: var(--font-display, system-ui, sans-serif);
-  font-size: 0.875rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--ink-dim);
   transition: color 0.18s ease;
 }
 
-.gallery-timeline-label:hover,
-.gallery-timeline-label--on {
+.gallery-timeline-label--on,
+.gallery-timeline-label:active {
   color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gallery-timeline-label:hover {
+    color: var(--accent);
+  }
 }
 
 /* The tick is drawn by ::before so the button itself stays an easy target. */
 .gallery-timeline-tick {
   position: relative;
-  width: 36px;
-  height: 16px;
+  width: 30px;
+  height: 14px;
   padding: 0;
   border: none;
   background: none;
@@ -465,104 +472,108 @@ html.compact body:has(.gallery-page) {
   position: absolute;
   top: 50%;
   right: 0;
-  width: 14px;
-  height: 3px;
-  margin-top: -1.5px;
+  width: 12px;
+  height: 2.5px;
+  margin-top: -1.25px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 34%, transparent);
-  transition: width 0.18s ease, background 0.18s ease;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  transition: width 0.18s ease, height 0.18s ease, margin-top 0.18s ease, background 0.18s ease;
 }
 
-.gallery-timeline-tick:hover::before {
-  width: 24px;
-  background: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .gallery-timeline-tick:hover::before {
+    width: 20px;
+    background: color-mix(in srgb, var(--ink) 74%, transparent);
+  }
 }
 
 .gallery-timeline-tick--on::before {
-  width: 32px;
+  width: 26px;
+  height: 3px;
+  margin-top: -1.5px;
   background: var(--accent);
 }
 
 :is(.gallery-timeline-label, .gallery-timeline-tick):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .gallery-timeline[data-side="right"] .gallery-timeline-rail { align-items: flex-start; }
 .gallery-timeline[data-side="right"] .gallery-timeline-tick::before { right: auto; left: 0; }
 
 .gallery-timeline--edge {
-  left: 0;
-  padding: 18px 14px 18px 12px;
-  --ink: #ffffff;
-  --ink-dim: rgba(255, 255, 255, 0.82);
+  left: 8px;
+  right: auto;
+  padding: 12px 10px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.34), 0 1px 3px rgb(0 0 0 / 0.18);
+  opacity: 0.92;
   transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
 }
+:root[data-theme="light"] .gallery-timeline--edge {
+  border-color: color-mix(in srgb, var(--ink) 11%, transparent);
+  background: color-mix(in srgb, var(--bg) 88%, #ffffff);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.12), 0 1px 3px rgb(15 23 42 / 0.06);
+}
+html.lite-mode .gallery-timeline--edge {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.gallery-timeline--edge .gallery-timeline-rail { align-items: flex-start; }
+.gallery-timeline--edge .gallery-timeline-tick::before { right: auto; left: 0; }
 
 .gallery-timeline--edge[data-side="right"] {
   left: auto;
-  right: 0;
-  padding: 18px 12px 18px 14px;
+  right: 8px;
 }
+.gallery-timeline--edge[data-side="right"] .gallery-timeline-rail { align-items: flex-end; }
+.gallery-timeline--edge[data-side="right"] .gallery-timeline-tick::before { left: auto; right: 0; }
 
-.gallery-timeline--edge::before {
-  content: "";
-  position: absolute;
-  inset: -28px -24px -28px 0;
-  z-index: -1;
-  background: radial-gradient(
-    ellipse 100% 50% at left center,
-    rgba(0, 0, 0, 0.8) 0%,
-    rgba(0, 0, 0, 0.6) 45%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
-.gallery-timeline--edge[data-side="right"]::before {
-  inset: -28px 0 -28px -24px;
-  background: radial-gradient(
-    ellipse 100% 50% at right center,
-    rgba(0, 0, 0, 0.8) 0%,
-    rgba(0, 0, 0, 0.6) 45%,
-    transparent 100%
-  );
-}
-
-.gallery-timeline--edge .gallery-timeline-tick { height: 20px; }
+.gallery-timeline--edge .gallery-timeline-tick { height: 17px; }
 
 /* The stop under a dragging pointer, called out beside it the way a
    launcher's alphabet strip shows the letter. */
 .gallery-timeline-bubble {
   position: absolute;
-  left: calc(100% + 14px);
+  left: calc(100% + 10px);
   translate: 0 -50%;
-  padding: 7px 14px;
+  padding: 6px 13px;
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-contrast);
   font-family: var(--font-display, system-ui, sans-serif);
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.28);
   pointer-events: none;
+}
+:root[data-theme="light"] .gallery-timeline-bubble {
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.16);
 }
 
 .gallery-timeline[data-side="right"] .gallery-timeline-bubble {
   left: auto;
-  right: calc(100% + 14px);
+  right: calc(100% + 10px);
 }
 
 .gallery-timeline--asleep {
-  translate: -110% -50%;
+  translate: calc(-100% - 16px) -50%;
   opacity: 0;
   pointer-events: none;
 }
 
 .gallery-timeline--asleep[data-side="right"] {
-  translate: 110% -50%;
+  translate: calc(100% + 16px) -50%;
 }
 
 .album-divider {

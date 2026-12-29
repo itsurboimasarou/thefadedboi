@@ -224,9 +224,9 @@
   transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
 @media (hover: hover) and (pointer: fine) {
-  .shape-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  .shape-toggle:not(.shape-toggle--on):not(:disabled):hover { color: var(--accent); border-color: var(--accent); }
 }
-.shape-toggle:active:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.shape-toggle:not(.shape-toggle--on):not(:disabled):active { color: var(--accent); border-color: var(--accent); }
 .shape-toggle--text {
   font: inherit;
   font-size: 0.74rem;
@@ -2456,13 +2456,14 @@ html.accent-bg:not([data-accent-bg-style="linear"]) .grad-preview {
   text-align: left;
   cursor: pointer;
 }
-.set-option:hover:not(:disabled),
-.set-option:focus-visible:not(:disabled),
-.set-option:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 9%, transparent); }
-.set-option--on,
-.set-option--on:hover,
-.set-option--on:focus-visible,
-.set-option--on:active { background: var(--accent); color: var(--accent-contrast); }
+.set-option:not(.set-option--on):not(:disabled):is(:hover, :focus-visible, :active) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.set-option.set-option--on,
+.set-option.set-option--on:is(:hover, :focus-visible, :active) {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
 .set-option .icn { color: var(--accent); flex-shrink: 0; }
 .set-option .set-option-trailing { margin-left: auto; }
 .set-option--on .icn { color: inherit; }

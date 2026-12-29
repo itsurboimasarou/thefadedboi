@@ -3049,6 +3049,25 @@ html[data-look="cyber"] .gallery-pillbar {
   backdrop-filter: var(--aero-blur);
   box-shadow: inset 0 0 0 1px var(--aero-rim), 0 8px 24px rgb(0 0 0 / 0.35);
 }
+html[data-look="cyber"] .gallery-timeline--edge {
+  border-radius: 6px;
+  border-color: var(--aero-edge);
+  background: var(--aero-sheen), color-mix(in srgb, var(--aero-glass) 68%, transparent);
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+  box-shadow: inset 0 0 0 1px var(--aero-rim), 0 6px 18px rgb(0 0 0 / 0.3);
+}
+html[data-look="cyber"]:is([data-motion-level="basic"], [data-motion-level="off"], .lite-mode) .gallery-timeline--edge {
+  background: var(--w7-basic-taskbar);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-look="cyber"] .gallery-timeline-bubble {
+  border-radius: 3px;
+  border: 1px solid var(--aero-edge);
+  background: var(--aero-shine), var(--accent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 4px 12px rgb(0 0 0 / 0.32);
+}
 html[data-look="cyber"] .gallery-pillbar-scroll { border-radius: 6px 0 0 6px; }
 html[data-look="cyber"] :is(.gallery-pill, .mode-switch-side) {
   border-color: transparent;
