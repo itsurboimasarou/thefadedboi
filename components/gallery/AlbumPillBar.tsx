@@ -58,7 +58,7 @@ export default function AlbumPillBar({
     return () => window.removeEventListener("control-panel-state", onPanel);
   }, []);
   const dock = useDock();
-  const barAtBottom = dock === "bottom";
+  const barAtBottom = compact || dock === "bottom";
   const hidden = barAtBottom && (scrolledAway || (panelOpen && compact));
   const { ref: chipScrollRef, overflow } = useHorizontalScroller([chips]);
 

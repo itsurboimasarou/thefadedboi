@@ -5,7 +5,6 @@ import Marquee from "../ui/Marquee";
 import StatusBadge from "../widgets/StatusBadge";
 import StatusClock from "../widgets/StatusClock";
 import PerfIndicator from "../widgets/PerfIndicator";
-import { useDock } from "../controls/HuBarDock";
 import { useCompact } from "@/lib/functions/useHuBarFit";
 import { appScroller } from "@/lib/functions/appScroller";
 import { useMusicPlayback } from "@/lib/musicState";
@@ -21,13 +20,12 @@ const PULL_TRAVEL = 56;
 export default function StatusBar() {
   const t = useLocalized(ui);
   const compact = useCompact();
-  const dock = useDock();
   const { nowPlaying } = useMusicPlayback();
   const ct = useLocalized(controlPanelUi);
   const view = usePanelView();
   const playerOpen = view === "player";
   const controlsOpen = view === "controls";
-  const edge = dock === "bottom" ? "top" : "bottom";
+  const edge = "top";
   const pathname = useActiveApp();
   const [solid, setSolid] = useState(false);
   useEffect(() => {

@@ -1,5 +1,4 @@
 import Icon from "../ui/Icons";
-import { useCompact } from "@/lib/functions/useHuBarFit";
 import { useLocalized } from "@/lib/i18n";
 import { dockUi as ui } from "@/lib/ui-strings";
 import { createSetting } from "@/lib/setting";
@@ -29,8 +28,6 @@ const icons: Record<Dock, string> = {
 export default function DockControl() {
   const t = useLocalized(ui);
   const dock = useDock();
-  const compact = useCompact();
-  const visible = DOCKS.filter((d) => !(compact && (d === "left" || d === "right")));
   const labels: Record<Dock, string> = {
     top: t.top,
     bottom: t.bottom,
@@ -40,7 +37,7 @@ export default function DockControl() {
 
   return (
     <div className="dock-control" role="group" aria-label={t.position}>
-      {visible.map((d) => (
+      {DOCKS.map((d) => (
         <span key={d} className="dock-control-item">
           <button
             type="button"

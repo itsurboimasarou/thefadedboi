@@ -394,15 +394,17 @@ export default function ControlPanel({ changelog }: { changelog: string }) {
               </div>
             )}
 
-            <div className="glance-row--dock">
-              <dt>
-                <Icon name="target" size={15} />
-                {compact ? t.navbarPosition : t.huBarPosition}
-              </dt>
-              <dd className="dd-row">
-                <DockControl />
-              </dd>
-            </div>
+            {!compact && (
+              <div className="glance-row--dock">
+                <dt>
+                  <Icon name="target" size={15} />
+                  {t.huBarPosition}
+                </dt>
+                <dd className="dd-row">
+                  <DockControl />
+                </dd>
+              </div>
+            )}
 
             <div className="glance-row--align">
               <dt>

@@ -39,7 +39,7 @@ export default function HuBar({ split = false }: { split?: boolean }) {
   const navAlign = useNavAlign();
   const shape = useShape();
   const compact = useCompact();
-  const effectiveDock = compact ? (dock === "bottom" ? "bottom" : "top") : dock;
+  const effectiveDock = compact ? "bottom" : dock;
 
   const vertical = effectiveDock === "left" || effectiveDock === "right";
 
