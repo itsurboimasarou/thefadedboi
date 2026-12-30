@@ -60,9 +60,11 @@ interface ThumbState {
 }
 
 const MAX_RETRIES = 4;
-const RETRY_DELAYS_MS = [1000, 2000, 3500, 5500];
-const STALL_MS = 15_000;
-const MAX_WARMED = 24;
+const RETRY_DELAYS_MS = [1200, 2500, 4500, 7000];
+const MAX_INFLIGHT = 3;
+const STALL_MS = 16_000;
+const WARM_DELAY_MS = 220;
+const MAX_WARMED = 12;
 const NOTHING_SEEN: ReadonlyMap<string, number> = new Map();
 
 interface GridItem {
@@ -107,6 +109,8 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
   const [leaving, setLeaving] = useState(false);
   const warmed = useRef<{ key: string; img: HTMLImageElement }[]>([]);
   const warmedSrcs = useRef<Set<string>>(new Set());
+  const warmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const warmingNow = useRef(false);
   const [thumbs, setThumbs] = useState<Record<string, ThumbState>>({});
   const thumbsRef = useRef<Record<string, ThumbState>>({});
   thumbsRef.current = thumbs;
@@ -118,8 +122,7 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
   const tileEls = useRef<Map<string, HTMLImageElement>>(new Map());
   const buttonEls = useRef<Map<string, HTMLButtonElement>>(new Map());
   const visibleSet = useRef<Set<string>>(new Set());
-  const activeThumb = useRef<string | null>(null);
-  const stallTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeThumbs = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const settled = useRef<WeakSet<HTMLImageElement>>(new WeakSet());
   const [downloadBlocked, setDownloadBlocked] = useState(false);
   const retryTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
@@ -221,11 +224,29 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
   const itemsRef = useRef<GridItem[]>(items);
   itemsRef.current = items;
 
-  const clearStall = useCallback(() => {
-    if (stallTimer.current !== null) {
-      clearTimeout(stallTimer.current);
-      stallTimer.current = null;
+  const clearWarmTimer = useCallback(() => {
+    if (warmTimer.current !== null) {
+      clearTimeout(warmTimer.current);
+      warmTimer.current = null;
     }
+  }, []);
+
+  const clearWarmed = useCallback(() => {
+    clearWarmTimer();
+    warmingNow.current = false;
+    warmed.current.forEach(({ img }) => {
+      img.onload = null;
+      img.onerror = null;
+      img.srcset = "";
+      img.src = "";
+    });
+    warmed.current = [];
+    warmedSrcs.current.clear();
+  }, [clearWarmTimer]);
+
+  const clearActive = useCallback(() => {
+    activeThumbs.current.forEach((timer) => clearTimeout(timer));
+    activeThumbs.current.clear();
   }, []);
 
   const unlockThumb = useCallback((src: string) => {
@@ -236,57 +257,93 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
     setUnlocked(next);
   }, []);
 
+  const revokeThumb = useCallback((src: string) => {
+    const timer = activeThumbs.current.get(src);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      activeThumbs.current.delete(src);
+    }
+    const imgEl = tileEls.current.get(src);
+    if (imgEl && !thumbsRef.current[src]?.ready) {
+      settled.current.add(imgEl);
+      imgEl.onload = null;
+      imgEl.onerror = null;
+      imgEl.srcset = "";
+      imgEl.src = "";
+    }
+    if (unlockedRef.current.has(src) && !thumbsRef.current[src]?.ready) {
+      const next = new Set(unlockedRef.current);
+      next.delete(src);
+      unlockedRef.current = next;
+      setUnlocked(next);
+    }
+  }, []);
+
+  const pumpQueueRef = useRef<() => void>(() => {});
+
+  const releaseActive = useCallback((src: string) => {
+    const timer = activeThumbs.current.get(src);
+    if (timer === undefined) return;
+    clearTimeout(timer);
+    activeThumbs.current.delete(src);
+    pumpQueueRef.current();
+  }, []);
+
+  const onThumbError = useCallback(
+    (src: string, isTile = true) => {
+      const tries = thumbsRef.current[src]?.tries ?? 0;
+      if (isTile) revokeThumb(src);
+      if (tries >= MAX_RETRIES) {
+        patch(src, { dead: true });
+        if (isTile) pumpQueueRef.current();
+        return;
+      }
+      const prevTimer = retryTimers.current.get(src);
+      if (prevTimer) clearTimeout(prevTimer);
+      const delay = RETRY_DELAYS_MS[tries] ?? 7000;
+      const timer = setTimeout(() => {
+        retryTimers.current.delete(src);
+        patch(src, { tries: tries + 1, dead: false });
+        if (isTile) pumpQueueRef.current();
+      }, delay);
+      retryTimers.current.set(src, timer);
+      if (isTile) pumpQueueRef.current();
+    },
+    [patch, revokeThumb]
+  );
+
   const pumpQueue = useCallback(() => {
     if (leavingRef.current || lightboxOpenRef.current) return;
-    if (activeThumb.current !== null) return;
+    if (activeThumbs.current.size >= MAX_INFLIGHT) return;
 
     const list = itemsRef.current;
     const stateMap = thumbsRef.current;
-    const seenMap = seenRef.current;
     const vis = visibleSet.current;
     const hasIO = typeof IntersectionObserver !== "undefined";
 
     const isPending = (src: string) => {
       const st = stateMap[src];
       if (st?.ready || st?.dead) return false;
-      if (seenMap.has(src) && !st?.tries) return false;
+      if (activeThumbs.current.has(src)) return false;
       if (unlockedRef.current.has(src)) return false;
       if (retryTimers.current.has(src)) return false;
       return true;
     };
 
-    let nextSrc: string | null = null;
-    for (let i = 0; i < list.length; i++) {
+    for (let i = 0; i < list.length && activeThumbs.current.size < MAX_INFLIGHT; i++) {
       const src = list[i].thumb;
-      if ((!hasIO || vis.has(src)) && isPending(src)) {
-        nextSrc = src;
-        break;
-      }
+      if ((hasIO && !vis.has(src)) || !isPending(src)) continue;
+      const loadingSrc = src;
+      const timer = setTimeout(() => {
+        if (!activeThumbs.current.has(loadingSrc)) return;
+        onThumbError(loadingSrc, true);
+      }, STALL_MS);
+      activeThumbs.current.set(loadingSrc, timer);
+      unlockThumb(loadingSrc);
     }
+  }, [onThumbError, unlockThumb]);
 
-    if (!nextSrc) return;
-    activeThumb.current = nextSrc;
-    unlockThumb(nextSrc);
-    clearStall();
-    const loadingSrc = nextSrc;
-    stallTimer.current = setTimeout(() => {
-      if (activeThumb.current === loadingSrc) {
-        activeThumb.current = null;
-        stallTimer.current = null;
-        pumpQueue();
-      }
-    }, STALL_MS);
-  }, [clearStall, unlockThumb]);
-
-  const releaseActive = useCallback(
-    (src: string) => {
-      if (activeThumb.current !== src) return;
-      activeThumb.current = null;
-      clearStall();
-      pumpQueue();
-    },
-    [clearStall, pumpQueue]
-  );
+  pumpQueueRef.current = pumpQueue;
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") {
@@ -304,13 +361,16 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
               visibleSet.current.add(src);
               changed = true;
             }
-          } else {
-            visibleSet.current.delete(src);
+          } else if (visibleSet.current.delete(src)) {
+            if (activeThumbs.current.has(src) && !thumbsRef.current[src]?.ready) {
+              revokeThumb(src);
+              changed = true;
+            }
           }
         }
         if (changed) pumpQueue();
       },
-      { rootMargin: "320px 0px" }
+      { rootMargin: "200px 0px" }
     );
     observerRef.current = io;
     buttonEls.current.forEach((el) => io.observe(el));
@@ -320,44 +380,25 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
       observerRef.current = null;
       visibleSet.current.clear();
     };
-  }, [items, pumpQueue]);
+  }, [items, pumpQueue, revokeThumb]);
 
   useEffect(() => {
-    activeThumb.current = null;
-    clearStall();
+    clearActive();
+    clearWarmed();
+    retryTimers.current.forEach(clearTimeout);
+    retryTimers.current.clear();
+    const keptReady = new Set<string>();
+    for (const src of unlockedRef.current) {
+      if (thumbsRef.current[src]?.ready) keptReady.add(src);
+    }
+    unlockedRef.current = keptReady;
+    setUnlocked(keptReady);
     pumpQueue();
-  }, [items, clearStall, pumpQueue]);
+  }, [items, clearActive, clearWarmed, pumpQueue]);
 
   useEffect(() => {
     if (index === null) pumpQueue();
   }, [index, pumpQueue]);
-
-  const onThumbError = useCallback(
-    (src: string, isTile = true) => {
-      const tries = thumbsRef.current[src]?.tries ?? 0;
-      if (isTile) releaseActive(src);
-      if (tries >= MAX_RETRIES) {
-        patch(src, { dead: true });
-        return;
-      }
-      const prevTimer = retryTimers.current.get(src);
-      if (prevTimer) clearTimeout(prevTimer);
-      const delay = RETRY_DELAYS_MS[tries] ?? 5000;
-      const timer = setTimeout(() => {
-        retryTimers.current.delete(src);
-        if (isTile && unlockedRef.current.has(src)) {
-          const next = new Set(unlockedRef.current);
-          next.delete(src);
-          unlockedRef.current = next;
-          setUnlocked(next);
-        }
-        patch(src, { tries: tries + 1, dead: false });
-        if (isTile) pumpQueue();
-      }, delay);
-      retryTimers.current.set(src, timer);
-    },
-    [pumpQueue, releaseActive]
-  );
 
   const retryTile = useCallback(
     (src: string) => {
@@ -395,10 +436,11 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
   }, [pumpQueue, retryTile]);
 
   useEffect(() => () => {
-    clearStall();
+    clearActive();
+    clearWarmed();
     retryTimers.current.forEach(clearTimeout);
     retryTimers.current.clear();
-  }, [clearStall]);
+  }, [clearActive, clearWarmed]);
 
   const onThumbLoad = useCallback(
     (src: string, el: HTMLImageElement) => {
@@ -437,12 +479,10 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
   const tileState = (img: GridItem) => {
     const state = thumbs[img.thumb];
     const kept = seen.get(img.thumb);
-    const shouldLoad =
-      !state?.dead &&
-      (unlocked.has(img.thumb) || !!state?.ready || (kept !== undefined && !state?.tries));
+    const shouldLoad = !state?.dead && (unlocked.has(img.thumb) || !!state?.ready);
     return {
       loaded: !!state?.ready,
-      ready: state?.ready ?? (kept !== undefined && !state?.tries && !state?.gen),
+      ready: !!state?.ready,
       dead: !!state?.dead,
       tries: state?.tries ?? 0,
       gen: state?.gen ?? 0,
@@ -452,10 +492,26 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
   };
 
   const warm = (item: GridItem) => {
-    if (leaving || warmedSrcs.current.has(item.full)) return;
+    if (
+      leavingRef.current ||
+      lightboxOpenRef.current ||
+      warmingNow.current ||
+      activeThumbs.current.size > 0 ||
+      warmedSrcs.current.has(item.full)
+    ) {
+      return;
+    }
     warmedSrcs.current.add(item.full);
+    warmingNow.current = true;
     const i = new window.Image();
     i.decoding = "async";
+    const done = () => {
+      warmingNow.current = false;
+      i.onload = null;
+      i.onerror = null;
+    };
+    i.onload = done;
+    i.onerror = done;
     const view = viewProps(item);
     if (view.srcSet) {
       i.sizes = view.sizes;
@@ -467,10 +523,20 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
       const dropped = warmed.current.shift();
       if (dropped) {
         warmedSrcs.current.delete(dropped.key);
+        dropped.img.onload = null;
+        dropped.img.onerror = null;
         dropped.img.srcset = "";
         dropped.img.src = "";
       }
     }
+  };
+
+  const scheduleWarm = (item: GridItem) => {
+    clearWarmTimer();
+    warmTimer.current = setTimeout(() => {
+      warmTimer.current = null;
+      warm(item);
+    }, WARM_DELAY_MS);
   };
 
   useEffect(() => {
@@ -649,8 +715,8 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
               type="button"
               className="album-thumb"
               style={{ "--ratio": ratio ?? 1 } as CSSProperties}
-              onMouseEnter={() => { if (loaded) warm(img); }}
-              onTouchStart={() => { if (loaded) warm(img); }}
+              onMouseEnter={() => { if (loaded) scheduleWarm(img); }}
+              onMouseLeave={clearWarmTimer}
               onClick={() => (dead ? retryTile(img.thumb) : setIndex(i))}
               aria-label={t.viewPhotoAria(i + 1, title)}
             >
@@ -671,8 +737,16 @@ export default function AlbumGrid({ images, title, sections, download = true }: 
                   decoding="async"
                   loading="eager"
                   fetchPriority={i < EAGER_TILES ? "high" : "auto"}
-                  onLoad={(e) => onThumbLoad(img.thumb, e.currentTarget)}
-                  onError={() => onThumbError(img.thumb, true)}
+                  onLoad={(e) => {
+                    if (settled.current.has(e.currentTarget)) return;
+                    settled.current.add(e.currentTarget);
+                    onThumbLoad(img.thumb, e.currentTarget);
+                  }}
+                  onError={(e) => {
+                    if (settled.current.has(e.currentTarget)) return;
+                    settled.current.add(e.currentTarget);
+                    onThumbError(img.thumb, true);
+                  }}
                   style={{ opacity: ready ? 1 : 0 }}
                 />
               )}
