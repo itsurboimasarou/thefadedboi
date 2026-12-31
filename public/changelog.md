@@ -2,23 +2,26 @@
 
 All notable changes to this site are documented here.
 
-## platform-3
+## platform-3/3v
 
-### Season-1 (Hiyuki)
+### Season 2 (Ashley / Cinderella)
+- Introducing all new UI/UX with WindowsManager & application system + more animations!
+- Merged to Vite from Next
+- Switched-up to Preact (11) & Hono
+- Brand new themes: Space (base, refreshed from Moon), Cyber & Bloom. 
+- Brand new Setup wizard for newcomers!
+- Security updates & performance improvements
+- Codebase streamlining & more loading optimizations
 
-#### S1.2 (12/06/2026)
+### Season 1 (Hiyuki)
 - Fixed light bulbs decorations covered by status bar (mobile view)
 - Fixed abnormally text on changelog platform switcher (mobile view)
 - Added Fireworks
-
-#### S1.1 (12/01/2026)
 - Switched to downscaled GIFs
 - Fixed duplicate loading icons (seasonal themes)
-- Emergency theme visual fixes
+- Theme visual fixes
 - Added Xmas elements
-- [update-1] Logo file naming fixes & content warp fixes (for boxes & dialogs contents)
-
-#### S1.0 (11/30/2026)
+- Logo file naming fixes & content warp fixes (for boxes & dialogs contents)
 - Introducing Dual Blocks - now the default layout, with animated left/right positions
 - Introducing Customization panel with Looks & Themes choices
 - Introducing Luminated - light patterns & effects that follow your cursor
