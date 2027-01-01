@@ -316,8 +316,19 @@ export default function AppWindow({
     const doc = document as ViewTransitionDoc;
     const isAero = document.documentElement.dataset.windowMotion === "aero";
     if (!win || calm() || isAero || !doc.startViewTransition) return update();
+    const hubar = document.querySelector<HTMLElement>(".hubar");
+    const statusbar = document.querySelector<HTMLElement>(".statusbar");
     win.style.viewTransitionName = "app-window";
-    doc.startViewTransition(update)?.finished.finally(() => (win.style.viewTransitionName = ""));
+    if (hubar) hubar.style.viewTransitionName = "app-hubar";
+    if (statusbar) statusbar.style.viewTransitionName = "app-statusbar";
+    const clear = () => {
+      win.style.viewTransitionName = "";
+      if (hubar) hubar.style.viewTransitionName = "";
+      if (statusbar) statusbar.style.viewTransitionName = "";
+    };
+    const vt = doc.startViewTransition(update);
+    if (vt) vt.finished.finally(clear);
+    else clear();
   };
 
   const onBarDoubleClick = (e: MouseEvent) => {

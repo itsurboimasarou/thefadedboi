@@ -2134,7 +2134,9 @@ html.compact:not(.windowed)[data-look="cyber"] .desktop-icon:hover {
   background: none;
 }
 /* Windows 7 leaves a desktop icon where it is while its program runs. */
-html[data-look="cyber"] .desktop-icon--out { visibility: visible; }
+html[data-look="cyber"] .desktop-icon--out { visibility: visible; pointer-events: auto; }
+html[data-look="cyber"] .desktop-icon--out > .desktop-icon-tile { visibility: visible; }
+html[data-look="cyber"] .desktop-icon--out > .desktop-icon-label { opacity: 1; }
 /* High-contrast luminous Aero dash/dot under running desktop icons (clearly visible
    over the blue Windows 7 wallpaper in both Light and Dark mode). */
 html[data-look="cyber"] .desktop-icon:is([data-running], [aria-pressed="true"]) .desktop-icon-tile::after {

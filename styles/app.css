@@ -813,6 +813,15 @@ html.windowed .app-body {
   outline-offset: -2px;
 }
 
+:root:not([data-look="cyber"]) :is(.desktop-icon, .launcher-app) {
+  pointer-events: none;
+  cursor: default;
+}
+:root:not([data-look="cyber"]) :is(.desktop-icon:not(.desktop-icon--out), .launcher-app:not(:disabled)) > .desktop-icon-tile {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
 .desktop-icon-tile {
   position: relative;
   display: grid;

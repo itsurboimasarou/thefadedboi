@@ -238,6 +238,25 @@ function ghostOf(icon: IconSnap, origin: string): { ghost: HTMLElement; glyph: H
 }
 
 const desktopEl = () => document.querySelector<HTMLElement>(".desktop");
+const labelOf = (icon: IconSnap | null | undefined) =>
+  icon && icon.holder !== icon.el ? icon.holder.querySelector<HTMLElement>(".desktop-icon-label") : null;
+const labelAnims = new WeakMap<HTMLElement, Animation>();
+
+function fadeLabelIn(icon: IconSnap | null | undefined, delay: number, duration: number) {
+  const label = labelOf(icon);
+  if (!label) return;
+  labelAnims.get(label)?.cancel();
+  const anim = label.animate([{ opacity: 0 }, { opacity: 1 }], {
+    delay,
+    duration,
+    easing: "ease-out",
+    fill: "backwards",
+  });
+  labelAnims.set(label, anim);
+  anim.finished.finally(() => {
+    if (labelAnims.get(label) === anim) labelAnims.delete(label);
+  }).catch(() => {});
+}
 
 const spread = (frames: Keyframe[]) => {
   const n = Math.max(1, frames.length - 1);
@@ -422,6 +441,16 @@ function desktopOpenParts(level: MotionLevel, full: boolean): Part[] {
 
 function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boolean): { parts: Part[]; ghost: HTMLElement } {
   const desktop = desktopOpenParts(level, full);
+  const label = labelOf(icon);
+  if (label) {
+    labelAnims.get(label)?.cancel();
+    labelAnims.delete(label);
+  }
+  const labelPart: Part = [
+    label,
+    [{ opacity: 1 }, { opacity: 0 }],
+    { duration: level === "basic" ? 160 : 190, easing: "ease-out" },
+  ];
   if (level === "fluid" || level === "balanced") {
     const ps = level === "fluid" ? OPEN_CURVE : BALANCED_OPEN_CURVE;
     const ms = level === "fluid" ? OPEN_MS : BALANCED_OPEN_MS;
@@ -432,6 +461,7 @@ function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boole
       parts: [
         [ghost, spread(ghostFrames(g, icon, ps, (_, p) => 1 - ramp(p, 0.08, 0.42))), t],
         [glyph, spread(glyphFrames(g, icon, ps)), t],
+        labelPart,
         ...desktop,
       ],
     };
@@ -449,6 +479,7 @@ function openExtras(level: MotionLevel, g: Geometry, icon: IconSnap, full: boole
         ],
         { duration: 280, easing: "ease-out" },
       ],
+      labelPart,
     ],
   };
 }
@@ -482,7 +513,7 @@ export function openMorph(
       const x = openExtras(level, g, icon, full);
       ghost = x.ghost;
       extra = play(x.parts);
-      icon.holder.style.visibility = "hidden";
+      icon.el.style.visibility = "hidden";
     }
     if (full) root.classList.add("app-morphing");
   }
@@ -492,7 +523,7 @@ export function openMorph(
     if (at) return;
     if (extra) release(extra);
     ghost?.remove();
-    if (!windowOnly) icon.holder.style.removeProperty("visibility");
+    if (!windowOnly) icon.el.style.removeProperty("visibility");
     root.classList.remove("app-morphing");
     opening.delete(app);
   });
@@ -588,7 +619,12 @@ export function closeMorph(
     ({ parts, ghost } = closeFluid(g, win, icon, desktop, windowOnly, level === "balanced"));
   } else parts = closeBasic(win, icon, desktop, full, windowOnly);
   const hides = !!ghost && !!icon && !windowOnly;
-  if (hides) icon!.holder.style.visibility = "hidden";
+  if (hides) icon!.el.style.visibility = "hidden";
+  if (!windowOnly) {
+    if (level === "fluid") fadeLabelIn(icon, 350, 240);
+    else if (level === "balanced") fadeLabelIn(icon, 260, 220);
+    else fadeLabelIn(icon, 190, 220);
+  }
   const run = play(parts);
   return run.done.then(() => {
     try {
@@ -597,7 +633,7 @@ export function closeMorph(
       release(run);
       unframe();
       ghost?.remove();
-      if (hides) icon!.holder.style.removeProperty("visibility");
+      if (hides) icon!.el.style.removeProperty("visibility");
     }
   });
 }
