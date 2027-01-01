@@ -186,6 +186,17 @@ html.windowed .app-window--placed {
   translate: none;
 }
 
+html.windowed .app-window--fixed {
+  width: min(var(--app-w), 100vw - var(--app-left) - var(--app-right));
+  height: min(var(--app-h, 100dvh), 100dvh - var(--app-top) - var(--app-bottom));
+  margin: auto;
+}
+html.windowed .app-window--fixed.app-window--placed {
+  width: min(var(--app-w), 100vw - var(--app-left) - var(--app-right));
+  height: min(var(--app-h, 100dvh), 100dvh - var(--app-top) - var(--app-bottom));
+  margin: 0;
+}
+
 /* Moving by the title bar. Nothing on it may start a drag of its own or a
    selection, or a quick move ends up dragging that instead (a native drag
    dropped on the tab strip opens a new browser window). */

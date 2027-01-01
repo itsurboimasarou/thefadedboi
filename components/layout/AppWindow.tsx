@@ -107,6 +107,7 @@ export default function AppWindow({
   media,
   menu,
   expandable: expandableProp,
+  resizable: resizableProp,
   wide,
   className,
   children,
@@ -119,6 +120,7 @@ export default function AppWindow({
   media?: ReactNode;
   menu?: ReactNode;
   expandable?: boolean;
+  resizable?: boolean;
   wide?: boolean;
   className?: string;
   children?: ReactNode;
@@ -134,6 +136,8 @@ export default function AppWindow({
   const meta: NavItem | undefined = findApp(app) ?? served.find((a) => a.href === app);
   const name = meta?.label[lang] ?? "";
   const expandable = expandableProp ?? meta?.expandable ?? true;
+  const resizable = resizableProp ?? meta?.resizable ?? true;
+  const fixedSize = meta?.size;
   const roomy = wide ?? !!meta?.wide;
 
   const focused = slot?.focused ?? true;
@@ -365,7 +369,7 @@ export default function AppWindow({
   const begin = (e: PointerEvent<HTMLElement>, kind: "move" | Edge) => {
     const win = winRef.current;
     if (!win || !slot || full || e.button !== 0) return;
-    if (max && kind !== "move") return;
+    if ((!resizable || max) && kind !== "move") return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const from = rectOf(win);
@@ -483,6 +487,7 @@ export default function AppWindow({
   const classes = [
     "app-window",
     expandable && "app-window--expandable",
+    !resizable && "app-window--fixed",
     max && "app-window--max",
     !hydrated && "app-window--boot",
     roomy && "app-window--wide",
@@ -514,6 +519,7 @@ export default function AppWindow({
       style={
         {
           ...(windowed ? { zIndex: 10 + (slot?.z ?? 0) } : {}),
+          ...(fixedSize ? { "--app-w": `${fixedSize.w}px`, "--app-h": `${fixedSize.h}px` } : {}),
           ...(goingHome || leaving ? { "--leave-top": `${-savedY.current}px` } : {}),
           ...(rect
             ? { "--win-left": `${rect.x}px`, "--win-top": `${rect.y}px`, "--win-w": `${rect.w}px`, "--win-h": `${rect.h}px` }
@@ -607,19 +613,21 @@ export default function AppWindow({
         )}
       </div>
       <div ref={setOverlay} className="app-overlay" />
-      <div className="app-resize" aria-hidden="true">
-        {EDGES.map((edge) => (
-          <span
-            key={edge}
-            className={`app-resize-${edge}`}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              begin(e, edge);
-            }}
-            {...gestureHandlers}
-          />
-        ))}
-      </div>
+      {resizable && (
+        <div className="app-resize" aria-hidden="true">
+          {EDGES.map((edge) => (
+            <span
+              key={edge}
+              className={`app-resize-${edge}`}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                begin(e, edge);
+              }}
+              {...gestureHandlers}
+            />
+          ))}
+        </div>
+      )}
     </article>
   );
 }

@@ -3,6 +3,7 @@ import type { LinkItem } from "../types";
 export const contacts = {
   email: "itsurboimasarou@gmail.com",
   donateUrl: "https://me.momo.vn/masarou",
+  kofiUrl: "https://ko-fi.com/itsurboimasarou",
   socials: [
     { label: "GitHub", value: "@itsurboimasarou", href: "https://github.com/itsurboimasarou" },
     { label: "Facebook", value: "Lê Nhật Lâm", href: "https://facebook.com/masarou.2004" },

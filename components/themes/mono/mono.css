@@ -309,6 +309,54 @@
   .box-title { font-family: var(--font-display); }
   .box-toggle svg { stroke-width: 2; stroke-linecap: square; }
   .social-link { border: 2px solid var(--ink); border-radius: 0; }
+  .support-duo {
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 0 var(--ink-dim);
+  }
+  .support-cover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .support-cover::before { display: none; }
+  .support-cover-tile {
+    background: var(--bg);
+    color: var(--ink);
+    border-right: 2px solid var(--ink);
+  }
+  .support-half {
+    --momo-badge: var(--ink);
+    --momo-mark: var(--bg);
+    --kofi-cup: var(--ink);
+    --kofi-heart: var(--bg);
+    background: var(--bg);
+    color: var(--ink);
+    text-shadow: none;
+  }
+  .support-half::before,
+  .support-half::after { display: none; }
+  .support-half--kofi { border-left: 2px solid var(--ink); }
+  .support-icon { filter: none; }
+  .support-half:is(:focus-visible, :active) {
+    --momo-badge: var(--bg);
+    --momo-mark: var(--ink);
+    --kofi-cup: var(--bg);
+    --kofi-heart: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    filter: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .support-half:hover {
+      --momo-badge: var(--bg);
+      --momo-mark: var(--ink);
+      --kofi-cup: var(--bg);
+      --kofi-heart: var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      filter: none;
+    }
+  }
   .social-bar .social-link:is(:focus-visible, :active) .contact-icon {
     background: var(--ink);
     border-color: var(--ink);

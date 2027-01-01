@@ -1619,7 +1619,10 @@ export const aboutPageUi: Localized<{
   currently: string;
   location: string;
   socialMedia: string;
-  buyCoffee: string;
+  supportLabel: string;
+  donate: string;
+  donateMomoVerb: string;
+  donateKofiVerb: string;
 }> = {
   en: {
     heading: "About me",
@@ -1632,7 +1635,10 @@ export const aboutPageUi: Localized<{
     currently: "Currently",
     location: "Location",
     socialMedia: "Social media",
-    buyCoffee: "Buy me a coffee (Momo)",
+    supportLabel: "Support me",
+    donate: "Donate",
+    donateMomoVerb: "Donate via ",
+    donateKofiVerb: "Support on ",
   },
   vi: {
     heading: "Mọi thứ về mình",
@@ -1645,7 +1651,10 @@ export const aboutPageUi: Localized<{
     currently: "Tình trạng hiện tại",
     location: "Vị trí",
     socialMedia: "Mạng xã hội",
-    buyCoffee: "Donate cho mình (Momo)",
+    supportLabel: "Ủng hộ mình",
+    donate: "Donate",
+    donateMomoVerb: "Donate qua ",
+    donateKofiVerb: "Ủng hộ qua ",
   },
 };
 

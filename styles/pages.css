@@ -141,21 +141,226 @@
   white-space: nowrap;
 }
 
-.social-support {
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 0.82rem;
+/* ── Compact 2-in-1 Donate card (reveals MoMo | Ko-fi) ─ */
+.app-window[data-app="/about"] .app-inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
 }
-.social-support--foot {
-  display: none;
-  margin-top: 12px;
-  width: 100%;
+.app-window[data-app="/about"] .app-content {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.support-slot {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  margin-top: 28px;
+}
+
+.support-duo {
+  position: relative;
+  width: min(100%, 240px);
+  height: 50px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow:
+    0 8px 22px -8px color-mix(in srgb, var(--accent) 42%, rgb(0 0 0 / 0.35)),
+    0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.support-actions {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.support-half {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  padding: 10px 18px;
+  gap: 7px;
+  min-width: 0;
+  padding: 0 10px;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: var(--font-display, system-ui, sans-serif);
   font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  transition: filter 0.2s ease;
 }
-html.compact .social-support--head { display: none; }
-html.compact .social-support--foot { display: inline-flex; }
+
+.support-half::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, transparent 52%);
+  pointer-events: none;
+}
+
+.support-half::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 24%,
+    rgb(255 255 255 / 0.24) 48%,
+    transparent 72%
+  );
+  translate: -120% 0;
+  pointer-events: none;
+}
+
+.support-half--momo {
+  background: linear-gradient(135deg, #a50064 0%, #d82d8b 100%);
+}
+
+.support-half--kofi {
+  background: linear-gradient(135deg, #1b8ec7 0%, #136ea8 100%);
+  border-left: 1px solid rgb(255 255 255 / 0.28);
+}
+
+.support-half:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+  z-index: 2;
+}
+
+.support-half:active {
+  filter: brightness(0.92);
+}
+
+.support-icon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.2));
+  transform-origin: 50% 60%;
+}
+
+.support-kofi-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.support-brand {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.support-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  cursor: pointer;
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.support-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.support-cover:focus-visible {
+  outline: 2px solid var(--accent-contrast);
+  outline-offset: -3px;
+}
+
+.support-cover-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #000000 14%, var(--accent));
+  color: var(--accent-contrast);
+}
+
+.support-cover-body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-inline: 12px;
+}
+
+.support-cover-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.support-duo--open .support-cover,
+.support-duo:has(.support-actions :focus-visible) .support-cover {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .support-duo:hover .support-cover {
+    opacity: 0;
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+  .support-half:hover {
+    filter: brightness(1.08);
+  }
+  .support-half:hover::after {
+    translate: 120% 0;
+    transition: translate 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .support-half:hover .support-icon {
+    animation: support-wiggle 0.72s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  .support-half--kofi:hover .support-kofi-heart {
+    animation: support-heart 0.72s ease;
+  }
+}
+
+@keyframes support-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  22% { transform: rotate(-12deg) scale(1.08); }
+  46% { transform: rotate(10deg) scale(1.08); }
+  68% { transform: rotate(-6deg) scale(1.04); }
+  86% { transform: rotate(3deg) scale(1.01); }
+}
+
+@keyframes support-heart {
+  0%, 100% { transform: scale(1); }
+  42% { transform: scale(1.22); }
+  70% { transform: scale(0.95); }
+}
+
+html.lite-mode .support-cover { transition: none; }
+html.lite-mode .support-half::after { display: none; }
+html.lite-mode .support-half:hover .support-icon,
+html.lite-mode .support-half--kofi:hover .support-kofi-heart { animation: none; }
 
 .btn--pill {
   border-radius: 999px;
@@ -178,12 +383,6 @@ html.compact .social-support--foot { display: inline-flex; }
   .social-bar .contact-icon svg {
     width: 17px;
     height: 17px;
-  }
-  .social-support--head {
-    display: none;
-  }
-  .social-support--foot {
-    display: inline-flex;
   }
 }
 

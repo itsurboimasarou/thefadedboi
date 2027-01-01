@@ -160,6 +160,7 @@
   }
   .box-head { border-bottom-color: var(--el-rule); }
   .social-link { border-radius: 8px; }
+  .support-duo { border-radius: 8px; }
   .social-bar .social-link:is(:focus-visible, :active) .contact-icon {
     background: var(--ink);
     border-color: var(--ink);

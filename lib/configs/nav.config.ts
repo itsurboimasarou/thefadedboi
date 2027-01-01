@@ -5,12 +5,21 @@ export interface NavItem {
   label: Localized<string>;
   icon: string;
   expandable?: boolean;
+  resizable?: boolean;
   wide?: boolean;
+  size?: { w: number; h: number };
 }
 
 export const navItems: NavItem[] = [
   { href: "/", label: { en: "Home", vi: "Trang chủ" }, icon: "home" },
-  { href: "/about", label: { en: "Details", vi: "Chi tiết" }, icon: "user", expandable: false },
+  {
+    href: "/about",
+    label: { en: "masarou", vi: "masarou" },
+    icon: "user",
+    expandable: false,
+    resizable: false,
+    size: { w: 1180, h: 1070 },
+  },
   { href: "/portfolio", label: { en: "Portfolio", vi: "Portfolio" }, icon: "portfolio", expandable: true },
   { href: "/gallery", label: { en: "Gallery", vi: "Thư viện" }, icon: "image", expandable: true, wide: true },
   {

@@ -1,14 +1,13 @@
-import { siteName } from "@/lib/configs/site.config";
 import { details as detailsConfig, detailsAvatar, detailsEyebrow } from "@/lib/configs/details.config";
 import { contacts } from "@/lib/configs/contacts.config";
 import { useLocalized } from "@/lib/i18n";
 import { aboutPageUi as ui } from "@/lib/ui-strings";
 import type { LinkItem } from "@/lib/types";
-import Icon from "@/components/ui/Icons";
 import Box from "@/components/layout/Box";
 import AppWindow from "@/components/layout/AppWindow";
 import FavouritesFacts from "@/components/content/FavouritesFacts";
 import { ContactIcon } from "@/components/contact/ContactIcon";
+import SupportButton from "@/components/contact/SupportButton";
 
 const socials: LinkItem[] = [
   { label: "Email", value: contacts.email, href: `mailto:${contacts.email}` },
@@ -18,12 +17,6 @@ const socials: LinkItem[] = [
 export default function AboutPage() {
   const details = useLocalized(detailsConfig);
   const t = useLocalized(ui);
-  const support = (extra: string) => (
-    <a href={contacts.donateUrl} target="_blank" rel="noopener noreferrer" className={`btn social-support ${extra}`}>
-      <Icon name="heart" size={16} />
-      {t.buyCoffee}
-    </a>
-  );
 
   return (
     <AppWindow
@@ -50,7 +43,7 @@ export default function AboutPage() {
 
       <FavouritesFacts />
 
-      <Box variant="section" icon="share" title={t.socialMedia} control={support("social-support--head")}>
+      <Box variant="section" icon="share" title={t.socialMedia}>
         <nav className="social-bar" aria-label={t.socialMedia}>
           {socials.map((item) => (
             <a
@@ -68,8 +61,11 @@ export default function AboutPage() {
             </a>
           ))}
         </nav>
-        {support("social-support--foot")}
       </Box>
+
+      <div className="support-slot">
+        <SupportButton />
+      </div>
     </AppWindow>
   );
 }
