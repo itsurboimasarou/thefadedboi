@@ -3,11 +3,10 @@ import Icon from "../ui/Icons";
 import { useLocalized } from "@/lib/i18n";
 import { appWindowUi as ui } from "@/lib/ui-strings";
 import { useWindowed } from "@/lib/functions/useWindowed";
+import { getDesktopCanvas, subscribeDesktopCanvas } from "@/lib/functions/windowCanvas";
 
 const INTERACTIVE = "button, a, input, select, textarea, [role='radiogroup'], [role='tablist']";
 const DRAG_SLOP = 4;
-const KEEP_X = 120;
-const KEEP_Y = 56;
 
 export default function SysWindow({
   icon,
@@ -68,7 +67,26 @@ export default function SysWindow({
   }, []);
 
   useEffect(() => {
-    if (!windowed) setShift({ x: 0, y: 0 });
+    if (!windowed) {
+      setShift({ x: 0, y: 0 });
+      return;
+    }
+    const fit = () => {
+      const win = winRef.current;
+      if (!win) return;
+      const box = win.getBoundingClientRect();
+      const canvas = getDesktopCanvas();
+      let dx = 0;
+      let dy = 0;
+      if (box.right > canvas.right) dx = canvas.right - box.right;
+      if (box.left + dx < canvas.left) dx = canvas.left - box.left;
+      if (box.bottom > canvas.bottom) dy = canvas.bottom - box.bottom;
+      if (box.top + dy < canvas.top) dy = canvas.top - box.top;
+      if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) {
+        setShift((s) => ({ x: Math.round(s.x + dx), y: Math.round(s.y + dy) }));
+      }
+    };
+    return subscribeDesktopCanvas(fit);
   }, [windowed]);
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -101,8 +119,13 @@ export default function SysWindow({
       d.active = true;
       setDragging(true);
     }
-    const mx = Math.min(Math.max(dx, KEEP_X - d.box.right), window.innerWidth - KEEP_X - d.box.left);
-    const my = Math.min(Math.max(dy, -d.box.top), window.innerHeight - KEEP_Y - d.box.top);
+    const canvas = getDesktopCanvas();
+    const minDx = canvas.left - d.box.left;
+    const maxDx = Math.max(minDx, canvas.right - d.box.right);
+    const minDy = canvas.top - d.box.top;
+    const maxDy = Math.max(minDy, canvas.bottom - d.box.bottom);
+    const mx = Math.min(Math.max(dx, minDx), maxDx);
+    const my = Math.min(Math.max(dy, minDy), maxDy);
     d.nx = Math.round(d.ox + mx);
     d.ny = Math.round(d.oy + my);
     if (!d.raf) {

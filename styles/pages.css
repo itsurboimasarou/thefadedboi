@@ -142,22 +142,10 @@
 }
 
 /* ── Compact 2-in-1 Donate card (reveals MoMo | Ko-fi) ─ */
-.app-window[data-app="/about"] .app-inner {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-.app-window[data-app="/about"] .app-content {
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-}
-
 .support-slot {
-  flex: 1 0 auto;
-  display: grid;
-  place-items: center;
-  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
 }
 
 .support-duo {

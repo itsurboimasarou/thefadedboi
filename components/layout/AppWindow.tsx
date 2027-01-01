@@ -24,6 +24,7 @@ import { useIsoLayoutEffect } from "@/lib/functions/useIsoLayoutEffect";
 import useHideOnScrollDown from "@/lib/functions/useHideOnScrollDown";
 import { appScroller, isDocScroller, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
 import { calmMotion, closeMorph, homeIcon, isSwitching, motionMode, openMorph, resumeOpen, takeLaunch, taskbarIcon } from "@/lib/functions/morph";
+import { fitRectToCanvas, getDesktopCanvas, subscribeDesktopCanvas, type CanvasBox } from "@/lib/functions/windowCanvas";
 
 export const appMaxKey = (href: string) => `app-max:${href}`;
 
@@ -61,8 +62,6 @@ const isFullScreen = () => !isWindowed();
 const INTERACTIVE = "button, a, input, select, textarea, [role='radiogroup'], [role='tablist']";
 const DRAG_SLOP = 4;
 const UNMAX_SLOP = 6;
-const KEEP_X = 140;
-const KEEP_Y = 56;
 const MIN_W = 360;
 const MIN_H = 260;
 
@@ -73,18 +72,6 @@ const rectOf = (el: HTMLElement): Rect => {
   const b = el.getBoundingClientRect();
   return { x: b.left, y: b.top, w: b.width, h: b.height };
 };
-
-function fitRect(r: Rect): Rect {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const w = Math.min(Math.max(r.w, Math.min(MIN_W, vw)), vw);
-  const h = Math.min(Math.max(r.h, Math.min(MIN_H, vh)), vh);
-  const x = Math.min(Math.max(r.x, KEEP_X - w), vw - KEEP_X);
-  const y = Math.min(Math.max(r.y, 0), vh - KEEP_Y);
-  return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
-}
-
-const sameRect = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
 function paintRect(win: HTMLElement, r: Rect) {
   win.style.setProperty("--win-left", `${r.x}px`);
@@ -137,7 +124,7 @@ export default function AppWindow({
   const name = meta?.label[lang] ?? "";
   const expandable = expandableProp ?? meta?.expandable ?? true;
   const resizable = resizableProp ?? meta?.resizable ?? true;
-  const fixedSize = meta?.size;
+  const fixedSize = meta?.size ? ("en" in meta.size ? meta.size[lang] : meta.size) : undefined;
   const roomy = wide ?? !!meta?.wide;
 
   const focused = slot?.focused ?? true;
@@ -163,6 +150,7 @@ export default function AppWindow({
   const launchKindRef = useRef<"open" | "restore">("open");
   const [launchTick, setLaunchTick] = useState(0);
   const [handling, setHandling] = useState<null | "move" | "resize">(null);
+  const [canvas, setCanvas] = useState<CanvasBox | null>(null);
   const barHidden = useHideOnScrollDown(full && focused, winRef);
   useIsoLayoutEffect(() => {
     const win = winRef.current;
@@ -277,15 +265,41 @@ export default function AppWindow({
   }, [full, focused]);
 
   useEffect(() => {
-    if (!rect || !windowed) return;
-    const fit = () => {
-      const next = fitRect(rect);
-      if (!sameRect(next, rect)) wm.place(app, next);
+    if (!windowed) return;
+    const sync = () => {
+      const next = getDesktopCanvas();
+      setCanvas((prev) =>
+        prev &&
+        prev.left === next.left &&
+        prev.top === next.top &&
+        prev.right === next.right &&
+        prev.bottom === next.bottom
+          ? prev
+          : next
+      );
     };
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [rect, windowed, wm, app]);
+    sync();
+    return subscribeDesktopCanvas(sync);
+  }, [windowed]);
+
+  const activeCanvas = canvas ?? (hydrated && windowed ? getDesktopCanvas() : null);
+  const lockSize = !resizable ? fixedSize : undefined;
+  const displayRect =
+    rect && activeCanvas
+      ? fitRectToCanvas(rect, activeCanvas, { minW: MIN_W, minH: MIN_H, fixed: lockSize })
+      : rect;
+
+  const safeOffset = (() => {
+    if (displayRect || !activeCanvas) return offset;
+    const defaultW = fixedSize?.w ?? (roomy ? 1480 : 1180);
+    const defaultH = fixedSize?.h ?? activeCanvas.height;
+    const slackX = Math.max(0, Math.floor((activeCanvas.width - Math.min(defaultW, activeCanvas.width)) / 2));
+    const slackY = Math.max(0, Math.floor((activeCanvas.height - Math.min(defaultH, activeCanvas.height)) / 2));
+    return {
+      x: Math.min(Math.max(offset.x, -slackX), slackX),
+      y: Math.min(Math.max(offset.y, -slackY), slackY),
+    };
+  })();
 
   useEffect(() => {
     if (pending) return;
@@ -413,13 +427,17 @@ export default function AppWindow({
         flushSync(() => setting.set(false));
         const restoredBarH = barRef.current?.offsetHeight ?? 36;
         const barY = Math.min(Math.max(grabY, 10), Math.max(restoredBarH - 6, 10));
-        const base = slot?.rect ?? rectOf(win);
-        const restored = fitRect({
-          x: e.clientX - rx * base.w,
-          y: e.clientY - barY,
-          w: base.w,
-          h: base.h,
-        });
+        const base = displayRect ?? rectOf(win);
+        const restored = fitRectToCanvas(
+          {
+            x: e.clientX - rx * base.w,
+            y: e.clientY - barY,
+            w: base.w,
+            h: base.h,
+          },
+          getDesktopCanvas(),
+          { minW: MIN_W, minH: MIN_H, fixed: lockSize }
+        );
         g.fromMax = false;
         g.from = restored;
         g.to = restored;
@@ -437,26 +455,25 @@ export default function AppWindow({
       if (Math.hypot(dx, dy) < DRAG_SLOP) return;
       activate(g);
     }
+    const box = getDesktopCanvas();
     const f = g.from;
     let { x, y, w, h } = f;
     if (g.kind === "move") {
       x += dx;
       y += dy;
     } else {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      if (g.kind.includes("e")) w = Math.min(Math.max(f.w + dx, MIN_W), vw - f.x);
+      if (g.kind.includes("e")) w = Math.min(Math.max(f.w + dx, MIN_W), box.right - f.x);
       if (g.kind.includes("w")) {
-        w = Math.min(Math.max(f.w - dx, MIN_W), f.x + f.w);
+        w = Math.min(Math.max(f.w - dx, MIN_W), f.x + f.w - box.left);
         x = f.x + f.w - w;
       }
-      if (g.kind.includes("s")) h = Math.min(Math.max(f.h + dy, MIN_H), vh - f.y);
+      if (g.kind.includes("s")) h = Math.min(Math.max(f.h + dy, MIN_H), box.bottom - f.y);
       if (g.kind.includes("n")) {
-        h = Math.min(Math.max(f.h - dy, MIN_H), f.y + f.h);
+        h = Math.min(Math.max(f.h - dy, MIN_H), f.y + f.h - box.top);
         y = f.y + f.h - h;
       }
     }
-    g.to = fitRect({ x, y, w, h });
+    g.to = fitRectToCanvas({ x, y, w, h }, box, { minW: MIN_W, minH: MIN_H, fixed: lockSize });
     if (!g.raf) g.raf = requestAnimationFrame(() => flushGesture(win, g));
   };
 
@@ -521,9 +538,9 @@ export default function AppWindow({
           ...(windowed ? { zIndex: 10 + (slot?.z ?? 0) } : {}),
           ...(fixedSize ? { "--app-w": `${fixedSize.w}px`, "--app-h": `${fixedSize.h}px` } : {}),
           ...(goingHome || leaving ? { "--leave-top": `${-savedY.current}px` } : {}),
-          ...(rect
-            ? { "--win-left": `${rect.x}px`, "--win-top": `${rect.y}px`, "--win-w": `${rect.w}px`, "--win-h": `${rect.h}px` }
-            : { "--win-x": `${offset.x}px`, "--win-y": `${offset.y}px` }),
+          ...(displayRect
+            ? { "--win-left": `${displayRect.x}px`, "--win-top": `${displayRect.y}px`, "--win-w": `${displayRect.w}px`, "--win-h": `${displayRect.h}px` }
+            : { "--win-x": `${safeOffset.x}px`, "--win-y": `${safeOffset.y}px` }),
         } as React.CSSProperties
       }
       onPointerDownCapture={(e) => {

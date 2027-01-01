@@ -1,5 +1,10 @@
 import type { Localized } from "../i18n";
 
+export interface WindowSize {
+  w: number;
+  h: number;
+}
+
 export interface NavItem {
   href: string;
   label: Localized<string>;
@@ -7,7 +12,7 @@ export interface NavItem {
   expandable?: boolean;
   resizable?: boolean;
   wide?: boolean;
-  size?: { w: number; h: number };
+  size?: WindowSize | Localized<WindowSize>;
 }
 
 export const navItems: NavItem[] = [
@@ -18,7 +23,10 @@ export const navItems: NavItem[] = [
     icon: "user",
     expandable: false,
     resizable: false,
-    size: { w: 1180, h: 1070 },
+    size: {
+      en: { w: 1180, h: 1070 },
+      vi: { w: 1180, h: 1098 },
+    },
   },
   { href: "/portfolio", label: { en: "Portfolio", vi: "Portfolio" }, icon: "portfolio", expandable: true },
   { href: "/gallery", label: { en: "Gallery", vi: "Thư viện" }, icon: "image", expandable: true, wide: true },
