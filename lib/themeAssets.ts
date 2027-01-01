@@ -40,8 +40,6 @@ async function runLoader(id: string): Promise<void> {
       await import("@/components/themes/space/space.css");
       break;
     case "cyber": {
-      preloadCyberScheme();
-      preloadCyberImages();
       const [, iconsMod] = await Promise.all([
         import("@/components/themes/cyber/cyber.css"),
         import("@/components/themes/cyber/win7-icons"),
@@ -49,6 +47,12 @@ async function runLoader(id: string): Promise<void> {
       const theme = findTheme("cyber");
       theme.icons = { ...theme.icons, images: iconsMod.win7Icons };
       preloadCyberImages(iconsMod.win7Icons);
+      if (typeof window !== "undefined") {
+        const ric = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+          .requestIdleCallback;
+        if (typeof ric === "function") ric(() => preloadCyberScheme(), { timeout: 1600 });
+        else window.setTimeout(() => preloadCyberScheme(), 600);
+      }
       break;
     }
     case "mono":

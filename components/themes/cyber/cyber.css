@@ -156,7 +156,7 @@ html[data-look="cyber"] {
 
   /* Wallpaper shared between .orb-field and Customize's .grad-preview.
      Credit: Daniele (frutigeraeroarchive.org). */
-  --cy-wall: url("/themes/cyber/wallpaper.jpg") center / cover no-repeat;
+  --cy-wall: url("/themes/cyber/wallpaper.webp") center / cover no-repeat;
 }
 
 html[data-look="cyber"][data-theme="light"] {
@@ -272,6 +272,11 @@ html[data-look="cyber"][data-look-colors="page"][data-theme="light"] {
   --aero-alpha: 38%;
   --aero-bar-alpha: 38%;
   --aero-veil: rgb(0 0 0 / 0.06);
+}
+
+html.compact[data-look="cyber"] {
+  --cy-wall: url("/themes/cyber/wallpaper-mobile.webp") center / cover no-repeat;
+  --aero-blur: blur(6px) saturate(1.35);
 }
 
 /* Cyber uses its own Aero Glass translucency; Lite mode / reduced-motion
@@ -3260,6 +3265,34 @@ html[data-look="cyber"] .gallery-pillbar {
   backdrop-filter: var(--aero-blur);
   box-shadow: inset 0 0 0 1px var(--aero-rim), 0 8px 24px rgb(0 0 0 / 0.35);
 }
+html[data-look="cyber"] .gallery-timeline {
+  opacity: 0.9;
+}
+html[data-look="cyber"] .gallery-timeline--lit {
+  opacity: 1;
+}
+html[data-look="cyber"] .gallery-timeline-label {
+  color: var(--ink-dim);
+  font-family: var(--font-body);
+}
+html[data-look="cyber"] .gallery-timeline-label--on,
+html[data-look="cyber"] .gallery-timeline-label:active {
+  color: var(--accent);
+}
+html[data-look="cyber"] .gallery-timeline-tick::before {
+  background: color-mix(in srgb, var(--ink) 44%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="cyber"] .gallery-timeline-label:hover {
+    color: var(--accent);
+  }
+  html[data-look="cyber"] .gallery-timeline-tick:hover::before {
+    background: color-mix(in srgb, var(--ink) 78%, transparent);
+  }
+}
+html[data-look="cyber"] .gallery-timeline-tick--on::before {
+  background: var(--accent);
+}
 html[data-look="cyber"] .gallery-timeline--edge {
   border-radius: 6px;
   border-color: var(--aero-edge);
@@ -3979,6 +4012,10 @@ html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-tile
 html.compact:not(.windowed)[data-look="cyber"] .desktop-icons .desktop-icon-label { font-size: 0.74rem; }
 
 /* Dock Aero panels cleanly against their respective flush mobile bar (never setting both top & bottom). */
+html.compact[data-look="cyber"] #launcher-panel.w7-start {
+  -webkit-backdrop-filter: var(--aero-blur);
+  backdrop-filter: var(--aero-blur);
+}
 html.compact:not(.windowed)[data-look="cyber"] .app-root:has(.hubar--bottom) :is(#custom-panel, #launcher-panel) {
   top: auto;
   bottom: calc(var(--hubar-h, 54px) + 8px);

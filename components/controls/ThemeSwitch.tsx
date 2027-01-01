@@ -9,7 +9,7 @@ import { lookUi as ui } from "@/lib/ui-strings";
 import { findTheme, themes } from "@/lib/configs/themes.config";
 import { getLook, inSeason, setLook, setPageColors, setPalette, useLook, usePalette } from "@/lib/look";
 import { loadThemeAssets } from "@/lib/themeAssets";
-import { playCyberSound } from "../themes/cyber/sound";
+import { playCyberSound, preloadCyberSound } from "../themes/cyber/sound";
 import { preloadThemePreviews } from "@/lib/imagePreload";
 import { useLang, type Lang } from "./LangSwitch";
 import type { ThemeDef } from "@/lib/types";
@@ -22,14 +22,23 @@ export interface ThemeDraft {
   apply: () => void;
 }
 
+let applySeq = 0;
+
 export function applyLook(id: string) {
+  const seq = ++applySeq;
   const prev = getLook();
-  void loadThemeAssets(id);
-  setLook(id);
-  reapplyThemeMode();
-  reapplyAccentForTheme();
-  reapplyGlassForTheme();
-  if (id === "cyber" && prev !== "cyber") playCyberSound("logon");
+  const commit = () => {
+    if (seq !== applySeq) return;
+    setLook(id);
+    reapplyThemeMode();
+    reapplyAccentForTheme();
+    reapplyGlassForTheme();
+    if (id === "cyber" && prev !== "cyber") playCyberSound("logon");
+  };
+  if (id === "cyber" && prev !== "cyber") {
+    preloadCyberSound("logon", undefined, true, true);
+  }
+  void loadThemeAssets(id).then(commit, commit);
 }
 
 export function useThemeDraft(keep: boolean): ThemeDraft {

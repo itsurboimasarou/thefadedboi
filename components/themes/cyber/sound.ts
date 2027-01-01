@@ -319,9 +319,14 @@ function deferUntilGesture(kind: CyberSoundKind, opts?: { force?: boolean; schem
 }
 
 /** Pre-fetch (and decode once AudioContext is unlocked by a user gesture) a single Cyber sound. */
-export function preloadCyberSound(kind: CyberSoundKind, scheme?: CyberSoundScheme, fromGesture = false) {
+export function preloadCyberSound(
+  kind: CyberSoundKind,
+  scheme?: CyberSoundScheme,
+  fromGesture = false,
+  force = false
+) {
   if (typeof window === "undefined") return;
-  if (getLook() !== "cyber" || !getCyberSoundOn()) return;
+  if ((!force && getLook() !== "cyber") || !getCyberSoundOn()) return;
   ensureGestureUnlock();
   const url = cyberSoundUrl(kind, scheme);
   if (fromGesture && unlockFromGesture()) {

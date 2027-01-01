@@ -5,6 +5,7 @@ import { useCompact } from "@/lib/functions/useHuBarFit";
 import { useLocalized } from "@/lib/i18n";
 import { galleryTimelineUi as ui } from "@/lib/ui-strings";
 import { appScroller, isDocScroller, offsetWithin, onAppScroll, scrollerBox } from "@/lib/functions/appScroller";
+import { LOOK_EVT } from "@/lib/look";
 import { useAppOverlay } from "../layout/AppWindow";
 
 export interface TimelineMark { id: string; group: string; label: string }
@@ -18,7 +19,7 @@ const LINGER = 1400;
 const DIM_AFTER = 700;
 const WHEEL_BOOST = 3;
 
-interface Place { mode: "gutter" | "edge"; side: "left" | "right"; x: number; sb: number }
+interface Place { mode: "gutter" | "edge"; side: "left" | "right"; x: number; edgeLeft: number; edgeRight: number }
 
 interface Scrub { id: string; y: number }
 
@@ -96,12 +97,16 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
       const pane = overlay?.getBoundingClientRect();
       if (!box || !pane) return;
       const scroller = appScroller(container.current);
-      const sb = !isDocScroller(scroller)
-        ? Math.max(0, Math.round(pane.right - (scroller.getBoundingClientRect().left + scroller.clientWidth)))
-        : 0;
+      const doc = isDocScroller(scroller);
+      const sRect = doc ? null : scroller.getBoundingClientRect();
+      const sBorderL = doc ? 0 : parseFloat(getComputedStyle(scroller).borderLeftWidth) || 0;
+      const clientLeft = sRect ? sRect.left + sBorderL : pane.left;
+      const clientRight = sRect ? sRect.left + sBorderL + scroller.clientWidth : pane.right;
+      const edgeLeft = Math.max(0, Math.round(clientLeft - pane.left));
+      const edgeRight = Math.max(0, Math.round(pane.right - clientRight));
       const measuredW = Math.ceil(railRef.current?.getBoundingClientRect().width ?? 0);
       const width = measuredW > 0 ? measuredW : 40;
-      const room = side === "left" ? box.left - pane.left : pane.right - sb - box.right;
+      const room = side === "left" ? box.left - clientLeft : clientRight - box.right;
       const gap = Math.min(GAP, room - width - EDGE_MARGIN);
       const next: Place =
         gap >= MIN_GAP
@@ -109,13 +114,21 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
               mode: "gutter",
               side,
               x: Math.round((side === "left" ? box.left - gap - width : box.right + gap) - pane.left),
-              sb,
+              edgeLeft,
+              edgeRight,
             }
-          : { mode: "edge", side, x: 0, sb };
+          : { mode: "edge", side, x: 0, edgeLeft, edgeRight };
       if (prevModeRef.current === "gutter" && next.mode === "edge") wake();
       prevModeRef.current = next.mode;
       setPlace((p) =>
-        p && p.mode === next.mode && p.side === next.side && p.x === next.x && p.sb === next.sb ? p : next
+        p &&
+        p.mode === next.mode &&
+        p.side === next.side &&
+        p.x === next.x &&
+        p.edgeLeft === next.edgeLeft &&
+        p.edgeRight === next.edgeRight
+          ? p
+          : next
       );
     };
     const onResize = () => {
@@ -135,6 +148,7 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
     const settleRaf = requestAnimationFrame(onResize);
     const offScroll = onAppScroll(onScroll, () => container.current);
     window.addEventListener("resize", onResize);
+    window.addEventListener(LOOK_EVT, onResize);
     const winEl = overlay.parentElement;
     winEl?.addEventListener("transitionend", onResize);
     const ro = new ResizeObserver(onResize);
@@ -152,6 +166,7 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
       offScroll();
       ro.disconnect();
       winEl?.removeEventListener("transitionend", onResize);
+      window.removeEventListener(LOOK_EVT, onResize);
       window.removeEventListener("resize", onResize);
     };
   }, [marks, mounted, dock, compact, overlay]);
@@ -233,9 +248,13 @@ export default function GalleryTimeline({ marks, container }: GalleryTimelinePro
       style={
         place
           ? edge
-            ? place.side === "right" && place.sb > 0
-              ? { right: place.sb + EDGE_INSET }
-              : undefined
+            ? place.side === "right"
+              ? place.edgeRight > 0
+                ? { right: place.edgeRight + EDGE_INSET }
+                : undefined
+              : place.edgeLeft > 0
+                ? { left: place.edgeLeft + EDGE_INSET }
+                : undefined
             : { left: place.x }
           : { visibility: "hidden" }
       }
