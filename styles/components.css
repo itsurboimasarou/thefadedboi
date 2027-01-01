@@ -362,6 +362,12 @@ html.glass-fx--all .gallery-pillbar:not(.gallery-pillbar--hidden) {
       "ctrl ctrl ctrl";
     gap: 12px 10px;
   }
+  .box--has-control > .box-head:not(:has(> .box-toggle)) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "icon title"
+      "ctrl ctrl";
+  }
   .box--has-control > .box-head > .icn { grid-area: icon; }
   .box--has-control > .box-head > .box-title { grid-area: title; }
   .box--has-control > .box-head > .box-toggle { grid-area: toggle; }

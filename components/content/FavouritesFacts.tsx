@@ -54,7 +54,7 @@ export default function FavouritesFacts() {
   );
 
   return (
-    <Box icon="heart" title={t.favouritesAndFacts} control={control}>
+    <Box icon="heart" title={t.favouritesAndFacts} control={control} collapsible={false}>
       <div
         key={tab}
         className="box-panel"

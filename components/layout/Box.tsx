@@ -7,6 +7,7 @@ export type BoxVariant = "window" | "section" | "menu";
 
 export default function Box({
   variant = "window",
+  collapsible = true,
   icon,
   title,
   control,
@@ -15,6 +16,7 @@ export default function Box({
   children,
 }: {
   variant?: BoxVariant;
+  collapsible?: boolean;
   icon?: string;
   title?: string;
   control?: ReactNode;
@@ -54,10 +56,15 @@ export default function Box({
     );
   }
 
-  return <WindowBox id={id} icon={icon} title={title} control={control} className={className}>{children}</WindowBox>;
+  return (
+    <WindowBox id={id} icon={icon} title={title} control={control} collapsible={collapsible} className={className}>
+      {children}
+    </WindowBox>
+  );
 }
 
 function WindowBox({
+  collapsible,
   icon,
   title,
   control,
@@ -65,6 +72,7 @@ function WindowBox({
   className,
   children,
 }: {
+  collapsible: boolean;
   icon?: string;
   title?: string;
   control?: ReactNode;
@@ -80,32 +88,38 @@ function WindowBox({
   return (
     <section
       id={id}
-      className={`glass box box--window${control ? " box--has-control" : ""}${open ? "" : " box--collapsed"}${className ? ` ${className}` : ""}`}
+      className={`glass box box--window${control ? " box--has-control" : ""}${collapsible && !open ? " box--collapsed" : ""}${className ? ` ${className}` : ""}`}
     >
       <div className="box-head">
         {icon && <Icon name={icon} size={18} />}
         <h2 className="box-title">{title}</h2>
         {control && <div className="box-control">{control}</div>}
-        <button
-          type="button"
-          className="box-toggle"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          aria-label={label}
-          data-tip={label}
-          onClick={() => setOpen((o) => !o)}
-        >
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M3 8h10" />
-            <path className="box-toggle-bar" d="M8 3v10" />
-          </svg>
-        </button>
+        {collapsible && (
+          <button
+            type="button"
+            className="box-toggle"
+            aria-expanded={open}
+            aria-controls={bodyId}
+            aria-label={label}
+            data-tip={label}
+            onClick={() => setOpen((o) => !o)}
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M3 8h10" />
+              <path className="box-toggle-bar" d="M8 3v10" />
+            </svg>
+          </button>
+        )}
       </div>
-      <div className="box-fold">
-        <div className="box-clip" id={bodyId} inert={!open}>
-          <div className="box-body">{children}</div>
+      {collapsible ? (
+        <div className="box-fold">
+          <div className="box-clip" id={bodyId} inert={!open}>
+            <div className="box-body">{children}</div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="box-body">{children}</div>
+      )}
     </section>
   );
 }
