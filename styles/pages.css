@@ -2305,6 +2305,10 @@ body:has(.hubar--bottom.hubar--hidden) .gallery-pillbar {
   animation: loader-spin 0.7s linear infinite;
 }
 
+@keyframes loader-spin {
+  to { transform: rotate(360deg); }
+}
+
 .thumb-failed {
   color: var(--ink-dim);
   opacity: 0.65;
