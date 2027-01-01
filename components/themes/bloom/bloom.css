@@ -184,10 +184,10 @@
     color: var(--accent-contrast);
   }
   @media (hover: hover) and (pointer: fine) {
-    .desktop-icon:hover .desktop-icon-tile,
-    &[data-theme="light"] .desktop-icon:hover .desktop-icon-tile,
-    .launcher-app:hover:not(:disabled) .desktop-icon-tile,
-    &[data-theme="light"] .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+    .desktop-icon .desktop-icon-tile:hover,
+    &[data-theme="light"] .desktop-icon .desktop-icon-tile:hover,
+    .launcher-app:not(:disabled) .desktop-icon-tile:hover,
+    &[data-theme="light"] .launcher-app:not(:disabled) .desktop-icon-tile:hover {
       border-color: transparent;
       background: var(--accent);
       color: var(--accent-contrast);

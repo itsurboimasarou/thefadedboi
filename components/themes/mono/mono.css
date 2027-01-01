@@ -690,14 +690,14 @@
     box-shadow: 0 0 0 1px var(--ink);
   }
   @media (hover: hover) and (pointer: fine) {
-    .desktop-icon:hover .desktop-icon-tile,
-    .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+    .desktop-icon .desktop-icon-tile:hover,
+    .launcher-app:not(:disabled) .desktop-icon-tile:hover {
       border-color: var(--accent);
       background: var(--accent);
       color: var(--accent-contrast);
       box-shadow: 0 0 0 1px var(--ink), var(--tile-shadow);
     }
-    .launcher-app:hover:not(:disabled) .desktop-icon-tile {
+    .launcher-app:not(:disabled) .desktop-icon-tile:hover {
       box-shadow: 0 0 0 1px var(--ink);
     }
   }
