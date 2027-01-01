@@ -2,9 +2,20 @@
 
 All notable changes to this site are documented here.
 
-## platform-3
+## platform-3/3v
 
-### Season-1 (Hiyuki)
+### Season 2 (Ashley / Cinderella)
+
+#### S2.0 (01/01/2027)
+- Introducing all new UI/UX with WindowsManager & application system + more animations!
+- Merged to Vite from Next
+- Switched-up to Preact (11) & Hono
+- Brand new themes: Space (base, refreshed from Moon), Cyber & Bloom. 
+- Brand new Setup wizard for newcomers!
+- Security updates & performance improvements
+- Codebase streamlining & more loading optimizations
+
+### Season 1 (Hiyuki)
 
 #### S1.2 (12/06/2026)
 - Fixed light bulbs decorations covered by status bar (mobile view)
