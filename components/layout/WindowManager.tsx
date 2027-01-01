@@ -129,9 +129,20 @@ function normalizeZ(ws: AppWin[]): AppWin[] {
 
 function syncUrl(href: string) {
   if (typeof window === "undefined") return;
-  if (window.location.pathname === href && !window.location.search) return;
+  const prev =
+    window.history.state && typeof window.history.state === "object"
+      ? (window.history.state as Record<string, unknown>)
+      : {};
+  if (
+    window.location.pathname === HOME &&
+    !window.location.search &&
+    !window.location.hash &&
+    prev.appRoute === href
+  ) {
+    return;
+  }
   try {
-    window.history.replaceState(window.history.state, "", href);
+    window.history.replaceState({ ...prev, appRoute: href }, "", HOME);
   } catch {}
 }
 

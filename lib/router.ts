@@ -40,9 +40,28 @@ function normalizePath(url: string): string {
 
 const EmptyPage: RoutePage = () => null;
 
+const APP_STATE_KEY = "appRoute";
+const CONTAINER_URL = "/";
+
+function readStateRoute(): string {
+  if (typeof window === "undefined") return CONTAINER_URL;
+  const st = window.history.state as Record<string, unknown> | null;
+  if (st && typeof st[APP_STATE_KEY] === "string" && st[APP_STATE_KEY]) {
+    return st[APP_STATE_KEY];
+  }
+  return CONTAINER_URL;
+}
+
+function initialTarget(): string {
+  if (typeof window === "undefined") return CONTAINER_URL;
+  const loc = window.location.pathname + window.location.search + window.location.hash;
+  if (loc && loc !== CONTAINER_URL) return loc;
+  return readStateRoute();
+}
+
 let current: RouteMatch = {
-  pathname: typeof window !== "undefined" ? normalizePath(window.location.pathname) : "/",
-  asPath: typeof window !== "undefined" ? window.location.pathname + window.location.search + window.location.hash : "/",
+  pathname: normalizePath(initialTarget()),
+  asPath: initialTarget(),
   Component: EmptyPage,
   pageProps: {},
 };
@@ -82,10 +101,18 @@ export function peekResolvedRoute(url: string): ResolvedRoute | null {
 
 function commitRoute(target: string, path: string, loaded: ResolvedRoute, mode: "push" | "replace" | "pop") {
   if (typeof window !== "undefined" && mode !== "pop") {
-    const cur = window.location.pathname + window.location.search + window.location.hash;
-    if (cur !== target) {
-      if (mode === "push") window.history.pushState(window.history.state, "", target);
-      else window.history.replaceState(window.history.state, "", target);
+    const prev =
+      window.history.state && typeof window.history.state === "object"
+        ? (window.history.state as Record<string, unknown>)
+        : {};
+    const urlDirty =
+      window.location.pathname !== CONTAINER_URL || !!window.location.search || !!window.location.hash;
+    if (prev[APP_STATE_KEY] !== target || urlDirty) {
+      const nextState = { ...prev, [APP_STATE_KEY]: target };
+      try {
+        if (mode === "push") window.history.pushState(nextState, "", CONTAINER_URL);
+        else window.history.replaceState(nextState, "", CONTAINER_URL);
+      } catch {}
     }
   }
   current = {
@@ -127,14 +154,12 @@ async function transition(url: string, mode: "push" | "replace" | "pop"): Promis
 
 export function initRouter(): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(true);
-  const initial = window.location.pathname + window.location.search + window.location.hash;
-  return transition(initial || "/", "pop").catch(() => false);
+  return transition(initialTarget(), "replace").catch(() => false);
 }
 
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => {
-    const next = window.location.pathname + window.location.search + window.location.hash;
-    void transition(next || "/", "pop").catch(() => {});
+    void transition(readStateRoute(), "pop").catch(() => {});
   });
 }
 

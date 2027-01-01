@@ -87,7 +87,7 @@ export function takeLaunch(href: string): IconSnap | null {
 export function homeIcon(href: string): IconSnap | null {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  for (const sel of [`.desktop-icon[data-app="${href}"] .desktop-icon-tile`, `.hubar-item[href="${href}"]`]) {
+  for (const sel of [`.desktop-icon[data-app="${href}"] .desktop-icon-tile`, `.hubar-item[data-app="${href}"]`]) {
     const el = document.querySelector<HTMLElement>(sel);
     if (!el) continue;
     const s = snap(el);
@@ -99,7 +99,7 @@ export function homeIcon(href: string): IconSnap | null {
 export function taskbarIcon(href: string): IconSnap | null {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  for (const sel of [`.hubar-item[href="${href}"]`, `.desktop-icon[data-app="${href}"] .desktop-icon-tile`]) {
+  for (const sel of [`.hubar-item[data-app="${href}"]`, `.desktop-icon[data-app="${href}"] .desktop-icon-tile`]) {
     const el = document.querySelector<HTMLElement>(sel);
     if (!el) continue;
     const s = snap(el);

@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { prefetchRoute } from "@/lib/router";
 import { useWindows } from "./WindowManager";
 
-type StackLinkProps = Omit<ComponentProps<"a">, "href"> & {
+type StackLinkProps = Omit<ComponentProps<"button">, "type"> & {
   href: string;
   toggle?: boolean;
 };
@@ -19,8 +19,9 @@ export default function StackLink({
   const wm = useWindows();
 
   return (
-    <a
-      href={href}
+    <button
+      type="button"
+      data-app={href}
       onPointerEnter={(e) => {
         onPointerEnter?.(e);
         prefetchRoute(href);
@@ -36,8 +37,6 @@ export default function StackLink({
       onClick={(e) => {
         onClick?.(e);
         if (e.defaultPrevented) return;
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        e.preventDefault();
         wm.launch(href, { from: e.currentTarget, toggle });
       }}
       {...rest}
