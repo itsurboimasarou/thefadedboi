@@ -270,18 +270,62 @@
   .chip,
   .like-bubble:not([aria-pressed="true"]),
   .gallery-pill:not(.gallery-pill--on) {
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
     border-color: transparent;
+    color: var(--ink);
   }
   :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):active {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
     border-color: transparent;
   }
   @media (hover: hover) and (pointer: fine) {
     :is(.like-bubble:not([aria-pressed="true"]), .gallery-pill:not(.gallery-pill--on)):hover {
-      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
       border-color: transparent;
     }
+  }
+
+  .mode-switch {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    border-color: var(--bl-line);
+  }
+  .mode-switch-knob {
+    background: var(--accent);
+  }
+  .mode-switch-side {
+    color: color-mix(in srgb, var(--ink) 74%, transparent);
+  }
+  .mode-switch-side:active {
+    color: var(--ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mode-switch-side:hover {
+      color: var(--ink);
+    }
+  }
+  .mode-switch-side--on,
+  .mode-switch-side--on:hover,
+  .mode-switch-side--on:active {
+    color: var(--accent-contrast);
+  }
+
+  :is(.box-switch, .cz-tabs) {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    border-color: var(--bl-line);
+  }
+  .set-select-btn {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    border-color: var(--bl-line);
+  }
+  :is(.cz-card, .perf-card, .perf-item) {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    border-color: var(--bl-line);
+  }
+  &[data-theme="light"] :is(.cz-card, .perf-card, .perf-item) {
+    background: color-mix(in srgb, var(--ink) 4.5%, #ffffff);
+  }
+  :is(.gallery-pillbar, .set-menu, .year-menu, .player-album-menu, .sys-more-menu, .box--menu > .box-menu-inner) {
+    border-color: var(--bl-line);
   }
 
   :is(
