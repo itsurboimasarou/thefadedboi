@@ -2802,6 +2802,14 @@ html[data-theme="light"] .logo-option-swatch--default {
   padding-inline: var(--panel-pad-x);
 }
 
+.cz-sheet {
+  display: contents;
+}
+
+.cz-foot {
+  display: none;
+}
+
 .cz-tabs {
   position: relative;
   display: grid;

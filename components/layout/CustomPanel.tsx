@@ -101,9 +101,11 @@ export default function CustomPanel({
   const themeHasPalettes = !!useLookTheme().palettes?.length;
   const forcedScheme = !!useForcedScheme();
   const forcedShape = !!useLookTheme().shape;
-  const entranceLocked = useLookTheme().id === "cyber";
-  const glassLocked = useLookTheme().id === "cyber";
-  const shapesLocked = useLookTheme().id === "cyber";
+  const isCyber = useLookTheme().id === "cyber";
+  const entranceLocked = isCyber;
+  const glassLocked = isCyber;
+  const effectsHidden = isCyber;
+  const shapesHidden = isCyber;
   const ThemeBackdropControls = useLookTheme().backdropControls;
   const ThemeControls = useLookTheme().themeControls;
   const ownAccent = !!useThemeAccent();
@@ -148,8 +150,10 @@ export default function CustomPanel({
   usePanelFit(panelRef, bodyRef, MIN_HEIGHT, displayZoom, open);
 
   useEffect(() => {
-    if (shapesLocked && tab === "identity") setTab("look");
-  }, [shapesLocked, tab]);
+    if ((effectsHidden && tab === "effects") || (shapesHidden && tab === "identity")) {
+      setTab("look");
+    }
+  }, [effectsHidden, shapesHidden, tab]);
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
@@ -162,7 +166,10 @@ export default function CustomPanel({
     effects: ct.tabEffects,
     identity: ct.tabIdentity,
   };
-  const tabIndex = TABS.findIndex((x) => x.key === tab);
+  const visibleTabs = isCyber
+    ? TABS.filter((x) => x.key !== "effects" && x.key !== "identity")
+    : TABS;
+  const tabIndex = Math.max(0, visibleTabs.findIndex((x) => x.key === tab));
 
   const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -179,7 +186,7 @@ export default function CustomPanel({
     ro.observe(bar);
     for (const el of bar.children) ro.observe(el);
     return () => ro.disconnect();
-  }, [tab, open]);
+  }, [tab, open, visibleTabs.length]);
 
   return (
     <div
@@ -208,35 +215,29 @@ export default function CustomPanel({
         </div>
       </div>
 
-      <div
-        className="cz-tabs"
-        ref={tabsRef}
-        role="tablist"
-        aria-label={ct.title}
-        style={{ "--cz-tab": tabIndex, "--cz-tabs": TABS.length } as CSSProperties}
-      >
-        {TABS.map(({ key, icon }) => {
-          const disabled = key === "identity" && shapesLocked;
-          return (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              id={`cz-tab-${key}`}
-              aria-selected={tab === key}
-              aria-controls="cz-body"
-              aria-disabled={disabled || undefined}
-              disabled={disabled}
-              className={`cz-tab${tab === key ? " cz-tab--on" : ""}`}
-              onClick={() => {
-                if (!disabled) setTab(key);
-              }}
-            >
-              <Icon name={icon} size={15} />
-              <span className="cz-tab-label">{tabLabels[key]}</span>
-            </button>
-          );
-        })}
+      <div className="cz-sheet">
+        <div
+          className="cz-tabs"
+          ref={tabsRef}
+          role="tablist"
+          aria-label={ct.title}
+          style={{ "--cz-tab": tabIndex, "--cz-tabs": visibleTabs.length } as CSSProperties}
+        >
+        {visibleTabs.map(({ key, icon }) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`cz-tab-${key}`}
+            aria-selected={tab === key}
+            aria-controls="cz-body"
+            className={`cz-tab${tab === key ? " cz-tab--on" : ""}`}
+            onClick={() => setTab(key)}
+          >
+            <Icon name={icon} size={15} />
+            <span className="cz-tab-label">{tabLabels[key]}</span>
+          </button>
+        ))}
       </div>
 
       <div className="cz-body" id="cz-body" ref={bodyRef} role="tabpanel" aria-labelledby={`cz-tab-${tab}`}>
@@ -414,7 +415,7 @@ export default function CustomPanel({
             </>
           )}
 
-          {tab === "effects" && (
+          {tab === "effects" && !effectsHidden && (
             <>
               <Card
                 icon="layers"
@@ -451,7 +452,7 @@ export default function CustomPanel({
             </>
           )}
 
-          {tab === "identity" && !shapesLocked && (
+          {tab === "identity" && !shapesHidden && (
             <>
               <Card
                 icon="shapeRounded"
@@ -467,6 +468,13 @@ export default function CustomPanel({
             </>
           )}
         </div>
+      </div>
+
+      <div className="cz-foot">
+        <button type="button" className="btn" onClick={onClose}>
+          {t.close}
+        </button>
+      </div>
       </div>
     </div>
   );
