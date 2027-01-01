@@ -69,6 +69,11 @@ async function runLoader(id: string): Promise<void> {
         import("allo-font/allo.css"),
         import("@/components/themes/bloom/bloom.css"),
         import("@/components/themes/bloom/icons"),
+        import("@fontsource/kaisei-decol/latin.css"),
+        import("@fontsource/kaisei-decol/latin-ext.css"),
+        import("@fontsource/yomogi/latin.css"),
+        import("@fontsource/yomogi/latin-ext.css"),
+        import("@fontsource/yomogi/vietnamese.css"),
       ]);
       const theme = findTheme("bloom");
       theme.icons = { ...theme.icons, sprite: iconsMod.bloomIconSprite };
